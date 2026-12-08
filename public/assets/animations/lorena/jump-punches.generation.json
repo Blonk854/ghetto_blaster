@@ -1,0 +1,27 @@
+{
+  "tool": "Built-in generate_image",
+  "references": [
+    "Approved pink Idle frame 0 (/assets/animations/lorena/idle.png), Jump frames 0 & 1 (/assets/animations/lorena/jump.png), and Heavy Punch frame 1 back-view (/assets/animations/lorena/heavy-punch.png) for Luscious Lorena's exact proportions, fierce expression, twin dark-brown buns with rose-pink ribbons and trailing tails, solid rose-pink qipao (no open back cutout) with Mandarin collar and gold frog clasps, pleated gold waist sash, black cap sleeves, dark charcoal leggings, matte-black spiked wrist cuffs with conical gold studs, chunky ice-white high-top sneakers, bold dark plum-black comic ink outlines, and 2-tone cel shading."
+  ],
+  "note": "Chun-Li reference sheet (/assets/aistudio/chun_li_sprite_a70759d6.png) was not present in the workspace; poses follow classic Street Fighter II / Super Street Fighter II Chun-Li neutral Jump Punch (upright tucked straight horizontal air-to-air punch) and Forward Jump Punch (forward-diving tucked downward-diagonal overhead punch).",
+  "prompt": "Generated individual 1:1 pure #FFFFFF white-background poses matching Lorena's approved airborne scale and palette: Jump Punch p0 (upright airborne coil, front knee tucked high, rear leg bent lower behind, near fist chambered at gold waist sash, far clenched fist raised in compact guard), Jump Punch p1 (upright straight horizontal left fist punch at shoulder height with locked elbow, near fist held at waist sash, front knee raised and rear leg trailing back for balance), Forward Jump Punch p0 (aggressive 22-deg forward-diving tucked airborne coil, both legs folded tight under hips, near punching fist cocked high behind right ear/shoulder, far fist bracing across chest, ribbons and skirt flaps streaming up-left), and Forward Jump Punch p1 (steep 32-deg forward-diving back-rotated punch driving right fist straight diagonally downward-right ~36 deg below horizontal, left arm pulled up-back for counterbalance, both legs compactly tucked behind hips, solid rose-pink qipao preserved with no open back cutout).",
+  "sources": {
+    "jumpPunchPose0": "src/assets/images/lorena_jpunch_p0_1796712183979.jpg",
+    "jumpPunchPose1": "src/assets/images/lorena_jpunch_p1_1796712187536.jpg",
+    "forwardJumpPunchPose0": "src/assets/images/lorena_fjpunch_p0_1796712201190.jpg",
+    "forwardJumpPunchPose1": "src/assets/images/lorena_fjpunch_p1_1796712202767.jpg"
+  },
+  "registration": "jump-punch.png and forward-jump-punch.png: three 448 x 400 cells at 2x (224 x 200 logical, total 1344 x 400, pivot (96, 184) / 2x (192, 368)), packing [pose0, pose1, pose0] with exterior border BFS white-keying, enclosed background-gap removal (preserving solid white sneakers and eye sclera), and 3-pass dark-ink anti-aliased edge un-matting. jump-punch scales uniformly at 0.415 anchored on waist sash (192, 168) / (192, 173) so head crown stays locked at y=24 / y=23 (bounds x=103..281 / 47..350, fist reaching x=350 = +79 logical px). forward-jump-punch scales at 0.370 (p0) and 0.375 (p1) anchored on waist sash (178, 178) so crown stays at y=41 / y=43 and bottom at y=308 / y=307 (bounds x=74..273 / 52..359, downward fist reaching x=359, y=251 = +83.5, -58.5 logical px); tiny gold bands on p1 ribbon tips tinted to matching rose-pink.",
+  "inputs": {
+    "airAttack1": "Airborne Punch (J/K/L) during neutral jump (W) or backward jump (W + away).",
+    "forwardAirAttack1": "Airborne Punch (J/K/L) during forward jump (W + toward) or forward wall-jump launch (f.vx * f.facing > 0.1)."
+  },
+  "hitboxes": {
+    "airAttack1": "{ x: 20, y: -142, w: 62, h: 42 } overhead hit level aligned to the horizontal straight shoulder-height punch (painted arm/fist x: 29..79, y: -138.5..-119.5).",
+    "forwardAirAttack1": "{ x: 22, y: -108, w: 64, h: 52 } overhead hit level aligned to the diagonal downward-right jump-in punch (painted forearm/fist x: 39..83.5, y: -105..-58.5)."
+  },
+  "timing": {
+    "airAttack1": "At 60 Hz (5t startup, 8t active, 9t recovery = 22t total, matching airA1): frames [0, 1, 2] hold for [5, 8, 9] ticks unless landing interrupts into jumpLand.",
+    "forwardAirAttack1": "At 60 Hz (5t startup, 8t active, 9t recovery = 22t total, matching airA1): frames [0, 1, 2] hold for [5, 8, 9] ticks unless landing interrupts into jumpLand."
+  }
+}

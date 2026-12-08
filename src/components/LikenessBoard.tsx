@@ -58,7 +58,7 @@ const ANIMATION_GROUPS: ReadonlyArray<{ label: string; ids: ReadonlyArray<Animat
   },
   {
     label: 'Crouch & Air',
-    ids: ['crouchAttack1', 'crouchAttack2L', 'crouchAttack2M', 'crouchAttack2', 'airAttack1', 'airAttack2'],
+    ids: ['crouchAttack1', 'crouchAttack2L', 'crouchAttack2M', 'crouchAttack2', 'airAttack1', 'forwardAirAttack1', 'airAttack2'],
   },
   {
     label: 'Specials & Defense',

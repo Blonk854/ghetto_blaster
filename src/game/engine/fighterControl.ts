@@ -80,17 +80,28 @@ function stepAttackState(
   }
 
   if (f.stateFrame >= total && !(m.launchOnActive && f.y < GROUND_Y)) {
+    const prevVx = f.vx;
     f.currentMove = null;
-    f.vx = 0;
     if (f.y < GROUND_Y) {
       f.state = 'JUMP';
       f.stateFrame = 0;
-      if ((f.charId === 'soy' && m.anim.startsWith('ryu_neutral_')) || (f.charId === 'lorena' && f.vx === 0)) {
+      if (f.charId === 'lorena' && m.anim === 'forwardAirAttack1') {
+        f.vx = prevVx;
+        setAnim(f, 'forwardJump', true);
+        f.animFrame = 6;
+      } else if (f.charId === 'lorena' && m.anim === 'airAttack1') {
+        f.vx = prevVx;
         setAnim(f, 'neutralJump');
       } else {
-        setAnim(f, f.vy <= 2.2 ? 'jumpApex' : 'jumpDescent', false);
+        f.vx = 0;
+        if ((f.charId === 'soy' && m.anim.startsWith('ryu_neutral_')) || (f.charId === 'lorena' && f.vx === 0)) {
+          setAnim(f, 'neutralJump');
+        } else {
+          setAnim(f, f.vy <= 2.2 ? 'jumpApex' : 'jumpDescent', false);
+        }
       }
     } else {
+      f.vx = 0;
       f.state = input.down ? 'CROUCH' : 'IDLE';
       f.stateFrame = 0;
       setAnim(f, input.down ? 'crouchIdle' : 'idle', true);

@@ -41,6 +41,7 @@ export type AnimationId =
   | 'crouchAttack2M'
   | 'crouchAttack2'
   | 'airAttack1'
+  | 'forwardAirAttack1'
   | 'airAttack2'
   | 'special1'
   | 'special2'

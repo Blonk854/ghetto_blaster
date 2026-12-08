@@ -541,6 +541,7 @@ export function buildPose(charId: CharacterId, animId: AnimationId, f: number, c
       };
     }
 
+    case 'forwardAirAttack1':
     case 'airAttack1': {
       const ext = f >= 1 && f <= 2 ? 1 : 0.3;
       return {

@@ -301,10 +301,25 @@ function resolveLorenaCommandNormal(
   crouching: boolean,
   airborne: boolean
 ): MoveData | null {
-  if (f.charId !== 'lorena' || airborne || crouching || toRelativeNumpad(input, f.facing) !== 6) {
+  if (f.charId !== 'lorena') {
     return null;
   }
   const cfg = CHARACTERS.lorena;
+  if (airborne) {
+    if (button.startsWith('a1') && f.vx * f.facing > 0.1) {
+      return {
+        ...cfg.moves.airA1,
+        name: 'Forward Jump Punch',
+        anim: 'forwardAirAttack1',
+        hitLevel: 'overhead',
+        hitbox: { x: 22, y: -108, w: 64, h: 52 },
+      };
+    }
+    return null;
+  }
+  if (crouching || toRelativeNumpad(input, f.facing) !== 6) {
+    return null;
+  }
   if (button === 'a1L') {
     return {
       ...cfg.moves.a1L,

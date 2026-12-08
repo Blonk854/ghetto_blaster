@@ -192,7 +192,7 @@ test('Cling commits through all 6 ticks on attack tap and supports both buffered
     assert.equal(lorena.vx, CHARACTERS.lorena.wallJumpVx);
     assert.equal(lorena.vy, CHARACTERS.lorena.wallJumpVy);
     assert.equal(lorena.state, 'ATTACK');
-    assert.equal(lorena.animId, 'airAttack1');
+    assert.equal(lorena.animId, 'forwardAirAttack1');
   }
 
   // 2. Clean launch enters forwardJump and allows mid-flight airAttack2

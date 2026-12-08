@@ -78,6 +78,7 @@ export const SPRITE_ANIMATIONS = {
   crouchAttack2M: anim('crouchAttack2M', 3, 4, false),
   crouchAttack2: anim('crouchAttack2', 5, 4, false),
   airAttack1: anim('airAttack1', 4, 4, false),
+  forwardAirAttack1: anim('forwardAirAttack1', 3, 4, false),
   airAttack2: anim('airAttack2', 4, 4, false),
   special1: anim('special1', 6, 4, false),
   special2: anim('special2', 6, 4, false),
@@ -156,6 +157,8 @@ const lorenaStances: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
   crouchAttack2L: { ...SPRITE_ANIMATIONS.crouchAttack2L, frameCount: 3, frameWidth: 224 },
   crouchAttack2M: { ...SPRITE_ANIMATIONS.crouchAttack2M, frameCount: 3, frameWidth: 224 },
   crouchAttack2: { ...SPRITE_ANIMATIONS.crouchAttack2, frameCount: 3, frameWidth: 224 },
+  airAttack1: { ...SPRITE_ANIMATIONS.airAttack1, frameCount: 3, frameWidth: 224 },
+  forwardAirAttack1: { ...SPRITE_ANIMATIONS.forwardAirAttack1, frameCount: 3, frameWidth: 224 },
   blockStand: { ...SPRITE_ANIMATIONS.blockStand, frameCount: 1 },
   blockCrouch: { ...SPRITE_ANIMATIONS.blockCrouch, frameCount: 1 },
 };
