@@ -1,0 +1,442 @@
+import { AudioCue, CharacterId } from '../types';
+import { AnnouncerClip, AnnouncerSynth } from './announcerSynth';
+import {
+  BackgroundMusicEngine,
+  MusicMode,
+  StageTrack,
+  StartBattleOptions,
+  VictoryOutcome,
+} from './musicEngine';
+
+const STORAGE_MUSIC_KEY = 'gb2_music_vol';
+const STORAGE_SFX_KEY = 'gb2_sfx_vol';
+const STORAGE_MUTED_KEY = 'gb2_audio_muted';
+
+const PITCH_SPREADS: Partial<Record<AudioCue, number>> = {
+  step: 0.14,
+  jump: 0.1,
+  land: 0.12,
+  wallJump: 0.1,
+  swingLight: 0.08,
+  swingHeavy: 0.08,
+  hitLight: 0.12,
+  hitHeavy: 0.09,
+  block: 0.11,
+  special: 0.06,
+};
+
+function loadVol(key: string, fallback: number): number {
+  try {
+    if (typeof localStorage === 'undefined') return fallback;
+    const raw = localStorage.getItem(key);
+    if (raw !== null) {
+      const val = parseFloat(raw);
+      if (Number.isFinite(val)) return Math.max(0, Math.min(1, val));
+    }
+  } catch {
+    // ignore storage failures
+  }
+  return fallback;
+}
+
+function loadMuted(key: string, fallback: boolean): boolean {
+  try {
+    if (typeof localStorage === 'undefined') return fallback;
+    const raw = localStorage.getItem(key);
+    if (raw === 'true') return true;
+    if (raw === 'false') return false;
+  } catch {
+    // ignore storage failures
+  }
+  return fallback;
+}
+
+class SoundEngine {
+  private ctx: AudioContext | null = null;
+  private sfxGain: GainNode | null = null;
+  private musicGain: GainNode | null = null;
+  private noiseBuffer: AudioBuffer | null = null;
+  private lastPitchOffsets: Partial<Record<AudioCue, number>> = {};
+  private announcer = new AnnouncerSynth();
+  private music = new BackgroundMusicEngine();
+
+  private musicVolume = loadVol(STORAGE_MUSIC_KEY, 0.45);
+  private sfxVolume = loadVol(STORAGE_SFX_KEY, 0.7);
+  private muted = loadMuted(STORAGE_MUTED_KEY, false);
+  private listeners = new Set<() => void>();
+  private lastVictoryTransitionAt = -Infinity;
+
+  private notify(): void {
+    for (const listener of this.listeners) {
+      listener();
+    }
+  }
+
+  public subscribe(listener: () => void): () => void {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  }
+
+  private applyGainTargets(): void {
+    this.music.setMuted(this.muted || this.musicVolume <= 0.005);
+    if (!this.ctx) return;
+    const targetSfx = this.muted ? 0 : this.sfxVolume;
+    const targetMusic = this.muted ? 0 : this.musicVolume * 0.42;
+    if (this.sfxGain) {
+      this.sfxGain.gain.setTargetAtTime(targetSfx, this.ctx.currentTime, 0.015);
+    }
+    if (this.musicGain) {
+      this.musicGain.gain.setTargetAtTime(targetMusic, this.ctx.currentTime, 0.015);
+    }
+  }
+
+  private ensureContext(): boolean {
+    if (typeof window === 'undefined') return false;
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      if (!AudioCtx) return false;
+      this.ctx = new AudioCtx();
+
+      this.sfxGain = this.ctx.createGain();
+      this.sfxGain.gain.value = this.muted ? 0 : this.sfxVolume;
+      this.sfxGain.connect(this.ctx.destination);
+
+      this.musicGain = this.ctx.createGain();
+      this.musicGain.gain.value = this.muted ? 0 : this.musicVolume * 0.42;
+      this.musicGain.connect(this.ctx.destination);
+
+      // Shared white-noise buffer for punches, kicks, and snare
+      const sampleRate = this.ctx.sampleRate;
+      const buf = this.ctx.createBuffer(1, sampleRate * 0.5, sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < data.length; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+      this.noiseBuffer = buf;
+    }
+
+    if (this.ctx.state === 'suspended') {
+      void this.ctx.resume().then(() => {
+        this.music.syncClockOnUnlock();
+      });
+    } else {
+      this.music.syncClockOnUnlock();
+    }
+    this.music.setMuted(this.muted || this.musicVolume <= 0.005);
+    return true;
+  }
+
+  public unlock(): void {
+    this.ensureContext();
+  }
+
+  public isMuted(): boolean {
+    return this.muted;
+  }
+
+  public setMuted(muted: boolean): void {
+    if (this.muted === muted) return;
+    this.muted = muted;
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(STORAGE_MUTED_KEY, String(this.muted));
+      }
+    } catch {
+      // ignore
+    }
+    if (this.muted) {
+      this.announcer.stop();
+    }
+    this.applyGainTargets();
+    this.notify();
+  }
+
+  public toggleMuted(): boolean {
+    this.setMuted(!this.muted);
+    return this.muted;
+  }
+
+  public getMusicVolume(): number {
+    return this.musicVolume;
+  }
+
+  public getSfxVolume(): number {
+    return this.sfxVolume;
+  }
+
+  public setMusicVolume(v: number): void {
+    this.musicVolume = Math.max(0, Math.min(1, v));
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(STORAGE_MUSIC_KEY, String(this.musicVolume));
+      }
+    } catch {
+      // ignore
+    }
+    this.applyGainTargets();
+    this.notify();
+  }
+
+  public setSfxVolume(v: number): void {
+    this.sfxVolume = Math.max(0, Math.min(1, v));
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(STORAGE_SFX_KEY, String(this.sfxVolume));
+      }
+    } catch {
+      // ignore
+    }
+    this.applyGainTargets();
+    this.notify();
+  }
+
+  public nextPitchFactor(cue: AudioCue): number {
+    const spread = PITCH_SPREADS[cue];
+    if (!spread) return 1;
+
+    const prev = this.lastPitchOffsets[cue];
+    let offset = (Math.random() * 2 - 1) * spread;
+    // Anti-repeat guard: nudge away if consecutive triggers fall too close
+    if (prev !== undefined && Math.abs(offset - prev) < spread * 0.45) {
+      const sign = prev >= 0 ? -1 : 1;
+      offset = sign * (spread * 0.35 + Math.random() * spread * 0.65);
+    }
+    this.lastPitchOffsets[cue] = offset;
+    return 1 + offset;
+  }
+
+  private playTone(
+    freqStart: number,
+    freqEnd: number,
+    duration: number,
+    type: OscillatorType,
+    gainPeak: number,
+    target: 'sfx' | 'music',
+    delay = 0
+  ): void {
+    if (!this.ctx || !this.sfxGain || !this.musicGain) return;
+    const now = this.ctx.currentTime + delay;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(Math.max(20, freqStart), now);
+    if (freqEnd !== freqStart) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), now + duration);
+    }
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(gainPeak, now + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(g);
+    g.connect(target === 'sfx' ? this.sfxGain : this.musicGain);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  private playNoise(
+    duration: number,
+    filterFreq: number,
+    filterType: BiquadFilterType,
+    gainPeak: number,
+    target: 'sfx' | 'music',
+    delay = 0,
+    playbackRate = 1
+  ): void {
+    if (!this.ctx || !this.noiseBuffer || !this.sfxGain || !this.musicGain) return;
+    const now = this.ctx.currentTime + delay;
+    const src = this.ctx.createBufferSource();
+    src.buffer = this.noiseBuffer;
+    src.playbackRate.setValueAtTime(Math.max(0.5, Math.min(2, playbackRate)), now);
+
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = filterType;
+    filter.frequency.setValueAtTime(Math.max(80, Math.min(18000, filterFreq)), now);
+
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(gainPeak, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+    src.connect(filter);
+    filter.connect(g);
+    g.connect(target === 'sfx' ? this.sfxGain : this.musicGain);
+    src.start(now);
+    src.stop(now + duration + 0.02);
+  }
+
+  public playMenuMove(): void {
+    if (!this.ensureContext() || this.muted) return;
+    this.playTone(540, 680, 0.055, 'square', 0.16, 'sfx');
+  }
+
+  public playMenuConfirm(): void {
+    if (!this.ensureContext() || this.muted) return;
+    this.playTone(523.25, 523.25, 0.06, 'square', 0.2, 'sfx', 0);
+    this.playTone(783.99, 783.99, 0.11, 'square', 0.22, 'sfx', 0.06);
+  }
+
+  public playMenuBack(): void {
+    if (!this.ensureContext() || this.muted) return;
+    this.playTone(440, 260, 0.09, 'triangle', 0.2, 'sfx');
+  }
+
+  public playAnnouncer(clip: AnnouncerClip): void {
+    if (!this.ensureContext() || !this.ctx || !this.sfxGain) return;
+    if (this.muted || this.sfxVolume <= 0.005) return;
+    this.announcer.play(this.ctx, this.noiseBuffer, this.sfxGain, clip);
+  }
+
+  public stopAnnouncer(): void {
+    this.announcer.stop();
+  }
+
+  public playCue(cue: AudioCue, pitchOverride?: number): void {
+    if (!this.ensureContext() || this.muted) return;
+    const p = pitchOverride ?? this.nextPitchFactor(cue);
+
+    switch (cue) {
+      case 'step':
+        this.playNoise(0.045, 720 * p, 'bandpass', 0.085, 'sfx', 0, p);
+        this.playTone(115 * p, 62 * p, 0.04, 'sine', 0.075, 'sfx');
+        break;
+      case 'jump':
+        this.playTone(170 * p, 390 * p, 0.085, 'triangle', 0.14, 'sfx');
+        this.playNoise(0.06, 1300 * p, 'bandpass', 0.09, 'sfx', 0, p);
+        break;
+      case 'land':
+        this.playTone(125 * p, 48 * p, 0.085, 'sine', 0.18, 'sfx');
+        this.playNoise(0.065, 650 * p, 'lowpass', 0.14, 'sfx', 0, p);
+        break;
+      case 'swingLight':
+        this.playNoise(0.075, 1600 * p, 'bandpass', 0.22, 'sfx', 0, p);
+        break;
+      case 'swingHeavy':
+        this.playNoise(0.13, 900 * p, 'bandpass', 0.34, 'sfx', 0, p);
+        this.playTone(210 * p, 95 * p, 0.12, 'triangle', 0.18, 'sfx');
+        break;
+      case 'hitLight':
+        this.playNoise(0.09, 1200 * p, 'lowpass', 0.4, 'sfx', 0, p);
+        this.playTone(240 * p, 75 * p, 0.1, 'square', 0.3, 'sfx');
+        break;
+      case 'hitHeavy':
+        this.playNoise(0.16, 950 * p, 'lowpass', 0.56, 'sfx', 0, p);
+        this.playTone(170 * p, 42 * p, 0.19, 'sawtooth', 0.42, 'sfx');
+        break;
+      case 'block':
+        this.playTone(960 * p, 420 * p, 0.09, 'square', 0.26, 'sfx');
+        this.playNoise(0.06, 2600 * p, 'highpass', 0.2, 'sfx', 0, p);
+        break;
+      case 'special':
+        this.playTone(280 * p, 760 * p, 0.18, 'sawtooth', 0.24, 'sfx');
+        this.playNoise(0.14, 1800 * p, 'bandpass', 0.2, 'sfx', 0, p);
+        break;
+      case 'projectile':
+        this.playTone(620, 220, 0.16, 'triangle', 0.26, 'sfx');
+        break;
+      case 'wallJump':
+        this.playTone(320 * p, 690 * p, 0.1, 'triangle', 0.24, 'sfx');
+        break;
+      case 'ko':
+        this.music.duck(0.45, 0.72);
+        this.playNoise(0.45, 700, 'lowpass', 0.6, 'sfx');
+        this.playTone(140, 34, 0.48, 'sawtooth', 0.5, 'sfx');
+        this.playTone(110, 30, 0.52, 'square', 0.35, 'sfx', 0.05);
+        break;
+      case 'roundBanner':
+        this.playTone(392, 392, 0.11, 'square', 0.22, 'sfx', 0);
+        this.playTone(523.25, 523.25, 0.16, 'square', 0.24, 'sfx', 0.12);
+        break;
+      case 'fightBanner':
+        this.playTone(523.25, 523.25, 0.08, 'sawtooth', 0.24, 'sfx', 0);
+        this.playTone(659.25, 659.25, 0.08, 'sawtooth', 0.24, 'sfx', 0.08);
+        this.playTone(783.99, 783.99, 0.2, 'sawtooth', 0.28, 'sfx', 0.16);
+        break;
+      case 'victory': {
+        const nowMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
+        if (nowMs - this.lastVictoryTransitionAt < 1800) {
+          break;
+        }
+        this.playTone(523.25, 523.25, 0.12, 'square', 0.24, 'sfx', 0);
+        this.playTone(659.25, 659.25, 0.12, 'square', 0.24, 'sfx', 0.13);
+        this.playTone(783.99, 783.99, 0.14, 'square', 0.26, 'sfx', 0.26);
+        this.playTone(1046.5, 1046.5, 0.32, 'square', 0.28, 'sfx', 0.41);
+        break;
+      }
+      case 'announcerRound1':
+        this.playAnnouncer('round1');
+        break;
+      case 'announcerRound2':
+        this.playAnnouncer('round2');
+        break;
+      case 'announcerRound3':
+        this.playAnnouncer('finalRound');
+        break;
+      case 'announcerFight':
+        this.playAnnouncer('fight');
+        break;
+      case 'announcerKo':
+        this.playAnnouncer('ko');
+        break;
+      case 'announcerWinner':
+        this.playAnnouncer('winner');
+        break;
+    }
+  }
+
+  public startBattleMusic(
+    stageId: CharacterId = 'soy',
+    options: StartBattleOptions = {}
+  ): StageTrack | null {
+    if (!this.ensureContext() || !this.ctx || !this.musicGain) return null;
+    return this.music.startBattleMusic(
+      this.ctx,
+      this.noiseBuffer,
+      this.musicGain,
+      stageId,
+      options
+    );
+  }
+
+  public pauseBattleMusic(): void {
+    this.music.pauseBattleMusic();
+  }
+
+  public resumeBattleMusic(stageId: CharacterId = 'soy'): StageTrack | null {
+    return this.startBattleMusic(stageId, { resume: true });
+  }
+
+  public stopBattleMusic(): void {
+    this.music.stopBattleMusic();
+  }
+
+  public transitionToVictoryMusic(stageId: CharacterId, winner: VictoryOutcome): void {
+    if (!this.ensureContext() || !this.ctx || !this.musicGain) return;
+    this.lastVictoryTransitionAt =
+      typeof performance !== 'undefined' ? performance.now() : Date.now();
+    this.music.transitionToVictoryMusic(
+      this.ctx,
+      this.noiseBuffer,
+      this.musicGain,
+      stageId,
+      winner
+    );
+  }
+
+  public stopVictoryMusic(): void {
+    this.music.stopVictoryMusic();
+  }
+
+  public stopAllMusic(): void {
+    this.music.stopAll();
+  }
+
+  public getMusicMode(): MusicMode {
+    return this.music.getMode();
+  }
+
+  public getCurrentTrack(): StageTrack | null {
+    return this.music.getCurrentTrack();
+  }
+}
+
+export const soundEngine = new SoundEngine();

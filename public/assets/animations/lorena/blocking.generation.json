@@ -1,0 +1,18 @@
+{
+  "tool": "Built-in generate_image",
+  "references": [
+    "Supplied Chun-Li sheet (/assets/aistudio/chun_li_sprite_a70759d6.png), row 2 Blocking box (x: 1007..1116, y: 118..228, two poses: Standing Block at local x: 4, y: 30, w: 49, h: 74 and Crouching Block at local x: 62, y: 45, w: 44, h: 59).",
+    "Approved idle pose 0 (/output/lorena_idle_pose0_white.png) and deep crouch pose (/output/lorena_crouch_pose0_white.png) for Luscious Lorena's exact proportions, fierce expression, twin dark-brown buns with rose-pink ribbons and dangling ribbon tails, solid rose-pink qipao with Mandarin collar and gold frog clasps, pleated gold waist sash, black cap sleeves, dark charcoal leggings, matte-black spiked wrist cuffs with faceted gold studs, and chunky ice-white high-top sneakers with velcro ankle straps."
+  ],
+  "prompt": "Single 3:4 blocking poses on pure #FFFFFF matching Chun-Li's SSF2 stacked double-forearm cross-arm guard (torso leaned slightly back-left, fierce furrowed eyes peeking straight right over stacked horizontal forearms with both vertical gold-studded matte-black wrist cuffs and closed fists, near forearm running horizontally right below far forearm folded left across lower face) paired with wide braced standing legs (blockStand) and deep kneeling crouch legs (blockCrouch).",
+  "sources": {
+    "blockStand": "src/assets/images/lorena_block_stand_v2_1796630328368.jpg",
+    "blockCrouchLower": "src/assets/images/lorena_block_crouch_1796630288375.jpg",
+    "note": "Just as Chun-Li's SSF2 standing and crouching blocks share the identical upper-body guard, block-crouch.png composites standA's exact upper body (bodice tucked behind the top dark ink border of crouchB's untouched gold waist sash, scale 1.3007, rotation -2.62 deg) onto crouchB's kneeling lower body so high-to-low block transitions hold a rock-steady guard silhouette with zero head or arm drift."
+  },
+  "registration": {
+    "blockStand": "block-stand.png: single 384 x 400 cell at 2x (192 x 200 logical), pivot (192, 368). Scaled to h=321px (scale 0.3011, matching Chun-Li 74/75 idle ratio and idle[0] 325px height; bun span 81px vs idle 83px), bounds left=103, top=53, right=280, bottom=373.",
+    "blockCrouch": "block-crouch.png: single 384 x 400 cell at 2x (192 x 200 logical), pivot (192, 368). Scaled to h=232px (scale 0.2097, matching Chun-Li 59/58 crouch ratio vs crouchIdle 226px height; bun span 70px vs crouchIdle 70px), bounds left=108, top=143, right=275, bottom=374."
+  },
+  "timing": "Single non-looping guard drawing per stance (frameCount: 1, frameDuration: 6) held throughout blockstun during BLOCK_STAND (holding Back against high/mid/overhead) and BLOCK_CROUCH (holding Down+Back against high/mid/low), returning cleanly to idle or crouchIdle when stunFrames expires."
+}

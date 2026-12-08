@@ -1,0 +1,59 @@
+import type { AnimationId } from '../types';
+import { animationFor, SOY_JUMPING_PUNCH_IDS, SPRITE_BAKE_SCALE } from './spriteMetadata';
+
+const sheets: Partial<Record<AnimationId, HTMLImageElement>> = {};
+let loading: Promise<void[]> | undefined;
+
+function loadPunchSheet(filename: string, ids: readonly AnimationId[]): Promise<void> {
+  const meta = animationFor('soy', ids[0]);
+  return new Promise(resolve => {
+    const image = new Image();
+    image.onload = () => {
+      if (image.width === meta.frameWidth * SPRITE_BAKE_SCALE * meta.frameCount &&
+          image.height === meta.frameHeight * SPRITE_BAKE_SCALE) {
+        for (const id of ids) sheets[id] = image;
+      }
+      resolve();
+    };
+    image.onerror = () => resolve();
+    image.src = '/assets/animations/soy/' + filename;
+  });
+}
+
+export async function loadSoyPunchSheets(): Promise<void> {
+  if (typeof Image === 'undefined') return;
+  loading ??= Promise.all([
+    loadPunchSheet('jump.png', ['neutralJump']),
+    loadPunchSheet('forward-jump.png', ['forwardJump']),
+    loadPunchSheet('jumping-punch.png', SOY_JUMPING_PUNCH_IDS),
+    loadPunchSheet('diagonal-light-kick.png', ['ryu_jump_a2L']),
+    loadPunchSheet('diagonal-medium-heavy-kick.png', ['ryu_jump_a2M', 'ryu_jump_a2H']),
+    loadPunchSheet('neutral-jumping-kick.png', ['ryu_neutral_a2L', 'ryu_neutral_a2M', 'ryu_neutral_a2H']),
+    loadPunchSheet('standing-light-punch.png', ['attack1L']),
+    loadPunchSheet('close-light-punch.png', ['ryu_close_a1L']),
+    loadPunchSheet('close-light-kick.png', ['ryu_close_a2L']),
+    loadPunchSheet('close-heavy-kick.png', ['ryu_close_a2H']),
+    loadPunchSheet('standing-light-medium-kick.png', ['attack2L', 'attack2M']),
+    loadPunchSheet('standing-heavy-kick.png', ['attack2H']),
+    loadPunchSheet('standing-medium-heavy-punch.png', ['attack1M', 'attack1H']),
+    loadPunchSheet('crouching-light-medium-punch.png', ['ryu_crouch_a1L', 'ryu_crouch_a1M']),
+    loadPunchSheet('crouching-heavy-punch.png', ['ryu_crouch_a1H']),
+    loadPunchSheet('crouching-light-kick.png', ['ryu_crouch_a2L']),
+    loadPunchSheet('crouching-medium-kick.png', ['ryu_crouch_a2M']),
+    loadPunchSheet('crouching-heavy-kick.png', ['ryu_crouch_a2H']),
+    loadPunchSheet('close-heavy-punch.png', ['ryu_close_a1H']),
+  ]);
+  await loading;
+}
+
+export function drawSoyPunchFrame(
+  ctx: CanvasRenderingContext2D, id: AnimationId, frame: number, x: number, y: number
+): boolean {
+  const sheet = sheets[id];
+  if (!sheet) return false;
+  const { frameWidth, frameHeight } = animationFor('soy', id);
+  const w = frameWidth * SPRITE_BAKE_SCALE;
+  const h = frameHeight * SPRITE_BAKE_SCALE;
+  ctx.drawImage(sheet, frame * w, 0, w, h, x, y, frameWidth, frameHeight);
+  return true;
+}

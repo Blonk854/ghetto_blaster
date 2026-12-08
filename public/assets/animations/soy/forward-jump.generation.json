@@ -1,0 +1,14 @@
+{
+  "tool": "Built-in image_gen",
+  "references": [
+    "Upper World Warrior Diagonal Jump (Forward) row, crop [120,572,528,712].",
+    "Approved jump.png and portrait_7a2923e8.png."
+  ],
+  "prompts": [
+    "Produce a transparent production sprite strip of EXACTLY FIVE separate Big Soy full-body drawings, same scale, wide clear gutters, in a single horizontal row. Match FIRST FIVE sequential poses of image 1 (Ryu somersault moving RIGHT), omit sixth which is already painted. Image 2 is approved Soy jump sprites, strictly copy his large head, outfit, body proportions, restrained cel shading and contours. Image 3 portrait likeness. 1 upright profile looking right, knee lifted, other leg hanging straight, fists close at chest and waist. 2 dive into CLOCKWISE front flip: torso horizontal face and beard down on RIGHT, back rounded, tucked knees at left, shoes trailing LEFT. 3 fully upside down with head at bottom, bent knees and feet above head, fists close. 4 rotate onward, head on LEFT and toes RIGHT, back horizontal facing down towards floor, face looks upward, both bent knees over chest. 5 opening from roll leaned backwards about 30 degrees with head upper LEFT, legs unfolding down RIGHT, fists in front of chest and one knee still bent. Precisely track Ryu silhouettes. Same head scale across all five regardless of orientation, identical clothing including subtle outside carpenter pocket, black shoes, swept dark hair and beard, white crewneck. All fists and shoes complete. Transparent outside figures, no floor shadows labels or extras."
+  ],
+  "source": "exec-0301563d-cd05-4493-92ac-d3038b95acf2.png",
+  "registration": "Six 384 × 400 cells, pivot (192,368). First five drawings at scale 0.56, source anchors (156,374), (625,305), (1034,290), (1457,300), (1955,355) at cell (192,191). Final drawing is cell zero of jump.png.",
+  "timing": "Six non-looping drawings, 7 ticks per cell on the existing 40-tick arc; landing interrupts the final cell.",
+  "review": "Approved December 5, 2026."
+}

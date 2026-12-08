@@ -1,0 +1,15 @@
+{
+  "tool": "Built-in image_gen",
+  "references": [
+    "Upper World Warrior Jumping Light Kick (Diagonal) row, crop [184,712,291,828].",
+    "Approved neutral jumping kick chamber for proportions and clothing.",
+    "portrait_7a2923e8.png for identity."
+  ],
+  "prompts": [
+    "Create ONE full-body painted Big Soy fighting game sprite on genuine transparent background. The first image is the EXACT Ryu diagonal jumping light kick pose to match. Look carefully: a tight airborne asymmetrical kneeling tuck, NOT an extended kick. Follow its outline: head at upper RIGHT with chin turned down-right, upper torso leans right in a slight crunch, chest visible three-quarter front. High shoulder and cocked elbow at upper LEFT, that arm bent back, fist near left flank above waist. Other bare arm hangs diagonally down-right, loose fist beside the LOW projecting knee. Screen-LEFT knee pulled UP against lower ribs, its shin drops down, its black shoe close to the other shoe at lower left. Screen-RIGHT leg is folded: its thigh slopes down-right from pelvis ending in a LOW protruding bent knee, its shin sharply folded BACK LEFT and almost hidden, shoe tucked close behind other ankle. Both shoes clustered LEFT of the low forward knee. The low right knee is the leading point of leg contact. Both knees bent sharply, both feet airborne, body compact. Frame entire figure including complete hands and shoes with margins. Image 2 is approved in-game Big Soy for exact large head proportions, palette, build, clean dark contours and restrained cel painting; image 3 portrait for identity. Replicate his swept dark hair, full shaped beard, white tucked short-sleeve crewneck, dark belt, tan carpenter trousers with slender OUTSIDE thigh tool pocket, black work shoes. One single sprite, no labels, text, ground, effects or shadow."
+  ],
+  "source": "exec-dc25f65f-92cc-4160-b60a-3da9d4472aaa.png",
+  "registration": "One 384 × 400 cell at 2x, pivot (192,368). Scale by 0.28, align source belt point (540,622) at (192,164).",
+  "timing": "One drawing across 4 startup ticks, 10 active ticks and 7 recovery ticks. Landing can interrupt the move. The comparison uses the measured gameplay arc at half speed.",
+  "review": "Approved December 5, 2026."
+}

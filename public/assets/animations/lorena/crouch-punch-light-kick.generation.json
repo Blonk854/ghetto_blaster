@@ -1,0 +1,24 @@
+{
+  "tool": "Built-in generate_image",
+  "references": [
+    "Supplied Chun-Li sheet (/assets/aistudio/chun_li_sprite_a70759d6.png), fourth row Crouch L./M./H. Punch (x: 0..213, y: 365..448 -> poses [0, 1, 0]) and Crouch L. Kick (x: 215..392, y: 365..448 -> poses [0, 1, 0]), black background and brown floor shadow stripped on white background (output/chun_li_cpunch_p0_white.png, chun_li_cpunch_p1_white.png, chun_li_clkick_p0_white.png, chun_li_clkick_p1_white.png).",
+    "Approved pink Crouch (/assets/animations/lorena/crouch.png via src/assets/images/lorena_crouch_clean_1796601102292.jpg) and Idle frame 0 (/assets/animations/lorena/idle.png via output/lorena_idle_pose0_white.png) for Luscious Lorena's exact proportions, rose-pink qipao & ribbons, gold trim/clasps/sash, black cap sleeves, dark charcoal leggings, ice-white sneakers, spiked wrist cuffs, and cel shading."
+  ],
+  "prompt": "Generated 4 individual white-background poses matching Chun-Li row 4 frame-for-frame: Crouch Punch p0 (kneeling crouch coil with front guard fist tucked tighter by chin and rear arm pulled back to ribs), Crouch Punch p1 (same kneeling crouch anchor snapping straight horizontal fist out at shoulder height with opposite spiked cuff tucked behind waist), Crouch L. Kick p0 (compact upright-forward crouch tuck with knees narrow and both arms hanging down in front of thighs/lap), and Crouch L. Kick p1 (low seated ankle poke on folded right leg extending left leg straight along the floor with both clenched fists bracing low in front).",
+  "sources": {
+    "crouchPunchPose0": "src/assets/images/lorena_cpunch_p0_v4_1796634365128.jpg",
+    "crouchPunchPose1": "src/assets/images/lorena_cpunch_p1_1796634269536.jpg",
+    "crouchLightKickPose0": "src/assets/images/lorena_clkick_p0_v3_1796634310097.jpg",
+    "crouchLightKickPose1": "src/assets/images/lorena_clkick_p1_v2_1796634292127.jpg"
+  },
+  "registration": "crouch-punch.png and crouch-light-kick.png: three 448 x 400 cells at 2x (224 x 200 logical, pivot (96, 184) / 2x (192, 368)), packing [pose0, pose1, pose0] grounded at y=374 matching crouch.png. crouch-punch anchors both knees and soles identically to crouch.png (left=105, h=226, scale=0.3079). crouch-light-kick scales p0 to h=213 centered on x=192 and p1 to h=177 anchored at left=105 reaching x=331.",
+  "input": "Crouching Punch (S + J/K/L -> crouchAttack1) and Crouching L. Kick (S + U -> crouchAttack2L).",
+  "hitboxes": {
+    "crouchA1": "{ x: 24, y: -90, w: 48, h: 26 } mid hit level aligned to the outstretched horizontal shoulder-height punch.",
+    "crouchAttack2L": "{ x: 24, y: -32, w: 50, h: 32 } low hit level (must be crouch-blocked) aligned to the extended ground-skimming ankle poke."
+  },
+  "timing": {
+    "crouchAttack1": "At 60 Hz (4t startup, 4t active, 8t recovery = 16t total): frames [0, 1, 2] hold for [4, 4, 8] ticks.",
+    "crouchAttack2L": "At 60 Hz (4t startup, 4t active, 8t recovery = 16t total): frames [0, 1, 2] hold for [4, 4, 8] ticks."
+  }
+}

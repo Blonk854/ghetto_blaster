@@ -1,0 +1,11 @@
+{
+  "tool": "Built-in generate_image",
+  "references": [
+    "Supplied Chun-Li sheet (/assets/aistudio/chun_li_sprite_a70759d6.png), top Jump row (coiled squat, upright extended brow-guard leap, compact cannonball apex tuck; frame 3 repeats frame 1), shadow removed on white background.",
+    "Approved pink Idle frame 0 (/assets/animations/lorena/idle.png) for Luscious Lorena's exact proportions, pink qipao & ribbons, gold trim/clasps/sash, black cap sleeves, dark charcoal leggings, ice-white sneakers, spiked wrist cuffs, and closed fists."
+  ],
+  "prompt": "3-pose horizontal strip from chun_li_jump_3poses_white.png and lorena_idle_pose0_white.png (lorena_jump_clean_1796599340242.jpg): left coiled squat, middle extended upright brow-guard jump, right compact airborne apex tuck.",
+  "source": "src/assets/images/lorena_jump_clean_1796599340242.jpg",
+  "registration": "jump.png: two 384 x 400 cells at 2x (192 x 200 logical), pivot (192, 368), scaled by 0.77 with extended pose toe at y=381 and tucked apex crown at y=26. jump-land.png: one 384 x 400 cell at 2x with coiled landing squat grounded at y=374.",
+  "timing": "At 60 Hz neutralJump switches between extended guard (frame 0) and apex tuck (frame 1) when |vy| crosses half of launch velocity (12, 22, 11 ticks across Lorena's jump arc), followed by 5 ticks of jumpLand on touchdown."
+}

@@ -1,0 +1,31 @@
+{
+  "tool": "Built-in generate_image",
+  "references": [
+    "Supplied Chun-Li sheet (/assets/aistudio/chun_li_sprite_a70759d6.png), third row Forward M. Kick (Flip Kick, x: 677..969, y: 228..339; 5 frames) and Forward H. Kick (Neck Breaker Kick, x: 980..1317, y: 228..339; 6 frames), sharing the 3 inverted flip poses between both moves, extracted onto white background in output/chun_li_fwd_kicks_white.png and output/chun_li_fwd_kick_*.png.",
+    "Approved pink Idle frame 0 and approved pink L. Punch frame 0 for Luscious Lorena's exact proportions, fierce expression, rose-pink qipao & ribbons, gold trim/clasps/sash, black cap sleeves, dark charcoal leggings, ice-white sneakers, matte-black spiked wrist cuffs with conical gold studs, and comic-ink cel shading."
+  ],
+  "prompt": "Reused approved kick_p0 for Flip Kick frame 0 and generated 7 unique poses matching Chun-Li row 3 Flip Kick & Neck Breaker Kick: fkThrust (forward horizontal waist-height thrust kick), flipVert (fully inverted vertical handstand flip with sneakers at top and head at bottom), flipDiag (inverted 45-deg scissor split flip), flipTuck (inverted forward somersault arch tuck), nbLaunch (ultra-slim vertical launch coil on tip-toe), nbDive (inverted 45-deg downward-left dive kick with legs extended diagonally up-right), and nbLand (crouch-drop pounce landing facing left).",
+  "sources": {
+    "pose0PrepReused": "src/assets/images/lorena_kick_p0_1796631098205.jpg",
+    "fkThrust": "src/assets/images/lorena_fk_thrust_1796633463276.jpg",
+    "flipVertShared": "src/assets/images/lorena_flip_vert_1796633462752.jpg",
+    "flipDiagShared": "src/assets/images/lorena_flip_diag_1796633466430.jpg",
+    "flipTuckShared": "src/assets/images/lorena_flip_tuck_1796633464195.jpg",
+    "nbLaunch": "src/assets/images/lorena_nb_launch_v2_1796633486796.jpg",
+    "nbDive": "src/assets/images/lorena_nb_dive_1796633469784.jpg",
+    "nbLand": "src/assets/images/lorena_nb_land_1796633467945.jpg"
+  },
+  "registration": "forward-medium-kick.png (5 cells: [p0, fkThrust, flipVert, flipDiag, flipTuck]) and forward-heavy-kick.png (6 cells: [nbLaunch, flipTuck, flipDiag, flipVert, nbDive, nbLand]) packed in 448 x 432 cells at 2x (224 x 216 logical, pivot (96, 200) / 2x (192, 400)) preserving Chun-Li's mid-air elevation heights and height ratios vs idle[0] (325px).",
+  "inputs": {
+    "forwardAttack2M": "Grounded Forward + M. Kick (D/A toward + I) triggers Flip Kick; neutral or Back + I retains Standing M. Kick (attack2M).",
+    "forwardAttack2H": "Grounded Forward + H. Kick (D/A toward + O) triggers Neck Breaker Kick; neutral or Back + O retains Standing H. Kick (attack2H)."
+  },
+  "hitboxes": {
+    "forwardAttack2M": "{ x: 18, y: -165, w: 66, h: 98 } overhead hit level, forward advancing (velocityX: 3.2), beats crouch block.",
+    "forwardAttack2H": "{ x: 10, y: -192, w: 96, h: 108 } mid hit level, forward advancing knockdown (velocityX: 4.0, knockdown: true)."
+  },
+  "timing": {
+    "forwardAttack2M": "At 60 Hz Flip Kick (12t startup, 6t active, 12t recovery = 30t total) holds 5 frames for [4, 4, 4, 6, 12] ticks.",
+    "forwardAttack2H": "At 60 Hz Neck Breaker Kick (13t startup, 6t active, 16t recovery = 35t total) holds 6 frames for [4, 3, 3, 3, 6, 16] ticks."
+  }
+}

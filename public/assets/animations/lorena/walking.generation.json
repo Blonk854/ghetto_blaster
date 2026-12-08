@@ -1,0 +1,14 @@
+{
+  "tool": "Built-in generate_image",
+  "references": [
+    "Supplied Chun-Li sheet (/assets/aistudio/chun_li_sprite_a70759d6.png), top Walking row, 5 distinct poses (8-frame cycle [0, 1, 2, 3, 4, 3, 2, 1]), shadow removed on white background.",
+    "Approved pink Idle frame 0 (/assets/animations/lorena/idle.png) for Luscious Lorena's exact proportions, pink qipao & ribbons, gold trim/clasps/sash, black cap sleeves, dark charcoal leggings, ice-white sneakers, spiked wrist cuffs, and closed fists."
+  ],
+  "prompts": [
+    "Initial 5-pose Walking strip from chun_li_walk_5poses_white.png and lorena_idle_pose0_white.png (lorena_walk_clean_1796598816758.jpg).",
+    "Pose refinement pass (lorena_walk_fixed_1796598846317.jpg) fixing the Pose 4 and Pose 5 leg-swap so the camera-near leg clearly steps forward in front of the pink front apron while the far leg trails back on the toe."
+  ],
+  "source": "src/assets/images/lorena_walk_fixed_1796598846317.jpg",
+  "registration": "Eight 384 x 400 cells at 2x (192 x 200 logical), pivot (192, 368). Packs the 5 distinct poses as [0, 1, 2, 3, 4, 3, 2, 1] at 0.795 scale with torso anchored at x=172 and sneaker soles at y=374. walkBackward plays the same atlas in reverse.",
+  "timing": "8 frames at 4 ticks per frame (60 Hz), looping."
+}

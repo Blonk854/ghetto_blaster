@@ -1,0 +1,183 @@
+import { MatchState } from '../types';
+import { STAGE_HEIGHT, STAGE_WIDTH } from './constants';
+
+export const CAMERA_MIN_ZOOM = 1.0;
+export const CAMERA_MAX_ZOOM = 1.28;
+export const CAMERA_WINNER_ZOOM = 1.48;
+
+const CLOSE_DISTANCE = 150;
+const FAR_DISTANCE = 560;
+
+export interface MatchCameraState {
+  x: number;
+  y: number;
+  zoom: number;
+  targetX: number;
+  targetY: number;
+  targetZoom: number;
+  lastRoundNumber: number;
+}
+
+function clamp(v: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, v));
+}
+
+function clamp01(v: number): number {
+  return clamp(v, 0, 1);
+}
+
+function computeCameraTargets(state: MatchState): {
+  targetX: number;
+  targetY: number;
+  targetZoom: number;
+  isCinematicFinish: boolean;
+} {
+  const [f1, f2] = state.fighters;
+
+  // Match-over winner close-up zoom
+  if (state.phase === 'MATCH_OVER' && (state.winnerSlot === 0 || state.winnerSlot === 1)) {
+    const winner = state.fighters[state.winnerSlot];
+    const targetZoom = CAMERA_WINNER_ZOOM;
+    const halfW = (STAGE_WIDTH * 0.5) / targetZoom;
+    const halfH = (STAGE_HEIGHT * 0.5) / targetZoom;
+    const rawX = winner.x + winner.facing * 10;
+    const rawY = winner.y - 102;
+    return {
+      targetX: clamp(rawX, halfW, STAGE_WIDTH - halfW),
+      targetY: clamp(rawY, halfH, STAGE_HEIGHT - halfH),
+      targetZoom,
+      isCinematicFinish: true,
+    };
+  }
+
+  // Pre-focus push-in during match-deciding final blow slow-mo / KO landing
+  if (
+    state.phase === 'ROUND_END' &&
+    state.isMatchWinningFinish &&
+    (state.pendingWinnerSlot === 0 || state.pendingWinnerSlot === 1)
+  ) {
+    const winner = state.fighters[state.pendingWinnerSlot];
+    const loser = state.fighters[state.pendingWinnerSlot === 0 ? 1 : 0];
+    const inSlowMo = state.slowMoFrames > 0 || state.hitstopFrames > 0;
+    const targetZoom = inSlowMo ? 1.36 : 1.43;
+    const halfW = (STAGE_WIDTH * 0.5) / targetZoom;
+    const halfH = (STAGE_HEIGHT * 0.5) / targetZoom;
+    const rawX = inSlowMo
+      ? winner.x * 0.62 + loser.x * 0.38
+      : winner.x + winner.facing * 8;
+    const rawY = inSlowMo
+      ? Math.min(winner.y, loser.y) - 96
+      : winner.y - 102;
+    return {
+      targetX: clamp(rawX, halfW, STAGE_WIDTH - halfW),
+      targetY: clamp(rawY, halfH, STAGE_HEIGHT - halfH),
+      targetZoom,
+      isCinematicFinish: true,
+    };
+  }
+
+  const dx = Math.abs(f1.x - f2.x);
+
+  const distT = clamp01((dx - CLOSE_DISTANCE) / (FAR_DISTANCE - CLOSE_DISTANCE));
+  const easedDist = distT * distT * (3 - 2 * distT);
+  let horizZoom = CAMERA_MAX_ZOOM - (CAMERA_MAX_ZOOM - CAMERA_MIN_ZOOM) * easedDist;
+
+  // Keep round opening wide during the ROUND X title card, then ease in as FIGHT! hits
+  if (state.phase === 'INTRO' && state.phaseFrame < 58) {
+    horizZoom = Math.min(horizZoom, 1.05);
+  }
+
+  // Ensure vertical jump arcs stay framed comfortably below the HUD and above the floor edge
+  const topNeeded = Math.max(0, Math.min(f1.y, f2.y) - 245);
+  const bottomNeeded = Math.min(STAGE_HEIGHT, Math.max(f1.y, f2.y) + 56);
+  const verticalSpan = Math.max(240, bottomNeeded - topNeeded);
+  const vertZoom = STAGE_HEIGHT / verticalSpan;
+
+  const targetZoom = clamp(Math.min(horizZoom, vertZoom), CAMERA_MIN_ZOOM, CAMERA_MAX_ZOOM);
+
+  const halfW = (STAGE_WIDTH * 0.5) / targetZoom;
+  const halfH = (STAGE_HEIGHT * 0.5) / targetZoom;
+
+  const rawX = (f1.x + f2.x) * 0.5;
+  const rawY = (topNeeded + bottomNeeded) * 0.5;
+
+  return {
+    targetX: clamp(rawX, halfW, STAGE_WIDTH - halfW),
+    targetY: clamp(rawY, halfH, STAGE_HEIGHT - halfH),
+    targetZoom,
+    isCinematicFinish: false,
+  };
+}
+
+export function createMatchCamera(state?: MatchState): MatchCameraState {
+  if (!state) {
+    return {
+      x: STAGE_WIDTH * 0.5,
+      y: STAGE_HEIGHT * 0.5,
+      zoom: CAMERA_MIN_ZOOM,
+      targetX: STAGE_WIDTH * 0.5,
+      targetY: STAGE_HEIGHT * 0.5,
+      targetZoom: CAMERA_MIN_ZOOM,
+      lastRoundNumber: 1,
+    };
+  }
+
+  const { targetX, targetY, targetZoom } = computeCameraTargets(state);
+  return {
+    x: targetX,
+    y: targetY,
+    zoom: targetZoom,
+    targetX,
+    targetY,
+    targetZoom,
+    lastRoundNumber: state.roundNumber,
+  };
+}
+
+export function resetMatchCamera(camera: MatchCameraState, state?: MatchState): void {
+  const next = createMatchCamera(state);
+  camera.x = next.x;
+  camera.y = next.y;
+  camera.zoom = next.zoom;
+  camera.targetX = next.targetX;
+  camera.targetY = next.targetY;
+  camera.targetZoom = next.targetZoom;
+  camera.lastRoundNumber = next.lastRoundNumber;
+}
+
+export function stepMatchCamera(camera: MatchCameraState, state: MatchState): void {
+  if (camera.lastRoundNumber !== state.roundNumber) {
+    resetMatchCamera(camera, state);
+    return;
+  }
+
+  const { targetX, targetY, targetZoom, isCinematicFinish } = computeCameraTargets(state);
+  camera.targetX = targetX;
+  camera.targetY = targetY;
+  camera.targetZoom = targetZoom;
+
+  // Zoom out slightly faster than zooming in; smooth filmic easing during winner zoom-in
+  const maxAllowedZoom = Math.max(CAMERA_MAX_ZOOM, targetZoom);
+  const zoomRate = isCinematicFinish ? 0.068 : targetZoom < camera.zoom ? 0.11 : 0.075;
+  const panRate = isCinematicFinish ? 0.095 : 0.12;
+  camera.zoom = clamp(
+    camera.zoom + (targetZoom - camera.zoom) * zoomRate,
+    CAMERA_MIN_ZOOM,
+    maxAllowedZoom
+  );
+
+  const halfW = (STAGE_WIDTH * 0.5) / camera.zoom;
+  const halfH = (STAGE_HEIGHT * 0.5) / camera.zoom;
+
+  camera.x = clamp(camera.x + (targetX - camera.x) * panRate, halfW, STAGE_WIDTH - halfW);
+  camera.y = clamp(camera.y + (targetY - camera.y) * panRate, halfH, STAGE_HEIGHT - halfH);
+}
+
+export function applyCameraToContext(
+  ctx: CanvasRenderingContext2D,
+  camera: MatchCameraState
+): void {
+  ctx.translate(STAGE_WIDTH * 0.5, STAGE_HEIGHT * 0.5);
+  ctx.scale(camera.zoom, camera.zoom);
+  ctx.translate(-camera.x, -camera.y);
+}

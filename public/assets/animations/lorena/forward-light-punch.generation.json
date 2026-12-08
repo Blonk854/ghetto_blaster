@@ -1,0 +1,13 @@
+{
+  "tool": "Built-in generate_image",
+  "references": [
+    "Supplied Chun-Li sheet (/assets/aistudio/chun_li_sprite_a70759d6.png), second row Forward L. Punch box (x: 654..817, y: 118..228; 3-frame sequence [0, 1, 0]: tall upright step-in coiled elbow chamber, supported horizontal forward elbow strike with both boots flat, repeat step-in chamber), shadow removed on white background (output/chun_li_fwd_lpunch_2poses_white.png) plus 10x upper-body detail zoom (output/chun_li_fwd_lpunch_upper_10x.png).",
+    "Approved pink Idle frame 0 (/assets/animations/lorena/idle.png via output/lorena_idle_pose0_white.png) for Luscious Lorena's exact proportions, rose-pink qipao & ribbons, gold trim/clasps/sash, black cap sleeves, dark charcoal leggings, ice-white sneakers, matte-black spiked wrist cuffs with conical gold studs, and comic-ink cel shading."
+  ],
+  "prompt": "Generated lorena_fwd_lpunch_elbow_b_1796620822665.jpg (3:2) from chun_li_fwd_lpunch_2poses_white.png, chun_li_fwd_lpunch_upper_10x.png, and lorena_idle_pose0_white.png, capturing the exact supported forward elbow strike on the right pose; followed by targeted cleanup edit lorena_fwd_lpunch_final_1796620920800.jpg removing an extra artifact fist on the left pose so the chamber displays two clean hands (near vertical open bracing palm at chest, far compact closed fist tucked beside cheek ready to whip the elbow forward-right).",
+  "source": "src/assets/images/lorena_fwd_lpunch_final_1796620920800.jpg",
+  "registration": "forward-light-punch.png: three 384 x 400 cells at 2x (192 x 200 logical), pivot (192, 368). Packs the 2 distinct poses as [0, 1, 0] matching Chun-Li's 81:80 upright height ratio (pose 0 height 342px at scale 0.6322; pose 1 height 338px at scale 0.6134). Pose 0 foot midpoint is centered at x=192 (rear sneaker at x=103, matching idle[0]'s x=102); pose 1 locks the rear sneaker at x=103 with zero sliding while stomping the front sneaker flat at x=284. Soles grounded at y=374.",
+  "input": "Grounded standing Forward + L. Punch (D + J facing right, A + J facing left); neutral J and Back + J continue to perform standard attack1L.",
+  "hitbox": "{ x: 14, y: -138, w: 42, h: 36 } (world x: 16.4..65.5, y: -161.5..-119.3) aligned to the painted forward elbow strike (tip 57.9, y: -164.7..-131.8), mid hit level, cancelable into higher normals and specials.",
+  "timing": "At 60 Hz Forward L. Punch (forwardAttack1L) plays 3 phase-synced cells across 14 ticks: frame 0 during startup (4 ticks), frame 1 during active (3 ticks), and frame 2 during recovery (7 ticks)."
+}

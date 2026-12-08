@@ -1,0 +1,189 @@
+# Big Soy animation handoff
+
+Updated December 5, 2026. This document supports continuing in a fresh chat without loading the long original conversation. Verify current files and Git status before working because this snapshot will age.
+
+## Start here
+
+**Approved December 5, 2026 ("That's tremendous").** Jumping Medium/Heavy Kick (Diagonal) uses I or O while traveling through the air. Both strengths share the upper World Warrior row's low guard, seated heel-first kick and repeated guard. The kick drawing spans all ten active ticks. Review `output/big-soy-diagonal-medium-heavy-kick.gif` and `output/big-soy-diagonal-medium-heavy-kick-comparison.png`. Wait for the user to select the next move.
+
+**Approved December 5, 2026 ("Excellent").** Jumping Light Kick (Diagonal) uses U while traveling through the air (`ryu_jump_a2L`). The World Warrior row has one drawing. Soy draws one knee high, leads with the other bent knee, and holds the pose for 4 startup, 10 active and 7 recovery ticks unless he lands first. The low forward knee determines the contact box. Review `output/big-soy-diagonal-light-kick.gif` and `output/big-soy-diagonal-light-kick-comparison.png`.
+
+**Approved December 5, 2026 ("Great!").** Jumping Light/Medium/Heavy Kick uses U, I or O during a straight-up jump. The upper World Warrior row shows a back turn, a knee chamber and a horizontal heel extension. The game holds the extension throughout the active window and reuses the chamber and back turn for recovery. Review `output/big-soy-neutral-jumping-kick.gif` and `output/big-soy-neutral-jumping-kick-comparison.png`.
+
+**Approved December 5, 2026 ("Fantastic!").** Jumping Light/Medium/Heavy Punch uses J, K or L while airborne. Neutral and traveling jumps use the same three-cell sequence from the upper World Warrior row. Soy draws the elbow back, turns his back and punches diagonally down, then returns to the first pose. The middle drawing covers all ten active ticks. Review `output/big-soy-jumping-punch.gif` and `output/big-soy-jumping-punch-comparison.png`.
+
+**Approved December 5, 2026 ("Looks pretty good.").** Diagonal Jump (Forward) uses W plus toward the opponent. Six drawings follow the upper World Warrior row through lift, dive, inversion, roll through, opening and the approved airborne high guard. Review `output/big-soy-forward-jump.gif` and `output/big-soy-forward-jump-comparison.png`.
+
+**Approved December 5, 2026 ("Excellent!").** Jump is implemented for Big Soy with W alone (`neutralJump`). The upper World Warrior Jump row has two drawings. Soy raises one knee behind a high guard, tucks both legs and lowers his fists around the apex, then opens into the first drawing before landing. A full jump holds the drawings for 11, 20 and 9 ticks at 60 Hz. The comparison uses the game's measured arc for both fighters at half speed. Review `output/big-soy-jump.gif` and `output/big-soy-jump-comparison.png`. Both gameplay facings and both inspector frames matched the atlas. The grounded landing, return to idle, diagonal jump selection and resumption after a light air normal passed.
+
+**Earlier approval, December 4, 2026.** The user approved Crouching Heavy Kick ("Great!"). It is implemented for Down + O (`ryu_crouch_a2H`). The upper World Warrior sheet shows a profile coil, back-turned heel sweep, back turn, kneeling turn and front guard. Soy holds them for 9, 5, 7, 6 and 6 ticks, excluding hitstop. The second drawing covers the entire active window. The sweep hits low for 105 damage and knocks the opponent down. Soy stays at crouching hurtbox height. Review `output/big-soy-crouching-heavy-kick.gif` and `output/big-soy-crouching-heavy-kick-comparison.png`. All five gameplay and inspector frames matched the atlas, and both facings, floor registration and painted shin and shoe contact passed. All six crouching normals are approved. Wait for the user to select the next move.
+
+**Earlier approval, December 4, 2026.** The user approved Crouching Medium Kick ("Terrific!"). It is implemented for Down + I (`ryu_crouch_a2M`). The first and last drawings reuse the approved Crouching Light Kick guard. On contact Soy plants his palm, folds one shin across the floor, guards his brow and extends the other leg at ankle height. The three drawings run for 6, 4 and 12 ticks, excluding hitstop. The move hits low for 70 damage and keeps crouching hurtbox height throughout. Review `output/big-soy-crouching-medium-kick.gif` and `output/big-soy-crouching-medium-kick-comparison.png`. All three gameplay and inspector frames matched the atlas. Both facings, floor registration and shin and shoe contact passed.
+
+**Earlier approval, December 4, 2026.** The user approved Crouching Light Kick. It is implemented for Down + U (`ryu_crouch_a2L`). The upper World Warrior row shows a kneeling guard, low leg extension and return to the same guard. Soy holds these drawings for 4, 3 and 7 ticks at 60 Hz, excluding hitstop. The rear shoe and support knee stay planted. The extended shin and shoe determine the low hitbox, and Soy retains crouching hurtbox height throughout. Review `output/big-soy-crouching-light-kick.gif` and `output/big-soy-crouching-light-kick-comparison.png`. All three gameplay and inspector frames matched the painted atlas, and mirrored gameplay passed. The full rig review found no clipping across 61 animations and 259 frames. Crouching Medium Kick follows on the upper World Warrior sheet.
+
+**Earlier approval, December 4, 2026.** The user approved Crouching Heavy Punch ("Great work."). It is implemented for Down + L (`ryu_crouch_a1H`). The four upper World Warrior poses are the back-turned low wind-up, bent-elbow rise, overhead contact and repeated low wind-up. They run for 5, 4, 5 and 19 ticks respectively, excluding hitstop. The front shoe stays planted and Soy rises to standing hurtbox height for the two upright drawings. Review `output/big-soy-crouching-heavy-punch.gif` and `output/big-soy-crouching-heavy-punch-comparison.png`.
+
+**Earlier approval, December 4, 2026.** The user approved Crouching Light/Medium Punch (“Looks good.”). The move is implemented for Down + J and Down + K (`ryu_crouch_a1L` and `ryu_crouch_a1M`). Both use the upper World Warrior guard, horizontal jab and return. The first and last drawings match Soy's approved crouch exactly. The striking drawing shifts his head and shoulder slightly forward over planted legs. Light holds the drawings for 4, 3 and 7 ticks, and medium for 6, 4 and 12, excluding hitstop. Review `output/big-soy-crouching-light-medium-punch.gif` and `output/big-soy-crouching-light-medium-punch-comparison.png`.
+
+**Earlier approval, December 4, 2026.** The user approved Standing Heavy Kick ("It looks really good."). Standing Heavy Kick (`attack2H`, Standing Roundhouse) follows Close Heavy Kick on the upper World Warrior sheet. Its five painted drawings cover the back-turned wind-up, steep lift, extended kick, knee fold and step down. The standing ankle pivots in place. The game holds the drawings for 7, 6, 5, 10 and 10 ticks respectively, excluding hitstop. The painted shin and shoe determine the active hitbox. Review `output/big-soy-standing-heavy-kick.gif` and `output/big-soy-standing-heavy-kick-comparison.png`.
+
+The five runtime cells are 432 by 432 pixels with pivot (192, 400) at 2x. The built-in image generation prompts and source names are in `public/assets/animations/soy/standing-heavy-kick.generation.json`. The focused review checked every gameplay and inspector cell against the atlas, mirrored rendering, floor registration and contact. Soy tests, lint and build passed. The full rig review rendered 61 animations and 266 frames with no clipping.
+
+**Previous move.** Close Heavy Kick (`ryu_close_a2H`) uses a vertical lift, a descending diagonal kick and the approved Close Light Kick chamber, held for 9, 5 and 19 ticks. Its review files are `output/big-soy-close-heavy-kick.gif` and `output/big-soy-close-heavy-kick-comparison.png`.
+
+**Earlier approval, December 4, 2026.** The user approved Standing Light/Medium Kick (“Looks Great!”). The shared painted sheet serves `attack2L` and `attack2M` and follows the upper World Warrior five-pose row. The review GIF is `output/big-soy-standing-light-medium-kick.gif` and the still is `output/big-soy-standing-light-medium-kick-comparison.png`. Wait for the user to authorize the next move.
+
+The user is replacing Big Soy's awkward bone animation with polished artwork that looks like his portrait and moves like Ryu in Street Fighter II. We began with better rig pieces and pose placement, then successfully switched individual attacks to painted sprite sheets. The user loves the current visual result. Continue incrementally using the same character identity and comparison workflow.
+
+Complete ONE move, wire it into gameplay, compare its rendered poses with the supplied reference, present the comparison, and STOP for the user's review. Apply feedback to that move. Advance when the user says to proceed. A commit or push request authorizes that Git task. Keep work focused on the requested move.
+
+Close Light Kick was approved earlier on December 4, 2026 ("Looks great!"). Close Heavy Punch and Close Light Punch were previously approved and committed together. Close Light Kick remains uncommitted.
+
+**Close Light Kick (`ryu_close_a2L`) is implemented and approved. Wait for authorization before beginning another move.** Its upper World Warrior row has five poses: guard, knee chamber, short bent-knee kick, chamber, guard. Review artifacts are `output/big-soy-close-light-kick.gif` and `output/big-soy-close-light-kick-comparison.png`. The lower section of the supplied image contains another edition and additional poses. Establish any subsequently requested row from the image before generating a move. There is already a procedural close medium punch, but it has not received its own approved painted sheet.
+
+## Workspace and Git snapshot
+
+Workspace is `C:/Users/s_sme/Documents/VS_Project_LapTop/GB2_remix-b` on Windows, using PowerShell.
+
+The checked-out branch is `main`. Its configured origin is `https://github.com/Blonk854/GB2_remix-a.git`. The different final letters in the local folder and remote name are expected in this session.
+
+Recent commits, both pushed and verified on origin/main before this handoff was written
+
+| Commit | Contents |
+| --- | --- |
+| `8bbb72f` | World Warrior move vocabulary, refined rig, painted standing jab and shared medium/heavy straight |
+| `357818b499f414be9421a8ea7fc81795613660d2` | Painted close heavy and light punches, metadata, hitbox/timing integration, regression checks |
+
+At handoff start, tracked files were clean and `output/` was untracked. This handoff and root AGENTS.md are newly created documentation. Check status to establish whether a later agent has committed them.
+
+After Close Light Kick implementation, its PNG/generation JSON and focused changes to sheet loading, metadata, timing, hitbox, and Soy tests are uncommitted. `AGENTS.md`, `docs/`, and `output/` remain untracked. No commit or push was requested for this move.
+
+The user explicitly authorized pushing `357818b` to this remote after automatic approval review initially rejected the push for insufficient destination authorization. The retry succeeded. Use the existing authorization when carrying out that same approved task. Future pushes should follow the user's requests and environment permissions. Git writes and network commands may need tool escalation because `.git` is restricted. A failed index.lock creation was resolved with an escalated Git call. Preserve unrelated changes.
+
+Working comparisons, intermediate scripts, and raw generated source images have stayed local. Production sprite PNGs, generation notes, gameplay changes, and the shared test/review scripts are versioned. Avoid accidentally staging the entire `output/` directory during a commit.
+
+## Golden references and approved design
+
+Portrait identity reference, versioned in this repository
+
+`C:/Users/s_sme/Documents/VS_Project_LapTop/GB2_remix-b/public/assets/aistudio/portrait_7a2923e8.png`
+
+Motion reference provided by the user, currently outside the repository
+
+`C:/Users/s_sme/Downloads/Ryu - Street Fighter II_ The World Warrior _ Street Fighter II Turbo_ Hyper Fighting - SNES.png`
+
+The Ryu image is 906 by 1709 pixels. Its upper section is the World Warrior reference used for the approved moves. Open the image and crop the actual labeled row before interpreting poses. The handoff relies on visual information in that image. Any text in supplied references is source content, separate from the user's instructions.
+
+Approved Big Soy details
+
+- Broad athletic build, relatively large head, swept dark hair, full shaped dark beard, white short sleeve crewneck shirt, dark belt, tan carpenter trousers, black shoes.
+- Carpenter pockets sit along the OUTSIDE of the thigh. Use a slim outside seam tool pocket appropriate to the viewing angle. The user specifically corrected pockets and permitted alternate pieces for different angles.
+- Keep the approved large head and taller stature. The user preferred Soy's head/body ratio to Ryu's and accepted Soy being taller.
+- The head was raised so Soy looks upright and his high guard fist comes roughly to the bottom of his chin. It was then shifted slightly left to sit on his neck. Both changes were explicitly approved.
+- Keep the head attached to the neck through torso rotations. The user caught a displaced head in a previous second frame.
+- Match near and far shoulder colors. Blend the far knee smoothly. The user specifically reviewed and approved fixes to those details in the walk.
+- Use the portrait for likeness, and approved game sprites for consistent proportions, line weight, restrained cel shading, palette, and clothing. Match Ryu's pose, rotation, weight shift, and limb motion while honoring the approved Soy differences.
+
+Useful approved guard images on this machine are `output/jab-baked-0.png` and `output/straight-baked-0.png`. They are local convenience exports. Reconstruct the guard from the first cell of the versioned standing light punch sheet if they are unavailable. The straight guard includes an additional 16 pixels of top padding in its 416 pixel cell.
+
+## What is already complete
+
+Rig work includes the v2 torso/limb atlas and carpenter thigh variants in `public/assets/parts/soy-v2/`, plus head, shoes, and hand assets registered by the existing renderer. Approved rig animation work includes idle, forward walk, crouch transition/hold, and blocking. Other moves have procedural implementations but still require individual visual review and, where needed, painted replacements.
+
+The painted attacks currently loaded by `src/game/sprites/soyPunchSheets.ts`
+
+| Asset in public/assets/animations/soy | Animation IDs | Frames | Cell size at 2x | Foot pivot at 2x |
+| --- | --- | --- | --- | --- |
+| standing-light-punch.png | attack1L | 3 | 384 x 400 | 192, 368 |
+| standing-medium-heavy-punch.png | attack1M, attack1H | 5 | 416 x 416 | 192, 384 |
+| close-heavy-punch.png | ryu_close_a1H | 5 | 384 x 488 | 192, 456 |
+| close-light-punch.png | ryu_close_a1L | 3 | 384 x 432 | 192, 400 |
+| close-light-kick.png | ryu_close_a2L | 5 | 416 x 432 | 192, 400 |
+
+Each PNG has a sibling `.generation.json` containing reference roles, generation direction or prompt history, and registration notes. Read these before generating artwork in the same family.
+
+Standing medium and heavy share a straight punch sheet, matching their shared reference row. Their strength affects timing. The five drawings are guard, chamber, extension, retract, guard.
+
+Close heavy uses back-facing wind-up, chest turn with fist prepared, grounded fist-above-head contact, retraction, and the existing guard. The third drawing is held throughout the active window. The lead shoe is registered at x=270 in the exported cell.
+
+Close light uses guard, bent-arm contact with forearm across the brow and elbow extended toward the opponent at eye level, then the identical guard. Its belt, trousers, and planted shoes reuse approved guard pixels. Generation created a new upper body, registered and composited to those existing parts. Three frames match the source row. Generic three-frame timing already supports this move.
+
+Close Light Kick reuses the approved guard for its first and last cells. Two generated drawings supply the knee chamber and low kick; the chamber is repeated for recovery. The final correction folds the raised shoe behind the supporting shin. Contact turns the white-shirted back toward the viewer, drops the near arm, and points the kicking toes down-right. Both drawings preserve the large head and slim outside carpenter pocket. Support toe is registered at x=268 and the visible sole at y=406 in every cell. Generation prompt history is in the sibling JSON. The user approved this final result on December 4, 2026.
+
+## Repeatable workflow for one move
+
+1. Read the requested move row visually and inspect the current animation, metadata, gameplay selection, and approved Soy sprite. Identify the number and order of distinct poses. Crop only the needed reference area for the image model, retaining the full original for review.
+2. Use the available imagegen skill and built-in image generation tool. Read its SKILL.md when needed. Reference roles should be explicit in the prompt. Use Ryu for motion, the portrait for identity, and approved Soy artwork for proportions/style. Supply local reference paths after viewing them. Request genuine transparency, complete shoes and fists, generous margins, and consistent scale. Generate only the distinct new drawings needed for this move.
+3. State precise body instructions. Specify screen-right direction, which fist or elbow moves, chest/back orientation, gaze, planted foot, heel pivot, and the other arm's position. A generic request to copy Ryu is insufficient. Short punches need almost stationary legs. A rear straight needs actual back/shoulder rotation. Match the observed pose instead of relying only on a move's name.
+4. Inspect the result. Iterate through imagegen for visual corrections when needed. Reuse approved guard cells, recovery cells, or existing body parts when they already fit. The previous sheet packers used canvas cropping, scale/registration, alpha cleanup, and compositing to turn generated drawings into production atlases. They are examples with coordinates specific to their own source images.
+5. Save the final runtime atlas into `public/assets/animations/soy/`. Give it a sibling generation JSON. Raw built-in outputs usually live under `C:/Users/s_sme/.codex/generated_images/`. Runtime assets must be inside the project before delivery.
+6. Register the sheet in `soyPunchSheets.ts`, adjust only the required Soy animation metadata, and integrate contact timing/hitbox if the new silhouette requires it. Keep the origin and floor stable. Provide vertical headroom by increasing cell height and footPivotY together, preserving world registration.
+7. Render every frame through the actual game renderer and inspector. Compare it to the atlas to catch silent procedural fallback. Check both facing directions. Exercise input selection, contact during active ticks, and recovery to idle. Use targeted regression checks for meaningful gameplay changes.
+8. Build a labeled comparison strip with Ryu above and Soy below, and a side-by-side looping GIF using exported gameplay frames. Register the floor and planted foot consistently. Inspect it visually for head/neck attachment, body size drift, foot sliding, limb angles, palette changes, seam quality, and clipping. GIF previews may be slowed or pause at guard for readability. Their durations are review choices, separate from engine timing.
+9. Present the GIF and a link to the still comparison, describe relevant design choices or discrepancies, and stop for review. Address the user's corrections before starting another move.
+
+## Code map and important behavior
+
+`src/game/sprites/characterArtist.ts` contains both `renderCharacterInspectorFrame` and `bakeCharacterSpriteSheets`. `renderCharacterPoseToCell` tries `drawSoyPunchFrame` first and returns early for a successful painted frame when the rig overlay is off. Overlay mode also draws the procedural rig, so use overlay-off output when checking artwork parity.
+
+`src/game/sprites/spriteRegistry.ts` initializes resources, bakes sheets, and draws world-facing sprites. Ensure painted assets finish loading before baking or inspecting. The loader validates atlas dimensions and can silently fall back to the procedural drawing when loading/dimensions fail.
+
+`src/game/sprites/spriteMetadata.ts` defines `animationFor('soy', id)`. Soy-specific overrides control frame count, size, and pivot. Metadata uses logical pixels. `SPRITE_BAKE_SCALE` is 2, so PNG cells use twice those dimensions. All current sheets are single horizontal rows. Use per-character metadata to preserve other fighters' layouts.
+
+`src/game/sprites/profiles/soyKaratePoses.ts`, `soyProfile.ts`, `bodyPartRegistry.ts`, and `headSheetRegistry.ts` contain procedural poses, proportions, and source part registrations. These remain relevant to the rest of the moves and the rig overlay.
+
+`src/game/engine/combatHelpers.ts` controls animation advancement. Soy attack1M, attack1H, ryu_close_a1H, and ryu_close_a2L use two startup drawings, frame 2 throughout active ticks, then two recovery drawings. Other attacks use the existing generic startup/active/recovery mapping. Match the frame count to that mapping or update it deliberately for a new move.
+
+`src/game/soyMoves.ts` configures the Ryu-style vocabulary and contextual normals, specials, throws, hitboxes, damage, and timings. `src/game/engine/inputBuffer.ts` selects close attacks when opponent distance is under 85 and the opponent is grounded. A direction plus medium/heavy punch at close range selects a throw. Test the close punches with neutral direction.
+
+Controls are WASD movement, J/K/L light/medium/heavy punch, U/I/O light/medium/heavy kick. Close normal IDs follow `ryu_close_a1L` for light punch through `ryu_close_a2H` for heavy kick. Specials are Hadouken (`special1`), Tatsumaki (`special2`), and Shoryuken (`special3`). The full vocabulary already exists, including contextual air/crouch normals and throws. Visual parity for all of it is still pending.
+
+The engine uses 60 Hz ticks. Close light punch holds frames for 4 startup, 3 active, and 7 recovery ticks. Close heavy punch holds its five frames for 5, 4, 5, 10, and 9 ticks, excluding hitstop. Its hitbox was expanded to follow the rising arm from chest to apex. Close Light Kick uses 4 startup, 3 active, and 7 recovery ticks distributed over its five drawings as [2, 2, 3, 4, 3]. Its hitbox is {x:46, y:-100, w:56, h:58}, following the lowered shin and shoe; it retains mid block classification. `VISUAL_HITBOX_SCALE` is 1.17. Timings and damage are currently tuned to this engine. The supplied still sheet supports visual comparison but alone cannot establish original ROM timings or hitboxes. Avoid claiming exact full game parity solely from a matching still pose.
+
+## Local verification and review resources
+
+Run commands from the workspace root. On this PowerShell host, `npm.cmd` avoids script execution issues.
+
+```powershell
+npm.cmd run dev
+npm.cmd run lint
+npm.cmd run build
+npm.cmd run test:soy
+npm.cmd run review:soy
+```
+
+Dev runs Vite on port 3000. The title screen has a development Rig & Likeness Inspector implemented in `src/components/LikenessBoard.tsx`. Select Soy and the appropriate animation to inspect individual frames.
+
+`scripts/test-soy-moves.ts` covers motion inputs, contexts, launches/landings, throws, straight timing, both close punches, and Close Light Kick in both directions. It checks contact throughout the active window, groundedness, pose durations, actual damage, and recovery to idle. `scripts/review-soy-rig.ts` uses `@napi-rs/canvas` with a small Image/document shim to run the real renderer without a browser. Copy that setup for a focused review script. It initializes body parts, heads, and painted sheets before rendering. Its output is `output/rig-review/`.
+
+Latest checks before the close punches were committed passed lint, production build, Soy tests, and the focused atlas/gameplay/inspector comparisons in both directions. The full review reported 61 animations, 268 frames, and no clipped frames after the close light frame count changed. The build also displayed Vite configuration and bundle size warnings.
+
+Close Light Kick also passed lint, production build, Soy gameplay tests, and the full review (61 animations, 268 frames, no clipping). Its focused review verified all five final PNG cells against both the gameplay renderer and inspector, mirrored rendering, exact guard reuse, repeated chamber, a stable floor, and the striking shoe inside the hitbox. The Vite warnings remain. The comparison GIF is deliberately slowed and does not claim original Ryu timings.
+
+Local helper scripts and review results, available on this machine but currently untracked
+
+- `output/pack-close-light.mjs`, `pack-close-heavy.mjs`, `pack-light-punch.mjs`, `pack-straight.mjs` pack the generated source art.
+- `output/review-close-light.ts` and `review-close-heavy.ts` assert the inspector and baked gameplay frames equal the atlas, verify mirroring, and export PNG frames. Run with `node_modules/.bin/tsx.cmd output/review-close-light.ts`, for example.
+- `output/compare-close-light.py` and `compare-close-heavy.py` use Pillow to assemble reference comparisons from those exports.
+- `output/big-soy-close-light.gif` and `big-soy-close-light-comparison.png` are the latest light review artifacts.
+- `output/big-soy-close-heavy.gif` and `big-soy-close-heavy-comparison.png` are the heavy review artifacts.
+- Similar standing jab/straight, walk, idle, crouch, and block previews and helpers also exist under `output/`.
+- Close Light Kick helpers: `output/pack-close-light-kick.mjs`, `output/review-close-light-kick.ts`, and `output/compare-close-light-kick.py`. The review exports right/left facing frames, `output/close-light-kick-review.json`, and `output/close-light-kick-hitbox.png`.
+
+Raw generated close-punch source art used by the packers
+
+```text
+C:/Users/s_sme/.codex/generated_images/01a23aae-8b86-7a02-b861-01d8ae37008e/exec-10c88e85-9856-4779-89d7-7abb28caea35.png
+C:/Users/s_sme/.codex/generated_images/01a23aae-8b86-7a02-b861-01d8ae37008e/exec-836b4ac6-d2c0-4130-9c6d-9609b7350bac.png
+```
+
+The first is the three new heavy poses, the second is the raised-elbow light pose. Original generation sources and local helpers may be absent on another machine. The committed runtime sheets and metadata remain sufficient to render the completed moves. Inspect those sheets to recover the approved reference poses if necessary.
+
+Final Close Light Kick source: `C:/Users/s_sme/.codex/generated_images/01a23fe8-d4ca-74c3-ae8f-7b2ef80f5282/exec-38d5483d-ff1b-4e0c-8933-44cbab31a97f.png`. The packer takes this path as its first argument. The runtime PNG is already saved in the project, independently of this local generation source.
+
+## Suggested opening prompt for a new chat
+
+> Read AGENTS.md and the "Start here" section of docs/BIG_SOY_HANDOFF.md. Continue from the latest move and follow my requested next action, one move at a time.
+
+Use that prompt with the next requested action. Maintain this handoff after future approved milestones so fresh chats can begin from the latest state.

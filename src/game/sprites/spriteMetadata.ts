@@ -1,0 +1,169 @@
+import { AnimationId, CharacterId, MoveButton } from '../types';
+
+export interface SpriteAnimationMeta {
+  id: AnimationId;
+  frameWidth: number;
+  frameHeight: number;
+  frameCount: number;
+  /** Number of 60Hz ticks per frame */
+  frameDuration: number;
+  loop: boolean;
+  /** X coordinate inside frame cell representing character center */
+  footPivotX: number;
+  /** Y coordinate inside frame cell representing ground contact plane */
+  footPivotY: number;
+}
+
+export const SPRITE_FRAME_W = 192;
+export const SPRITE_FRAME_H = 200;
+export const SPRITE_FOOT_X = 96;
+export const SPRITE_FOOT_Y = 184;
+export const SPRITE_BAKE_SCALE = 2;
+
+function anim(
+  id: AnimationId,
+  frameCount: number,
+  frameDuration: number,
+  loop: boolean
+): SpriteAnimationMeta {
+  return {
+    id,
+    frameWidth: SPRITE_FRAME_W,
+    frameHeight: SPRITE_FRAME_H,
+    frameCount,
+    frameDuration,
+    loop,
+    footPivotX: SPRITE_FOOT_X,
+    footPivotY: SPRITE_FOOT_Y,
+  };
+}
+
+const karateAnimations = Object.fromEntries(
+  ['close', 'crouch', 'jump', 'neutral'].flatMap(context =>
+    (['a1L', 'a1M', 'a1H', 'a2L', 'a2M', 'a2H'] as MoveButton[]).map(button => {
+      const id = `ryu_${context}_${button}` as AnimationId;
+      return [id, anim(id, 5, 4, false)];
+    }))
+) as Record<`ryu_${string}`, SpriteAnimationMeta>;
+export const SPRITE_ANIMATIONS = {
+  ...karateAnimations,
+  special3: anim('special3', 6, 4, false),
+  shoulderThrow: anim('shoulderThrow', 5, 5, false),
+  hipThrow: anim('hipThrow', 5, 5, false),
+  idle: anim('idle', 6, 7, true),
+  walkForward: anim('walkForward', 6, 6, true),
+  walkBackward: anim('walkBackward', 6, 6, true),
+  crouchDown: anim('crouchDown', 2, 3, false),
+  crouchIdle: anim('crouchIdle', 4, 9, true),
+  crouchUp: anim('crouchUp', 2, 3, false),
+  neutralJump: anim('neutralJump', 2, 10, false),
+  forwardJump: anim('forwardJump', 6, 7, false),
+  jumpAscent: anim('jumpAscent', 2, 6, true),
+  jumpApex: anim('jumpApex', 2, 6, true),
+  jumpDescent: anim('jumpDescent', 2, 6, true),
+  jumpLand: anim('jumpLand', 2, 3, false),
+  wallJump: anim('wallJump', 3, 4, false),
+  attack1L: anim('attack1L', 4, 3, false),
+  forwardAttack1L: anim('forwardAttack1L', 3, 3, false),
+  attack1M: anim('attack1M', 5, 4, false),
+  attack1H: anim('attack1H', 6, 4, false),
+  forwardAttack1H: anim('forwardAttack1H', 3, 4, false),
+  attack2L: anim('attack2L', 4, 3, false),
+  attack2M: anim('attack2M', 5, 4, false),
+  forwardAttack2M: anim('forwardAttack2M', 5, 4, false),
+  attack2H: anim('attack2H', 6, 5, false),
+  forwardAttack2H: anim('forwardAttack2H', 6, 4, false),
+  crouchAttack1: anim('crouchAttack1', 4, 3, false),
+  crouchAttack2L: anim('crouchAttack2L', 3, 4, false),
+  crouchAttack2M: anim('crouchAttack2M', 3, 4, false),
+  crouchAttack2: anim('crouchAttack2', 5, 4, false),
+  airAttack1: anim('airAttack1', 4, 4, false),
+  airAttack2: anim('airAttack2', 4, 4, false),
+  special1: anim('special1', 6, 4, false),
+  special2: anim('special2', 6, 4, false),
+  blockStand: anim('blockStand', 2, 6, false),
+  blockCrouch: anim('blockCrouch', 2, 6, false),
+  hitstun: anim('hitstun', 3, 5, false),
+  knockdown: anim('knockdown', 4, 6, false),
+  wakeup: anim('wakeup', 3, 5, false),
+  intro: anim('intro', 6, 8, false),
+  victory: anim('victory', 8, 6, false),
+  victoryIntro: anim('victoryIntro', 6, 6, false),
+  victoryAction: anim('victoryAction', 6, 6, false),
+  victoryHold: anim('victoryHold', 6, 9, true),
+  defeat: anim('defeat', 2, 12, false),
+} as Record<AnimationId, SpriteAnimationMeta>;
+
+// Extra headroom for the rise and room at the front for the extended fist.
+const straightCell = { frameCount: 5, frameWidth: 208, frameHeight: 208, footPivotY: 192 };
+const standingKickCell = { frameCount: 5, frameHeight: 216, footPivotY: 200 };
+export const SOY_JUMPING_PUNCH_IDS = [
+  'ryu_jump_a1L', 'ryu_jump_a1M', 'ryu_jump_a1H',
+  'ryu_neutral_a1L', 'ryu_neutral_a1M', 'ryu_neutral_a1H',
+] as const;
+const soyStances: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
+  ryu_jump_a2L: { ...SPRITE_ANIMATIONS.ryu_jump_a2L, frameCount: 1 },
+  ryu_jump_a2M: { ...SPRITE_ANIMATIONS.ryu_jump_a2M, frameCount: 3, frameWidth: 224 },
+  ryu_jump_a2H: { ...SPRITE_ANIMATIONS.ryu_jump_a2H, frameCount: 3, frameWidth: 224 },
+  ...Object.fromEntries(SOY_JUMPING_PUNCH_IDS.map(id => [id, { ...SPRITE_ANIMATIONS[id], frameCount: 3 }])),
+  idle: { ...SPRITE_ANIMATIONS.idle, frameCount: 4 },
+  attack1L: { ...SPRITE_ANIMATIONS.attack1L, frameCount: 3 },
+  ryu_close_a1L: { ...SPRITE_ANIMATIONS.ryu_close_a1L, frameCount: 3, frameHeight: 216, footPivotY: 200 },
+  attack1M: { ...SPRITE_ANIMATIONS.attack1M, ...straightCell },
+  attack1H: { ...SPRITE_ANIMATIONS.attack1H, ...straightCell },
+  ryu_close_a1H: { ...SPRITE_ANIMATIONS.ryu_close_a1H, frameHeight: 244, footPivotY: 228 },
+  attack2L: { ...SPRITE_ANIMATIONS.attack2L, ...standingKickCell },
+  attack2M: { ...SPRITE_ANIMATIONS.attack2M, ...standingKickCell },
+  attack2H: { ...SPRITE_ANIMATIONS.attack2H, ...standingKickCell, frameWidth: 216 },
+  ryu_close_a2L: { ...SPRITE_ANIMATIONS.ryu_close_a2L, frameWidth: 208, frameHeight: 216, footPivotY: 200 },
+  ryu_close_a2H: { ...SPRITE_ANIMATIONS.ryu_close_a2H, frameCount: 3, frameWidth: 252, frameHeight: 244, footPivotY: 228 },
+  crouchIdle: { ...SPRITE_ANIMATIONS.crouchIdle, frameCount: 1 },
+  ryu_crouch_a1L: { ...SPRITE_ANIMATIONS.ryu_crouch_a1L, frameCount: 3 },
+  ryu_crouch_a1M: { ...SPRITE_ANIMATIONS.ryu_crouch_a1M, frameCount: 3 },
+  ryu_crouch_a1H: { ...SPRITE_ANIMATIONS.ryu_crouch_a1H, frameCount: 4, frameHeight: 244, footPivotY: 228 },
+  ryu_crouch_a2L: { ...SPRITE_ANIMATIONS.ryu_crouch_a2L, frameCount: 3, frameWidth: 208 },
+  ryu_crouch_a2M: { ...SPRITE_ANIMATIONS.ryu_crouch_a2M, frameCount: 3, frameWidth: 260 },
+  ryu_crouch_a2H: { ...SPRITE_ANIMATIONS.ryu_crouch_a2H, frameWidth: 232 },
+  blockStand: { ...SPRITE_ANIMATIONS.blockStand, frameCount: 1 },
+  blockCrouch: { ...SPRITE_ANIMATIONS.blockCrouch, frameCount: 1 },
+  walkForward: { ...SPRITE_ANIMATIONS.walkForward, frameCount: 5 },
+};
+
+const lorenaKickCell = { frameCount: 5, frameWidth: 224, frameHeight: 216, footPivotY: 200 };
+
+const lorenaStances: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
+  idle: { ...SPRITE_ANIMATIONS.idle, frameCount: 4 },
+  walkForward: { ...SPRITE_ANIMATIONS.walkForward, frameCount: 8, frameDuration: 4 },
+  walkBackward: { ...SPRITE_ANIMATIONS.walkBackward, frameCount: 8, frameDuration: 4 },
+  crouchDown: { ...SPRITE_ANIMATIONS.crouchDown },
+  crouchIdle: { ...SPRITE_ANIMATIONS.crouchIdle, frameCount: 1 },
+  crouchUp: { ...SPRITE_ANIMATIONS.crouchUp },
+  neutralJump: { ...SPRITE_ANIMATIONS.neutralJump },
+  forwardJump: { ...SPRITE_ANIMATIONS.forwardJump, frameCount: 7, frameDuration: 6 },
+  jumpLand: { ...SPRITE_ANIMATIONS.jumpLand, frameCount: 1 },
+  wallJump: { ...SPRITE_ANIMATIONS.wallJump, frameCount: 1, frameDuration: 6 },
+  attack1L: { ...SPRITE_ANIMATIONS.attack1L, frameCount: 3 },
+  forwardAttack1L: { ...SPRITE_ANIMATIONS.forwardAttack1L, frameCount: 3 },
+  attack1M: { ...SPRITE_ANIMATIONS.attack1M, frameCount: 3, frameWidth: 224 },
+  attack1H: { ...SPRITE_ANIMATIONS.attack1H, frameCount: 3, frameWidth: 224 },
+  forwardAttack1H: { ...SPRITE_ANIMATIONS.forwardAttack1H, frameCount: 3 },
+  attack2L: { ...SPRITE_ANIMATIONS.attack2L, ...lorenaKickCell },
+  attack2M: { ...SPRITE_ANIMATIONS.attack2M, ...lorenaKickCell },
+  forwardAttack2M: { ...SPRITE_ANIMATIONS.forwardAttack2M, ...lorenaKickCell, frameCount: 5 },
+  attack2H: { ...SPRITE_ANIMATIONS.attack2H, ...lorenaKickCell, frameCount: 4 },
+  forwardAttack2H: { ...SPRITE_ANIMATIONS.forwardAttack2H, ...lorenaKickCell, frameCount: 6 },
+  crouchAttack1: { ...SPRITE_ANIMATIONS.crouchAttack1, frameCount: 3, frameWidth: 224 },
+  crouchAttack2L: { ...SPRITE_ANIMATIONS.crouchAttack2L, frameCount: 3, frameWidth: 224 },
+  crouchAttack2M: { ...SPRITE_ANIMATIONS.crouchAttack2M, frameCount: 3, frameWidth: 224 },
+  crouchAttack2: { ...SPRITE_ANIMATIONS.crouchAttack2, frameCount: 3, frameWidth: 224 },
+  blockStand: { ...SPRITE_ANIMATIONS.blockStand, frameCount: 1 },
+  blockCrouch: { ...SPRITE_ANIMATIONS.blockCrouch, frameCount: 1 },
+};
+
+export function animationFor(character: CharacterId, id: AnimationId): SpriteAnimationMeta {
+  if (character === 'soy' && soyStances[id]) return soyStances[id]!;
+  if (character === 'lorena' && lorenaStances[id]) return lorenaStances[id]!;
+  return SPRITE_ANIMATIONS[id];
+}
+
+export const ALL_ANIMATION_IDS = Object.keys(SPRITE_ANIMATIONS) as AnimationId[];

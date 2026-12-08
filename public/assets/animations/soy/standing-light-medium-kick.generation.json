@@ -1,0 +1,13 @@
+{
+  "tool": "Built-in image_gen",
+  "references": [
+    "standing-light-punch.png (approved guard, proportions and palette)",
+    "Upper World Warrior Light/Medium Kick row (430, 229) to (709, 341), motion reference",
+    "portrait_7a2923e8.png (facial likeness)"
+  ],
+  "prompt": "Use case: identity-preserve. Repose the painted Big Soy guard in image 1 into exactly TWO full body drawings, side by side with generous transparent margin. Image 2 is the exact World Warrior pose reference: reproduce only its second and third drawings. Image 3 provides face identity. Match image 1's tall proportions, relatively large head, swept dark hair, shaped beard, white short sleeve crewneck, belt, straight tan carpenter pants with slim outside seam tool pocket, black shoes, precise outlines and restrained painted shading. Both face screen right, chest visible to camera. Left: shift weight onto screen LEFT (rear) leg, rotate its planted foot slightly left, raise the forward knee just above belt; folded lower leg points straight down, shoe hangs below knee and off floor. Slight left lean, elbows tucked, near fist at jaw and far at ribs. Right: same supporting foot planted, leg now straight, hip lifted, torso and head lean screen left, gaze right; extend the raised leg in a straight diagonal up-right from hip to shoe, shoe at crown height, toe angled slightly down at end as in reference. Near elbow folded tight, fist by cheek, far arm balances close behind kicking thigh. Keep head attached, neck and shoulders natural. Each figure identical scale, with complete hair, fists and shoes. Real transparent background. No ground shadow, letters or extra drawings.",
+  "source": "exec-bcea73c8-55a2-47ac-8912-d4d1f9d021c6.png",
+  "registration": "Five 384 × 432 cells at 2x with pivot (192, 400). Reuse the approved guard with 32 px top padding. Scale both new drawings by 0.4, placing rear ankle center x=150 and sole y=406. Repeat chamber and guard for recovery.",
+  "timing": "Light holds [3,3,4,4,4] ticks and Medium [5,4,4,7,6] excluding hitstop.",
+  "review": "Approved by the user on December 4, 2026: Looks Great!"
+}

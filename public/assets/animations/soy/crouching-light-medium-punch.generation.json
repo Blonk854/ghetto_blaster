@@ -1,0 +1,18 @@
+{
+  "tool": "Built-in image_gen",
+  "references": [
+    "Approved rendered crouchIdle frame 0 (output/crouchIdle-0.png), edit target and planted pose",
+    "Supplied Ryu sheet, upper World Warrior Crouching Light/Medium Punch row, crop [309,350,502,464], motion reference",
+    "Approved standing-light-punch.png frame 0, painting and proportions",
+    "portrait_7a2923e8.png, likeness"
+  ],
+  "prompts": [
+    "Use case: identity-preserve. Produce one transparent full-body videogame sprite, Big Soy at the moment of his crouching jab. Image 1 (Soy crouch sprite) is the exact edit target: this is a single-animation cel edit. Image 2 (three Ryu poses) is the motion guide: transfer only the change from its first pose to its middle pose. Image 3 is the approved standing sprite for linework, image 4 the portrait for likeness. Match the original image 1 almost exactly. He faces screen right, in a low asymmetric kneel. His torso stays still and his head stays seated on the neck, eyes focused toward screen right. Keep his viewer-left foreground shoulder, bent elbow and bare guarding fist held at the top of his chest. The ONLY moving limb is the far (viewer-right) arm: replace its upturned fist next to his cheek with a straight HORIZONTAL jab projecting to screen right, at shoulder / beard-bottom level. Slim white short sleeve where far shoulder meets chest, then bare upper arm, forearm, and closed knuckles. The back of the punching hand is on top and the fist is in side view. Reach about two head widths to the right of his face; elbow very slightly bent. Keep the head, hair, full beard, upright white crewneck tee, dark belt, tan carpenter pants with slim outside seam pocket, forward raised knee, rear grounded knee and tucked black shoes registered exactly as in image 1. Thick limbs, large head and line weight consistent with the source. Warm skin, restrained cel shading. Complete one isolated silhouette, entire fist and feet visible with generous clear margins. Genuine transparency everywhere outside the figure and between his limbs. No panel, backdrop, shadow, lettering, motion effects, wraps or gloves."
+  ],
+  "sources": [
+    "exec-9ef7f705-6b0c-4814-aa77-bb8775ef28ce.png"
+  ],
+  "registration": "Three 384 x 400 cells at 2x with pivot (192, 368). Startup and recovery use exact crouchIdle pixels. The source row advances the crown two pixels and near shoulder one pixel on contact. The contact pose applies that shift to the original crouch rig while keeping the pelvis and feet planted. The generated far sleeve, forearm and fist sit behind the registered torso and share the original plum silhouette outline.",
+  "timing": "60 Hz engine ticks excluding hitstop. Guard, extension, return: light [4, 3, 7], medium [6, 4, 12]. Both hold the extension for the full active window.",
+  "review": "Approved by the user on December 4, 2026 (“Looks good.”). The looping comparison uses slowed light timing. The still shows both strengths’ hold counts."
+}

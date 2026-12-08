@@ -1,0 +1,8 @@
+{
+  "tool": "Built-in image_gen",
+  "reference": [
+    "/assets/aistudio/portrait_7a2923e8.png",
+    "/assets/parts/soy_thigh.png"
+  ],
+  "prompt": "Use case: identity-preserve. Create ONE transparent game rig sprite of Big Soy's cargo-pants THIGH ONLY. Reference 1 is exact character portrait for color/style. Reference 2 is the old thigh sprite for the REQUIRED LOCAL ORIENTATION of its pocket. New artwork should match portrait 1 closely, with subdued olive khaki fabric, crisp dark brown thin line art, 2-3 levels of cel shading, realistic fabric folds. Keep body geometry straight and HORIZONTAL: hip joint LEFT, knee joint RIGHT, length about 2.3x thickness. Broad but natural hip tapering smoothly to knee, rounded extended overlap pads, no ball-joint shapes, no flesh, no torso, no lower leg, no shoes. CRITICAL POCKET ORIENTATION: like reference 2, rotate the entire cargo pocket 90 degrees counterclockwise from an upright pocket: the flap runs along its LEFT side toward the hip, and the pocket body extends RIGHT toward the knee. The flap seam is VERTICAL in this horizontal sprite. When the entire limb rotates 90 degrees clockwise to stand upright, the pocket will hang correctly with its flap ABOVE its bag. One pocket only, placed in the middle of the thigh. Joint overlaps: no dark vertical end outlines at left or right, base fabric color continues into rounded soft attachment tails. Clean transparent alpha outside the sprite; no glow, no background, no cast shadows, no labels. Center the single piece on a landscape canvas with generous transparent margins."
+}

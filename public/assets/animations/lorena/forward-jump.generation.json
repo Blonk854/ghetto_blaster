@@ -1,0 +1,11 @@
+{
+  "tool": "Built-in generate_image",
+  "references": [
+    "Supplied Chun-Li sheet (/assets/aistudio/chun_li_sprite_a70759d6.png), top Forward Jump row (7 airborne frames: extended lift, dive, diagonal invert, vertical handstand invert, roll-out, open out, high guard).",
+    "Approved pink Jump frame 0 (/assets/animations/lorena/jump.png) for Luscious Lorena's exact proportions, pink qipao & ribbons, gold trim/clasps/sash, black cap sleeves, dark charcoal leggings, ice-white sneakers, spiked wrist cuffs, and closed fists."
+  ],
+  "prompt": "5-pose horizontal strip from chun_li_fwd_jump_5poses_white.png and lorena_jump_extended_white.png (lorena_fwd_jump_clean_1796599974075.jpg): clockwise front-flip sequence (dive, diagonal invert, vertical invert, roll-out, open-out) matching Chun-Li's flip angles and Lorena's pink outfit.",
+  "source": "src/assets/images/lorena_fwd_jump_clean_1796599974075.jpg",
+  "registration": "forward-jump.png: seven 384 x 400 cells at 2x (192 x 200 logical), pivot (192, 368). Cells 0 and 6 copy jump.png cell 0; cells 1-5 scale the 5 generated flip poses by 1.03 centered at x=192 and midpoints y=[180, 189, 188, 210, 216].",
+  "timing": "Seven non-looping drawings at 6 ticks per cell (42 ticks across Lorena's 45-tick jump arc, holding high guard until jumpLand on touchdown)."
+}

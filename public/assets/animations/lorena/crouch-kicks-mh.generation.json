@@ -1,0 +1,25 @@
+{
+  "tool": "Built-in generate_image",
+  "references": [
+    "Supplied Chun-Li sheet (/assets/aistudio/chun_li_sprite_a70759d6.png), fourth row Crouch M. Kick (x: 394..586, y: 365..448 -> 3 distinct poses [0, 1, 2]) and Crouch H. Kick (x: 591..799, y: 365..448 -> poses [0, 1, 0]), black background and brown floor shadow stripped on white background (output/chun_li_cmkick_p0..p2_white.png, chun_li_chkick_p0..p1_white.png).",
+    "Approved Idle frame 0 (/assets/animations/lorena/idle.png via output/lorena_idle_pose0_white.png) for Luscious Lorena's exact proportions, rose-pink qipao & ribbons, gold trim/clasps/sash, black cap sleeves, dark charcoal leggings, ice-white sneakers, spiked wrist cuffs, and cel shading."
+  ],
+  "prompt": "Generated 5 individual white-background poses matching Chun-Li row 4 frame-for-frame: Crouch M. Kick p0 (crouched spin-sweep windup leaning onto right palm with right leg coiled back), Crouch M. Kick p1 (back-turned low sweeping kick extending right leg straight right along the floor), Crouch M. Kick p2 (three-quarter rear-right follow-through recovering front foot), Crouch H. Kick p0 (compact tucked hand-plant prep with both legs tightly folded back near hips), and Crouch H. Kick p1 (one-arm floor-braced sweeping high kick extending left leg straight right).",
+  "sources": {
+    "crouchMediumKickPose0": "src/assets/images/lorena_cmkick_p0_1796634956343.jpg",
+    "crouchMediumKickPose1": "src/assets/images/lorena_cmkick_p1_1796634957029.jpg",
+    "crouchMediumKickPose2": "src/assets/images/lorena_cmkick_p2_1796634958363.jpg",
+    "crouchHeavyKickPose0": "src/assets/images/lorena_chkick_p0_v2_1796634980827.jpg",
+    "crouchHeavyKickPose1": "src/assets/images/lorena_chkick_p1_1796634960156.jpg"
+  },
+  "registration": "crouch-medium-kick.png and crouch-heavy-kick.png: three 448 x 400 cells at 2x (224 x 200 logical, pivot (96, 184) / 2x (192, 368)), grounded at y=374. crouch-medium-kick scales uniformly (~0.262, h=224 -> 216 -> 221) centered around hip/foot pivot x=192. crouch-heavy-kick packs [ch0, ch1, ch0] with planted right palm anchored at (165, 374) and uniform scale (~0.26-0.27, h=229 -> 196 -> 229).",
+  "input": "Crouching M. Kick (S + I -> crouchAttack2M) and Crouching H. Kick (S + O -> crouchAttack2 / Low Sweep).",
+  "hitboxes": {
+    "crouchAttack2M": "{ x: 24, y: -34, w: 60, h: 35 } low hit level aligned to the sweeping outstretched leg along the floor.",
+    "crouchA2": "{ x: 26, y: -76, w: 64, h: 46 } low hit level knockdown sweep aligned to the hand-plant extended kick."
+  },
+  "timing": {
+    "crouchAttack2M": "At 60 Hz (6t startup, 4t active, 12t recovery = 22t total): frames [0, 1, 2] hold for [6, 4, 12] ticks.",
+    "crouchAttack2": "At 60 Hz (7t startup, 5t active, 18t recovery = 30t total): frames [0, 1, 2] hold for [7, 5, 18] ticks."
+  }
+}

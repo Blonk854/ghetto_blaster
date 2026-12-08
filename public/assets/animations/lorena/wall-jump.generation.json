@@ -1,0 +1,11 @@
+{
+  "tool": "Built-in generate_image",
+  "references": [
+    "Supplied Chun-Li sheet (/assets/aistudio/chun_li_sprite_a70759d6.png), row 2 Wall Jump box (x: 1118..1180, y: 118..228, single compact vertical wall-cling pose at local x: 19, y: 32, w: 27, h: 54).",
+    "Approved idle pose 0 (/output/lorena_idle_pose0_white.png) and jump sheet (/assets/animations/lorena/jump.png) for Luscious Lorena's exact proportions, fierce expression, twin dark-brown buns with rose-pink ribbons, solid rose-pink qipao with Mandarin collar and gold frog clasps, wrapped gold sash, black cap sleeves, dark charcoal leggings, matte-black wrist cuffs with gold studs, and chunky ice-white high-top sneakers."
+  ],
+  "prompt": "Single upright 3:4 Wall Jump cling pose on pure #FFFFFF matching Chun-Li's SSF2 vertical wall-kick stance (both ice-white sneaker soles flat vertically against the left wall edge with toes up, upper knee tucked high, lower leg poised below, near arm slanting down-left with gold-studded wrist cuff and open palm between sneakers, far palm bracing flat above the tucked knee, head turned toward the leap direction on the right).",
+  "source": "src/assets/images/lorena_wall_jump_a_1796626188458.jpg",
+  "registration": "wall-jump.png: single 384 x 400 cell at 2x (192 x 200 logical), pivot (192, 368). Scaled to h=287px (scale 0.3039, matching idle[0] 79px hair-bun span at 77px), midX=183.5, midY=198, bounds left=116, top=55, right=251, bottom=341. Vertical wall contact edges aligned within 1px (palm x=117, upper sole x=117, lower sole x=118).",
+  "timing": "Single non-looping cling drawing held for 6 ticks (frameDuration: 6) flush against ARENA_LEFT (facing=1) or ARENA_RIGHT (facing=-1, horizontally mirrored), then launching diagonally off the wall into Lorena's painted 7-frame forwardJump front-flip somersault and landing in jumpLand."
+}

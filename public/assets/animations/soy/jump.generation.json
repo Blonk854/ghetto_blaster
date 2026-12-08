@@ -1,0 +1,17 @@
+{
+  "tool": "Built-in image_gen",
+  "references": [
+    "Supplied Ryu sheet, upper World Warrior Jump row, crop (2,571) to (114,692), exclusive.",
+    "First cell of standing-light-punch.png for approved sprite proportions and clothing.",
+    "portrait_7a2923e8.png for Big Soy's likeness."
+  ],
+  "prompts": [
+    "Use case: identity-preserve. Production animation source for a side-view fighting game. Draw exactly two full-body drawings of the SAME Big Soy, left and right in a horizontal strip with wide empty space. Image 1 is the exact Ryu neutral Jump row for motion only. Image 2 is the game's approved Soy sprite: replicate head size, stature, coloring, painterly cel shading, contour weight, clothes and build. Image 3 is his face reference. Both face SCREEN RIGHT, looking at an opponent; keep swept dark hair and full sculpted beard, large head attached to neck, white short sleeve tucked crewneck, dark belt, tan carpenter pants with slim outside seam pocket, black low work shoes, bare fists. First drawing mirrors Ryu's first silhouette: upright, airborne, both forearms lifted close to face, one bent fist ABOVE forehead, other at cheek; screen-right knee lifted in front to belt height, foot under that knee; the screen-left leg extends vertically DOWN with soft knee and black shoe pointed down below the pelvis. Second drawing mirrors Ryu's second silhouette: shoulders roll slightly forward, chin down, BOTH arms drop from high guard, fists beside belt and front thigh; gather BOTH knees in front of body close together, shins folding back beneath thighs, feet close together below and slightly to left of knees. Compact vertical jump tuck, no kick. Identical scale, same size heads and shoes; second figure appreciably shorter in silhouette due to tuck. Full uninterrupted bodies, clean consistent palette and outlines, genuine transparent background, generous clear margins, no floor, shadows, effects, text or labels."
+  ],
+  "sources": [
+    "exec-f455c9ec-582b-4cfe-bd1d-7c2571353325.png"
+  ],
+  "registration": "Two 384 × 400 cells at 2x, pivot (192,368). Scale both source poses by 0.435, registering source belt anchors (467,382) and (1195,409) at (192,164) within each cell. The extended toe reaches y=373 and the tucked shoes reach y=283 at alpha >=32.",
+  "timing": "At 60 Hz the neutral jump shows the extended drawing for 11 ticks, the tuck for 20 and the extended drawing for 9. The tuck starts and ends as vertical speed crosses half of launch speed. The comparison GIF places both sprites on Soy's measured game arc at half speed.",
+  "review": "Approved December 5, 2026."
+}

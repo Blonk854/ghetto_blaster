@@ -1,0 +1,323 @@
+import { CHARACTERS } from '../characters';
+import { FighterRuntime, HitsparkTier, InputState, MatchState, MoveData } from '../types';
+import {
+  boxesOverlap,
+  getFighterHurtbox,
+  getWorldBox,
+  setAnim,
+  spawnEffect,
+  triggerCombatDamageShake,
+} from './combatHelpers';
+import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y, STAGE_WIDTH } from './constants';
+import { spawnHitsparkBurst } from './hitsparks';
+import { clearInputBuffer } from './inputBuffer';
+import { toRelativeNumpad } from './inputs';
+import type { DamageShakeCategory } from './screenShake';
+
+function isBlockingMove(
+  defender: FighterRuntime,
+  moveHitLevel: MoveData['hitLevel'],
+  defenderInput: InputState
+): boolean {
+  if (defender.y < GROUND_Y) return false; // No air blocking
+  if (
+    defender.state !== 'IDLE' &&
+    defender.state !== 'WALK_BACK' &&
+    defender.state !== 'CROUCH' &&
+    defender.state !== 'CROUCH_DOWN' &&
+    defender.state !== 'BLOCK_STAND' &&
+    defender.state !== 'BLOCK_CROUCH'
+  ) {
+    return false;
+  }
+
+  const dir = toRelativeNumpad(defenderInput, defender.facing);
+  const holdingBack = dir === 4 || dir === 1 || dir === 7;
+  if (!holdingBack) return false;
+
+  const isLowGuard = dir === 1;
+  if (moveHitLevel === 'low') {
+    return isLowGuard;
+  }
+  if (moveHitLevel === 'overhead') {
+    return !isLowGuard;
+  }
+  // High & mid can be blocked standing or crouching
+  return true;
+}
+
+function applyStrikeHit(
+  state: MatchState,
+  attacker: FighterRuntime,
+  defender: FighterRuntime,
+  defenderInput: InputState,
+  move: MoveData,
+  impactX: number,
+  impactY: number
+): void {
+  // Check armor on defender
+  if (
+    defender.state === 'ATTACK' &&
+    defender.currentMove?.armorFrames &&
+    defender.stateFrame < defender.currentMove.armorFrames &&
+    !move.isCommandGrab
+  ) {
+    const armorDamage = Math.round(move.damage * 0.45);
+    defender.health = Math.max(0, defender.health - armorDamage);
+    defender.hitFlashFrames = 6;
+    defender.hitFlashColor = '#FBBF24';
+    defender.hitShakeFrames = 4;
+    state.hitstopFrames = Math.max(state.hitstopFrames, 5);
+    triggerCombatDamageShake(state, {
+      damage: move.damage,
+      category: 'armor',
+      directionX: attacker.facing,
+    });
+    spawnHitsparkBurst(state, 'armor', impactX, impactY, attacker.facing, '#FBBF24');
+    state.audioEvents.push('hitLight');
+    return;
+  }
+
+  const blocked = !move.isCommandGrab && isBlockingMove(defender, move.hitLevel, defenderInput);
+
+  if (blocked) {
+    defender.health = Math.max(0, defender.health - move.chipDamage);
+    defender.stunFrames = move.blockstun;
+    defender.vx = move.knockbackX * 0.65 * attacker.facing;
+    defender.state = defenderInput.down ? 'BLOCK_CROUCH' : 'BLOCK_STAND';
+    defender.stateFrame = 0;
+    defender.currentMove = null;
+    defender.hitShakeFrames = 4;
+    setAnim(defender, defenderInput.down ? 'blockCrouch' : 'blockStand', true);
+    state.hitstopFrames = Math.max(state.hitstopFrames, Math.max(3, move.hitstop - 2));
+    if (move.hitstop >= 8 || move.knockdown || !!move.isSpecial) {
+      triggerCombatDamageShake(state, {
+        damage: move.damage,
+        category: 'block',
+        directionX: attacker.facing,
+      });
+    }
+    spawnEffect(state, 'block', impactX, impactY, '#60A5FA', attacker.facing);
+    spawnHitsparkBurst(state, 'block', impactX, impactY, attacker.facing, '#60A5FA');
+    state.audioEvents.push('block');
+    return;
+  }
+
+  // Clean Hit!
+  defender.health = Math.max(0, defender.health - move.damage);
+  const isKO = defender.health <= 0;
+  defender.currentMove = null;
+  clearInputBuffer(defender);
+  attacker.comboCount += 1;
+  attacker.comboTimer = 42;
+
+  const isHeavy = move.hitstop >= 8 || move.knockdown || !!move.isSpecial || !!move.isCommandGrab;
+  defender.hitFlashFrames = isHeavy ? 10 : 7;
+  defender.hitFlashColor = isHeavy ? '#FCA5A5' : '#FFFFFF';
+  defender.hitShakeFrames = isHeavy ? 10 : 6;
+
+  const airborneKnockdown = move.knockdown || defender.y < GROUND_Y;
+  defender.vx = move.knockbackX * attacker.facing;
+
+  if (airborneKnockdown) {
+    defender.vy = move.knockbackY < 0 ? move.knockbackY : -6.2;
+    defender.state = 'KNOCKDOWN';
+    defender.stateFrame = 0;
+    defender.stunFrames = 32;
+    setAnim(defender, 'knockdown', true);
+  } else {
+    defender.state = 'HITSTUN';
+    defender.stateFrame = 0;
+    defender.stunFrames = move.hitstun;
+    setAnim(defender, 'hitstun', true);
+  }
+
+  const tier: HitsparkTier =
+    move.isSpecial || move.isCommandGrab ? 'special' : isHeavy ? 'heavy' : 'light';
+  const attackerCfg = CHARACTERS[attacker.charId];
+  const accentColor = attackerCfg.accentColor;
+  const fxSecondary = attackerCfg.fxSecondaryColor ?? '#FACC15';
+
+  state.hitstopFrames = Math.max(state.hitstopFrames, move.hitstop);
+  if (isHeavy) {
+    const category: DamageShakeCategory =
+      move.isSpecial || move.isCommandGrab ? 'special' : 'heavy';
+    triggerCombatDamageShake(state, {
+      damage: move.damage,
+      category,
+      directionX: attacker.facing,
+      knockdown: move.knockdown,
+      isCommandGrab: move.isCommandGrab,
+      isKO,
+    });
+    spawnHitsparkBurst(
+      state,
+      tier,
+      impactX,
+      impactY,
+      attacker.facing,
+      accentColor,
+      isKO,
+      fxSecondary
+    );
+    state.audioEvents.push('hitHeavy');
+  } else {
+    spawnHitsparkBurst(
+      state,
+      tier,
+      impactX,
+      impactY,
+      attacker.facing,
+      accentColor,
+      isKO,
+      fxSecondary
+    );
+    state.audioEvents.push('hitLight');
+  }
+}
+
+export function resolvePushboxesAndBounds(state: MatchState): void {
+  const [f1, f2] = state.fighters;
+  const cfg1 = CHARACTERS[f1.charId];
+  const cfg2 = CHARACTERS[f2.charId];
+
+  // Clamp to stage walls
+  f1.x = Math.max(ARENA_LEFT, Math.min(ARENA_RIGHT, f1.x));
+  f2.x = Math.max(ARENA_LEFT, Math.min(ARENA_RIGHT, f2.x));
+
+  // Only separate if vertical ranges overlap
+  const vOverlap = Math.abs(f1.y - f2.y) < 128;
+  if (!vOverlap) return;
+
+  const minSep = (cfg1.pushWidth + cfg2.pushWidth) * 0.5;
+  const dx = f2.x - f1.x;
+  const absDx = Math.abs(dx);
+
+  if (absDx < minSep) {
+    const push = (minSep - absDx) * 0.5;
+    const dir = dx === 0 ? (f1.slot === 0 ? 1 : -1) : Math.sign(dx);
+    f1.x -= dir * push;
+    f2.x += dir * push;
+
+    // Re-clamp and push the other fighter out if pinned in a corner
+    if (f1.x < ARENA_LEFT) {
+      f1.x = ARENA_LEFT;
+      f2.x = Math.min(ARENA_RIGHT, ARENA_LEFT + minSep);
+    } else if (f1.x > ARENA_RIGHT) {
+      f1.x = ARENA_RIGHT;
+      f2.x = Math.max(ARENA_LEFT, ARENA_RIGHT - minSep);
+    }
+    if (f2.x < ARENA_LEFT) {
+      f2.x = ARENA_LEFT;
+      f1.x = Math.min(ARENA_RIGHT, ARENA_LEFT + minSep);
+    } else if (f2.x > ARENA_RIGHT) {
+      f2.x = ARENA_RIGHT;
+      f1.x = Math.max(ARENA_LEFT, ARENA_RIGHT - minSep);
+    }
+  }
+}
+
+export function resolveCombatCollisions(state: MatchState, inputs: [InputState, InputState]): void {
+  const [f1, f2] = state.fighters;
+
+  // 1. Melee attack hitboxes
+  const pairs: Array<[FighterRuntime, FighterRuntime, InputState]> = [
+    [f1, f2, inputs[1]],
+    [f2, f1, inputs[0]],
+  ];
+
+  for (const [attacker, defender, defInput] of pairs) {
+    if (attacker.state !== 'ATTACK' || !attacker.currentMove || attacker.moveHasHit) continue;
+    const m = attacker.currentMove;
+    // Projectile moves spawn a projectile instead of hitting via melee unless close? Let's keep projectile clean!
+    if (m.projectile) continue;
+    if (m.isCommandGrab && (defender.y < GROUND_Y || defender.state === 'LAND')) continue;
+
+    if (attacker.stateFrame >= m.startup && attacker.stateFrame < m.startup + m.active) {
+      if (defender.invulnFrames > 0 || defender.state === 'KNOCKDOWN') continue;
+
+      const hb = getWorldBox(attacker, m.hitbox);
+      const hurt = getFighterHurtbox(defender);
+      if (boxesOverlap(hb, hurt)) {
+        attacker.moveHasHit = true;
+        const impactX = (Math.max(hb.left, hurt.left) + Math.min(hb.right, hurt.right)) * 0.5;
+        const impactY = (Math.max(hb.top, hurt.top) + Math.min(hb.bottom, hurt.bottom)) * 0.5;
+        applyStrikeHit(state, attacker, defender, defInput, m, impactX, impactY);
+      }
+    }
+  }
+
+  // 2. Projectiles: update movement, clash, and fighter hits
+  for (const p of state.projectiles) {
+    p.x += p.vx;
+    p.framesLeft -= 1;
+  }
+
+  // Projectile vs Projectile clash
+  const toRemove = new Set<number>();
+  for (let i = 0; i < state.projectiles.length; i++) {
+    for (let j = i + 1; j < state.projectiles.length; j++) {
+      const a = state.projectiles[i];
+      const b = state.projectiles[j];
+      if (a.ownerSlot === b.ownerSlot) continue;
+      if (Math.hypot(a.x - b.x, a.y - b.y) <= a.radius + b.radius) {
+        toRemove.add(a.id);
+        toRemove.add(b.id);
+        spawnHitsparkBurst(state, 'special', (a.x + b.x) * 0.5, (a.y + b.y) * 0.5, 1, '#F8FAFC');
+        state.audioEvents.push('block');
+      }
+    }
+  }
+
+  // Projectile vs Opponent
+  for (const p of state.projectiles) {
+    if (toRemove.has(p.id)) continue;
+    if (p.framesLeft <= 0 || p.x < -40 || p.x > STAGE_WIDTH + 40) {
+      toRemove.add(p.id);
+      continue;
+    }
+    const defSlot: 0 | 1 = p.ownerSlot === 0 ? 1 : 0;
+    const defender = state.fighters[defSlot];
+    const attacker = state.fighters[p.ownerSlot];
+    const defInput = inputs[defSlot];
+
+    if (defender.invulnFrames > 0 || defender.state === 'KNOCKDOWN') continue;
+
+    const pBox = {
+      left: p.x - p.radius,
+      right: p.x + p.radius,
+      top: p.y - p.radius,
+      bottom: p.y + p.radius,
+    };
+    const hurt = getFighterHurtbox(defender);
+
+    if (boxesOverlap(pBox, hurt)) {
+      toRemove.add(p.id);
+      const pseudoMove: MoveData = {
+        id: 'special1',
+        name: 'Projectile',
+        anim: 'special1',
+        startup: 0,
+        active: 1,
+        recovery: 0,
+        damage: p.damage,
+        chipDamage: p.chipDamage,
+        hitstun: p.hitstun,
+        blockstun: p.blockstun,
+        hitstop: 6,
+        knockbackX: 7.5,
+        knockbackY: 0,
+        knockdown: false,
+        hitLevel: 'mid',
+        cancelable: false,
+        isSpecial: true,
+        hitbox: { x: 0, y: 0, w: 0, h: 0 },
+      };
+      applyStrikeHit(state, attacker, defender, defInput, pseudoMove, p.x, p.y);
+    }
+  }
+
+  if (toRemove.size > 0) {
+    state.projectiles = state.projectiles.filter((p) => !toRemove.has(p.id));
+  }
+}

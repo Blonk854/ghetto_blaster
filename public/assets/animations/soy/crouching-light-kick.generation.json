@@ -1,0 +1,18 @@
+{
+  "tool": "Built-in image_gen",
+  "references": [
+    "Supplied Ryu sheet, upper World Warrior Crouching Light Kick row, crop [2,478,204,565]. Pose order, support knee and kick trajectory.",
+    "Approved crouchIdle frame 0 for palette, proportions and floor height.",
+    "Approved Crouching Heavy Punch frame 0 for the painted kneel.",
+    "portrait_7a2923e8.png for likeness."
+  ],
+  "prompts": [
+    "Use case: identity-preserve. Produce a two-cel horizontal fighting game sprite source on a genuinely transparent background. The first reference is the actual Ryu motion row. Render ONLY the FIRST TWO poses in that order, side by side, identical scale, plenty of room between the two fully visible silhouettes. Image 2 is Big Soy's approved crouching guard for proportions and game sprite style, image 3 his approved painted kneeling back view for anatomy and rendering quality, image 4 his portrait for identity. Both cels face screen RIGHT. Follow the Ryu skeleton carefully: upright low half kneel, viewer-left knee rests ON the floor directly beneath the hip, with that calf folded short back and its tucked black shoe to the LEFT of the kneecap. This grounded knee and tucked shoe are identically PLANTED in both poses. Torso twists slightly away, far shoulder partly hidden, head turns right and down over leading shoulder, chin behind guarded bare fists. First pose: the other thigh extends right and slightly down, knee bent with forward shoe flat just in front on the right. Fists compact inside the shoulders, not out in front of the face. Second pose: preserve kneeling leg, head scale, hip height and forward gaze; turn chest slightly open, pull the fists in low across the chest and ribs to counterbalance, unfold the RIGHTWARD leg in one long almost straight shallow downward diagonal until the pointed black shoe reaches far right barely above the floor at ankle height. Shoe tipped gently toe-down, not vertical or toe-up. Both cels have the large head of the approved guard, swept dark brown hair, thick shaped beard, muscular arms, white short-sleeve crewneck tucked into tan carpenter trousers, dark belt, narrow outer thigh tool pocket, low black work shoes. Match the guard's coloring, plum near-black outline, painterly cel shading and body proportions. Full character visible including every toe and fist, generous transparent margins. No text, floor shadow, ghost limbs, swishes, background or layout graphics."
+  ],
+  "sources": [
+    "exec-0dbc04e4-7cd7-440a-a9eb-da4550f181e7.png"
+  ],
+  "registration": "Three 416 x 400 cells at 2x. Foot pivot (192,368). Source crops (288,29,1068,694) and (1119,29,1899,694) resized uniformly to 312 x 266 at (88,111). Register the rear shoe and grounded knee at the same height in both drawings. Repeat the startup cell for recovery.",
+  "timing": "At 60 Hz excluding hitstop: kneel 4 ticks, extension 3 ticks, return 7 ticks. The review GIF slows these holds.",
+  "review": "Approved by the user on December 4, 2026."
+}

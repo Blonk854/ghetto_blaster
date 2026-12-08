@@ -1,0 +1,10 @@
+{
+  "tool": "Built-in image_gen",
+  "references": [
+    "Approved Big Soy painted standing guard",
+    "User-supplied World Warrior Close Light Punch strip",
+    "/assets/aistudio/portrait_7a2923e8.png"
+  ],
+  "direction": "Draw the middle pose facing right. Lift the elbow to eye level, fold the forearm back toward the brow and chamber the other fist beside the belt. Preserve the approved head size, beard, white shirt and planted stance.",
+  "registration": "Three 384 x 432 cells at 2x with a foot pivot at (192, 400). Use the approved guard in cells one and three. Register the painted upper body to the existing belt in cell two and reuse the guard trousers and shoes."
+}

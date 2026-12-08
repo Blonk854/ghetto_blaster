@@ -1,0 +1,18 @@
+{
+  "tool": "Built-in image_gen",
+  "references": [
+    "Supplied Ryu sheet, upper World Warrior Crouching Heavy Punch, crop [509,348,717,464]. Motion and pose order.",
+    "Approved close-heavy-punch.png frame 0. Back view and painting style.",
+    "Approved crouchIdle frame 0. Crouch proportions and registration.",
+    "portrait_7a2923e8.png. Character likeness."
+  ],
+  "prompts": [
+    "Game sprite sheet for Big Soy's grounded crouching heavy punch. THREE distinct complete cel-painted drawings horizontally on genuine transparency, facing screen RIGHT, generous clear gaps and identical head size and consistent foot baseline. Image 1 is the exact POSE reference; draw ONLY its first three poses, in order. Its fourth repeats the first. Image 2 is the approved Big Soy back view: match body, head scale, clean cel shaded linework, color palette, white crewneck tee, khaki carpenter trousers, slim outside seam tool pocket, black shoes. Image 3 is his crouch for scale and depth. Image 4 is portrait identity. All three show his BACK turned toward us, his right punching shoulder nearest us and toward screen-right. 1 LOW LOAD: deeply kneeling, left knee just above floor at screen-left with rear shoe tucked behind, right knee raised on screen right and right foot flat. His white-shirted back is broad and rounded, his head looks over his right shoulder, bent right elbow by his right thigh, bare right fist scooped up in front of chest. Left elbow tucked behind at screen-left. 2 RISE: push almost to standing on that same planted right shoe, left heel lifted behind on toe, knees still flexed, back to us. Right upper arm angled outward to screen-right at shoulder level and elbow bent squarely upward with vertical forearm and fist just at temple height, opposite hand pulled back near ribs. 3 APEX: straighten knees on grounded right foot, left heel high on toe. White shirt back visible turned away even further, head viewed mostly from behind, right upper arm extends beside right ear all the way up, elbow straight, bare fist vertically directly above right shoulder. Left arm bent tight at left ribs, knuckles near shoulder. Keep fully visible fists, shoe soles, neck attachment. Sprite 1 head should be much lower than sprite 2, sprite 3 fist highest. All three have the same adult broad proportions; trace the silhouettes of the Ryu motion poses, using ONLY Big Soy character design and illustration style. Clear negative space, no shadows, no text, no effects, no separation lines."
+  ],
+  "sources": [
+    "exec-0328db3d-b935-40c1-ac6b-039e16d03964.png"
+  ],
+  "registration": "Four 384 x 488 cells at 2x. Pivot (192,456). Source drawings scaled uniformly by 0.55, with lead shoe tip at x=256 and sole at y=462. Recovery duplicates the low load.",
+  "timing": "At 60 Hz excluding hitstop: low load 5 ticks, bent-elbow rise 4, overhead contact 5, low recovery 19.",
+  "review": "Approved by the user on December 4, 2026. The GIF slows the in-game holds for comparison."
+}

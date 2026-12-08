@@ -1,0 +1,11 @@
+{
+  "tool": "Built-in generate_image",
+  "references": [
+    "Supplied Chun-Li sheet (/assets/aistudio/chun_li_sprite_a70759d6.png), second row L. Punch box (3-frame sequence [0, 1, 0]: horizontal open-palm strike, upward vertical backhand snap with back-3/4 torso twist, repeat horizontal open-palm strike), shadow removed on white background.",
+    "Approved pink Idle frame 0 (/assets/animations/lorena/idle.png via output/lorena_idle_pose0_white.png) for Luscious Lorena's exact proportions, rose-pink qipao & ribbons, gold trim/clasps/sash, black cap sleeves, dark charcoal leggings, ice-white sneakers, spiked wrist cuffs, and comic-ink cel shading."
+  ],
+  "prompt": "2-pose horizontal strip (3:2) from chun_li_lpunch_2poses_white.png and lorena_idle_pose0_white.png (lorena_lpunch_clean_1796617033544.jpg): left horizontal open-palm strike with retracted near arm behind waist; right upward vertical backhand snap with back-3/4 torso twist, both buns visible, raised knife-hand above crown, and rear spiked wrist cuff peeking behind lower-left hip.",
+  "source": "src/assets/images/lorena_lpunch_clean_1796617033544.jpg",
+  "registration": "light-punch.png: three 384 x 400 cells at 2x (192 x 200 logical), pivot (192, 368). Packs the 2 distinct poses as [0, 1, 0] at uniform scale 0.6435 (crown height 334px, matching Chun-Li 78/76 ratio vs mid-idle), planted foot midpoint registered at x=192 and soles grounded at y=374.",
+  "timing": "At 60 Hz standing L. Punch (attack1L) plays 3 phase-synced cells across 14 ticks: frame 0 during startup (4 ticks), frame 1 during active (3 ticks), and frame 2 during recovery (7 ticks)."
+}

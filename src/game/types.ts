@@ -1,0 +1,394 @@
+import type { ScreenShakeState } from './engine/screenShake';
+
+export type CharacterId = 'soy' | 'damian' | 'dylan' | 'lorena';
+
+export type Difficulty = 'easy' | 'medium' | 'hard';
+
+export type ScreenFlow = 'TITLE' | 'SELECT' | 'VERSUS' | 'MATCH' | 'RESULTS';
+
+export type RyuNormalContext = 'close' | 'crouch' | 'jump' | 'neutral';
+export type RyuNormalAnimation = `ryu_${RyuNormalContext}_${MoveButton}`;
+export type AnimationId =
+  | RyuNormalAnimation
+  | 'shoulderThrow'
+  | 'hipThrow'
+  | 'special3'
+  | 'idle'
+  | 'walkForward'
+  | 'walkBackward'
+  | 'crouchDown'
+  | 'crouchIdle'
+  | 'crouchUp'
+  | 'neutralJump'
+  | 'forwardJump'
+  | 'jumpAscent'
+  | 'jumpApex'
+  | 'jumpDescent'
+  | 'jumpLand'
+  | 'wallJump'
+  | 'attack1L'
+  | 'forwardAttack1L'
+  | 'attack1M'
+  | 'attack1H'
+  | 'forwardAttack1H'
+  | 'attack2L'
+  | 'attack2M'
+  | 'forwardAttack2M'
+  | 'attack2H'
+  | 'forwardAttack2H'
+  | 'crouchAttack1'
+  | 'crouchAttack2L'
+  | 'crouchAttack2M'
+  | 'crouchAttack2'
+  | 'airAttack1'
+  | 'airAttack2'
+  | 'special1'
+  | 'special2'
+  | 'blockStand'
+  | 'blockCrouch'
+  | 'hitstun'
+  | 'knockdown'
+  | 'wakeup'
+  | 'intro'
+  | 'victory'
+  | 'victoryIntro'
+  | 'victoryAction'
+  | 'victoryHold'
+  | 'defeat';
+
+export type MoveId =
+  | 'a1L'
+  | 'a1M'
+  | 'a1H'
+  | 'a2L'
+  | 'a2M'
+  | 'a2H'
+  | 'crouchA1'
+  | 'crouchA2'
+  | 'airA1'
+  | 'airA2'
+  | 'special1'
+  | 'special2'
+  | 'special3';
+
+export type HitLevel = 'high' | 'mid' | 'low' | 'overhead';
+
+export interface Box {
+  x: number; // relative to fighter x in facing direction (positive = forward)
+  y: number; // relative to ground/feet y (negative = up)
+  w: number;
+  h: number;
+}
+
+export interface MoveData {
+  id: MoveId;
+  name: string;
+  anim: AnimationId;
+  startup: number;
+  active: number;
+  recovery: number;
+  damage: number;
+  chipDamage: number;
+  hitstun: number;
+  blockstun: number;
+  hitstop: number;
+  knockbackX: number;
+  knockbackY: number;
+  knockdown: boolean;
+  hitLevel: HitLevel;
+  cancelable: boolean;
+  isSpecial?: boolean;
+  isCommandGrab?: boolean;
+  armorFrames?: number;
+  invulnFrames?: number;
+  velocityX?: number;
+  velocityY?: number;
+  /** Launch on the first active frame and remain committed until landing. */
+  launchOnActive?: boolean;
+  hoverFrames?: number;
+  landRecovery?: number;
+  hitbox: Box;
+  projectile?: {
+    speed: number;
+    radius: number;
+    damage: number;
+    chipDamage: number;
+    hitstun: number;
+    blockstun: number;
+    color: string;
+    coreColor: string;
+    lifetime: number;
+    offsetX: number;
+    offsetY: number;
+  };
+}
+
+export interface SpecialMoveGuide {
+  name: string;
+  input: string;
+  summary: string;
+}
+
+export interface CharacterConfig {
+  id: CharacterId;
+  name: string;
+  title: string;
+  archetype: string;
+  description: string;
+  portraitUrl: string;
+  accentColor: string;
+  secondaryColor: string;
+  fxSecondaryColor?: string;
+  arenaName: string;
+  arenaSubtitle: string;
+  winQuote: string;
+  winQuotes: string[];
+  rivalWinQuotes?: Partial<Record<CharacterId, string[]>>;
+  stats: {
+    power: number;
+    speed: number;
+    range: number;
+    mobility: number;
+  };
+  maxHealth: number;
+  walkForwardSpeed: number;
+  walkBackwardSpeed: number;
+  jumpVelocityY: number;
+  jumpVelocityX: number;
+  gravity: number;
+  canWallJump: boolean;
+  wallJumpVx: number;
+  wallJumpVy: number;
+  pushWidth: number;
+  pushHeight: number;
+  spriteScale: number;
+  specialInputType: 'motion' | 'charge';
+  specialGuides: SpecialMoveGuide[];
+  moves: Record<Exclude<MoveId, 'special3'>, MoveData> & Partial<Record<'special3', MoveData>>;
+}
+
+export interface InputState {
+  left: boolean;
+  right: boolean;
+  up: boolean;
+  down: boolean;
+  a1L: boolean;
+  a1M: boolean;
+  a1H: boolean;
+  a2L: boolean;
+  a2M: boolean;
+  a2H: boolean;
+}
+
+export interface InputHistorySample {
+  dir: number; // numpad 1..9 relative to facing (6=forward, 4=back, 2=down, 8=up, 5=neutral)
+  pressedButtons: MoveButton[];
+}
+
+export type MoveButton = 'a1L' | 'a1M' | 'a1H' | 'a2L' | 'a2M' | 'a2H';
+
+export interface BufferedMoveIntent {
+  kind: 'special' | 'normal';
+  moveId: MoveId;
+  button: MoveButton;
+  crouching: boolean;
+  ttl: number;
+}
+
+export interface BufferedJumpIntent {
+  horiz: -1 | 0 | 1;
+  ttl: number;
+}
+
+export interface FighterInputBuffer {
+  special: BufferedMoveIntent | null;
+  normal: BufferedMoveIntent | null;
+  jump: BufferedJumpIntent | null;
+}
+
+export type FighterStateKind =
+  | 'INTRO'
+  | 'IDLE'
+  | 'WALK_FWD'
+  | 'WALK_BACK'
+  | 'CROUCH_DOWN'
+  | 'CROUCH'
+  | 'CROUCH_UP'
+  | 'JUMP'
+  | 'LAND'
+  | 'WALL_JUMP'
+  | 'ATTACK'
+  | 'BLOCK_STAND'
+  | 'BLOCK_CROUCH'
+  | 'HITSTUN'
+  | 'KNOCKDOWN'
+  | 'WAKEUP'
+  | 'VICTORY'
+  | 'DEFEAT';
+
+export interface FighterRuntime {
+  opponentDistance?: number;
+  opponentGrounded?: boolean;
+  slot: 0 | 1;
+  charId: CharacterId;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  facing: 1 | -1;
+  health: number;
+  maxHealth: number;
+  trailingHealth: number;
+  state: FighterStateKind;
+  stateFrame: number;
+  animId: AnimationId;
+  animFrame: number;
+  animTick: number;
+  currentMove: MoveData | null;
+  moveHasHit: boolean;
+  stunFrames: number;
+  invulnFrames: number;
+  hitFlashFrames: number;
+  hitFlashColor: string;
+  hitShakeFrames: number;
+  wallJumpUsed: boolean;
+  comboCount: number;
+  comboTimer: number;
+  chargeBackFrames: number;
+  chargeBackWindow: number;
+  chargeDownFrames: number;
+  chargeDownWindow: number;
+  prevInput: InputState;
+  inputHistory: InputHistorySample[];
+  inputBuffer: FighterInputBuffer;
+}
+
+export interface Projectile {
+  id: number;
+  ownerSlot: 0 | 1;
+  x: number;
+  y: number;
+  vx: number;
+  radius: number;
+  damage: number;
+  chipDamage: number;
+  hitstun: number;
+  blockstun: number;
+  color: string;
+  coreColor: string;
+  secondaryColor?: string;
+  framesLeft: number;
+}
+
+export interface VisualEffect {
+  id: number;
+  kind: 'hit' | 'heavyHit' | 'block' | 'dust' | 'special';
+  x: number;
+  y: number;
+  frame: number;
+  maxFrames: number;
+  color: string;
+  secondaryColor?: string;
+  facing: 1 | -1;
+}
+
+export type HitsparkTier = 'light' | 'heavy' | 'special' | 'block' | 'armor';
+
+export interface HitsparkParticle {
+  id: number;
+  kind: 'streak' | 'shard' | 'ember' | 'ring' | 'flare';
+  tier: HitsparkTier;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  drag: number;
+  gravity: number;
+  angle: number;
+  spin: number;
+  length: number;
+  size: number;
+  color: string;
+  coreColor: string;
+  frame: number;
+  maxFrames: number;
+}
+
+export type RoundPhase = 'INTRO' | 'FIGHTING' | 'ROUND_END' | 'MATCH_OVER';
+
+export type RoundOutcome =
+  | { kind: 'KO'; winner: 0 | 1 }
+  | { kind: 'DOUBLE_KO' }
+  | { kind: 'TIME_OVER'; winner: 0 | 1 }
+  | { kind: 'TIME_DRAW' };
+
+export interface MatchResultSummary {
+  winner: 0 | 1 | 'DRAW';
+  p1Char: CharacterId;
+  p2Char: CharacterId;
+  p1Rounds: number;
+  p2Rounds: number;
+  difficulty: Difficulty;
+  roundHistory: RoundOutcome[];
+  isDemo?: boolean;
+}
+
+export interface SessionStreak {
+  consecutiveWins: number;
+  consecutiveLosses: number;
+  bestWinStreak: number;
+  wins: number;
+  losses: number;
+  draws: number;
+}
+
+export interface MatchState {
+  frameCount: number;
+  roundNumber: number;
+  phase: RoundPhase;
+  phaseFrame: number;
+  timerSeconds: number;
+  timerSubFrame: number;
+  hitstopFrames: number;
+  shake: ScreenShakeState;
+  p1Rounds: number;
+  p2Rounds: number;
+  roundHistory: RoundOutcome[];
+  lastRoundOutcome: RoundOutcome | null;
+  fighters: [FighterRuntime, FighterRuntime];
+  projectiles: Projectile[];
+  effects: VisualEffect[];
+  hitsparks: HitsparkParticle[];
+  nextEntityId: number;
+  difficulty: Difficulty;
+  cameraX: number;
+  winnerSlot: 0 | 1 | 'DRAW' | null;
+  pendingWinnerSlot: 0 | 1 | 'DRAW' | null;
+  isMatchWinningFinish: boolean;
+  slowMoFrames: number;
+  audioEvents: AudioCue[];
+  isDemo?: boolean;
+}
+
+export type AudioCue =
+  | 'step'
+  | 'jump'
+  | 'land'
+  | 'swingLight'
+  | 'swingHeavy'
+  | 'hitLight'
+  | 'hitHeavy'
+  | 'block'
+  | 'special'
+  | 'projectile'
+  | 'wallJump'
+  | 'ko'
+  | 'roundBanner'
+  | 'fightBanner'
+  | 'victory'
+  | 'announcerRound1'
+  | 'announcerRound2'
+  | 'announcerRound3'
+  | 'announcerFight'
+  | 'announcerKo'
+  | 'announcerWinner';

@@ -1,0 +1,209 @@
+import { CHARACTERS } from '../characters';
+import { animationFor } from '../sprites/spriteMetadata';
+import { AnimationId, Box, FighterRuntime, MatchState, MoveData } from '../types';
+import { VISUAL_HITBOX_SCALE } from './constants';
+import {
+  DamageShakeParams,
+  screenShake,
+  ShakePreset,
+  triggerDamageScreenShake,
+  triggerScreenShakePreset,
+} from './screenShake';
+
+export function triggerCombatShake(state: MatchState, preset: ShakePreset, dirX = 1): void {
+  triggerScreenShakePreset(state.shake, preset, dirX);
+  screenShake.triggerPreset(preset, dirX);
+}
+
+export function triggerCombatDamageShake(state: MatchState, params: DamageShakeParams): void {
+  const options = triggerDamageScreenShake(state.shake, params);
+  screenShake.trigger(options);
+}
+
+export function setAnim(f: FighterRuntime, animId: AnimationId, resetFrame = true): void {
+  if (f.animId !== animId || resetFrame) {
+    f.animId = animId;
+    f.animFrame = 0;
+    f.animTick = 0;
+  }
+}
+
+function crouchingHeavyPunchFrame(tick: number, move: MoveData): number {
+  if (tick < move.startup / 2) return 0;
+  if (tick < move.startup) return 1;
+  return tick < move.startup + move.active ? 2 : 3;
+}
+
+export function advanceAnimation(f: FighterRuntime): boolean {
+  if (f.animId === 'neutralJump') {
+    // Tuck near the top of the arc, then open the legs before landing.
+    const frame = Math.abs(f.vy) < Math.abs(CHARACTERS[f.charId].jumpVelocityY) / 2 ? 1 : 0;
+    const changed = frame !== f.animFrame;
+    f.animFrame = frame;
+    return changed;
+  }
+  const meta = animationFor(f.charId, f.animId);
+  if (f.charId === 'soy' && f.state === 'ATTACK' && f.currentMove) {
+    // A one-drawing attack keeps its pose across startup, contact and recovery.
+    if (meta.frameCount === 1) return false;
+    const m = f.currentMove;
+    const activeFrame = f.stateFrame - m.startup;
+    if (f.animId === 'ryu_crouch_a2H') {
+      if (activeFrame < 0) f.animFrame = 0;
+      else if (activeFrame < m.active) f.animFrame = 1;
+      else f.animFrame = 2 + Math.min(2, Math.floor((activeFrame - m.active) * 3 / m.recovery));
+      return true;
+    }
+    if (f.animId === 'ryu_crouch_a1H') {
+      f.animFrame = crouchingHeavyPunchFrame(f.stateFrame, m);
+      return true;
+    }
+    if (f.animId === 'attack1M' || f.animId === 'attack1H' ||
+        f.animId === 'attack2L' || f.animId === 'attack2M' || f.animId === 'attack2H' ||
+        f.animId === 'ryu_close_a1H' || f.animId === 'ryu_close_a2L' ||
+        f.animId.startsWith('ryu_neutral_a2')) {
+      // Two startup poses, contact throughout the active window, then two recovery poses.
+      if (activeFrame < 0) f.animFrame = f.stateFrame < m.startup / 2 ? 0 : 1;
+      else if (activeFrame < m.active) f.animFrame = 2;
+      else f.animFrame = activeFrame - m.active < m.recovery / 2 ? 3 : 4;
+      return true;
+    }
+    f.animFrame = activeFrame < 0 ? 0 : activeFrame >= m.active ? meta.frameCount - 1
+      : m.id === 'special2' ? 1 + Math.floor(activeFrame / 3) % 4
+      : Math.min(meta.frameCount - 2, 1 + Math.floor(activeFrame / Math.max(1, m.active / (meta.frameCount - 2))));
+    return true;
+  }
+  if (f.charId === 'lorena' && f.state === 'ATTACK' && f.currentMove) {
+    const m = f.currentMove;
+    const activeFrame = f.stateFrame - m.startup;
+    if (f.animId === 'attack2L' || f.animId === 'attack2M') {
+      if (activeFrame < 0) f.animFrame = f.stateFrame < m.startup / 2 ? 0 : 1;
+      else if (activeFrame < m.active) f.animFrame = 2;
+      else f.animFrame = activeFrame - m.active < m.recovery / 2 ? 3 : 4;
+      return true;
+    }
+    if (f.animId === 'attack2H') {
+      if (activeFrame < 0) f.animFrame = 0;
+      else if (activeFrame < m.active) f.animFrame = 1;
+      else f.animFrame = activeFrame - m.active < m.recovery / 2 ? 2 : 3;
+      return true;
+    }
+    if (f.animId === 'forwardAttack2M') {
+      if (activeFrame < 0) {
+        f.animFrame = f.stateFrame < m.startup / 3 ? 0 : f.stateFrame < (m.startup * 2) / 3 ? 1 : 2;
+      } else if (activeFrame < m.active) {
+        f.animFrame = 3;
+      } else {
+        f.animFrame = 4;
+      }
+      return true;
+    }
+    if (f.animId === 'forwardAttack2H') {
+      if (activeFrame < 0) {
+        f.animFrame = Math.min(3, Math.floor((f.stateFrame * 4) / m.startup));
+      } else if (activeFrame < m.active) {
+        f.animFrame = 4;
+      } else {
+        f.animFrame = 5;
+      }
+      return true;
+    }
+    if (
+      f.animId === 'attack1L' ||
+      f.animId === 'forwardAttack1L' ||
+      f.animId === 'attack1M' ||
+      f.animId === 'attack1H' ||
+      f.animId === 'forwardAttack1H' ||
+      f.animId === 'crouchAttack1' ||
+      f.animId === 'crouchAttack2L' ||
+      f.animId === 'crouchAttack2M' ||
+      f.animId === 'crouchAttack2'
+    ) {
+      f.animFrame = activeFrame < 0 ? 0 : activeFrame < m.active ? 1 : 2;
+      return true;
+    }
+  }
+  f.animTick += 1;
+  if (f.animTick >= meta.frameDuration) {
+    f.animTick = 0;
+    if (f.animFrame < meta.frameCount - 1) {
+      f.animFrame += 1;
+      return true;
+    } else if (meta.loop) {
+      f.animFrame = 0;
+      return true;
+    }
+  }
+  return false;
+}
+
+export function spawnEffect(
+  state: MatchState,
+  kind: MatchState['effects'][number]['kind'],
+  x: number,
+  y: number,
+  color: string,
+  facing: 1 | -1 = 1
+): void {
+  state.effects.push({
+    id: state.nextEntityId++,
+    kind,
+    x,
+    y,
+    frame: 0,
+    maxFrames: kind === 'heavyHit' ? 14 : 10,
+    color,
+    facing,
+  });
+}
+
+export function getWorldBox(
+  f: FighterRuntime,
+  rel: Box
+): { left: number; right: number; top: number; bottom: number } {
+  const sx = rel.x * VISUAL_HITBOX_SCALE;
+  const sy = rel.y * VISUAL_HITBOX_SCALE;
+  const sw = rel.w * VISUAL_HITBOX_SCALE;
+  const sh = rel.h * VISUAL_HITBOX_SCALE;
+  const x1 = f.x + sx * f.facing;
+  const x2 = f.x + (sx + sw) * f.facing;
+  return {
+    left: Math.min(x1, x2),
+    right: Math.max(x1, x2),
+    top: f.y + sy,
+    bottom: f.y + sy + sh,
+  };
+}
+
+export function getFighterHurtbox(
+  f: FighterRuntime
+): { left: number; right: number; top: number; bottom: number } {
+  const cfg = CHARACTERS[f.charId];
+  // Collisions run before animation advancement. Read the current tick for the stance.
+  const uppercutFrame = f.animId === 'ryu_crouch_a1H' && f.currentMove
+    ? crouchingHeavyPunchFrame(f.stateFrame, f.currentMove) : undefined;
+  const isCrouching =
+    f.state === 'CROUCH' ||
+    f.state === 'CROUCH_DOWN' ||
+    f.state === 'BLOCK_CROUCH' ||
+    (f.state === 'ATTACK' && (f.currentMove?.id === 'crouchA1' || f.currentMove?.id === 'crouchA2' ||
+      f.animId === 'crouchAttack2L' || f.animId === 'crouchAttack2M' ||
+      f.animId === 'ryu_crouch_a1L' || f.animId === 'ryu_crouch_a1M' ||
+      f.animId === 'ryu_crouch_a2L' || f.animId === 'ryu_crouch_a2M' || f.animId === 'ryu_crouch_a2H' ||
+      uppercutFrame === 0 || uppercutFrame === 3));
+  const h = isCrouching ? Math.round(cfg.pushHeight * 0.68) : cfg.pushHeight;
+  const w = cfg.pushWidth + 8;
+  return {
+    left: f.x - w / 2,
+    right: f.x + w / 2,
+    top: f.y - h,
+    bottom: f.y,
+  };
+}
+
+export function boxesOverlap(
+  a: { left: number; right: number; top: number; bottom: number },
+  b: { left: number; right: number; top: number; bottom: number }
+): boolean {
+  return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+}

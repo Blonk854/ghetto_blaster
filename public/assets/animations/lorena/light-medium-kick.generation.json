@@ -1,0 +1,24 @@
+{
+  "tool": "Built-in generate_image",
+  "references": [
+    "Supplied Chun-Li sheet (/assets/aistudio/chun_li_sprite_a70759d6.png), third row L. Kick & M. Kick band (x: 0..402, y: 228..339; shared poses [0, 1] prep & high knee chamber, unique active poses [2L horizontal side snap kick, 2M high 35-deg diagonal thrust kick], shared recovery poses [1, 0]), shadow removed on white background (output/chun_li_lm_kick_4poses_white.png) plus individual pose cutouts (output/chun_li_kick_p0_white.png, chun_li_kick_p1_white.png, chun_li_kick_p2l_white.png, chun_li_kick_p2m_white.png).",
+    "Approved pink Idle frame 0 (/assets/animations/lorena/idle.png via output/lorena_idle_pose0_white.png) and approved pink L. Punch frame 0 (/assets/animations/lorena/light-punch.png via output/lorena_lpunch_pose0_white.png) for Luscious Lorena's exact proportions, fierce expression, rose-pink qipao & ribbons, gold trim/clasps/sash, black cap sleeves, dark charcoal leggings, ice-white sneakers, matte-black spiked wrist cuffs with conical gold studs, and comic-ink cel shading."
+  ],
+  "prompt": "Generated 4 individual transparent-intent white-background poses in a single parallel batch matching Chun-Li row 3 frame-for-frame: pose 0 (upright knee lift prep facing right, standing planted on right leg, left knee lifting, tight guard fists in front of chest), pose 1 (high chamber facing right, planted right leg straightened, left knee tucked high toward chest with right fist tucked across sternum and left arm reaching across toward raised thigh), pose 2L (horizontal side snap kick extending left leg straight right at chest height with ice-white sneaker toes forward, right fist raised behind shoulder and left fist tucked at hip), and pose 2M (high diagonal ~35-deg thrust kick extending left leg steeply up-right above head height while leaning back slightly, right fist raised near twin bun, left fist tucked at hip).",
+  "sources": {
+    "pose0Prep": "src/assets/images/lorena_kick_p0_1796631098205.jpg",
+    "pose1Chamber": "src/assets/images/lorena_kick_p1_1796631098755.jpg",
+    "pose2LightKick": "src/assets/images/lorena_lkick_active_1796631099825.jpg",
+    "pose2MediumKick": "src/assets/images/lorena_mkick_active_1796631100855.jpg"
+  },
+  "registration": "light-kick.png and medium-kick.png: five 448 x 432 cells at 2x (224 x 216 logical, pivot (96, 200) / 2x (192, 400)), packing [pose0, pose1, active, pose1, pose0] at Chun-Li height ratios vs idle[0] (325px): pose0 339px (0.3171), pose1 356px (0.3272), p2L 368px (0.4009), p2M 360px (0.4045). Planted rear sneaker midpoint locked at x=150..152 with zero sliding across all 5 frames; soles grounded at y=406.",
+  "input": "Grounded standing L. Kick (U -> attack2L) and standing M. Kick (I -> attack2M).",
+  "hitboxes": {
+    "a2L": "{ x: 22, y: -128, w: 63, h: 32 } mid hit level aligned to the horizontal kicking leg and ice-white sneaker.",
+    "a2M": "{ x: 20, y: -180, w: 60, h: 84 } mid hit level aligned to the steep upward diagonal thrust kick and raised sneaker."
+  },
+  "timing": {
+    "attack2L": "At 60 Hz (4t startup, 4t active, 8t recovery = 16t total): frames [0, 1, 2, 3, 4] hold for [2, 2, 4, 4, 4] ticks.",
+    "attack2M": "At 60 Hz (7t startup, 4t active, 13t recovery = 24t total): frames [0, 1, 2, 3, 4] hold for [4, 3, 4, 7, 6] ticks."
+  }
+}

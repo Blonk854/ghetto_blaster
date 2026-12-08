@@ -1,0 +1,18 @@
+{
+  "tool": "Built-in generate_image",
+  "references": [
+    "Supplied Chun-Li sheet (/assets/aistudio/chun_li_sprite_a70759d6.png), third row H. Kick box (x: 396..668, y: 228..339; 4 distinct poses [0, 1, 2, 3]: back-turned hunched spinning windup, leaning back-turned high diagonal back kick, leaning-back mid-retract bent-knee follow-through, compact mid-step recovery with rear foot lifted), shadow removed on white background (output/chun_li_hkick_4poses_white.png and output/chun_li_hkick_p0..p3_white.png).",
+    "Approved pink Idle frame 0 (/assets/animations/lorena/idle.png via output/lorena_idle_pose0_white.png) and approved pink L. Punch frame 0 (/assets/animations/lorena/light-punch.png via output/lorena_lpunch_pose0_white.png) for Luscious Lorena's exact proportions, fierce expression, rose-pink qipao & ribbons, gold trim/clasps/sash, black cap sleeves, dark charcoal leggings, ice-white sneakers, matte-black spiked wrist cuffs with conical gold studs, and comic-ink cel shading."
+  ],
+  "prompt": "Generated 4 distinct white-background poses matching Chun-Li row 3 Standing H. Kick frame-for-frame: p0 (back-turned coiled spin windup facing/hunching forward-left on straight planted right leg with raised arm overhead and twin buns tilted down-left), p1 (back-turned spinning high 38-deg diagonal back kick extending left leg straight up-right with back of rose-pink qipao toward camera while glancing right over shoulder), p2 (leaning-back 80-deg bent-knee retract follow-through with raised sneaker at hip height and dynamic qipao flaps), and p3 (compact narrow mid-step recovery with right foot planted straight down, left foot tucked clearly lifted behind calf, and compact chest guard).",
+  "sources": {
+    "pose0Windup": "src/assets/images/lorena_hkick_p0_1796632370931.jpg",
+    "pose1BackKick": "src/assets/images/lorena_hkick_p1_v2_1796632393786.jpg",
+    "pose2RetractA": "src/assets/images/lorena_hkick_p2_v2_1796632395649.jpg",
+    "pose3RetractB": "src/assets/images/lorena_hkick_p3_v2_1796632396569.jpg"
+  },
+  "registration": "heavy-kick.png: four 448 x 432 cells at 2x (224 x 216 logical, pivot (96, 200) / 2x (192, 400)), packing [p0, p1, p2, p3] at Chun-Li height ratios vs idle[0] (325px): p0 343px (0.3263), p1 373px (0.3968), p2 322px (0.3057), p3 313px (0.3089). Planted pivot sneaker midpoint locked at x=183..184 across all 4 frames; soles grounded at y=406.",
+  "input": "Grounded standing H. Kick (O -> attack2H).",
+  "hitbox": "{ x: 20, y: -189, w: 74, h: 80 } aligned to the high 38-deg diagonal spinning back kick leg and sneaker tip, mid hit level, non-knockdown.",
+  "timing": "At 60 Hz Standing H. Kick (attack2H: 11t startup, 5t active, 20t recovery = 36t total) plays 4 phase-synced cells for [11, 5, 10, 10] ticks."
+}

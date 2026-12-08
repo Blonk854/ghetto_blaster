@@ -1,0 +1,19 @@
+{
+  "tool": "Built-in image_gen",
+  "reference": "/assets/aistudio/portrait_7a2923e8.png",
+  "prompt": "Use case: identity-preserve\nAsset type: single production 2D skeletal-animation sprite atlas for the fighting-game character Big Soy.\nInput image 1 is the EXACT character identity, proportions, costume, colors and cel-shaded line-art reference. Preserve its clean 2D hand-drawn comic look. Match the white crew-neck T-shirt, golden tan skin, muted olive-khaki cargo pants, dark olive belt, small pale sage rectangular buckle.\nCreate a transparent-background atlas of SIX ISOLATED, NON-TOUCHING body pieces. No assembled character, no head, no hands, no footwear, no labels. Landscape 1536 x 1024 canvas with a regular THREE COLUMNS by TWO ROWS grid, each cell 512 x 512. Generous clear padding around all parts.\nTop left: upright chest and abdomen ONLY, three-quarter view facing viewer-right, white fitted crew-neck T-shirt with strong broad pectoral silhouette, modest cloth folds, visible short neck stump. No arms, no sleeves sticking out, no belt or pants. Shoulder sockets smoothly rounded, no heavy ink along the socket cuts; shirt tapers to waist.\nTop middle: one straight horizontal upper arm, shoulder LEFT and elbow RIGHT; white short sleeve covers left 45%, tan muscular bicep covers right 55%. Anatomical smoothly tapering silhouette, no ball-joint lump at elbow, no circle drawn on elbow, no robotic joint seams. Dark fine outer contour, pale smooth shoulder overlap pad.\nTop right: one straight horizontal bare muscular forearm, elbow LEFT and wrist RIGHT. Strong but natural broad elbow narrowing to wrist. No hand. Fine dark line along top and bottom silhouette only; both end surfaces same skin shading continuing smoothly with no transverse black cut lines. No bulbous ball at elbow.\nBottom left: separate upright pelvis and short upper-trouser yoke, three-quarter facing right, olive belt with small sage buckle, fly and subtle hip creases. This is a shallow wide hip piece, NOT shorts, no long legs. Lower left and right are soft rounded overlapping khaki hip attachment pads, no strong bottom hem or horizontal cut outline.\nBottom middle: one straight horizontal cargo thigh, hip LEFT, knee RIGHT, warm muted olive-khaki exactly matching portrait. One clearly readable squared cargo flap pocket on outside face, cloth folds along length. Smooth broad hip gradually tapers to knee; no ball at knee. No black transverse cut seams at either end.\nBottom right: one straight horizontal trouser shin, knee LEFT, ankle RIGHT. Matching khaki cloth, natural calf volume then tapered ankle, subtle fabric folds, small rolled cuff near right end. No shoe. No black transverse cut seam at knee. \nAll four horizontal pieces stay straight along the horizontal centerline of their cell and occupy approximately 420px width; keep each segment at roughly 2.3:1 width:height, not elongated noodles. Softly rounded joint overlap extensions at both ends, with clean continuous base colors and understated shading. Preserve true transparent alpha outside all six isolated pieces, antialiased contours. No checkerboard painted into background, no cast shadows, no ornamental borders, no text. Fidelity to the supplied portrait over reinterpretation; no 3D rendering or photorealism.",
+  "retained": [
+    "original shirt (cropped above belt)",
+    "head expressions",
+    "near/far fists",
+    "near/far open hands",
+    "near/far shoes"
+  ],
+  "usedAtlasParts": [
+    "upper arm",
+    "forearm",
+    "pelvis",
+    "shin"
+  ],
+  "thigh": "thigh.png supersedes the atlas thigh so its pocket hangs correctly"
+}

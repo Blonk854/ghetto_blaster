@@ -1,0 +1,18 @@
+{
+  "tool": "Built-in image_gen",
+  "references": [
+    "Supplied upper World Warrior Crouching Heavy Kick row [440,478,759,567], spin direction and five poses.",
+    "Approved Crouching Medium Kick contact, painted proportions and clothes.",
+    "Approved Crouching Heavy Punch wind-up, painted back view.",
+    "portrait_7a2923e8.png, identity."
+  ],
+  "prompts": [
+    "Use case: identity-preserve. Create a production source sprite strip of exactly FIVE DISTINCT full-body Big Soy drawings in one horizontal row left to right. Image 1 is the precise five-pose Ryu World Warrior crouching heavy sweep row. Replicate each corresponding pose, rotation, weight distribution and silhouette in that exact order. Image 2 is approved Soy for painting, head-to-body proportions and tan fabric, image 3 his approved painted back view, image 4 his portrait for identity. This is a low SPIN on a planted foot, with upright bent torso, all five at nearly the same crouched height, facing an opponent to the right but rotating through back and front views. Pose 1: RIGHT-facing profile, low tight balanced squat on balls of feet, hips over heels, knees forward, forearms bent in front just above knees. Pose 2 CONTACT: spin to back three-quarter view, broad BACK OF WHITE T-SHIRT to camera; arms dropped out to either side as counterweights, hands above floor. Sit deeply on a folded support leg with its heel raised and black toe planted right under the hip. Extend the other whole leg straight out toward SCREEN RIGHT with knee almost straight, thigh close to horizontal, heel passing just above floor and toes flexed UP. Single long readable low rightward sweeping shoe silhouette. Pose 3: keep turning, see mostly his BACK, head looking away over his left shoulder, hips shift to right, sweep knee bending, short foreshortened leg and right shoe stepping on floor slightly to right; supporting knee folded screen-left. Near arm hangs down at left of hips with hand close to floor. Pose 4: pivot further around toward camera and slightly screen LEFT, front of white shirt and face visible, both knees close together kneeling on floor with lower legs tucked and one rear shoe peeking up at screen right, both arms relaxed down at sides. Pose 5: square FRONT-facing deep wide squat with both widely spaced shoes planted, knees apart, both bare fists guarding cheeks, head turned slightly screen right. Feet remain grounded, never standing up. Match image 1's five outlines; maintain large head and broad athletic proportions, swept dark hair and shaped full beard, white short sleeve crewneck tucked into tan carpenter trousers with a slim exterior thigh tool pocket, dark belt, black low work shoes. Restrained painterly cel shading, clean dark outline. Keep identical scale and head size in all five, all feet on same baseline. Leave a clear wide transparent gutter between each independent figure, generous margins, absolutely no overlaps. Genuine alpha outside all figures; no shadows on the ground, text, labels, logos, layout marks, effects, or extra drawings."
+  ],
+  "sources": [
+    "exec-d47f1dd4-6436-47b9-9de1-94ff20303f55.png"
+  ],
+  "registration": "Five 464 x 400 cells at 2x, foot pivot (192,368). Scale all source poses by 0.6. Source x ranges [0,360), [360,1000), [1000,1380), [1380,1760), [1760,2172). Register source x anchors [200,606,1150,1567,1951] at cell x [224,224,196,192,192]. Align each contact sole or knee to y=374 at alpha >=32.",
+  "timing": "At 60 Hz excluding hitstop: profile coil 9 ticks, heel sweep 5, back turn 7, kneeling turn 6, front guard 6. The GIF slows these holds.",
+  "review": "Approved by the user on December 4, 2026."
+}

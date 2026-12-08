@@ -1,0 +1,16 @@
+{
+  "tool": "Built-in generate_image",
+  "references": [
+    "Supplied Chun-Li sheet (/assets/aistudio/chun_li_sprite_a70759d6.png), second row H. Punch box (x: 432..652, y: 118..228; 3-frame sequence [0, 1, 0]: wide-stance upright coiled chamber with closed fist tucked across lower chest, deep wide lunging back-turned heavy punch extending right fist diagonally up-right, repeat coiled chamber), shadow removed on white background (output/chun_li_hpunch_2poses_white.png) plus 10x upper-body detail zoom (output/chun_li_hpunch_upper_10x.png).",
+    "Approved pink Idle frame 0 (/assets/animations/lorena/idle.png via output/lorena_idle_pose0_white.png) and approved pink L. Punch frame 0 (/assets/animations/lorena/light-punch.png via output/lorena_lpunch_pose0_white.png) for Luscious Lorena's exact proportions, fierce expression, rose-pink qipao & ribbons, gold trim/clasps/sash, black cap sleeves, dark charcoal leggings, ice-white sneakers, matte-black spiked wrist cuffs with conical gold studs, and comic-ink cel shading."
+  ],
+  "prompt": "Packed from two 3:2 strips generated in the same parallel batch: pose 0 (coiled closed-fist chamber) from lorena_hpunch_c_1796625013581.jpg left span (wide athletic stance, fierce focused face gazing right, near arm dropped vertically to 90-deg elbow with horizontal forearm, gold-studded cuff, and tight closed fist against sternum, far fist tucked cleanly beneath); pose 1 (back-turned deep-lunge heavy punch) from lorena_hpunch_b_1796625010715.jpg right span (deep low lunge matching Chun-Li's 67/74 crouch drop, back of dark-brown head with twin pink-ribboned buns and streaming ribbon tails looking right over right shoulder, solid rose-pink qipao back with twist folds and gold trim without open back cutout, retracted left arm with gold-studded cuff at gold sash, right arm locked out slightly upward-right into a clean solid clenched heavy fist without baked blue pixel aura dots).",
+  "sources": {
+    "pose0Chamber": "src/assets/images/lorena_hpunch_c_1796625013581.jpg (left span)",
+    "pose1Strike": "src/assets/images/lorena_hpunch_b_1796625010715.jpg (right span)"
+  },
+  "registration": "heavy-punch.png: three 448 x 400 cells at 2x (224 x 200 logical, matching attack1M), pivot (192, 368). Packs the 2 distinct poses as [0, 1, 0] at uniform scale 0.4596 (pose 0 height 324px matching Chun-Li 74/75 ratio vs idle[0] 325px; pose 1 deep lunging height 294px, 0.907 ratio vs Chun-Li 67/74 = 0.905, preserving identical head & sneaker size). Pose 0 foot midpoint is centered at x=192 (rear sneaker at x=90, front sneaker at x=295); pose 1 locks the rear sneaker at x=90 with zero sliding while stepping the front sneaker forward to x=356 and driving the punching fist to x=376. Soles grounded at y=374.",
+  "input": "Grounded standing neutral or Back + H. Punch (L or A/D away + L); Forward + L continues to trigger forwardAttack1H (Double Palm).",
+  "hitbox": "{ x: 28, y: -128, w: 68, h: 30 } (world x: 32.8..112.3, y: -149.8..-114.7) aligned to the painted upward-angled heavy fist (x: 73.8..112.2, y: -148.2..-124.4), mid hit level, cancelable into specials.",
+  "timing": "At 60 Hz Standing H. Punch (attack1H) plays 3 phase-synced cells across 33 ticks: frame 0 during startup (10 ticks), frame 1 during active (5 ticks), and frame 2 during recovery (18 ticks)."
+}

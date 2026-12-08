@@ -1,0 +1,78 @@
+import { CharacterConfig, MoveButton, MoveData, RyuNormalContext } from './types';
+
+// World Warrior move vocabulary, with timings/damage tuned to this engine's units.
+export function configureSoy(cfg: CharacterConfig): void {
+  cfg.description = 'Classic karate all-rounder: fireballs, rising uppercuts, hurricane kicks, and a full six-button normal game.';
+  cfg.walkForwardSpeed = 3.2;
+  cfg.walkBackwardSpeed = 2.5;
+  cfg.jumpVelocityX = 3.7;
+  cfg.specialGuides = [
+    { name: 'Hadouken', input: '↓ ↘ → + Punch (J/K/L)', summary: 'Two-palm fireball. Strength controls projectile speed.' },
+    { name: 'Tatsumaki Senpukyaku', input: '↓ ↙ ← + Kick (U/I/O)', summary: 'Traveling hurricane kick. Ground start; strength controls travel duration.' },
+    { name: 'Shoryuken', input: '→ ↓ ↘ + Punch (J/K/L)', summary: 'Invulnerable rising uppercut with vulnerable descent.' },
+    { name: 'Throws', input: 'Near opponent: ← or → + K/L', summary: 'Medium punch shoulder throw or heavy punch hip throw. Back reverses the throw.' },
+  ];
+  cfg.moves.special1 = { ...cfg.moves.special1, name: 'Hadouken', startup: 12, active: 1, recovery: 28 };
+  cfg.moves.special2 = { ...cfg.moves.special2, name: 'Tatsumaki Senpukyaku', startup: 7, active: 24, recovery: 12,
+    velocityX: 3.7, velocityY: -4, launchOnActive: true, hoverFrames: 24, landRecovery: 12,
+    damage: 105, knockbackY: -6, hitbox: { x: -60, y: -104, w: 130, h: 32 } };
+  cfg.moves.special3 = { ...cfg.moves.special2, id: 'special3', anim: 'special3', name: 'Shoryuken',
+    startup: 3, active: 11, recovery: 24, damage: 125, velocityX: 2.4, velocityY: -12,
+    hoverFrames: undefined, invulnFrames: 12, landRecovery: 18,
+    knockbackX: 7, knockbackY: -12, hitbox: { x: 12, y: -160, w: 44, h: 76 } };
+  Object.assign(cfg.moves.a1H, { name: 'Fierce Straight' });
+  const highKickBox = { x: 30, y: -198, w: 58, h: 78 };
+  Object.assign(cfg.moves.a2L, { name: 'Standing Short', hitLevel: 'mid', hitbox: highKickBox });
+  cfg.moves.a2M.hitbox = { ...highKickBox };
+  Object.assign(cfg.moves.a2H, { name: 'Standing Roundhouse', hitLevel: 'mid', knockdown: false,
+    knockbackY: 0, hitbox: { x: 59, y: -202, w: 61, h: 90 } });
+  cfg.winQuotes = cfg.winQuotes.map(q => q.replace('Street Press', 'Shoryuken'));
+}
+
+export function soySpecial(move: MoveData, button: MoveButton): MoveData {
+  const strength = button.endsWith('L') ? 0 : button.endsWith('M') ? 1 : 2;
+  if (move.id === 'special1') return { ...move, projectile: { ...move.projectile!, speed: [5.2, 7.4, 9.6][strength] } };
+  if (move.id === 'special2') return { ...move, active: [16, 24, 32][strength], hoverFrames: [16, 24, 32][strength], velocityX: [3.2, 3.7, 4.2][strength] };
+  return { ...move, velocityY: [-9, -12, -14][strength], velocityX: [1.6, 2.4, 3][strength], active: [8, 11, 14][strength], invulnFrames: [9, 12, 15][strength] };
+}
+
+export function soyNormal(cfg: CharacterConfig, button: MoveButton, context: RyuNormalContext): MoveData {
+  const base = cfg.moves[button];
+  const tier = button.endsWith('L') ? 0 : button.endsWith('M') ? 1 : 2;
+  const punch = button.startsWith('a1');
+  const air = context === 'jump' || context === 'neutral';
+  const sweep = context === 'crouch' && !punch && tier === 2;
+  const uppercut = context === 'crouch' && punch && tier === 2;
+  const crouchStraight = context === 'crouch' && punch && tier < 2;
+  // Cover the close fierce's rising arm from chest level to its overhead apex.
+  const closeFierce = context === 'close' && button === 'a1H';
+  const closeShort = context === 'close' && button === 'a2L';
+  const closeRoundhouse = context === 'close' && button === 'a2H';
+  const names = punch ? ['Jab', 'Strong', 'Fierce'] : ['Short', 'Forward', 'Roundhouse'];
+  return { ...base, name: `${context} ${names[tier]}`, anim: `ryu_${context}_${button}`,
+    startup: [4, 6, 9][tier], active: air ? 10 : [3, 4, 5][tier], recovery: [7, 12, 19][tier],
+    damage: [40, 70, 105][tier], hitLevel: air ? 'overhead' : context === 'crouch' && !punch ? 'low' : 'mid',
+    knockdown: sweep, knockbackY: sweep ? -6 : 0, cancelable: !air && !sweep,
+    hitbox: closeFierce ? { x: 18, y: -235, w: 42, h: 134 }
+      // Follow the close short's lowered shin and shoe, below the punch box.
+      : closeShort ? { x: 46, y: -100, w: 56, h: 58 }
+      : closeRoundhouse ? { x: 58, y: -194, w: 106, h: 75 }
+      : crouchStraight ? { x: 42, y: -96, w: 40, h: 20 }
+      : uppercut ? { x: 22, y: -236, w: 27, h: 133 }
+      : context === 'crouch' && button === 'a2L' ? { x: 44, y: -30, w: 65, h: 32 }
+      : context === 'crouch' && button === 'a2M' ? { x: 42, y: -32, w: 129, h: 32 }
+      : sweep ? { x: 42, y: -38, w: 96, h: 40 }
+      : air && punch ? { x: 52, y: -124, w: 42, h: 31 }
+      : context === 'jump' && button === 'a2L' ? { x: 14, y: -82, w: 23, h: 30 }
+      : context === 'jump' && !punch ? { x: 62, y: -104, w: 68, h: 42 }
+      : context === 'neutral' && !punch ? { x: 40, y: -122, w: 58, h: 36 }
+      : { x: 18, y: context === 'crouch' ? (punch ? -72 : -36) : air ? -96 : -120,
+      w: context === 'close' ? 42 : [45, 62, 76][tier], h: air ? 45 : 30 } };
+}
+
+export function soyThrow(cfg: CharacterConfig, button: MoveButton, backward: boolean): MoveData {
+  return { ...cfg.moves[button], name: button === 'a1M' ? 'Shoulder Throw' : 'Hip Throw',
+    anim: button === 'a1M' ? 'shoulderThrow' : 'hipThrow', startup: 2, active: 2, recovery: 24,
+    isCommandGrab: true, cancelable: false, damage: 120, knockdown: true,
+    knockbackX: backward ? -10 : 10, knockbackY: -10, hitbox: { x: 0, y: -125, w: 48, h: 110 } };
+}

@@ -1,0 +1,11 @@
+{
+  "tool": "Built-in generate_image",
+  "references": [
+    "Supplied Chun-Li sheet (/assets/aistudio/chun_li_sprite_a70759d6.png), top Crouch row (frame 0 half-crouch transition squat identical to jump landing squat; frame 1 deep kneeling crouch idle).",
+    "Approved pink Jump-Land squat (/assets/animations/lorena/jump-land.png) and Idle frame 0 (/assets/animations/lorena/idle.png) for Luscious Lorena's exact proportions, pink qipao & ribbons, gold trim/clasps/sash, black cap sleeves, dark charcoal leggings, ice-white sneakers, spiked wrist cuffs, and closed fists."
+  ],
+  "prompt": "Single centered deep crouch pose from chun_li_crouch_pose2_white.png, lorena_jumpland_white.png, and lorena_idle_pose0_white.png (lorena_crouch_clean_1796601102292.jpg).",
+  "source": "src/assets/images/lorena_crouch_clean_1796601102292.jpg",
+  "registration": "crouch.png: one 384 x 400 cell at 2x (192 x 200 logical), pivot (192, 368), scaled to h=226 (58/64 of jump-land.png height) grounded at y=374 and centered at x=192. crouch-down.png: two 384 x 400 cells [jump-land.png (half-crouch transition), crouch.png (deep crouch idle)]; crouchUp plays crouch-down.png in reverse.",
+  "timing": "At 60 Hz holding Down plays crouchDown for 6 ticks (3 ticks half-crouch, 3 ticks deep crouch), holds 1-frame crouchIdle while Down is held, and releasing Down plays 6-tick crouchUp (3 ticks deep crouch, 3 ticks half-crouch) before returning to idle."
+}

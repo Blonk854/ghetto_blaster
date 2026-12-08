@@ -1,0 +1,15 @@
+{
+  "tool": "Built-in image_gen",
+  "references": [
+    "Upper World Warrior Jumping Medium/Heavy Kick (Diagonal) row, crop [294,713,455,826].",
+    "Approved diagonal light kick for body proportions and painting.",
+    "portrait_7a2923e8.png for identity."
+  ],
+  "prompts": [
+    "Paint TWO distinct full-body drawings side by side on a genuinely transparent background for a fighting-game sprite sheet. Image 1 is the exact diagonal jumping medium/heavy kick row: reproduce its FIRST and SECOND poses in sequence, omit third (identical to first). Image 2 approved Big Soy sprite for build, large head-to-body proportions, clean contour, palette and restrained cel shading. Image 3 portrait for face. All poses airborne facing screen RIGHT, same head size, no floor or shadow. Left drawing: upright in three-quarter right profile, head tipped slightly down, shoulders relaxed and muscular, both elbows bent and fists LOW in front near hip, both knees slightly bent projecting forward, shins angled down toward one another, ankles overlapping below with one shoe pointed right, feet off ground. Right drawing: rotate chest toward camera, chin lowered looking down-right, one arm bent guarding near chest, other extends diagonally down-right, its fist just above kicking thigh. Hips sit back into an airborne seated side kick. Main kicking leg extends to SCREEN RIGHT almost straight and gently down (about 15 degrees below horizontal), black shoe flexed toes up, HEEL forward. Other knee is tightly folded under screen-left hip; its shin runs horizontally toward right and bent-leg shoe crosses IN FRONT of the outstretched thigh near knee. No leg dangles beneath the kick. Match the motion silhouettes from image 1. Broad athletic build, swept dark hair and full beard, tucked white short sleeve crewneck, tan carpenter trousers with a slim outside-thigh pocket, dark belt and low black work shoes. Keep both figures at identical scale, complete shoes hands hair, generous transparent gutters. No text, labels, effects, cloned third figure or props."
+  ],
+  "source": "exec-c17989c7-9d9d-413f-83b1-e258436522b6.png",
+  "registration": "Three 448 × 400 cells at 2x, pivot (192,368). Scale by 0.37. Map source belt anchors (290,414) to (192,164) and (990,490) to (192,174). Repeat the opening drawing for recovery.",
+  "timing": "Medium uses 6/10/12 and heavy uses 9/10/19 startup, active and recovery ticks. Landing can interrupt either move. The comparison shows medium on the measured gameplay arc at half speed.",
+  "review": "Approved December 5, 2026."
+}

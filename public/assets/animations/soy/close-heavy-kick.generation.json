@@ -1,0 +1,14 @@
+{
+  "tool": "Built-in image_gen",
+  "references": [
+    "Approved Big Soy standing jab guard, frame 0",
+    "Upper World Warrior Close Heavy Kick row, crop [711,224,906,341] of supplied Ryu sheet",
+    "portrait_7a2923e8.png for likeness",
+    "close-light-kick.png frame 1 for recovery, costume and proportions"
+  ],
+  "prompt": "Use case: identity-preserve. Create one transparent game sprite source sheet with precisely TWO separate full-body drawings side by side. Image 1 (Big Soy guard) defines approved body proportions, mature relatively large head, swept dark brown hair, shaped full beard, clean thin ink lines, restrained cel shading and colors. Image 2 (Ryu labeled Close Heavy Kick) defines silhouettes: reproduce its FIRST and SECOND poses only from left to right. Image 3 (portrait) fixes likeness. Image 4 (approved chamber) is the immediately following animation frame: match its proportions, tan trouser drape, slim tool pocket on outside thigh and black shoes. Big Soy wears short sleeve white crewneck tucked into belted tan carpenter pants, black low-top work shoes, bare hands. Pose one: full side view facing right, EXTREME vertical straight-leg kick, shoe held well ABOVE his hair on a nearly vertical line beside his face. Both arms reach UP along raised leg, fists high by shoe, face partly obscured; raised knee straight, support leg long and straight, support heel lifts onto ball of foot pointing right. Narrow vertical silhouette like first reference, torso stays tall. Pose two: distinctly show three-quarter BACK of his white T-shirt as shoulders and hip rotate away, gaze still to screen right over shoulder, head attached. Same leg now extended straight forward on a shallower 35 degree diagonal UP-RIGHT from hip, shoe flexed upright at roughly eye height. Near bare arm reaching diagonally forward/down along thigh, hand near knee, far fist beside his chest. Other leg nearly straight beneath hips, planted foot turned to screen LEFT. Read the exact two outlines in image 2. Both drawings same character scale and planted sole baseline. Wide gap between drawings and generous outer margins around each, both complete from hair to soles including the elevated shoe. Flat transparent background, no text, shadows on ground, furniture, gloves or extra drawings. Game-ready painted art with palette, facial treatment and slim natural outlines identical to image 1.",
+  "source": "exec-53da855f-0ca5-434e-abae-99c57d576559.png",
+  "registration": "Three 504 x 488 cells at 2x. Pivot (192,456), visible sole y=462. For the two generated poses, scale both by 0.463 and register the supporting forefoot at x=249. Copy the approved close light kick chamber into frame 2 with 56 px extra top padding.",
+  "timing": "9 ticks vertical lift, 5 ticks descending extension, 19 ticks folded recovery, excluding hitstop.",
+  "review": "Pending user review."
+}

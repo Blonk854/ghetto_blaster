@@ -1,0 +1,747 @@
+import { CHARACTERS } from '../characters';
+import { applyCameraToContext, MatchCameraState } from '../engine/camera';
+import { applyScreenShakeToContext, screenShake } from '../engine/screenShake';
+import { GROUND_Y, STAGE_HEIGHT, STAGE_WIDTH } from '../engine/simulation';
+import { spriteRegistry } from '../sprites/spriteRegistry';
+import { FighterRuntime, MatchState } from '../types';
+import { drawArenaBackground, drawArenaForeground } from './arenas';
+
+function drawFighterShadow(ctx: CanvasRenderingContext2D, f: FighterRuntime) {
+  const heightAboveGround = Math.max(0, GROUND_Y - f.y);
+  const scale = Math.max(0.45, 1 - heightAboveGround / 280);
+  ctx.save();
+  ctx.fillStyle = `rgba(0, 0, 0, ${(0.42 * scale).toFixed(2)})`;
+  ctx.beginPath();
+  ctx.ellipse(f.x, GROUND_Y + 4, 40 * scale, 9.5 * scale, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawEffects(ctx: CanvasRenderingContext2D, state: MatchState) {
+  for (const fx of state.effects) {
+    const p = fx.frame / fx.maxFrames;
+    const alpha = 1 - p;
+    ctx.save();
+    ctx.translate(fx.x, fx.y);
+    ctx.globalAlpha = alpha;
+
+    if (fx.kind === 'dust') {
+      ctx.fillStyle = fx.color;
+      const spread = 18 * p;
+      ctx.beginPath();
+      ctx.arc(-8 - spread, -4 * p, 6 * (1 - p * 0.5), 0, Math.PI * 2);
+      ctx.arc(8 + spread, -4 * p, 6 * (1 - p * 0.5), 0, Math.PI * 2);
+      ctx.fill();
+    } else if (fx.kind === 'block') {
+      ctx.strokeStyle = '#93C5FD';
+      ctx.lineWidth = 4 * (1 - p * 0.5);
+      ctx.beginPath();
+      ctx.arc(0, 0, 14 + p * 26, -Math.PI * 0.65, Math.PI * 0.65);
+      ctx.stroke();
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 10 + p * 18, -Math.PI * 0.5, Math.PI * 0.5);
+      ctx.stroke();
+    } else {
+      const rays = fx.kind === 'heavyHit' ? 10 : 6;
+      const maxR = fx.kind === 'heavyHit' ? 46 : 30;
+      ctx.strokeStyle = fx.color;
+      ctx.lineWidth = fx.kind === 'heavyHit' ? 4 : 3;
+      for (let i = 0; i < rays; i++) {
+        const ang = (i / rays) * Math.PI * 2 + p * 0.5;
+        const r1 = 6 + p * 10;
+        const r2 = 14 + p * maxR;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(ang) * r1, Math.sin(ang) * r1);
+        ctx.lineTo(Math.cos(ang) * r2, Math.sin(ang) * r2);
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(0, 0, (1 - p) * (fx.kind === 'heavyHit' ? 16 : 10), 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+}
+
+function drawCrossStar(ctx: CanvasRenderingContext2D, armLen: number, armWidth: number) {
+  ctx.beginPath();
+  ctx.moveTo(0, -armLen);
+  ctx.lineTo(armWidth, -armWidth);
+  ctx.lineTo(armLen, 0);
+  ctx.lineTo(armWidth, armWidth);
+  ctx.lineTo(0, armLen);
+  ctx.lineTo(-armWidth, armWidth);
+  ctx.lineTo(-armLen, 0);
+  ctx.lineTo(-armWidth, -armWidth);
+  ctx.closePath();
+}
+
+function drawHitsparks(ctx: CanvasRenderingContext2D, state: MatchState) {
+  if (state.hitsparks.length === 0) return;
+
+  for (const sp of state.hitsparks) {
+    const p = Math.min(1, sp.frame / sp.maxFrames);
+    const fade = Math.max(0, 1 - p);
+
+    ctx.save();
+    ctx.translate(sp.x, sp.y);
+
+    if (sp.kind === 'ring') {
+      const easeOut = 1 - Math.pow(1 - p, 2.2);
+      const radius = 6 + sp.length * easeOut;
+      ctx.globalAlpha = fade * 0.92;
+      ctx.strokeStyle = sp.color;
+      ctx.lineWidth = Math.max(0.8, sp.size * (1 - p * 0.65));
+      ctx.beginPath();
+      ctx.arc(0, 0, radius, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = fade * 0.65;
+      ctx.strokeStyle = sp.coreColor;
+      ctx.lineWidth = Math.max(0.6, sp.size * 0.48 * (1 - p * 0.7));
+      ctx.beginPath();
+      ctx.arc(0, 0, Math.max(2, radius - 1.5), 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (sp.kind === 'flare') {
+      const popScale = p < 0.25 ? 0.65 + (p / 0.25) * 0.45 : 1.1 - ((p - 0.25) / 0.75) * 0.55;
+      const armLen = sp.length * popScale;
+      const armW = sp.size * popScale * 0.5;
+
+      ctx.rotate(sp.angle);
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = fade;
+
+      // Outer tinted glow flare
+      ctx.fillStyle = sp.color;
+      drawCrossStar(ctx, armLen, armW);
+      ctx.fill();
+
+      // Secondary diagonal rays for heavy / special hits
+      if (sp.tier === 'heavy' || sp.tier === 'special') {
+        ctx.save();
+        ctx.rotate(Math.PI * 0.25);
+        ctx.globalAlpha = fade * 0.72;
+        drawCrossStar(ctx, armLen * 0.62, armW * 0.65);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Crisp white-hot core
+      ctx.globalAlpha = Math.min(1, fade * 1.15);
+      ctx.fillStyle = sp.coreColor;
+      drawCrossStar(ctx, armLen * 0.58, armW * 0.48);
+      ctx.fill();
+    } else if (sp.kind === 'streak') {
+      const len = Math.max(4, sp.length * (1 - p * 0.42));
+      const halfW = Math.max(0.8, sp.size * (1 - p * 0.52));
+
+      ctx.rotate(sp.angle);
+
+      // Subtle dark backing edge so light colors stay legible on bright stages
+      ctx.globalAlpha = fade * 0.45;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.7)';
+      ctx.beginPath();
+      ctx.moveTo(len * 0.5 + 1.5, 0);
+      ctx.lineTo(-len * 0.25, halfW + 0.9);
+      ctx.lineTo(-len * 0.85, 0);
+      ctx.lineTo(-len * 0.25, -halfW - 0.9);
+      ctx.closePath();
+      ctx.fill();
+
+      // Luminous tapered lance
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = fade * 0.95;
+      ctx.fillStyle = sp.color;
+      ctx.beginPath();
+      ctx.moveTo(len * 0.5, 0);
+      ctx.lineTo(-len * 0.25, halfW);
+      ctx.lineTo(-len * 0.82, 0);
+      ctx.lineTo(-len * 0.25, -halfW);
+      ctx.closePath();
+      ctx.fill();
+
+      // Bright core filament
+      ctx.globalAlpha = fade;
+      ctx.fillStyle = sp.coreColor;
+      ctx.beginPath();
+      ctx.moveTo(len * 0.42, 0);
+      ctx.lineTo(-len * 0.15, halfW * 0.45);
+      ctx.lineTo(-len * 0.55, 0);
+      ctx.lineTo(-len * 0.15, -halfW * 0.45);
+      ctx.closePath();
+      ctx.fill();
+    } else if (sp.kind === 'shard') {
+      const len = sp.length * (1 - p * 0.35);
+      const w = sp.size * (1 - p * 0.45);
+
+      ctx.rotate(sp.angle);
+      ctx.globalAlpha = fade;
+      ctx.fillStyle = sp.color;
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.65)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(len, 0);
+      ctx.lineTo(0, w);
+      ctx.lineTo(-len * 0.7, 0);
+      ctx.lineTo(0, -w);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = fade * 0.8;
+      ctx.fillStyle = sp.coreColor;
+      ctx.beginPath();
+      ctx.moveTo(len * 0.55, 0);
+      ctx.lineTo(0, w * 0.45);
+      ctx.lineTo(-len * 0.35, 0);
+      ctx.lineTo(0, -w * 0.45);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      // Ember
+      const radius = Math.max(0.8, sp.size * (1 - p * 0.55));
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = fade * 0.85;
+      ctx.strokeStyle = sp.color;
+      ctx.lineWidth = radius * 1.1;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(-sp.vx * 1.1, -sp.vy * 1.1);
+      ctx.stroke();
+
+      ctx.globalAlpha = fade;
+      ctx.fillStyle = sp.coreColor;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * 0.75, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+}
+
+function drawProjectiles(ctx: CanvasRenderingContext2D, state: MatchState) {
+  for (const pr of state.projectiles) {
+    const secondary = pr.secondaryColor ?? pr.color;
+    ctx.save();
+    ctx.translate(pr.x, pr.y);
+    const dir = Math.sign(pr.vx) || 1;
+    ctx.scale(dir, 1);
+
+    // Outer energy aura
+    const grad = ctx.createRadialGradient(0, 0, 2, 0, 0, pr.radius * 1.55);
+    grad.addColorStop(0, pr.coreColor);
+    grad.addColorStop(0.42, secondary);
+    grad.addColorStop(0.72, pr.color);
+    grad.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(0, 0, pr.radius * 1.55, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Trailing speed wisps inside bounding wake
+    ctx.globalAlpha = 0.72;
+    ctx.fillStyle = pr.color;
+    ctx.beginPath();
+    ctx.moveTo(-pr.radius * 0.2, -pr.radius * 0.56);
+    ctx.quadraticCurveTo(-pr.radius * 1.3, -pr.radius * 0.35, -pr.radius * 1.65, 0);
+    ctx.quadraticCurveTo(-pr.radius * 1.3, pr.radius * 0.35, -pr.radius * 0.2, pr.radius * 0.56);
+    ctx.closePath();
+    ctx.fill();
+
+    // Crisp outer sonic crescent
+    ctx.globalAlpha = 0.94;
+    ctx.fillStyle = secondary;
+    ctx.beginPath();
+    ctx.arc(2, 0, pr.radius * 0.96, -Math.PI * 0.68, Math.PI * 0.68);
+    ctx.quadraticCurveTo(-pr.radius * 0.12, 0, 2 + Math.cos(-Math.PI * 0.68) * pr.radius * 0.96, Math.sin(-Math.PI * 0.68) * pr.radius * 0.96);
+    ctx.closePath();
+    ctx.fill();
+
+    // Bright crescent wave core
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = pr.coreColor;
+    ctx.beginPath();
+    ctx.arc(3.5, 0, pr.radius * 0.68, -Math.PI * 0.72, Math.PI * 0.72);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.restore();
+  }
+}
+
+function drawHealthBar(
+  ctx: CanvasRenderingContext2D,
+  f: FighterRuntime,
+  isLeft: boolean,
+  roundsWon: number,
+  frameCount: number,
+  isDemo = false
+) {
+  const cfg = CHARACTERS[f.charId];
+  const barW = 356;
+  const barH = 22;
+  const topY = 26;
+  const x = isLeft ? 48 : STAGE_WIDTH - 48 - barW;
+
+  const hpPct = Math.max(0, f.health / f.maxHealth);
+  const trailPct = Math.max(hpPct, f.trailingHealth / f.maxHealth);
+  const isCritical = hpPct > 0 && hpPct < 0.2;
+  const pulse = isCritical ? 0.5 + 0.5 * Math.sin(frameCount * 0.22) : 0;
+
+  // Frame backing (with pulsating crimson outer aura below 20% health)
+  ctx.save();
+  if (isCritical) {
+    ctx.shadowColor = `rgba(239, 68, 68, ${(0.55 + pulse * 0.4).toFixed(2)})`;
+    ctx.shadowBlur = 10 + pulse * 14;
+  }
+  ctx.fillStyle = 'rgba(11, 13, 18, 0.88)';
+  ctx.fillRect(x - 3, topY - 3, barW + 6, barH + 6);
+  if (isCritical) {
+    ctx.strokeStyle = `rgba(248, 113, 113, ${(0.38 + pulse * 0.52).toFixed(2)})`;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x - 4, topY - 4, barW + 8, barH + 8);
+  }
+  ctx.restore();
+
+  // Trailing damage bar
+  ctx.fillStyle = '#EF4444';
+  if (isLeft) {
+    const tw = barW * trailPct;
+    ctx.fillRect(x + (barW - tw), topY, tw, barH);
+  } else {
+    ctx.fillRect(x, topY, barW * trailPct, barH);
+  }
+
+  // Active health bar
+  const grad = ctx.createLinearGradient(0, topY, 0, topY + barH);
+  if (isCritical) {
+    grad.addColorStop(0, pulse > 0.5 ? '#FCA5A5' : '#F87171');
+    grad.addColorStop(0.45, '#EF4444');
+    grad.addColorStop(1, '#991B1B');
+  } else if (hpPct < 0.25) {
+    grad.addColorStop(0, '#FBBF24');
+    grad.addColorStop(1, '#DC2626');
+  } else {
+    grad.addColorStop(0, '#FACC15');
+    grad.addColorStop(1, '#EA580C');
+  }
+  ctx.fillStyle = grad;
+  const hw = barW * hpPct;
+  const activeX = isLeft ? x + (barW - hw) : x;
+  ctx.fillRect(activeX, topY, hw, barH);
+
+  if (isCritical) {
+    ctx.fillStyle = `rgba(254, 226, 226, ${(0.12 + pulse * 0.28).toFixed(2)})`;
+    ctx.fillRect(activeX, topY, hw, barH);
+  }
+
+  // Crisp inner highlight & border
+  ctx.fillStyle = 'rgba(255,255,255,0.22)';
+  ctx.fillRect(x, topY, barW, 4);
+  ctx.save();
+  if (isCritical) {
+    ctx.shadowColor = `rgba(248, 113, 113, ${(0.6 + pulse * 0.35).toFixed(2)})`;
+    ctx.shadowBlur = 6 + pulse * 8;
+    ctx.strokeStyle = pulse > 0.45 ? '#FCA5A5' : '#EF4444';
+  } else {
+    ctx.strokeStyle = '#E2E8F0';
+  }
+  ctx.lineWidth = 2;
+  ctx.strokeRect(x, topY, barW, barH);
+  ctx.restore();
+
+  // Fighter Name & Role
+  ctx.font = '800 18px "Barlow Condensed", sans-serif';
+  ctx.fillStyle = '#F8FAFC';
+  ctx.textAlign = isLeft ? 'left' : 'right';
+  const labelX = isLeft ? x : x + barW;
+  const leftRole = isDemo ? 'CPU 1' : 'P1';
+  const rightRole = isDemo ? 'CPU 2' : 'CPU';
+  const tag = isLeft
+    ? `${cfg.name.toUpperCase()}  ·  ${leftRole}`
+    : `${rightRole}  ·  ${cfg.name.toUpperCase()}`;
+  ctx.fillText(tag, labelX, topY + barH + 20);
+
+  // Subtle fighter signature accent underline beneath nameplate
+  const underlineW = 112;
+  ctx.fillStyle = cfg.accentColor;
+  ctx.fillRect(isLeft ? x : x + barW - underlineW, topY + barH + 25, underlineW, 2);
+
+  // Numeric HP for clarity (non-hue-only affordance)
+  ctx.font = '700 12px "JetBrains Mono", monospace';
+  ctx.fillStyle = isCritical ? (pulse > 0.5 ? '#FECACA' : '#F87171') : '#CBD5E1';
+  ctx.textAlign = isLeft ? 'right' : 'left';
+  ctx.fillText(`${Math.ceil(f.health)}/${f.maxHealth}`, isLeft ? x + barW : x, topY + barH + 19);
+
+  // Best-of-three round markers (2 pips per fighter)
+  for (let i = 0; i < 2; i++) {
+    const pipX = isLeft ? x + barW - 10 - i * 20 : x + 10 + i * 20;
+    const pipY = topY - 12;
+    const won = i < roundsWon;
+    ctx.beginPath();
+    ctx.arc(pipX, pipY, 6, 0, Math.PI * 2);
+    ctx.fillStyle = won ? '#FACC15' : 'rgba(30, 41, 59, 0.9)';
+    ctx.fill();
+    ctx.strokeStyle = won ? cfg.accentColor : '#64748B';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+}
+
+function drawHud(ctx: CanvasRenderingContext2D, state: MatchState) {
+  const [f1, f2] = state.fighters;
+
+  drawHealthBar(ctx, f1, true, state.p1Rounds, state.frameCount, state.isDemo);
+  drawHealthBar(ctx, f2, false, state.p2Rounds, state.frameCount, state.isDemo);
+
+  // Center 99-second Timer
+  const cx = STAGE_WIDTH * 0.5;
+  ctx.fillStyle = '#0F172A';
+  ctx.fillRect(cx - 38, 16, 76, 46);
+  ctx.strokeStyle = '#FACC15';
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(cx - 38, 16, 76, 46);
+
+  ctx.font = '800 32px "JetBrains Mono", monospace';
+  ctx.textAlign = 'center';
+  ctx.fillStyle = state.timerSeconds <= 15 ? '#EF4444' : '#F8FAFC';
+  const timerStr = String(state.timerSeconds).padStart(2, '0');
+  ctx.fillText(timerStr, cx, 50);
+
+  // Round label under timer
+  ctx.font = '700 12px "Barlow Condensed", sans-serif';
+  ctx.fillStyle = '#94A3B8';
+  ctx.fillText(`ROUND ${state.roundNumber}`, cx, 77);
+
+  if (state.isDemo) {
+    ctx.font = '800 11px "Barlow Condensed", sans-serif';
+    ctx.fillStyle = '#FACC15';
+    ctx.fillText('DEMO · CPU VS CPU', cx, 91);
+  }
+
+  // Combo counters tinted to attacker's signature accent
+  if (f1.comboCount >= 2) {
+    ctx.font = 'italic 800 24px "Barlow Condensed", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = CHARACTERS[f1.charId].accentColor;
+    ctx.fillText(`${f1.comboCount} HIT COMBO`, 48, 110);
+  }
+  if (f2.comboCount >= 2) {
+    ctx.font = 'italic 800 24px "Barlow Condensed", sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillStyle = CHARACTERS[f2.charId].accentColor;
+    ctx.fillText(`${f2.comboCount} HIT COMBO`, STAGE_WIDTH - 48, 110);
+  }
+}
+
+interface BannerOptions {
+  alpha?: number;
+  scale?: number;
+  yOffset?: number;
+  eyebrow?: string;
+  glowColor?: string;
+}
+
+function drawBanner(
+  ctx: CanvasRenderingContext2D,
+  mainText: string,
+  subText?: string,
+  accent = '#FACC15',
+  options: BannerOptions = {}
+) {
+  const { alpha = 1, scale = 1, yOffset = 0, eyebrow, glowColor } = options;
+  if (alpha <= 0.01) return;
+
+  const cy = STAGE_HEIGHT * 0.43 + yOffset;
+  const top = cy - (eyebrow ? 54 : 48);
+  const height = subText ? (eyebrow ? 116 : 106) : 86;
+
+  ctx.save();
+  ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+
+  // Tapered arcade banner backdrop
+  const bgGrad = ctx.createLinearGradient(0, 0, STAGE_WIDTH, 0);
+  bgGrad.addColorStop(0, 'rgba(11, 13, 18, 0.25)');
+  bgGrad.addColorStop(0.18, 'rgba(11, 13, 18, 0.86)');
+  bgGrad.addColorStop(0.82, 'rgba(11, 13, 18, 0.86)');
+  bgGrad.addColorStop(1, 'rgba(11, 13, 18, 0.25)');
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, top, STAGE_WIDTH, height);
+
+  // Glowing top and bottom accent rails
+  const railGrad = ctx.createLinearGradient(0, 0, STAGE_WIDTH, 0);
+  railGrad.addColorStop(0, 'rgba(255, 255, 255, 0)');
+  railGrad.addColorStop(0.2, accent);
+  railGrad.addColorStop(0.8, accent);
+  railGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  ctx.fillStyle = railGrad;
+  ctx.fillRect(0, top, STAGE_WIDTH, 3);
+  ctx.fillRect(0, top + height - 3, STAGE_WIDTH, 3);
+
+  ctx.textAlign = 'center';
+
+  if (eyebrow) {
+    ctx.font = '800 13px "Barlow Condensed", sans-serif';
+    ctx.fillStyle = accent;
+    ctx.fillText(eyebrow, STAGE_WIDTH * 0.5, cy - 30);
+  }
+
+  // Scaled headline with arcade drop-shadow & optional glow
+  ctx.save();
+  ctx.translate(STAGE_WIDTH * 0.5, cy + (eyebrow ? 14 : 12));
+  ctx.scale(scale, scale);
+  if (glowColor) {
+    ctx.shadowColor = glowColor;
+    ctx.shadowBlur = 18;
+  } else {
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
+    ctx.shadowBlur = 8;
+  }
+  ctx.font = 'italic 800 56px "Barlow Condensed", sans-serif';
+  ctx.fillStyle = '#F8FAFC';
+  ctx.fillText(mainText, 0, 0);
+  ctx.restore();
+
+  if (subText) {
+    ctx.font = '700 17px "Plus Jakarta Sans", sans-serif';
+    ctx.fillStyle = accent;
+    ctx.fillText(subText, STAGE_WIDTH * 0.5, cy + 43);
+  }
+
+  ctx.restore();
+}
+
+function drawCinematicFinishOverlay(ctx: CanvasRenderingContext2D, state: MatchState) {
+  if (!state.isMatchWinningFinish) return;
+  if (state.phase !== 'ROUND_END' && state.phase !== 'MATCH_OVER') return;
+
+  const intensity =
+    state.phase === 'MATCH_OVER'
+      ? Math.min(1, 0.65 + state.phaseFrame / 28)
+      : Math.min(1, state.phaseFrame / 18);
+
+  ctx.save();
+  // Radial spotlight vignette framing the zoomed winner
+  const cx = STAGE_WIDTH * 0.5;
+  const cy = STAGE_HEIGHT * 0.48;
+  const grad = ctx.createRadialGradient(cx, cy, STAGE_HEIGHT * 0.24, cx, cy, STAGE_WIDTH * 0.62);
+  grad.addColorStop(0, 'rgba(5, 7, 11, 0)');
+  grad.addColorStop(0.65, `rgba(5, 7, 11, ${(0.22 * intensity).toFixed(3)})`);
+  grad.addColorStop(1, `rgba(5, 7, 11, ${(0.56 * intensity).toFixed(3)})`);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, STAGE_WIDTH, STAGE_HEIGHT);
+
+  // Brief impact flash as slow-motion kicks in right after KO hitstop
+  if (state.phase === 'ROUND_END' && state.slowMoFrames > 0 && state.phaseFrame <= 7) {
+    const flashAlpha = Math.max(0, 1 - state.phaseFrame / 7) * 0.22;
+    ctx.fillStyle = `rgba(254, 240, 138, ${flashAlpha.toFixed(3)})`;
+    ctx.fillRect(0, 0, STAGE_WIDTH, STAGE_HEIGHT);
+  }
+  ctx.restore();
+}
+
+export function renderMatchScene(
+  ctx: CanvasRenderingContext2D,
+  state: MatchState,
+  camera?: MatchCameraState
+): void {
+  ctx.clearRect(0, 0, STAGE_WIDTH, STAGE_HEIGHT);
+  ctx.fillStyle = '#05070B';
+  ctx.fillRect(0, 0, STAGE_WIDTH, STAGE_HEIGHT);
+
+  ctx.save();
+  if (screenShake.getState().framesLeft > 0) {
+    screenShake.applyToContext(ctx);
+  } else if (state.shake.framesLeft > 0) {
+    applyScreenShakeToContext(ctx, state.shake);
+  }
+
+  if (camera) {
+    applyCameraToContext(ctx, camera);
+  }
+
+  // Stage belongs to CPU opponent (slot 1)
+  const stageOwner = state.fighters[1].charId;
+  drawArenaBackground(
+    ctx,
+    stageOwner,
+    state.cameraX,
+    state.frameCount,
+    state.timerSeconds,
+    state.timerSubFrame
+  );
+
+  // Shadows on ground plane
+  const [f1, f2] = state.fighters;
+  drawFighterShadow(ctx, f1);
+  drawFighterShadow(ctx, f2);
+
+  // Render defending/idle fighter first, attacking fighter on top
+  const drawOrder: [FighterRuntime, FighterRuntime] =
+    f2.state === 'ATTACK' && f1.state !== 'ATTACK' ? [f1, f2] : [f2, f1];
+
+  for (const f of drawOrder) {
+    const cfg = CHARACTERS[f.charId];
+    const shakeX =
+      f.hitShakeFrames > 0
+        ? (f.hitShakeFrames % 2 === 0 ? 1 : -1) * Math.min(5, Math.ceil(f.hitShakeFrames * 0.6))
+        : 0;
+    const flash =
+      f.hitFlashFrames > 0
+        ? {
+            color: f.hitFlashColor,
+            alpha: Math.min(0.85, 0.25 + f.hitFlashFrames * 0.08),
+          }
+        : undefined;
+
+    // Subtle invulnerability blink during wakeup/invuln
+    if (f.invulnFrames > 0 && Math.floor(f.invulnFrames / 2) % 2 === 1) {
+      ctx.save();
+      ctx.globalAlpha = 0.72;
+      spriteRegistry.drawSpriteFrame(
+        ctx,
+        f.charId,
+        f.animId,
+        f.animFrame,
+        f.x + shakeX,
+        f.y,
+        f.facing,
+        cfg.spriteScale,
+        flash
+      );
+      ctx.restore();
+    } else {
+      spriteRegistry.drawSpriteFrame(
+        ctx,
+        f.charId,
+        f.animId,
+        f.animFrame,
+        f.x + shakeX,
+        f.y,
+        f.facing,
+        cfg.spriteScale,
+        flash
+      );
+    }
+  }
+
+  drawProjectiles(ctx, state);
+  drawEffects(ctx, state);
+  drawHitsparks(ctx, state);
+  drawArenaForeground(
+    ctx,
+    stageOwner,
+    state.cameraX,
+    state.frameCount,
+    state.timerSeconds,
+    state.timerSubFrame
+  );
+
+  ctx.restore();
+
+  // Subtle cinema vignette & final-blow flash behind HUD
+  drawCinematicFinishOverlay(ctx, state);
+
+  // HUD sits stably above screen shake
+  drawHud(ctx, state);
+
+  // Phase banners
+  if (state.phase === 'INTRO') {
+    if (state.phaseFrame < 58) {
+      const isFinalRound = state.roundNumber >= 3;
+      const title = isFinalRound ? 'FINAL ROUND' : `ROUND ${state.roundNumber}`;
+      const fadeInT = Math.min(1, state.phaseFrame / 18);
+      const easeOut = 1 - Math.pow(1 - fadeInT, 3);
+      const fadeOutT = Math.min(1, Math.max(0, (58 - state.phaseFrame) / 10));
+      const alpha = easeOut * fadeOutT;
+      const scale = 1 + (1 - easeOut) * 0.14;
+      const yOffset = (1 - easeOut) * -6;
+
+      drawBanner(
+        ctx,
+        title,
+        CHARACTERS[stageOwner].arenaName.toUpperCase(),
+        isFinalRound ? '#FB7185' : '#FACC15',
+        {
+          alpha,
+          scale,
+          yOffset,
+          eyebrow: isFinalRound ? 'DECIDING BOUT · MATCH POINT' : 'GET READY',
+          glowColor: isFinalRound
+            ? 'rgba(251, 113, 133, 0.55)'
+            : 'rgba(250, 204, 21, 0.45)',
+        }
+      );
+    } else {
+      const fightFrame = state.phaseFrame - 58;
+      const popInT = Math.min(1, fightFrame / 8);
+      const easePop = 1 - Math.pow(1 - popInT, 3);
+      const fadeOutT = Math.min(1, Math.max(0, (96 - state.phaseFrame) / 8));
+      drawBanner(ctx, 'FIGHT!', undefined, '#34D399', {
+        alpha: easePop * fadeOutT,
+        scale: 1 + (1 - easePop) * 0.22,
+        glowColor: 'rgba(52, 211, 153, 0.55)',
+      });
+    }
+  } else if (state.phase === 'ROUND_END' && state.lastRoundOutcome) {
+    const o = state.lastRoundOutcome;
+    if (o.kind === 'KO') {
+      const winName = CHARACTERS[state.fighters[o.winner].charId].name.toUpperCase();
+      if (state.isMatchWinningFinish) {
+        const popT = Math.min(1, state.phaseFrame / 10);
+        const easePop = 1 - Math.pow(1 - popT, 3);
+        const fadeOutT = Math.min(1, Math.max(0, (54 - state.phaseFrame) / 8));
+        drawBanner(ctx, 'K.O.!', `${winName} DELIVERS THE FINAL BLOW`, '#FACC15', {
+          alpha: Math.max(0.15, fadeOutT),
+          scale: 1 + (1 - easePop) * 0.28,
+          eyebrow: 'DECISIVE FINISH',
+          glowColor: 'rgba(250, 204, 21, 0.6)',
+        });
+      } else {
+        drawBanner(ctx, 'K.O.!', `${winName} TAKES THE ROUND`, '#F59E0B');
+      }
+    } else if (o.kind === 'DOUBLE_KO') {
+      drawBanner(ctx, 'DOUBLE K.O.!', 'SIMULTANEOUS KNOCKOUT — DRAW ROUND', '#38BDF8');
+    } else if (o.kind === 'TIME_OVER') {
+      const winName = CHARACTERS[state.fighters[o.winner].charId].name.toUpperCase();
+      drawBanner(ctx, 'TIME OVER', `${winName} WINS BY HEALTH ADVANTAGE`, '#F59E0B');
+    } else {
+      drawBanner(ctx, 'TIME OVER · DRAW', 'EQUAL REMAINING HEALTH', '#38BDF8');
+    }
+  } else if (state.phase === 'MATCH_OVER') {
+    const popInT = Math.min(1, state.phaseFrame / 12);
+    const easePop = 1 - Math.pow(1 - popInT, 3);
+    const alpha = Math.min(1, state.phaseFrame / 6);
+
+    if (state.winnerSlot === 0 || state.winnerSlot === 1) {
+      const winnerCfg = CHARACTERS[state.fighters[state.winnerSlot].charId];
+      const subText = state.isDemo
+        ? 'CPU SHOWCASE VICTORY'
+        : state.winnerSlot === 0
+          ? 'PLAYER 1 WINS THE MATCH'
+          : 'CPU WINS THE MATCH';
+      drawBanner(ctx, 'WINNER', subText, winnerCfg.accentColor, {
+        alpha,
+        scale: 1 + (1 - easePop) * 0.28,
+        yOffset: 138,
+        eyebrow: `${winnerCfg.name.toUpperCase()} · ${winnerCfg.title.toUpperCase()}`,
+        glowColor: 'rgba(250, 204, 21, 0.65)',
+      });
+    } else {
+      drawBanner(ctx, 'MATCH DRAW', 'NO CONTEST · EVEN SCORE', '#38BDF8', {
+        alpha,
+        scale: 1 + (1 - easePop) * 0.2,
+        yOffset: 120,
+        glowColor: 'rgba(56, 189, 248, 0.5)',
+      });
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "tool": "Built-in image_gen",
+  "references": [
+    "Upper World Warrior Crouching Medium Kick row, source crop [210,478,433,565], for motion.",
+    "Approved crouching-light-kick.png frame 0, for kneeling guard and painted proportions.",
+    "portrait_7a2923e8.png for likeness."
+  ],
+  "prompts": [
+    "Use case: identity-preserve. Draw exactly ONE isolated game animation cel of Big Soy, at full extension of the crouching MEDIUM kick. This is the MIDDLE figure of reference 1. Study and reproduce that specific silhouette precisely. Reference 2: the approved Big Soy sprite, copy its proportions, face, large head, swept hair, full beard, athletic build, white short-sleeve crewneck shirt, dark belt, tan carpenter trousers with slim outer seam tool pocket and black shoes. Reference 3: portrait identity. Moment of contact: Soy is seated low on his folded leg with hips a few inches above the floor, weight shifted to the LEFT onto his open splayed hand planted flat on the floor well to the left of his hips. The support arm is nearly straight and angles steeply down-left from shoulder to palm. The other arm is bent up with elbow out toward screen right, bare fist near his temple and forearm guarding across the brow. Chest seen nearly front-on, inclined left onto the arm, face looks screen RIGHT beneath his fist. The leg on the screen right stretches out fully straight in a long shallow down-right diagonal, foot pointed slightly down, shoe just above floor. The other leg is folded in FRONT across the lower body: kneecap at left under torso, shin lying flat horizontally to the RIGHT, its shoe tucked against the inside thigh of the extended leg. Exactly two legs and two distinct shoes. Head is lower than in the upright kneeling guard. Tight, connected anatomy. Match the illustrated line quality, painterly cel shading, palette, black shoes of the Soy sprite. No effects, shadows on floor, text, guide marks or multiple poses. Transparent background, entire character visible with comfortable padding from all edges, landscape format."
+  ],
+  "sources": [
+    "exec-529f711c-e6f4-4228-a5c7-410517747717.png"
+  ],
+  "registration": "Three 520 x 400 cells at 2x with pivot (192,368). First and last use the approved crouching light kick guard registered at its original coordinates. The contact drawing is resized to 470 x 235 and placed at (48,153). The planted palm shares the guard knee's floor line at y=374.",
+  "timing": "At 60 Hz excluding hitstop: kneeling guard 6 ticks, palm-supported extension 4 ticks, recovery guard 12 ticks. The GIF slows these holds.",
+  "review": "Approved by the user on December 4, 2026."
+}

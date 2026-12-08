@@ -1,0 +1,124 @@
+import { CHARACTERS } from '../characters';
+import { FighterRuntime, InputState, MatchState, MoveData } from '../types';
+import { setAnim } from './combatHelpers';
+import { CHARGE_RELEASE_WINDOW, CHARGE_REQUIRED_FRAMES, GROUND_Y } from './constants';
+import {
+  captureInputToBuffer,
+  clearInputBuffer,
+  consumeBufferedCancelMove,
+  consumeBufferedNormal,
+  consumeBufferedSpecial,
+} from './inputBuffer';
+import { getPressedButtons, toRelativeNumpad } from './inputs';
+
+export function updateChargeAndHistory(
+  f: FighterRuntime,
+  input: InputState,
+  inHitstop = false
+): void {
+  const dir = toRelativeNumpad(input, f.facing);
+  const pressedButtons = getPressedButtons(input, f.prevInput);
+
+  f.inputHistory.push({ dir, pressedButtons });
+  if (f.inputHistory.length > 45) {
+    f.inputHistory.shift();
+  }
+
+  // Back charge ([4] or [1]) — freeze release-window decay during hitstop
+  if (dir === 4 || dir === 1) {
+    f.chargeBackFrames += 1;
+    if (f.chargeBackFrames >= CHARGE_REQUIRED_FRAMES) {
+      f.chargeBackWindow = CHARGE_RELEASE_WINDOW;
+    }
+  } else {
+    f.chargeBackFrames = 0;
+    if (!inHitstop && f.chargeBackWindow > 0) {
+      f.chargeBackWindow -= 1;
+    }
+  }
+
+  // Down charge ([2] or [1] or [3]) — freeze release-window decay during hitstop
+  if (dir === 2 || dir === 1 || dir === 3) {
+    f.chargeDownFrames += 1;
+    if (f.chargeDownFrames >= CHARGE_REQUIRED_FRAMES) {
+      f.chargeDownWindow = CHARGE_RELEASE_WINDOW;
+    }
+  } else {
+    f.chargeDownFrames = 0;
+    if (!inHitstop && f.chargeDownWindow > 0) {
+      f.chargeDownWindow -= 1;
+    }
+  }
+
+  const airborne = f.y < GROUND_Y;
+  captureInputToBuffer(f, input, pressedButtons, airborne, inHitstop);
+}
+
+export function tryStartSpecial(
+  f: FighterRuntime,
+  _input: InputState,
+  airborne = false
+): MoveData | null {
+  return consumeBufferedSpecial(f, airborne);
+}
+
+export function tryStartCancelMove(
+  f: FighterRuntime,
+  currentMove: MoveData,
+  input: InputState,
+  airborne: boolean
+): MoveData | null {
+  return consumeBufferedCancelMove(f, currentMove, input, airborne);
+}
+
+export function tryStartAttack(
+  f: FighterRuntime,
+  input: InputState,
+  airborne: boolean
+): MoveData | null {
+  const special = consumeBufferedSpecial(f, airborne);
+  if (special) return special;
+
+  return consumeBufferedNormal(f, input, airborne);
+}
+
+export function beginMove(state: MatchState, f: FighterRuntime, move: MoveData): void {
+  // World Warrior permits one owned fireball on screen. The button still produces a normal.
+  if (f.charId === 'soy' && move.projectile && state.projectiles.some(p => p.ownerSlot === f.slot)) {
+    const button = f.inputBuffer.special?.button ?? 'a1M';
+    move = CHARACTERS.soy.moves[button];
+  }
+  f.state = 'ATTACK';
+  f.stateFrame = 0;
+  f.currentMove = move;
+  f.moveHasHit = false;
+  setAnim(f, move.anim, true);
+
+  if (move.velocityX !== undefined) {
+    f.vx = move.velocityX * f.facing;
+  } else if (f.y >= GROUND_Y) {
+    f.vx = 0;
+  }
+  if (move.velocityY !== undefined && !move.launchOnActive) {
+    f.vy = move.velocityY;
+  }
+  if (move.invulnFrames) {
+    f.invulnFrames = Math.max(f.invulnFrames, move.invulnFrames);
+  }
+
+  // Consume buffered actions & recent button presses so a single press never double-triggers
+  clearInputBuffer(f);
+  for (let i = Math.max(0, f.inputHistory.length - 7); i < f.inputHistory.length; i++) {
+    f.inputHistory[i].pressedButtons = [];
+  }
+
+  if (move.isSpecial) {
+    state.audioEvents.push('special');
+  } else if (move.id.endsWith('H') || move.id === 'crouchA2' || move.id === 'airA2') {
+    state.audioEvents.push('swingHeavy');
+  } else {
+    state.audioEvents.push('swingLight');
+  }
+}
+
+export { CHARACTERS };

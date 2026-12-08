@@ -1,0 +1,17 @@
+{
+  "tool": "Built-in image_gen",
+  "reference": [
+    "/assets/parts/soy-v2/thigh.png",
+    "/assets/aistudio/portrait_7a2923e8.png"
+  ],
+  "pieces": [
+    {
+      "file": "thigh-outer.png",
+      "prompt": "Precise object edit. The first reference is an isolated articulated THIGH from the game's bone rig. Preserve its exact horizontal orientation, rounded padding, material color, thickness, and silhouette, hip at LEFT and knee at RIGHT. Match the simple olive-khaki carpenter pants in the second reference, flat cel shading and fine warm brown ink. One horizontal segment only, isolated on transparent, no shadow or surrounding objects. Remove the giant centered cargo pouch. Place a slim long carpenter tool pocket against the BOTTOM silhouette edge in this horizontal texture, where it will become the outside left edge of the near leg when standing. Pocket spans the middle third of the length, but only the BOTTOM quarter of the thickness. Its mouth is a short VERTICAL stitched line at the LEFT (hip) end and its body extends RIGHT toward the knee, like the pocket in the portrait when rotated. Leave the broad central face plain fabric. No big rectangular flap."
+    },
+    {
+      "file": "thigh-inner.png",
+      "prompt": "Precise object edit. The first reference is an isolated articulated THIGH from the game's bone rig. Preserve its exact horizontal orientation, rounded padding, material color, thickness, and silhouette, hip at LEFT and knee at RIGHT. Match the simple olive-khaki carpenter pants in the second reference, flat cel shading and fine warm brown ink. One horizontal segment only, isolated on transparent, no shadow or surrounding objects. Show the INSIDE/FORWARD face of the opposite thigh. Remove the large cargo pocket and all traces of its edges. Smooth uninterrupted central khaki workwear fabric with sparse angular folds near hip and knee, subtle inseam, no visible pocket, flap, patch or loop whatsoever."
+    }
+  ]
+}

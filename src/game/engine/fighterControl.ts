@@ -1,0 +1,396 @@
+import { CHARACTERS } from '../characters';
+import { CharacterConfig, FighterRuntime, InputState, MatchState } from '../types';
+import { setAnim, spawnEffect, triggerCombatShake } from './combatHelpers';
+import { beginMove, tryStartAttack, tryStartCancelMove } from './commandParser';
+import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y, VISUAL_HITBOX_SCALE } from './constants';
+import { consumeBufferedJump } from './inputBuffer';
+
+function stepAttackState(
+  state: MatchState,
+  f: FighterRuntime,
+  cfg: CharacterConfig,
+  input: InputState,
+  airborne: boolean
+): boolean {
+  const m = f.currentMove!;
+  const total = m.startup + m.active + m.recovery;
+
+  // Spawn projectile on the first active frame if applicable
+  if (m.projectile && f.stateFrame === m.startup) {
+    state.projectiles.push({
+      id: state.nextEntityId++,
+      ownerSlot: f.slot,
+      x: f.x + m.projectile.offsetX * VISUAL_HITBOX_SCALE * f.facing,
+      y: f.y + m.projectile.offsetY * VISUAL_HITBOX_SCALE,
+      vx: m.projectile.speed * f.facing,
+      radius: Math.round(m.projectile.radius * VISUAL_HITBOX_SCALE),
+      damage: m.projectile.damage,
+      chipDamage: m.projectile.chipDamage,
+      hitstun: m.projectile.hitstun,
+      blockstun: m.projectile.blockstun,
+      color: m.projectile.color,
+      coreColor: m.projectile.coreColor,
+      secondaryColor: cfg.fxSecondaryColor,
+      framesLeft: m.projectile.lifetime,
+    });
+    state.audioEvents.push('projectile');
+  }
+
+  // Cancel window from normals into specials or higher-tier chain normals
+  if (m.cancelable && f.moveHasHit && f.stateFrame >= m.startup) {
+    const cancelMove = tryStartCancelMove(f, m, input, airborne);
+    if (cancelMove) {
+      beginMove(state, f, cancelMove);
+      return true;
+    }
+  }
+
+  if (m.launchOnActive && f.stateFrame === m.startup) {
+    f.vy = m.velocityY ?? 0;
+    f.vx = (m.velocityX ?? 0) * f.facing;
+  }
+  // Airborne or forward-moving attack physics
+  if (airborne || (m.velocityY !== undefined && (!m.launchOnActive || f.stateFrame >= m.startup))) {
+    const hovering = m.hoverFrames && f.stateFrame >= m.startup + 6 && f.stateFrame < m.startup + m.hoverFrames;
+    if (hovering) f.vy = 0;
+    else f.vy += cfg.gravity;
+    f.x += f.vx;
+    f.y += f.vy;
+    if (f.y >= GROUND_Y) {
+      f.y = GROUND_Y;
+      f.vy = 0;
+      f.vx = 0;
+      f.wallJumpUsed = false;
+      f.currentMove = null;
+      f.stunFrames = m.landRecovery ?? 0;
+      f.state = 'LAND';
+      f.stateFrame = 0;
+      setAnim(f, 'jumpLand', true);
+      spawnEffect(state, 'dust', f.x, GROUND_Y, '#CBD5E1', f.facing);
+      state.audioEvents.push('land');
+      return true;
+    }
+  } else if (m.velocityX !== undefined && !m.launchOnActive) {
+    if (f.stateFrame < m.startup + m.active) {
+      f.x += f.vx;
+    } else {
+      f.vx *= 0.72;
+      f.x += f.vx;
+    }
+  }
+
+  if (f.stateFrame >= total && !(m.launchOnActive && f.y < GROUND_Y)) {
+    f.currentMove = null;
+    f.vx = 0;
+    if (f.y < GROUND_Y) {
+      f.state = 'JUMP';
+      f.stateFrame = 0;
+      if ((f.charId === 'soy' && m.anim.startsWith('ryu_neutral_')) || (f.charId === 'lorena' && f.vx === 0)) {
+        setAnim(f, 'neutralJump');
+      } else {
+        setAnim(f, f.vy <= 2.2 ? 'jumpApex' : 'jumpDescent', false);
+      }
+    } else {
+      f.state = input.down ? 'CROUCH' : 'IDLE';
+      f.stateFrame = 0;
+      setAnim(f, input.down ? 'crouchIdle' : 'idle', true);
+    }
+    return false;
+  }
+
+  return true;
+}
+
+const LORENA_WALL_JUMP_CLING_TICKS = 6;
+
+function stepAirborneState(
+  state: MatchState,
+  f: FighterRuntime,
+  cfg: CharacterConfig,
+  input: InputState
+): void {
+  // Hold Lorena flush against the wall for a crisp cling pose before pushing off into forwardJump.
+  if (f.state === 'WALL_JUMP' && f.charId === 'lorena') {
+    if (f.stateFrame < LORENA_WALL_JUMP_CLING_TICKS) {
+      f.vx = 0;
+      f.vy = 0;
+      return;
+    }
+    f.vx = f.facing * cfg.wallJumpVx;
+    f.vy = cfg.wallJumpVy;
+    f.state = 'JUMP';
+    f.stateFrame = 0;
+    setAnim(f, 'forwardJump', true);
+    spawnEffect(state, 'dust', f.x, f.y - 50, cfg.accentColor, f.facing);
+  }
+
+  const airMove = tryStartAttack(f, input, true);
+  if (airMove) {
+    beginMove(state, f, airMove);
+    return;
+  }
+
+  // Lorena's exclusive Wall Jump!
+  if (
+    cfg.canWallJump &&
+    !f.wallJumpUsed &&
+    f.y < GROUND_Y - 36 &&
+    input.up &&
+    !f.prevInput.up &&
+    (f.x <= ARENA_LEFT + 22 || f.x >= ARENA_RIGHT - 22)
+  ) {
+    const fromLeftWall = f.x <= ARENA_LEFT + 22;
+    f.wallJumpUsed = true;
+    f.facing = fromLeftWall ? 1 : -1;
+    f.state = 'WALL_JUMP';
+    f.stateFrame = 0;
+    if (f.charId === 'lorena') {
+      f.x = fromLeftWall ? ARENA_LEFT : ARENA_RIGHT;
+      f.vx = 0;
+      f.vy = 0;
+    } else {
+      f.vx = fromLeftWall ? cfg.wallJumpVx : -cfg.wallJumpVx;
+      f.vy = cfg.wallJumpVy;
+    }
+    setAnim(f, 'wallJump', true);
+    spawnEffect(state, 'dust', f.x, f.y - 50, cfg.accentColor, f.facing);
+    state.audioEvents.push('wallJump');
+    return;
+  }
+
+  f.vy += cfg.gravity;
+  f.x += f.vx;
+  f.y += f.vy;
+
+  if (f.state === 'WALL_JUMP' && f.stateFrame > 12) {
+    f.state = 'JUMP';
+  }
+
+  if (f.state !== 'WALL_JUMP' && f.animId !== 'neutralJump' && f.animId !== 'forwardJump') {
+    if (f.vy < -2.2) {
+      setAnim(f, 'jumpAscent', false);
+    } else if (f.vy <= 2.2) {
+      setAnim(f, 'jumpApex', false);
+    } else {
+      setAnim(f, 'jumpDescent', false);
+    }
+  }
+
+  if (f.y >= GROUND_Y) {
+    f.y = GROUND_Y;
+    f.vy = 0;
+    f.vx = 0;
+    f.wallJumpUsed = false;
+    f.state = 'LAND';
+    f.stateFrame = 0;
+    setAnim(f, 'jumpLand', true);
+    spawnEffect(state, 'dust', f.x, GROUND_Y, '#CBD5E1', f.facing);
+    state.audioEvents.push('land');
+  }
+}
+
+function stepGroundedNeutral(
+  state: MatchState,
+  f: FighterRuntime,
+  opp: FighterRuntime,
+  cfg: CharacterConfig,
+  input: InputState
+): void {
+  // Auto-face opponent when neutral/walking/crouching
+  const desiredFacing: 1 | -1 = opp.x >= f.x ? 1 : -1;
+  f.facing = desiredFacing;
+
+  // Check attack start
+  const move = tryStartAttack(f, input, false);
+  if (move) {
+    beginMove(state, f, move);
+    return;
+  }
+
+  // Jump start (live hold or buffered tap)
+  const bufferedHoriz = !input.up ? consumeBufferedJump(f) : null;
+  if (input.up || bufferedHoriz !== null) {
+    const horiz = input.up ? (input.right ? 1 : 0) - (input.left ? 1 : 0) : bufferedHoriz!;
+    f.inputBuffer.jump = null;
+    f.vx = horiz * cfg.jumpVelocityX;
+    f.vy = cfg.jumpVelocityY;
+    f.y -= 1;
+    f.wallJumpUsed = false;
+    f.state = 'JUMP';
+    f.stateFrame = 0;
+    if ((f.charId === 'soy' || f.charId === 'lorena') && horiz === f.facing) setAnim(f, 'forwardJump');
+    else setAnim(f, (f.charId === 'soy' || f.charId === 'lorena') && horiz === 0 ? 'neutralJump' : 'jumpAscent');
+    spawnEffect(state, 'dust', f.x, GROUND_Y, '#CBD5E1', f.facing);
+    state.audioEvents.push('jump');
+    return;
+  }
+
+  // Crouch / Crouch return
+  if (input.down) {
+    f.vx = 0;
+    if (f.state !== 'CROUCH' && f.state !== 'CROUCH_DOWN') {
+      // Reversing two-drawing crouch transitions should continue from the visible pose.
+      const alreadyLow = (f.charId === 'soy' || f.charId === 'lorena') && f.animId === 'crouchUp' && f.animFrame === 0;
+      f.state = 'CROUCH_DOWN';
+      f.stateFrame = 0;
+      setAnim(f, 'crouchDown', true);
+      if (alreadyLow) f.animFrame = 1;
+    } else if (f.state === 'CROUCH_DOWN' && f.stateFrame >= 6) {
+      f.state = 'CROUCH';
+      f.stateFrame = 0;
+      setAnim(f, 'crouchIdle', true);
+    }
+    return;
+  } else if (f.state === 'CROUCH' || f.state === 'CROUCH_DOWN') {
+    f.vx = 0;
+    const stillUpright = (f.charId === 'soy' || f.charId === 'lorena') && f.animId === 'crouchDown' && f.animFrame === 0;
+    f.state = 'CROUCH_UP';
+    f.stateFrame = 0;
+    setAnim(f, 'crouchUp', true);
+    if (stillUpright) f.animFrame = 1;
+    return;
+  } else if (f.state === 'CROUCH_UP') {
+    f.vx = 0;
+    if (f.stateFrame < 6) return;
+  }
+
+  // Horizontal walk
+  const horiz = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+  if (horiz !== 0) {
+    const movingFwd = horiz === f.facing;
+    f.vx = horiz * (movingFwd ? cfg.walkForwardSpeed : cfg.walkBackwardSpeed);
+    f.x += f.vx;
+    const targetState = movingFwd ? 'WALK_FWD' : 'WALK_BACK';
+    if (f.state !== targetState) {
+      f.state = targetState;
+      f.stateFrame = 0;
+      setAnim(f, movingFwd ? 'walkForward' : 'walkBackward', true);
+    }
+    return;
+  }
+
+  // Idle
+  f.vx = 0;
+  if (f.state !== 'IDLE') {
+    f.state = 'IDLE';
+    f.stateFrame = 0;
+    setAnim(f, 'idle', true);
+  }
+}
+
+export function stepFighterControl(
+  state: MatchState,
+  f: FighterRuntime,
+  opp: FighterRuntime,
+  input: InputState
+): void {
+  const cfg = CHARACTERS[f.charId];
+  const airborne = f.y < GROUND_Y;
+  f.opponentDistance = Math.abs(opp.x - f.x);
+  f.opponentGrounded = opp.y >= GROUND_Y;
+
+  if (f.invulnFrames > 0) f.invulnFrames -= 1;
+  if (f.comboTimer > 0) {
+    f.comboTimer -= 1;
+    if (f.comboTimer === 0) f.comboCount = 0;
+  }
+
+  // Update trailing health smoothly
+  if (f.trailingHealth > f.health) {
+    f.trailingHealth = Math.max(f.health, f.trailingHealth - 4.5);
+  } else {
+    f.trailingHealth = f.health;
+  }
+
+  f.stateFrame += 1;
+
+  // Handle locked states
+  if (f.state === 'INTRO' || f.state === 'VICTORY' || f.state === 'DEFEAT') {
+    f.vx = 0;
+    return;
+  }
+
+  if (f.state === 'BLOCK_STAND' || f.state === 'BLOCK_CROUCH') {
+    f.vx *= 0.8;
+    f.stunFrames -= 1;
+    if (f.stunFrames > 0) {
+      return;
+    }
+    f.state = input.down ? 'CROUCH' : 'IDLE';
+    f.stateFrame = 0;
+    setAnim(f, input.down ? 'crouchIdle' : 'idle', true);
+  }
+
+  if (f.state === 'HITSTUN') {
+    f.vx *= 0.84;
+    f.stunFrames -= 1;
+    if (f.stunFrames > 0) {
+      return;
+    }
+    f.state = input.down ? 'CROUCH' : 'IDLE';
+    f.stateFrame = 0;
+    setAnim(f, input.down ? 'crouchIdle' : 'idle', true);
+  }
+
+  if (f.state === 'KNOCKDOWN') {
+    if (f.y < GROUND_Y) {
+      f.vy += cfg.gravity;
+      f.x += f.vx;
+      f.y += f.vy;
+      if (f.y >= GROUND_Y) {
+        f.y = GROUND_Y;
+        f.vy = 0;
+        f.vx *= 0.45;
+        triggerCombatShake(state, 'groundSlam', f.facing);
+        spawnEffect(state, 'dust', f.x, GROUND_Y, '#CBD5E1', f.facing);
+        state.audioEvents.push('land');
+      }
+    } else {
+      f.vx *= 0.8;
+      f.stunFrames -= 1;
+      if (f.stunFrames <= 0) {
+        f.state = 'WAKEUP';
+        f.stateFrame = 0;
+        f.invulnFrames = 14;
+        setAnim(f, 'wakeup', true);
+      }
+    }
+    return;
+  }
+
+  if (f.state === 'WAKEUP') {
+    f.vx = 0;
+    if (f.stateFrame < 15) {
+      return;
+    }
+    f.state = input.down ? 'CROUCH' : 'IDLE';
+    f.stateFrame = 0;
+    setAnim(f, input.down ? 'crouchIdle' : 'idle', true);
+  }
+
+  if (f.state === 'LAND') {
+    f.vx = 0;
+    if (f.stateFrame < Math.max(5, f.stunFrames)) {
+      return;
+    }
+    f.stunFrames = 0;
+    f.state = input.down ? 'CROUCH' : 'IDLE';
+    f.stateFrame = 0;
+    setAnim(f, input.down ? 'crouchIdle' : 'idle', true);
+  }
+
+  if (f.state === 'ATTACK' && f.currentMove) {
+    const stillAttacking = stepAttackState(state, f, cfg, input, airborne);
+    if (stillAttacking) {
+      return;
+    }
+  }
+
+  const nowAirborne = f.y < GROUND_Y;
+  if (nowAirborne || f.state === 'JUMP' || f.state === 'WALL_JUMP') {
+    stepAirborneState(state, f, cfg, input);
+    return;
+  }
+
+  stepGroundedNeutral(state, f, opp, cfg, input);
+}

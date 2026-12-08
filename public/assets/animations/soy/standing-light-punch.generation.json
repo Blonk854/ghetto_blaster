@@ -1,0 +1,11 @@
+{
+  "tool": "Built-in image_gen",
+  "references": [
+    "Rig guide for the standing jab",
+    "/assets/aistudio/portrait_7a2923e8.png",
+    "Approved Big Soy idle, frame 1",
+    "User-supplied World Warrior Light Punch strip"
+  ],
+  "prompt": "Identity-preserving 2D fighting game sprite sheet. Edit the FIRST image, a two-cell rig layout, into TWO polished frames of the SAME Big Soy character, side by side at the original scale and registration. Image 2 (portrait) is the golden identity reference, image 3 is the approved in-game stance for his head-to-body size, hair, beard, clothing, and side seam pocket, image 4 is movement only. Match pose outlines and EXACT placements from image 1, including his relatively large head sitting upright over his neck, close stance, and both feet flat in identical positions. The camera-near fist stays beside his cheek in both. Left frame: far fist is held up, bent elbow beside ribs. Right frame: far arm shoots straight to screen right, knuckles horizontal and palm down in a firm jab, not a thumbs up. Keep the full silhouette, including punching hand, inside its cell. Keep head, torso, non-punching arm, belt, legs and shoes exactly identical in both cells, as if copying the first frame and redrawing just the punching arm and sleeve. Replace mechanical joints with natural cloth folds/anatomy. Short-sleeved fitted plain white t-shirt, slim khaki carpenter trousers with a single subdued tool pocket on the OUTSIDE EDGE of the near thigh, black shoes, no wristbands or gloves. Clean dark fine line art, restrained flat cel shading exactly like the approved sprite and portrait. No shadows on floor, no effects, no text, no swatches or borders. Genuine transparent background. Wide layout with generous space between cells, equal-size characters, full body in both frames.",
+  "registration": "The sheet uses three transparent 384 x 400 cells. The first and last are identical. Both distinct poses use the same planted body; the extension uses the generated forward arm, adjusted to the reference reach."
+}

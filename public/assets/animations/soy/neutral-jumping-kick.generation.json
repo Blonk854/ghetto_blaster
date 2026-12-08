@@ -1,0 +1,14 @@
+{
+  "tool": "Built-in image_gen",
+  "references": [
+    "Upper World Warrior Jumping Light/Medium/Heavy Kick row, crop (0,712) to (182,834), exclusive.",
+    "Approved Big Soy jump.png and portrait_7a2923e8.png."
+  ],
+  "prompts": [
+    "Create production sprite source sheet of THREE DISTINCT full-body Big Soy figures on a genuinely transparent wide canvas, separated by generous gutters. Image 1 is exact Ryu neutral jumping kick row for pose silhouettes and order. Image 2 approved game sprite for proportions, scale, ink weight, colors and cel shading; image 3 face likeness. Face opponent screen RIGHT, all poses AIRBORNE, no floor. Pose 1: BACK view of broad white shirt, head turned over right shoulder, elbows spread in high bent guard near head; screen-right knee raised forward with shoe below knee; other leg extends straight DOWN beneath hips, shoe points down. Pose 2: rotate into right-facing three-quarter profile, torso dips over a tightly chambered raised knee drawn toward belly, its shoe folded back close to opposite thigh, other leg hanging below with slightly bent knee and pointed shoe. One arm reaching diagonally UP RIGHT above forehead, other short forearm at chest. Pose 3: open into right-facing side kick at belt height, kicking thigh and shin extend straight horizontally right, flex black shoe and lead with heel. Other leg hangs vertically down below pelvis. Back and flank of shirt visible, head looking to right under raised arm; same high arm silhouette as pose two. Reproduce reference limb geometry. Identical scale in all three, large head attached to neck, full dark beard, swept hair, athletic build, white tucked short sleeve crewneck, dark belt, tan carpenter pants with narrow pocket on outside thigh, low black shoes. Complete hands and shoes, transparent margins, no text, floor shadows, effects or labels."
+  ],
+  "source": "exec-950f6315-5d94-4734-bda0-9f54daf7a28f.png",
+  "registration": "Five 384 × 400 cells at 2x with pivot (192,368). Scale the three source drawings by 0.46, register belt anchors (331,336), (813,303), (1367,337) at (192,160). Pack drawings in order 1,2,3,2,1.",
+  "timing": "Neutral jump only. Light holds 2/2/10/4/3 ticks, medium 3/3/10/6/6 and heavy 5/4/10/10/9, excluding hitstop and subject to landing. Recovery reverses the two preparation poses.",
+  "review": "Approved December 5, 2026."
+}

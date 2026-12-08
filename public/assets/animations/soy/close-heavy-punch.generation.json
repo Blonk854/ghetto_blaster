@@ -1,0 +1,10 @@
+{
+  "tool": "Built-in image_gen",
+  "references": [
+    "User-supplied World Warrior Close Heavy Punch strip",
+    "/assets/aistudio/portrait_7a2923e8.png",
+    "Approved Big Soy painted standing guard"
+  ],
+  "direction": "Follow the first three reference poses. Turn the white-shirted back to the viewer and chamber the fist low, unwind to a three-quarter chest view, then drive the fist above the crown with the elbow alongside the ear. Keep the other hand near the belt, the lead shoe flat and the rear heel raised. Match the approved beard, proportions, outside carpenter pocket and cel shading.",
+  "registration": "Five 384 x 488 cells at 2x with a common foot pivot at (192, 456). The lead toe stays at x=270. Repeat the second drawing for retraction and use the existing painted guard for the last cell."
+}

@@ -1,0 +1,14 @@
+{
+  "tool": "Built-in image_gen",
+  "references": [
+    "Upper World Warrior Jumping Light/Medium/Heavy Punch row, crop [531,571,736,691].",
+    "Approved jump.png for proportions and clothing; portrait_7a2923e8.png for likeness."
+  ],
+  "prompts": [
+    "Draw exactly TWO separate full-body sprites of Big Soy side by side with wide transparent gutters. Motion guide image 1 World Warrior jumping punch: copy its FIRST and SECOND silhouettes precisely, omit repeated third pose. Image 2 approved Big Soy airborne sprite dictates exact character head size, proportions, palette, line weight and painterly cel shading. Image 3 likeness only. Frame LEFT: midair facing screen RIGHT, chest turned toward camera, one elbow lifted out to upper LEFT with fist pulled in near pec, other arm bent DOWN at RIGHT with fist beside hip. Both legs bent, left-of-image knee lifted and foreshortened with shoe dangling below, other knee tucked across and shoe behind. Frame RIGHT: turn torso strongly away, show broad BACK of white shirt, gaze past RIGHT shoulder toward opponent below. Extend punching arm from right shoulder diagonally DOWN and RIGHT 35 degrees below horizontal with clenched bare fist midway down body, other elbow pulled back to upper left. Both knees folded tightly under hips with heels drawn back. Keep head on neck, head size and body scale consistent. Swept dark hair full beard, tucked white short sleeve tee, tan carpenter pants slim outside thigh pocket, dark belt and black shoes. Transparent background, separate complete figures with margins, no text, effects or floor shadows."
+  ],
+  "source": "exec-fe319a7d-1c71-4cc7-b451-536a78577a8a.png",
+  "registration": "Three 384 × 400 cells at 2x, pivot (192,368). Scale 0.415. Register source belt anchors (420,412) and (1176,447) at (192,164). Repeat the wind-up cell for recovery.",
+  "timing": "Light 4/10/7, medium 6/10/12, heavy 9/10/19 ticks for startup/active/recovery. Landing interrupts airborne recovery. Applies to neutral and traveling jumps.",
+  "review": "Approved December 5, 2026."
+}
