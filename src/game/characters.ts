@@ -681,11 +681,12 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
           hitbox: { x: 20, y: -142, w: 62, h: 42 },
         },
         airA2: {
-          name: 'Eagle Dive Kick',
-          startup: 5,
-          active: 12,
-          damage: 88,
-          hitbox: { x: 18, y: -74, w: 72, h: 48 },
+          name: 'Jump Kick',
+          startup: 6,
+          active: 8,
+          recovery: 10,
+          damage: 74,
+          hitbox: { x: 10, y: -186, w: 66, h: 106 },
         },
       },
       {

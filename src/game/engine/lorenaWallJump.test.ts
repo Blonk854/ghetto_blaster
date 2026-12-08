@@ -209,7 +209,7 @@ test('Cling commits through all 6 ticks on attack tap and supports both buffered
 
     stepMatch(state, { ...empty, a2L: true }, empty);
     assert.equal(lorena.state, 'ATTACK');
-    assert.equal(lorena.animId, 'airAttack2');
+    assert.equal(lorena.animId, 'forwardAirAttack2');
     assert.ok(lorena.vx > 0);
   }
 });

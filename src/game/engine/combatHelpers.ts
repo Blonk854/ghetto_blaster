@@ -76,7 +76,7 @@ export function advanceAnimation(f: FighterRuntime): boolean {
   if (f.charId === 'lorena' && f.state === 'ATTACK' && f.currentMove) {
     const m = f.currentMove;
     const activeFrame = f.stateFrame - m.startup;
-    if (f.animId === 'attack2L' || f.animId === 'attack2M') {
+    if (f.animId === 'attack2L' || f.animId === 'attack2M' || f.animId === 'airAttack2') {
       if (activeFrame < 0) f.animFrame = f.stateFrame < m.startup / 2 ? 0 : 1;
       else if (activeFrame < m.active) f.animFrame = 2;
       else f.animFrame = activeFrame - m.active < m.recovery / 2 ? 3 : 4;
@@ -108,6 +108,26 @@ export function advanceAnimation(f: FighterRuntime): boolean {
       }
       return true;
     }
+    if (f.animId === 'airAttack2H') {
+      if (activeFrame < 0) {
+        f.animFrame = f.stateFrame < m.startup / 2 ? 0 : 1;
+      } else if (activeFrame < m.active) {
+        f.animFrame = 2;
+      } else {
+        f.animFrame = 3 + Math.min(2, Math.floor(((activeFrame - m.active) * 3) / m.recovery));
+      }
+      return true;
+    }
+    if (f.animId === 'forwardAirAttack2H') {
+      if (activeFrame < 0) {
+        f.animFrame = f.stateFrame < m.startup / 2 ? 0 : 1;
+      } else if (activeFrame < m.active) {
+        f.animFrame = activeFrame < 5 ? 2 : activeFrame < 7 ? 3 : 4;
+      } else {
+        f.animFrame = 5;
+      }
+      return true;
+    }
     if (
       f.animId === 'attack1L' ||
       f.animId === 'forwardAttack1L' ||
@@ -119,7 +139,8 @@ export function advanceAnimation(f: FighterRuntime): boolean {
       f.animId === 'crouchAttack2M' ||
       f.animId === 'crouchAttack2' ||
       f.animId === 'airAttack1' ||
-      f.animId === 'forwardAirAttack1'
+      f.animId === 'forwardAirAttack1' ||
+      f.animId === 'forwardAirAttack2'
     ) {
       f.animFrame = activeFrame < 0 ? 0 : activeFrame < m.active ? 1 : 2;
       return true;

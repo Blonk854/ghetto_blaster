@@ -306,7 +306,8 @@ function resolveLorenaCommandNormal(
   }
   const cfg = CHARACTERS.lorena;
   if (airborne) {
-    if (button.startsWith('a1') && f.vx * f.facing > 0.1) {
+    const movingForward = f.vx * f.facing > 0.1;
+    if (button.startsWith('a1') && movingForward) {
       return {
         ...cfg.moves.airA1,
         name: 'Forward Jump Punch',
@@ -314,6 +315,59 @@ function resolveLorenaCommandNormal(
         hitLevel: 'overhead',
         hitbox: { x: 22, y: -108, w: 64, h: 52 },
       };
+    }
+    if (button.startsWith('a2')) {
+      if (movingForward) {
+        if (button === 'a2H') {
+          return {
+            ...cfg.moves.airA2,
+            name: 'Forward Jump Heavy Kick',
+            anim: 'forwardAirAttack2H',
+            startup: 6,
+            active: 12,
+            recovery: 8,
+            damage: 96,
+            hitstun: 22,
+            blockstun: 15,
+            hitstop: 8,
+            knockbackX: 8.5,
+            hitLevel: 'overhead',
+            hitbox: { x: 10, y: -188, w: 68, h: 112 },
+          };
+        }
+        return {
+          ...cfg.moves.airA2,
+          name: 'Forward Jump Kick',
+          anim: 'forwardAirAttack2',
+          startup: 5,
+          active: 12,
+          recovery: 10,
+          damage: 78,
+          hitstun: 19,
+          blockstun: 14,
+          hitstop: 7,
+          knockbackX: 7.5,
+          hitLevel: 'overhead',
+          hitbox: { x: 14, y: -96, w: 84, h: 68 },
+        };
+      }
+      if (button === 'a2H') {
+        return {
+          ...cfg.moves.airA2,
+          name: 'Jump Heavy Kick',
+          anim: 'airAttack2H',
+          startup: 6,
+          active: 10,
+          recovery: 12,
+          damage: 98,
+          hitstun: 22,
+          blockstun: 15,
+          hitstop: 8,
+          knockbackX: 9,
+          hitLevel: 'overhead',
+          hitbox: { x: 14, y: -184, w: 78, h: 112 },
+        };
+      }
     }
     return null;
   }

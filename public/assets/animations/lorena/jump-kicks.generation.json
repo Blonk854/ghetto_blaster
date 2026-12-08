@@ -1,0 +1,43 @@
+{
+  "tool": "Built-in generate_image",
+  "references": [
+    "Primary supplied Super Street Fighter II Chun-Li sheet (/assets/aistudio/chun_li_sprite_a70759d6.png), Row 5: Jump L./M. Kick (x: 2..234, y: 440..565; 5 frames), Jump H. Kick (x: 238..577; 6 frames), Forward Jump L./M. Kick (x: 581..749; 3 frames), and Forward Jump H. Kick (x: 753..1044; 6 frames).",
+    "Secondary supplied Street Fighter II Chun-Li sheet (/assets/aistudio/866abad0a94ad826b27278bd64633ad5_cf650fd5.jpg), Mid-Air Kick panels for limb and boot angle clarity.",
+    "Approved Luscious Lorena sheets: idle.png frame 0, jump.png frame 0, and forward-medium-kick.png (frames 0, 1, 2, 3, 4 reused verbatim in Jump H. Kick to match Capcom's sprite reuse and maintain seamless Flip Kick continuity)."
+  ],
+  "prompt": "Generated 6 unique painted 1:1 poses on pure #FFFFFF white background matching Chun-Li Row 5 silhouettes in Lorena's exact rose-pink qipao / gold trim & sash / black cap sleeves / charcoal leggings / spiked cuffs / ice-white high-top sneakers comic-ink style: jlk_p0 (upright airborne double-fist coiled kick prep), jlk_p1 (upright mid-kick snap with raised knee, rear fist dropped at hip, front fist guarded high), jlk_p2 (upright high vertical rising axe kick with sneaker above brow), jhk_flip_back (supine inverted back-flip split arching head bottom-left, far leg straight diagonally up-right ~40 deg, near leg bent sharply down), fjlk_p0 (compact airborne coil with near arm hanging straight down splayed fingers, far arm extended horizontally right, upper leg tucked right), and fjlk_p1 (iconic diagonal downward-right ~22 deg flying side-kick with far arm horizontal right, near fist at waist, bottom leg folded neatly under pelvis).",
+  "sources": {
+    "jlkPose0": "src/assets/images/lorena_jlk_p0_1796716905027.jpg",
+    "jlkPose1": "src/assets/images/lorena_jlk_p1_1796716910316.jpg",
+    "jlkPose2": "src/assets/images/lorena_jlk_p2_1796716916265.jpg",
+    "jhkFlipBack": "src/assets/images/lorena_jhk_flip_back_1796716917265.jpg",
+    "fjlkPose0": "src/assets/images/lorena_fjlk_p0_1796716924251.jpg",
+    "fjlkPose1": "src/assets/images/lorena_fjlk_p1_1796716923177.jpg",
+    "fmkReusedFrames": "public/assets/animations/lorena/forward-medium-kick.png cells [0, 1, 2, 3, 4]"
+  },
+  "registration": {
+    "jump-kick.png": "5 cells of 448x432 at 2x (224x216 logical, total 2240x432, pivot (96, 200) / 2x (192, 400)): [jlk_p0, jlk_p1, jlk_p2, jlk_p1, jlk_p0], scales 0.422 / 0.432 / 0.415 waist-anchored so head crown locks within +/-2px.",
+    "jump-heavy-kick.png": "6 cells of 448x432 at 2x (224x216 logical, total 2688x432, pivot (96, 200) / 2x (192, 400)): [fmk0, fmk1, jhk_flip_back, fmk2, fmk3, fmk4], 5 frames copied verbatim from forward-medium-kick.png plus jhk_flip_back scaled at 0.405.",
+    "forward-jump-kick.png": "3 cells of 448x400 at 2x (224x200 logical, total 1344x400, pivot (96, 184) / 2x (192, 368)): [fjlk_p0, fjlk_p1, fjlk_p0], scales 0.370 / 0.382 waist-anchored at y=193 / 196.",
+    "forward-jump-heavy-kick.png": "6 cells of 448x432 at 2x (224x216 logical, total 2688x432, pivot (96, 200) / 2x (192, 400)): [jlk_p0, jlk_p1, jlk_p2, jlk_p1, jlk_p2, jlk_p1] double rising vertical kick flurry matching Chun-Li's 6-frame forward jump H. Kick."
+  },
+  "inputs": {
+    "airAttack2": "Airborne Light/Medium Kick (U/I) during neutral jump (W) or backward jump (W + away).",
+    "airAttack2H": "Airborne Heavy Kick (O) during neutral jump (W) or backward jump (W + away).",
+    "forwardAirAttack2": "Airborne Light/Medium Kick (U/I) during forward jump (W + toward) or forward wall-jump launch (f.vx * f.facing > 0.1).",
+    "forwardAirAttack2H": "Airborne Heavy Kick (O) during forward jump (W + toward) or forward wall-jump launch (f.vx * f.facing > 0.1)."
+  },
+  "hitboxes": {
+    "airAttack2": "{ x: 10, y: -186, w: 66, h: 106 } overhead hit level covering the high vertical rising axe kick (f1/f2 leg reach).",
+    "airAttack2H": "{ x: 14, y: -184, w: 78, h: 112 } overhead hit level covering the forward thrust into supine inverted back-flip split.",
+    "forwardAirAttack2": "{ x: 14, y: -96, w: 84, h: 68 } overhead hit level aligned directly to the diagonal downward-right flying side-kick sneaker.",
+    "forwardAirAttack2H": "{ x: 10, y: -188, w: 68, h: 112 } overhead hit level covering the double rising vertical axe kick flurry."
+  },
+  "timing": {
+    "airAttack2": "At 60 Hz (6t startup, 8t active, 10t recovery = 24t total): 5 frames [0, 1, 2, 3, 4] hold [3, 3, 8, 5, 5] ticks.",
+    "airAttack2H": "At 60 Hz (6t startup, 10t active, 12t recovery = 28t total): 6 frames [0, 1, 2, 3, 4, 5] hold [3, 3, 10, 4, 4, 4] ticks (frame 1 thrust transitions immediately into active back-flip split frame 2, rolling through vertical/diagonal/tuck recovery).",
+    "forwardAirAttack2": "At 60 Hz (5t startup, 12t active, 10t recovery = 27t total): 3 frames [0, 1, 2] hold [5, 12, 10] ticks.",
+    "forwardAirAttack2H": "At 60 Hz (6t startup, 12t active, 8t recovery = 26t total): 6 frames [0, 1, 2, 3, 4, 5] hold [3, 3, 5, 2, 5, 8] ticks (two crisp rising vertical kicks on frames 2 & 4 during the 12t active window)."
+  },
+  "note": "Stomp Kick (Yosokyaku, Row 5 rightmost box, Down + M. Kick in mid-air) uses 1 additional unique pose plus jump.png frame 1 and can be added next."
+}
