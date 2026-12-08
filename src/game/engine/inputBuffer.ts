@@ -169,7 +169,11 @@ function detectSpecialIdForButton(
     if (isA1 && hasDirectionalSequence(f.inputHistory, [2, 3, 6], MOTION_WINDOW_FRAMES)) {
       return 'special1';
     }
-    if (isA2 && hasDirectionalSequence(f.inputHistory, [2, 1, 4], MOTION_WINDOW_FRAMES)) {
+    if (
+      isA2 &&
+      (hasDirectionalSequence(f.inputHistory, [2, 1, 4], MOTION_WINDOW_FRAMES) ||
+        (f.charId === 'lorena' && f.kickMashCount >= 4))
+    ) {
       return 'special2';
     }
     return null;
@@ -238,12 +242,27 @@ export function captureInputToBuffer(
     }
 
     if (matchedSpecial) {
+      let ttl = SPECIAL_BUFFER_FRAMES;
+      if (
+        f.charId === 'lorena' &&
+        matchedSpecial.id === 'special2' &&
+        f.kickMashCount >= 4 &&
+        !airborne &&
+        f.state === 'ATTACK' &&
+        f.currentMove &&
+        !f.currentMove.isSpecial &&
+        (f.currentMove.id.startsWith('a2') || f.currentMove.id === 'crouchA2')
+      ) {
+        const remaining =
+          f.currentMove.startup + f.currentMove.active + f.currentMove.recovery - f.stateFrame + 2;
+        ttl = Math.max(ttl, remaining);
+      }
       buf.special = {
         kind: 'special',
         moveId: matchedSpecial.id,
         button: matchedSpecial.button,
         crouching: input.down,
-        ttl: SPECIAL_BUFFER_FRAMES,
+        ttl,
       };
     }
 
@@ -291,7 +310,37 @@ export function consumeBufferedSpecial(f: FighterRuntime, airborne: boolean): Mo
   }
 
   const move = cfg.moves[sp.moveId];
-  return move ? (f.charId === 'soy' ? soySpecial(move, sp.button) : move) : null;
+  if (!move) return null;
+  if (f.charId === 'soy') return soySpecial(move, sp.button);
+  if (f.charId === 'lorena' && sp.moveId === 'special2') {
+    if (sp.button === 'a2L') {
+      return {
+        ...move,
+        startup: 5,
+        active: 28,
+        recovery: 14,
+        damage: 26,
+        chipDamage: 4,
+        maxHits: 4,
+        hitInterval: 7,
+        animTicksPerFrame: 3,
+      };
+    }
+    if (sp.button === 'a2H') {
+      return {
+        ...move,
+        startup: 6,
+        active: 30,
+        recovery: 16,
+        damage: 22,
+        chipDamage: 4,
+        maxHits: 6,
+        hitInterval: 5,
+        animTicksPerFrame: 1.5,
+      };
+    }
+  }
+  return move;
 }
 
 function resolveLorenaCommandNormal(

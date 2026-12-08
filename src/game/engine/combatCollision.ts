@@ -111,10 +111,11 @@ function applyStrikeHit(
   attacker.comboCount += 1;
   attacker.comboTimer = 42;
 
-  const isHeavy = move.hitstop >= 8 || move.knockdown || !!move.isSpecial || !!move.isCommandGrab;
-  defender.hitFlashFrames = isHeavy ? 10 : 7;
+  const isLightFlurryHit = !!move.maxHits && move.maxHits > 1 && move.hitstop <= 4;
+  const isHeavy = !isLightFlurryHit && (move.hitstop >= 8 || move.knockdown || !!move.isSpecial || !!move.isCommandGrab);
+  defender.hitFlashFrames = isHeavy ? 10 : isLightFlurryHit ? 4 : 7;
   defender.hitFlashColor = isHeavy ? '#FCA5A5' : '#FFFFFF';
-  defender.hitShakeFrames = isHeavy ? 10 : 6;
+  defender.hitShakeFrames = isHeavy ? 10 : isLightFlurryHit ? 4 : 6;
 
   const airborneKnockdown = move.knockdown || defender.y < GROUND_Y;
   defender.vx = move.knockbackX * attacker.facing;
@@ -227,8 +228,11 @@ export function resolveCombatCollisions(state: MatchState, inputs: [InputState, 
   ];
 
   for (const [attacker, defender, defInput] of pairs) {
-    if (attacker.state !== 'ATTACK' || !attacker.currentMove || attacker.moveHasHit) continue;
+    if (attacker.state !== 'ATTACK' || !attacker.currentMove) continue;
     const m = attacker.currentMove;
+    const maxHits = m.maxHits ?? 1;
+    if (maxHits === 1 && attacker.moveHasHit) continue;
+    if (maxHits > 1 && (attacker.moveHitCount >= maxHits || attacker.stateFrame < attacker.nextHitFrame)) continue;
     // Projectile moves spawn a projectile instead of hitting via melee unless close? Let's keep projectile clean!
     if (m.projectile) continue;
     if (m.isCommandGrab && (defender.y < GROUND_Y || defender.state === 'LAND')) continue;
@@ -239,10 +243,29 @@ export function resolveCombatCollisions(state: MatchState, inputs: [InputState, 
       const hb = getWorldBox(attacker, m.hitbox);
       const hurt = getFighterHurtbox(defender);
       if (boxesOverlap(hb, hurt)) {
+        const hitIdx = attacker.moveHitCount;
+        attacker.moveHitCount += 1;
         attacker.moveHasHit = true;
+        if (maxHits > 1) {
+          attacker.nextHitFrame = attacker.stateFrame + (m.hitInterval ?? 6);
+        }
+        const isFinalFlurryHit = maxHits > 1 && attacker.moveHitCount >= maxHits;
+        const strikeMove: MoveData = isFinalFlurryHit
+          ? {
+              ...m,
+              knockbackX: m.finalKnockbackX ?? m.knockbackX,
+              hitstop: m.finalHitstop ?? m.hitstop,
+              hitstun: m.finalHitstun ?? m.hitstun,
+              blockstun: m.finalBlockstun ?? m.blockstun,
+            }
+          : m;
+        const sparkJitterY = maxHits > 1 ? [-28, 6, 26, -14, 18, -4][hitIdx % 6] : 0;
         const impactX = (Math.max(hb.left, hurt.left) + Math.min(hb.right, hurt.right)) * 0.5;
-        const impactY = (Math.max(hb.top, hurt.top) + Math.min(hb.bottom, hurt.bottom)) * 0.5;
-        applyStrikeHit(state, attacker, defender, defInput, m, impactX, impactY);
+        const impactY = Math.max(
+          hurt.top + 8,
+          Math.min(hurt.bottom - 8, (Math.max(hb.top, hurt.top) + Math.min(hb.bottom, hurt.bottom)) * 0.5 + sparkJitterY)
+        );
+        applyStrikeHit(state, attacker, defender, defInput, strikeMove, impactX, impactY);
         if (m.bounceVy !== undefined && attacker.y < GROUND_Y) {
           attacker.vy = m.bounceVy;
         }

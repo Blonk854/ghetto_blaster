@@ -114,6 +114,17 @@ export interface MoveData {
   landRecovery?: number;
   /** Upward velocity rebound applied to the attacker when an airborne hit or block connects. */
   bounceVy?: number;
+  /** Maximum total hits for a multi-hit flurry move (defaults to 1). */
+  maxHits?: number;
+  /** Minimum 60Hz ticks between consecutive hits of a multi-hit move. */
+  hitInterval?: number;
+  /** Overrides applied on the final strike of a multi-hit move. */
+  finalKnockbackX?: number;
+  finalHitstop?: number;
+  finalHitstun?: number;
+  finalBlockstun?: number;
+  /** 60Hz ticks per animation frame for strength-scaled flurry loops. */
+  animTicksPerFrame?: number;
   hitbox: Box;
   projectile?: {
     speed: number;
@@ -253,6 +264,8 @@ export interface FighterRuntime {
   animTick: number;
   currentMove: MoveData | null;
   moveHasHit: boolean;
+  moveHitCount: number;
+  nextHitFrame: number;
   stunFrames: number;
   invulnFrames: number;
   hitFlashFrames: number;
@@ -265,6 +278,8 @@ export interface FighterRuntime {
   chargeBackWindow: number;
   chargeDownFrames: number;
   chargeDownWindow: number;
+  kickMashCount: number;
+  kickMashTimer: number;
   prevInput: InputState;
   inputHistory: InputHistorySample[];
   inputBuffer: FighterInputBuffer;

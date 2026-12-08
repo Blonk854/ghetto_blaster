@@ -128,6 +128,17 @@ export function advanceAnimation(f: FighterRuntime): boolean {
       }
       return true;
     }
+    if (f.animId === 'special2') {
+      const step = m.animTicksPerFrame ?? 2;
+      if (activeFrame < 0) {
+        f.animFrame = 0;
+      } else if (activeFrame < m.active) {
+        f.animFrame = Math.floor(activeFrame / step) % meta.frameCount;
+      } else {
+        f.animFrame = activeFrame - m.active < m.recovery / 2 ? 6 : 2;
+      }
+      return true;
+    }
     if (
       f.animId === 'attack1L' ||
       f.animId === 'forwardAttack1L' ||

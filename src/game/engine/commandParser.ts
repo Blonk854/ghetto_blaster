@@ -50,6 +50,18 @@ export function updateChargeAndHistory(
     }
   }
 
+  // Rapid kick tap tracker for classic Hyaku Retsu Kyaku (Lightning Kicks)
+  const pressedKicks = pressedButtons.filter((b) => b.startsWith('a2')).length;
+  if (pressedKicks > 0) {
+    f.kickMashCount = (f.kickMashTimer > 0 ? f.kickMashCount : 0) + pressedKicks;
+    f.kickMashTimer = 36;
+  } else if (!inHitstop && f.kickMashTimer > 0) {
+    f.kickMashTimer -= 1;
+    if (f.kickMashTimer === 0) {
+      f.kickMashCount = 0;
+    }
+  }
+
   const airborne = f.y < GROUND_Y;
   captureInputToBuffer(f, input, pressedButtons, airborne, inHitstop);
 }
@@ -92,6 +104,12 @@ export function beginMove(state: MatchState, f: FighterRuntime, move: MoveData):
   f.stateFrame = 0;
   f.currentMove = move;
   f.moveHasHit = false;
+  f.moveHitCount = 0;
+  f.nextHitFrame = move.startup;
+  if (f.charId === 'lorena' && move.id === 'special2') {
+    f.kickMashCount = 0;
+    f.kickMashTimer = 0;
+  }
   setAnim(f, move.anim, true);
 
   if (move.velocityX !== undefined) {

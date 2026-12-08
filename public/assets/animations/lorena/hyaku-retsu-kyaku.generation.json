@@ -1,0 +1,33 @@
+{
+  "tool": "Built-in generate_image",
+  "references": [
+    "Primary supplied Super Street Fighter II Chun-Li sheet (/assets/aistudio/chun_li_sprite_a70759d6.png), Row 6 Hyaku Retsu Kyaku panel (x: 520..1150, y: 565..700; 7 frames: high blurred kick, low-retract + 2 floating high blurs, mid-low blurred kick, high-chamber + 2 floating low blurs, mid horizontal double-kick blur, low-retract + 2 floating horizontal blurs sharing exact body with frame 1, and low diagonal double-kick blur).",
+    "Secondary supplied Street Fighter II Chun-Li sheet (/assets/aistudio/866abad0a94ad826b27278bd64633ad5_cf650fd5.jpg), Combo : Lightning Kicks panel (speed scales with kick button strength).",
+    "Approved Luscious Lorena sheets: medium-kick.png frame 2 (standing one-legged balance anchor: crown y=51, foot y=405, bodyH=355, footCx=154.5 at 2x) and idle.png frame 0."
+  ],
+  "prompt": "6 isolated 1:1 painted cel-shaded sprites on pure #FFFFFF white background matching Luscious Lorena's approved proportions, dark plum-black ink outlines (#261622), warm tan skin, twin hair buns with pink ribbons, rose-magenta qipao with gold trim and frog clasps, gold waist sash, black leggings, gold-studded wrist cuffs, and chunky ice-white high-top sneakers with sky-blue-rimmed (#5FA8E8 / #A8D8FF) lightning-kick speed blurs and floating comet afterimage bursts matching Chun-Li's Hyaku Retsu Kyaku.",
+  "sources": {
+    "frame0": "src/assets/images/lorena_hrk_f0_1796720471221.jpg (high diagonal triple-kick blur)",
+    "frame1": "src/assets/images/lorena_hrk_f1_1796720474784.jpg (retracted downward thigh + 2 floating high-diagonal comet bursts, composited with canonical frame4 body to preserve frog-clasp qipao)",
+    "frame2": "src/assets/images/lorena_hrk_f2_1796720479413.jpg (extended blurred kicking leg hip-rotated +36° clockwise onto canonical body for Chun-Li's -18° mid-low thrust)",
+    "frame3": "src/assets/images/lorena_hrk_f3_1796720485030.jpg (high-chambered knee-tuck blur + 2 floating low-diagonal comet bursts)",
+    "frame4": "src/assets/images/lorena_hrk_f4_1796720487131.jpg (mid horizontal double-kick fan blur)",
+    "frame5": "Shared canonical retracted-thigh body from frame1 (matching SSF2 Chun-Li 0-pixel body diff between frames 1 and 5) + 2 floating parallel horizontal comet bursts rotated from frame1",
+    "frame6": "src/assets/images/lorena_hrk_f6_1796720489925.jpg (double-kick blur hip-rotated +48° clockwise onto canonical body for Chun-Li's -25°/-46° low diagonal double kick)"
+  },
+  "registration": "hyaku-retsu-kyaku.png: 7 cells of 448x432 at 2x (224x216 logical, total 3136x432, pivot (96, 200) / 2x (192, 400)), planted sneaker locked flat at footCx=155, footY=405 matching medium-kick.png. Subtle authentic 4px (2px logical) weight dip on double-kick frames 4 and 6.",
+  "inputs": {
+    "special2": "Grounded rapid Kick taps (4 presses of U/I/O within 36 ticks) OR Quarter-Circle Back + Kick (S -> S+A -> A + U/I/O). Strength (L/M/H) scales hit count and animation speed."
+  },
+  "mechanics": {
+    "multiHit": "Multi-hit grounded kick flurry with tight early hitstun/knockback so all strikes true-combo on hit and true-blockstring on guard, finishing with a clean pushback kick. Light (U): 4 hits, Medium (I): 5 hits, Heavy (O): 6 hits."
+  },
+  "hitboxes": {
+    "special2": "{ x: 18, y: -158, w: 84, h: 128 } mid hit level covering the high-to-low vertical fan of rapid lightning kicks and floating afterimage tips (logical x: 18..102, y: -158..-30)."
+  },
+  "timing": {
+    "light": "5t startup, 28t active (4 hits every 7t, 3t/frame blur cycle), 14t recovery",
+    "medium": "5t startup, 30t active (5 hits every 6t, 2t/frame blur cycle), 15t recovery",
+    "heavy": "6t startup, 30t active (6 hits every 5t, 1.5t/frame blazing cycle), 16t recovery"
+  }
+}
