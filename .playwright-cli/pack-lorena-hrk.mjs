@@ -484,6 +484,8 @@ stampRotated(
   (sx, sy) => {
     if (sx < 406 && sy > 410) return false;
     if (sy < 382 && sx < 495) return false;
+    // Exclude k1's duplicate rear pink skirt panel & dark vertical outline below the retracted thigh
+    if (sx < 473 && sy > 504 + Math.max(0, sx - 434) * 0.72) return false;
     return true;
   }
 );
