@@ -140,7 +140,8 @@ export function advanceAnimation(f: FighterRuntime): boolean {
       f.animId === 'crouchAttack2' ||
       f.animId === 'airAttack1' ||
       f.animId === 'forwardAirAttack1' ||
-      f.animId === 'forwardAirAttack2'
+      f.animId === 'forwardAirAttack2' ||
+      f.animId === 'stompKick'
     ) {
       f.animFrame = activeFrame < 0 ? 0 : activeFrame < m.active ? 1 : 2;
       return true;

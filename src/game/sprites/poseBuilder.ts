@@ -572,6 +572,7 @@ export function buildPose(charId: CharacterId, animId: AnimationId, f: number, c
     case 'airAttack2H':
     case 'forwardAirAttack2':
     case 'forwardAirAttack2H':
+    case 'stompKick':
     case 'airAttack2': {
       const ext = f >= 1 && f <= 2 ? 1 : 0.3;
       const kY = (posture?.kickHeightOffset ?? 0) * 0.8;

@@ -243,6 +243,9 @@ export function resolveCombatCollisions(state: MatchState, inputs: [InputState, 
         const impactX = (Math.max(hb.left, hurt.left) + Math.min(hb.right, hurt.right)) * 0.5;
         const impactY = (Math.max(hb.top, hurt.top) + Math.min(hb.bottom, hurt.bottom)) * 0.5;
         applyStrikeHit(state, attacker, defender, defInput, m, impactX, impactY);
+        if (m.bounceVy !== undefined && attacker.y < GROUND_Y) {
+          attacker.vy = m.bounceVy;
+        }
       }
     }
   }

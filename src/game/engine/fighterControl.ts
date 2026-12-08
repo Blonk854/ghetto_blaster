@@ -89,14 +89,18 @@ function stepAttackState(
         f.charId === 'lorena' &&
         (m.anim === 'forwardAirAttack1' ||
           m.anim === 'forwardAirAttack2' ||
-          m.anim === 'forwardAirAttack2H')
+          m.anim === 'forwardAirAttack2H' ||
+          (m.anim === 'stompKick' && prevVx * f.facing > 0.1))
       ) {
         f.vx = prevVx;
         setAnim(f, 'forwardJump', true);
         f.animFrame = 6;
       } else if (
         f.charId === 'lorena' &&
-        (m.anim === 'airAttack1' || m.anim === 'airAttack2' || m.anim === 'airAttack2H')
+        (m.anim === 'airAttack1' ||
+          m.anim === 'airAttack2' ||
+          m.anim === 'airAttack2H' ||
+          m.anim === 'stompKick')
       ) {
         f.vx = prevVx;
         setAnim(f, 'neutralJump');

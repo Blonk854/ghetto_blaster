@@ -46,6 +46,7 @@ export type AnimationId =
   | 'airAttack2H'
   | 'forwardAirAttack2'
   | 'forwardAirAttack2H'
+  | 'stompKick'
   | 'special1'
   | 'special2'
   | 'blockStand'
@@ -111,6 +112,8 @@ export interface MoveData {
   launchOnActive?: boolean;
   hoverFrames?: number;
   landRecovery?: number;
+  /** Upward velocity rebound applied to the attacker when an airborne hit or block connects. */
+  bounceVy?: number;
   hitbox: Box;
   projectile?: {
     speed: number;

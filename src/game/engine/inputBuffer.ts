@@ -316,6 +316,24 @@ function resolveLorenaCommandNormal(
         hitbox: { x: 22, y: -108, w: 64, h: 52 },
       };
     }
+    if (button === 'a2M' && crouching) {
+      return {
+        ...cfg.moves.airA2,
+        name: 'Stomp Kick',
+        anim: 'stompKick',
+        startup: 5,
+        active: 11,
+        recovery: 8,
+        damage: 56,
+        hitstun: 16,
+        blockstun: 12,
+        hitstop: 6,
+        knockbackX: 4.5,
+        hitLevel: 'overhead',
+        bounceVy: -10.8,
+        hitbox: { x: -26, y: -76, w: 54, h: 82 },
+      };
+    }
     if (button.startsWith('a2')) {
       if (movingForward) {
         if (button === 'a2H') {

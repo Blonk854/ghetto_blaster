@@ -69,6 +69,7 @@ const ANIMATION_GROUPS: ReadonlyArray<{ label: string; ids: ReadonlyArray<Animat
       'airAttack2H',
       'forwardAirAttack2',
       'forwardAirAttack2H',
+      'stompKick',
     ],
   },
   {

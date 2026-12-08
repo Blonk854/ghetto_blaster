@@ -1,0 +1,26 @@
+{
+  "tool": "Built-in generate_image",
+  "references": [
+    "Primary supplied Super Street Fighter II Chun-Li sheet (/assets/aistudio/chun_li_sprite_a70759d6.png), Row 5 rightmost box Stomp Kick (x: 1048..1172, y: 440..565; 3 frames: tucked coil 35x58, vertical downward heel stomp 38x87, tucked coil 35x58).",
+    "Secondary supplied Street Fighter II Chun-Li sheet (/assets/aistudio/866abad0a94ad826b27278bd64633ad5_cf650fd5.jpg), Mid-Air Heel-Stomp panel.",
+    "Approved Luscious Lorena sheets: idle.png frame 0, jump.png frame 0, and jump.png frame 1 (reused for cells 0 and 2 with minor enclosed sneaker-toe transparency holes and fist-gap white pixel cleaned up)."
+  ],
+  "prompt": "Single isolated 1:1 painted pose on pure #FFFFFF white background matching Chun-Li's Stomp Kick (Yosokyaku) active frame: upright mid-air vertical downward heel stomp, far left fist guarded high by forehead/cheek, near right fist lowered at rear hip with gold-studded spiked cuff, far left stomping leg driven straight vertically downward with chunky ice-white high-top sneaker flat-angled for a heel stomp, near right leg lifted high horizontally at waist with shin folded tightly downward alongside the stomping leg.",
+  "sources": {
+    "coilFramesReused": "public/assets/animations/lorena/jump.png cell 1 (reused for cells 0 and 2)",
+    "stompPose1": "src/assets/images/lorena_stomp_p1_1796719130822.jpg"
+  },
+  "registration": "stomp-kick.png: 3 cells of 384x400 at 2x (192x200 logical, total 1152x400, pivot (96, 184) / 2x (192, 368)): [jump1, stomp_p1, jump1]. stomp_p1 scaled at 0.3901 (364px tall, matching jump.png[0] 369px and Chun-Li 87/58 ratio), crown at y=16 (just above jump1's y=26), stomping heel bottom at y=379, waist centered over pivot x=192.",
+  "inputs": {
+    "stompKick": "Airborne Down + Medium Kick (S + I) during any jump (neutral, forward, backward, or wall-jump launch)."
+  },
+  "mechanics": {
+    "bounce": "On hit or block while airborne, rebounds Lorena upward (bounceVy: -10.8) off the opponent so she can chain head stomps or follow up with another aerial normal."
+  },
+  "hitboxes": {
+    "stompKick": "{ x: -26, y: -76, w: 54, h: 82 } overhead hit level centered directly on the downward-stomping shin and heel sneaker (logical x: -38.5..19.5, y: -64..5.5)."
+  },
+  "timing": {
+    "stompKick": "At 60 Hz (5t startup, 11t active, 8t recovery = 24t total): 3 frames [0, 1, 2] hold [5, 11, 8] ticks unless landing interrupts into jumpLand."
+  }
+}
