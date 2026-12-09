@@ -34,6 +34,7 @@ const ANIMATION_GROUPS: ReadonlyArray<{ label: string; ids: ReadonlyArray<Animat
       'crouchUp',
       'neutralJump',
       'forwardJump',
+      'backwardJump',
       'jumpAscent',
       'jumpApex',
       'jumpDescent',
@@ -184,8 +185,17 @@ export function LikenessBoard({ onBackToGame }: { onBackToGame?: () => void }) {
     renderCharacterInspectorFrame(canvas, selectedChar, selectedAnim, clampedFrame, showRigOverlay, 3);
   }, [clampedFrame, selectedAnim, selectedChar, showRigOverlay]);
 
+  const isAnimVisible = (charId: CharacterId, id: AnimationId) => {
+    if (id.startsWith('ryu_') && charId !== 'soy') return false;
+    if (id === 'backwardJump' && charId !== 'lorena') return false;
+    if (charId === 'lorena' && (id === 'jumpAscent' || id === 'jumpApex' || id === 'jumpDescent')) {
+      return false;
+    }
+    return true;
+  };
+
   const ungroupedAnims = ALL_ANIMATION_IDS.filter(
-    (id) => !ANIMATION_GROUPS.some((group) => group.ids.includes(id))
+    (id) => isAnimVisible(selectedChar, id) && !ANIMATION_GROUPS.some((group) => group.ids.includes(id))
   );
 
   const char = CHARACTERS[selectedChar];
@@ -212,7 +222,13 @@ export function LikenessBoard({ onBackToGame }: { onBackToGame?: () => void }) {
                   <button
                     key={id}
                     type="button"
-                    onClick={() => setSelectedChar(id)}
+                    onClick={() => {
+                      setSelectedChar(id);
+                      if (!isAnimVisible(id, selectedAnim)) {
+                        setSelectedAnim('idle');
+                        setFrameIdx(0);
+                      }
+                    }}
                     className={`px-3 py-1.5 text-sm font-semibold rounded-md border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       active
                         ? 'bg-amber-400 text-slate-950 border-amber-300'
@@ -317,13 +333,16 @@ export function LikenessBoard({ onBackToGame }: { onBackToGame?: () => void }) {
 
           <div className="grid grid-cols-1 lg:grid-cols-[260px_minmax(0,1fr)_220px] gap-4 items-start">
             <aside className="bg-[#0B0D12] border border-slate-800 rounded-md p-3 space-y-3 max-h-[660px] overflow-y-auto">
-              {ANIMATION_GROUPS.map((group) => (
+              {ANIMATION_GROUPS.map((group) => {
+                const visibleIds = group.ids.filter((id) => isAnimVisible(selectedChar, id));
+                if (visibleIds.length === 0) return null;
+                return (
                 <div key={group.label} className="space-y-1.5">
                   <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                     {group.label}
                   </div>
                   <div className="grid grid-cols-2 gap-1">
-                    {group.ids.map((id) => {
+                    {visibleIds.map((id) => {
                       const active = id === selectedAnim;
                       return (
                         <button
@@ -343,7 +362,8 @@ export function LikenessBoard({ onBackToGame }: { onBackToGame?: () => void }) {
                     })}
                   </div>
                 </div>
-              ))}
+                );
+              })}
               {ungroupedAnims.length > 0 && (
                 <div className="space-y-1.5">
                   <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">

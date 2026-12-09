@@ -30,7 +30,7 @@ export async function loadLorenaSheets(): Promise<void> {
     loadLorenaSheet('crouch-down.png', ['crouchDown', 'crouchUp']),
     loadLorenaSheet('crouch.png', ['crouchIdle']),
     loadLorenaSheet('jump.png', ['neutralJump']),
-    loadLorenaSheet('forward-jump.png', ['forwardJump']),
+    loadLorenaSheet('forward-jump.png', ['forwardJump', 'backwardJump']),
     loadLorenaSheet('jump-land.png', ['jumpLand']),
     loadLorenaSheet('wall-jump.png', ['wallJump']),
     loadLorenaSheet('light-punch.png', ['attack1L']),
@@ -77,7 +77,10 @@ export function drawLorenaFrame(
   const sheet = sheets[id];
   if (!sheet) return false;
   const { frameWidth, frameHeight, frameCount } = animationFor('lorena', id);
-  const atlasFrame = id === 'walkBackward' || id === 'crouchUp' ? frameCount - 1 - frame : frame;
+  const atlasFrame =
+    id === 'walkBackward' || id === 'crouchUp' || id === 'backwardJump'
+      ? frameCount - 1 - frame
+      : frame;
   const w = frameWidth * SPRITE_BAKE_SCALE;
   const h = frameHeight * SPRITE_BAKE_SCALE;
   ctx.drawImage(sheet, atlasFrame * w, 0, w, h, x, y, frameWidth, frameHeight);

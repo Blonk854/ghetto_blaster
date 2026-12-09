@@ -193,6 +193,7 @@ export function buildPose(charId: CharacterId, animId: AnimationId, f: number, c
       };
     }
     case 'forwardJump':
+    case 'backwardJump':
     case 'jumpAscent': {
       const jFH = posture?.jumpFrontHand ?? { x: 32, y: -116 };
       const jBH = posture?.jumpBackHand ?? { x: -20, y: -104 };

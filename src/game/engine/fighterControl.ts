@@ -109,7 +109,7 @@ function stepAttackState(
         setAnim(f, 'neutralJump');
       } else {
         f.vx = 0;
-        if ((f.charId === 'soy' && m.anim.startsWith('ryu_neutral_')) || (f.charId === 'lorena' && f.vx === 0)) {
+        if ((f.charId === 'soy' && m.anim.startsWith('ryu_neutral_')) || f.charId === 'lorena') {
           setAnim(f, 'neutralJump');
         } else {
           setAnim(f, f.vy <= 2.2 ? 'jumpApex' : 'jumpDescent', false);
@@ -192,7 +192,7 @@ function stepAirborneState(
     f.state = 'JUMP';
   }
 
-  if (f.state !== 'WALL_JUMP' && f.animId !== 'neutralJump' && f.animId !== 'forwardJump') {
+  if (f.state !== 'WALL_JUMP' && f.animId !== 'neutralJump' && f.animId !== 'forwardJump' && f.animId !== 'backwardJump') {
     if (f.vy < -2.2) {
       setAnim(f, 'jumpAscent', false);
     } else if (f.vy <= 2.2) {
@@ -244,8 +244,13 @@ function stepGroundedNeutral(
     f.wallJumpUsed = false;
     f.state = 'JUMP';
     f.stateFrame = 0;
-    if ((f.charId === 'soy' || f.charId === 'lorena') && horiz === f.facing) setAnim(f, 'forwardJump');
-    else setAnim(f, (f.charId === 'soy' || f.charId === 'lorena') && horiz === 0 ? 'neutralJump' : 'jumpAscent');
+    if (f.charId === 'lorena') {
+      setAnim(f, horiz === f.facing ? 'forwardJump' : horiz === 0 ? 'neutralJump' : 'backwardJump');
+    } else if (f.charId === 'soy' && horiz === f.facing) {
+      setAnim(f, 'forwardJump');
+    } else {
+      setAnim(f, f.charId === 'soy' && horiz === 0 ? 'neutralJump' : 'jumpAscent');
+    }
     spawnEffect(state, 'dust', f.x, GROUND_Y, '#CBD5E1', f.facing);
     state.audioEvents.push('jump');
     return;

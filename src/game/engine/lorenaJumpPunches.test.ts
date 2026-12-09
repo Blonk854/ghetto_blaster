@@ -258,3 +258,31 @@ test('Airborne QCF + Punch still triggers Crescent Spin (special1) instead of fo
   assert.equal(lorena.state, 'ATTACK');
   assert.equal(lorena.animId, 'special1');
 });
+
+test('Backward jump uses painted 7-frame backwardJump without touching rigged jumpAscent/jumpApex/jumpDescent', () => {
+  const empty = createEmptyInput();
+  const meta = animationFor('lorena', 'backwardJump');
+  assert.equal(meta.frameCount, 7);
+  assert.equal(meta.frameDuration, 6);
+
+  for (const facing of [1, -1] as const) {
+    const { state, lorena } = makeFightingFixture(facing, 280);
+    const backInput = facing === 1 ? { ...empty, up: true, left: true } : { ...empty, up: true, right: true };
+    const seen = new Set<number>();
+
+    for (let t = 0; t < 60; t++) {
+      stepMatch(state, t === 0 ? backInput : empty, empty);
+      if (String(lorena.state) === 'LAND') {
+        assert.equal(String(lorena.animId), 'jumpLand');
+        break;
+      }
+      assert.equal(String(lorena.state), 'JUMP');
+      assert.equal(String(lorena.animId), 'backwardJump');
+      seen.add(lorena.animFrame);
+    }
+
+    assert.equal(String(lorena.state), 'LAND');
+    assert.deepEqual([...seen].sort((a, b) => a - b), [0, 1, 2, 3, 4, 5, 6]);
+  }
+});
+

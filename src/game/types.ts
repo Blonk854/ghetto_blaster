@@ -21,6 +21,7 @@ export type AnimationId =
   | 'crouchUp'
   | 'neutralJump'
   | 'forwardJump'
+  | 'backwardJump'
   | 'jumpAscent'
   | 'jumpApex'
   | 'jumpDescent'
