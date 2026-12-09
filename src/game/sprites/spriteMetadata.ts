@@ -170,6 +170,7 @@ const lorenaStances: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
   forwardAirAttack2: { ...SPRITE_ANIMATIONS.forwardAirAttack2, frameCount: 3, frameWidth: 224 },
   forwardAirAttack2H: { ...SPRITE_ANIMATIONS.forwardAirAttack2H, ...lorenaKickCell, frameCount: 6 },
   stompKick: { ...SPRITE_ANIMATIONS.stompKick, frameCount: 3 },
+  special1: { ...SPRITE_ANIMATIONS.special1, frameCount: 4, frameWidth: 224, footPivotX: 112, frameDuration: 4 },
   special2: { ...SPRITE_ANIMATIONS.special2, ...lorenaKickCell, frameCount: 7, frameDuration: 3 },
   special3: {
     ...SPRITE_ANIMATIONS.special3,

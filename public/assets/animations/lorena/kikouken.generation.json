@@ -1,0 +1,26 @@
+{
+  "character": "lorena",
+  "animationId": "special1",
+  "moveName": "Kikouken",
+  "output": "public/assets/animations/lorena/kikouken.png",
+  "atlasWidth": 1792,
+  "atlasHeight": 400,
+  "bakeScale": 2,
+  "frameCount": 4,
+  "frameWidth": 224,
+  "frameHeight": 200,
+  "footPivotX": 112,
+  "footPivotY": 184,
+  "frameDuration": 4,
+  "shadowless": true,
+  "references": [
+    "public/assets/aistudio/chun_li_sprite_a70759d6.png (Row 6: Kikouken)",
+    "public/assets/aistudio/866abad0a94ad826b27278bd64633ad5_cf650fd5.jpg (Combo : Fireball Move)"
+  ],
+  "frames": [
+    { "index": 0, "phase": "gather", "source": "generated:kiko_0", "role": "Tall tiptoe chi gather turning over shoulder" },
+    { "index": 1, "phase": "windup", "source": "generated:kiko_1", "role": "Backward-arched overhead wind-up with raised front knee" },
+    { "index": 2, "phase": "whip", "source": "generated:kiko_2", "role": "Upright snap-whip overhead arm swing on balls of feet" },
+    { "index": 3, "phase": "release", "source": "generated:kiko_3", "role": "Deep forward-bowed double-palm Kikouken thrust" }
+  ]
+}

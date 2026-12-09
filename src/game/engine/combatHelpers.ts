@@ -128,6 +128,14 @@ export function advanceAnimation(f: FighterRuntime): boolean {
       }
       return true;
     }
+    if (f.animId === 'special1') {
+      if (activeFrame < 0) {
+        f.animFrame = Math.min(2, Math.floor((f.stateFrame * 3) / m.startup));
+      } else {
+        f.animFrame = 3;
+      }
+      return true;
+    }
     if (f.animId === 'special2') {
       const step = m.animTicksPerFrame ?? 2;
       if (activeFrame < 0) {

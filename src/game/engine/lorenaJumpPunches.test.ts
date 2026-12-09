@@ -247,7 +247,7 @@ test('Forward Jump Punch (forwardAirAttack1) hits overhead beating crouch guard 
   }
 });
 
-test('Airborne QCF + Punch still triggers Crescent Spin (special1) instead of forwardAirAttack1', () => {
+test('Airborne QCF + Punch stays forwardAirAttack1 since Kikouken (special1) is grounded-only', () => {
   const empty = createEmptyInput();
   const { state, lorena } = makeFightingFixture(1, 360);
   stepMatch(state, { ...empty, up: true, right: true }, empty);
@@ -256,7 +256,7 @@ test('Airborne QCF + Punch still triggers Crescent Spin (special1) instead of fo
   stepMatch(state, { ...empty, down: true, right: true }, empty);
   stepMatch(state, { ...empty, right: true, a1M: true }, empty);
   assert.equal(lorena.state, 'ATTACK');
-  assert.equal(lorena.animId, 'special1');
+  assert.equal(lorena.animId, 'forwardAirAttack1');
 });
 
 test('Backward jump uses painted 7-frame backwardJump without touching rigged jumpAscent/jumpApex/jumpDescent', () => {

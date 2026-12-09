@@ -1,0 +1,177 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { animationFor, SPRITE_BAKE_SCALE } from '../sprites/spriteMetadata';
+import { MoveButton } from '../types';
+import { createEmptyInput } from './inputs';
+import { createMatchState, stepMatch } from './simulation';
+
+function makeFightingFixture(
+  facing: 1 | -1,
+  distance: number,
+  p2Char: 'damian' | 'soy' = 'damian'
+) {
+  const state = createMatchState('lorena', p2Char, 'medium');
+  state.phase = 'FIGHTING';
+  state.fighters.forEach((f) => {
+    f.state = 'IDLE';
+    f.animId = 'idle';
+    f.invulnFrames = 0;
+  });
+  const [lorena, opp] = state.fighters;
+  lorena.x = facing === 1 ? 260 : 700;
+  opp.x = lorena.x + facing * distance;
+  lorena.facing = facing;
+  opp.facing = (facing === 1 ? -1 : 1) as 1 | -1;
+  return { state, lorena, opp };
+}
+
+function readPngDims(path: string): { width: number; height: number } {
+  const buf = fs.readFileSync(path);
+  return {
+    width: buf.readUInt32BE(16),
+    height: buf.readUInt32BE(20),
+  };
+}
+
+function inputQcfPunch(
+  state: ReturnType<typeof createMatchState>,
+  facing: 1 | -1,
+  btn: Extract<MoveButton, 'a1L' | 'a1M' | 'a1H'>,
+  p2Input = createEmptyInput()
+) {
+  const empty = createEmptyInput();
+  const fwd = facing === 1 ? { right: true } : { left: true };
+  stepMatch(state, { ...empty, down: true }, p2Input);
+  stepMatch(state, { ...empty, down: true, ...fwd }, p2Input);
+  stepMatch(state, { ...empty, ...fwd, [btn]: true }, p2Input);
+}
+
+test('Lorena Kikouken (special1) metadata matches the 4-frame 2x PNG atlas without altering other fighters', () => {
+  const meta = animationFor('lorena', 'special1');
+  assert.equal(meta.frameCount, 4);
+  assert.equal(meta.frameWidth, 224);
+  assert.equal(meta.frameHeight, 200);
+  assert.equal(meta.footPivotX, 112);
+  assert.equal(meta.footPivotY, 184);
+  assert.equal(meta.frameDuration, 4);
+
+  const png = readPngDims('public/assets/animations/lorena/kikouken.png');
+  assert.equal(png.width, 224 * SPRITE_BAKE_SCALE * 4);
+  assert.equal(png.height, 200 * SPRITE_BAKE_SCALE);
+
+  for (const other of ['soy', 'damian', 'dylan'] as const) {
+    const otherMeta = animationFor(other, 'special1');
+    assert.equal(otherMeta.frameCount, 6);
+    assert.equal(otherMeta.frameWidth, 192);
+    assert.equal(otherMeta.frameHeight, 200);
+  }
+});
+
+test('QCF + J/K/L fires Kikouken, syncs all 4 frames with projectile spawn, scales speed/lifetime, and returns to IDLE', () => {
+  const empty = createEmptyInput();
+  const variants = [
+    { btn: 'a1L' as const, speed: 5.4, lifetime: 58 },
+    { btn: 'a1M' as const, speed: 7.2, lifetime: 76 },
+    { btn: 'a1H' as const, speed: 9.2, lifetime: 96 },
+  ];
+
+  for (const facing of [1, -1] as const) {
+    for (const v of variants) {
+      const { state, lorena } = makeFightingFixture(facing, 420);
+      inputQcfPunch(state, facing, v.btn);
+      assert.equal(lorena.state, 'ATTACK');
+      assert.equal(lorena.animId, 'special1');
+      assert.equal(lorena.currentMove?.name, 'Kikouken');
+
+      const seen = new Set<number>([lorena.animFrame]);
+      let spawnedTick = -1;
+      for (let t = 0; t < 45; t++) {
+        stepMatch(state, empty, empty);
+        if (String(lorena.animId) === 'special1') {
+          seen.add(lorena.animFrame);
+        }
+        if (spawnedTick === -1 && state.projectiles.length === 1) {
+          spawnedTick = t;
+          const orb = state.projectiles[0]!;
+          assert.equal(orb.vx, v.speed * facing);
+          assert.equal(orb.framesLeft, v.lifetime - 1);
+          assert.equal(lorena.animFrame, 3, 'palm thrust frame 3 must match exact projectile spawn tick');
+        }
+        if (String(lorena.state) === 'IDLE') break;
+      }
+
+      assert.ok(spawnedTick >= 0, `expected ${v.btn} facing=${facing} to spawn a Kikouken projectile`);
+      assert.deepEqual([...seen].sort((a, b) => a - b), [0, 1, 2, 3]);
+      assert.equal(String(lorena.state), 'IDLE');
+      assert.equal(String(lorena.animId), 'idle');
+    }
+  }
+});
+
+test('Lorena limits active Kikouken orbs to one on screen and triggers hitstun, chip block, and fireball clash cleanly', () => {
+  const empty = createEmptyInput();
+
+  // 1. One active orb on screen -> QCF + Punch falls back to normal punch
+  {
+    const { state, lorena } = makeFightingFixture(1, 500);
+    inputQcfPunch(state, 1, 'a1L');
+    for (let t = 0; t < 40 && String(lorena.state) === 'ATTACK'; t++) {
+      stepMatch(state, empty, empty);
+    }
+    assert.equal(state.projectiles.length, 1);
+    inputQcfPunch(state, 1, 'a1M');
+    assert.notEqual(String(lorena.animId), 'special1');
+    assert.equal(state.projectiles.length, 1);
+  }
+
+  // 2. Unblocked hitstun & guarded chip block
+  for (const guarding of [false, true]) {
+    const { state, opp } = makeFightingFixture(1, 260);
+    const guardInput = guarding ? { ...empty, right: true } : empty;
+    const startHp = opp.health;
+    inputQcfPunch(state, 1, 'a1H', guardInput);
+
+    let reacted = false;
+    for (let t = 0; t < 60; t++) {
+      stepMatch(state, empty, guardInput);
+      if (guarding && String(opp.state) === 'BLOCK_STAND') {
+        reacted = true;
+        break;
+      }
+      if (!guarding && String(opp.state) === 'HITSTUN') {
+        reacted = true;
+        break;
+      }
+    }
+    assert.equal(reacted, true, `expected opp to react cleanly when guarding=${guarding}`);
+    assert.equal(startHp - opp.health, guarding ? 14 : 78);
+  }
+
+  // 3. Fireball clash vs Soy Hadouken
+  {
+    const { state } = makeFightingFixture(1, 320, 'soy');
+    const p1Down = { ...empty, down: true };
+    const p1Df = { ...empty, down: true, right: true };
+    const p1FwdP = { ...empty, right: true, a1M: true };
+    const p2Down = { ...empty, down: true };
+    const p2Df = { ...empty, down: true, left: true };
+    const p2FwdP = { ...empty, left: true, a1M: true };
+
+    stepMatch(state, p1Down, p2Down);
+    stepMatch(state, p1Df, p2Df);
+    stepMatch(state, p1FwdP, p2FwdP);
+
+    let clashed = false;
+    let sawBoth = false;
+    for (let t = 0; t < 50; t++) {
+      stepMatch(state, empty, empty);
+      if (state.projectiles.length === 2) sawBoth = true;
+      if (sawBoth && state.projectiles.length === 0) {
+        clashed = true;
+        break;
+      }
+    }
+    assert.equal(clashed, true, 'Kikouken and Hadouken should clash and cancel out cleanly');
+  }
+});

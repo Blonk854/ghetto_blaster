@@ -152,14 +152,6 @@ function detectSpecialIdForButton(
   const isA2 = button.startsWith('a2');
 
   if (airborne) {
-    // Only Lorena has an airborne special (Crescent Spin)
-    if (
-      f.charId === 'lorena' &&
-      isA1 &&
-      hasDirectionalSequence(f.inputHistory, [2, 3, 6], MOTION_WINDOW_FRAMES)
-    ) {
-      return 'special1';
-    }
     return null;
   }
 
@@ -298,12 +290,11 @@ export function captureInputToBuffer(
 }
 
 function isIntentSpecialLegal(
-  f: FighterRuntime,
-  intent: BufferedMoveIntent,
+  _f: FighterRuntime,
+  _intent: BufferedMoveIntent,
   airborne: boolean
 ): boolean {
-  if (!airborne) return true;
-  return f.charId === 'lorena' && intent.moveId === 'special1';
+  return !airborne;
 }
 
 export function consumeBufferedSpecial(f: FighterRuntime, airborne: boolean): MoveData | null {
@@ -320,6 +311,17 @@ export function consumeBufferedSpecial(f: FighterRuntime, airborne: boolean): Mo
   const move = cfg.moves[sp.moveId];
   if (!move) return null;
   if (f.charId === 'soy') return soySpecial(move, sp.button);
+  if (f.charId === 'lorena' && sp.moveId === 'special1') {
+    const tier = sp.button === 'a1L' ? 0 : sp.button === 'a1M' ? 1 : 2;
+    return {
+      ...move,
+      projectile: {
+        ...move.projectile!,
+        speed: [5.4, 7.2, 9.2][tier],
+        lifetime: [58, 76, 96][tier],
+      },
+    };
+  }
   if (f.charId === 'lorena' && sp.moveId === 'special2') {
     if (sp.button === 'a2L') {
       return {

@@ -96,9 +96,9 @@ export function tryStartAttack(
 
 export function beginMove(state: MatchState, f: FighterRuntime, move: MoveData): void {
   // World Warrior permits one owned fireball on screen. The button still produces a normal.
-  if (f.charId === 'soy' && move.projectile && state.projectiles.some(p => p.ownerSlot === f.slot)) {
+  if ((f.charId === 'soy' || f.charId === 'lorena') && move.projectile && state.projectiles.some(p => p.ownerSlot === f.slot)) {
     const button = f.inputBuffer.special?.button ?? 'a1M';
-    move = CHARACTERS.soy.moves[button];
+    move = CHARACTERS[f.charId].moves[button];
   }
   f.state = 'ATTACK';
   f.stateFrame = 0;
