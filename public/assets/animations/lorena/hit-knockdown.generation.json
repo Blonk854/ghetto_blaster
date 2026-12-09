@@ -1,0 +1,78 @@
+{
+  "character": "lorena",
+  "moveName": "Hit / Knockdown & Recover",
+  "bakeScale": 2,
+  "shadowless": true,
+  "references": [
+    "public/assets/aistudio/chun_li_sprite_a70759d6.png (Row 8: Hit / Knockdown & Recover)"
+  ],
+  "sheets": {
+    "hitstun": {
+      "animationId": "hitstun",
+      "output": "public/assets/animations/lorena/hitstun.png",
+      "atlasWidth": 768,
+      "atlasHeight": 400,
+      "frameCount": 2,
+      "frameWidth": 192,
+      "frameHeight": 200,
+      "footPivotX": 96,
+      "footPivotY": 184,
+      "frameDuration": 6,
+      "frames": [
+        { "index": 0, "phase": "faceHit", "source": "generated:hit_face", "role": "High / face hit snap-back recoil" },
+        { "index": 1, "phase": "bodyHit", "source": "generated:hit_body", "role": "Mid / body hit doubled-over recoil" }
+      ]
+    },
+    "knockdown": {
+      "animationId": "knockdown",
+      "output": "public/assets/animations/lorena/knockdown.png",
+      "atlasWidth": 1792,
+      "atlasHeight": 400,
+      "frameCount": 4,
+      "frameWidth": 224,
+      "frameHeight": 200,
+      "footPivotX": 112,
+      "footPivotY": 184,
+      "frameDuration": 6,
+      "frames": [
+        { "index": 0, "phase": "fall", "source": "generated:kd_tumble", "role": "Tucked airborne knockback fall" },
+        { "index": 1, "phase": "impact", "source": "generated:kd_legs_up", "role": "Back impact with legs flung high in a V" },
+        { "index": 2, "phase": "bounce", "source": "derived:kd_legs_up@+21.8deg", "role": "Lower-back settling bounce as legs drop toward mat" },
+        { "index": 3, "phase": "down", "source": "generated:kd_flat", "role": "Flat supine resting pose on the mat" }
+      ]
+    },
+    "wakeup": {
+      "animationId": "wakeup",
+      "output": "public/assets/animations/lorena/wakeup.png",
+      "atlasWidth": 1344,
+      "atlasHeight": 400,
+      "frameCount": 3,
+      "frameWidth": 224,
+      "frameHeight": 200,
+      "footPivotX": 112,
+      "footPivotY": 184,
+      "frameDuration": 5,
+      "frames": [
+        { "index": 0, "phase": "pushUp", "source": "generated:wakeup_push", "role": "Sitting recovery push-up off back hand" },
+        { "index": 1, "phase": "crouch", "source": "reused:crouch-down[1]", "role": "Low kneeling combat crouch rise" },
+        { "index": 2, "phase": "standUp", "source": "reused:crouch-down[0]", "role": "Transition rising back into standing guard" }
+      ]
+    },
+    "defeat": {
+      "animationId": "defeat",
+      "output": "public/assets/animations/lorena/defeat.png",
+      "atlasWidth": 896,
+      "atlasHeight": 400,
+      "frameCount": 2,
+      "frameWidth": 224,
+      "frameHeight": 200,
+      "footPivotX": 112,
+      "footPivotY": 184,
+      "frameDuration": 12,
+      "frames": [
+        { "index": 0, "phase": "slump", "source": "generated:kd_tumble", "role": "Collapsed slump from defeat / time-over" },
+        { "index": 1, "phase": "down", "source": "generated:kd_flat", "role": "Supine resting defeat on the mat" }
+      ]
+    }
+  }
+}

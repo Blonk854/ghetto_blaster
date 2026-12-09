@@ -189,6 +189,10 @@ const lorenaStances: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
   },
   blockStand: { ...SPRITE_ANIMATIONS.blockStand, frameCount: 1 },
   blockCrouch: { ...SPRITE_ANIMATIONS.blockCrouch, frameCount: 1 },
+  hitstun: { ...SPRITE_ANIMATIONS.hitstun, frameCount: 2, frameDuration: 6 },
+  knockdown: { ...SPRITE_ANIMATIONS.knockdown, frameCount: 4, frameWidth: 224, footPivotX: 112, frameDuration: 6 },
+  wakeup: { ...SPRITE_ANIMATIONS.wakeup, frameCount: 3, frameWidth: 224, footPivotX: 112, frameDuration: 5 },
+  defeat: { ...SPRITE_ANIMATIONS.defeat, frameCount: 2, frameWidth: 224, footPivotX: 112, frameDuration: 12 },
 };
 
 export function animationFor(character: CharacterId, id: AnimationId): SpriteAnimationMeta {
