@@ -1,6 +1,7 @@
 import { CHARACTER_ORDER, CHARACTERS } from '../characters';
 import { AnimationId, CharacterId } from '../types';
 import { BakedCharacterSheets, bakeCharacterSpriteSheets } from './characterArtist';
+import { loadDylanSheets } from './dylanSheets';
 import { loadLorenaSheets } from './lorenaSheets';
 import { loadSoyPunchSheets } from './soyPunchSheets';
 import { bodyPartRegistry } from './bodyPartRegistry';
@@ -55,6 +56,7 @@ class SpriteRegistry {
       // 1. Preload raster expression head sheets, modular body parts & portraits before baking
       await Promise.all([
         loadSoyPunchSheets(),
+        loadDylanSheets(),
         loadLorenaSheets(),
         headSheetRegistry.ensureInitialized(),
         bodyPartRegistry.ensureInitialized(),

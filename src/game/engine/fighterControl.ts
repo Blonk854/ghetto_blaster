@@ -109,7 +109,11 @@ function stepAttackState(
         setAnim(f, 'neutralJump');
       } else {
         f.vx = 0;
-        if ((f.charId === 'soy' && m.anim.startsWith('ryu_neutral_')) || f.charId === 'lorena') {
+        if (
+          (f.charId === 'soy' && m.anim.startsWith('ryu_neutral_')) ||
+          f.charId === 'lorena' ||
+          (f.charId === 'dylan' && Math.abs(prevVx) < 0.1)
+        ) {
           setAnim(f, 'neutralJump');
         } else {
           setAnim(f, f.vy <= 2.2 ? 'jumpApex' : 'jumpDescent', false);
@@ -249,7 +253,7 @@ function stepGroundedNeutral(
     } else if (f.charId === 'soy' && horiz === f.facing) {
       setAnim(f, 'forwardJump');
     } else {
-      setAnim(f, f.charId === 'soy' && horiz === 0 ? 'neutralJump' : 'jumpAscent');
+      setAnim(f, (f.charId === 'soy' || f.charId === 'dylan') && horiz === 0 ? 'neutralJump' : 'jumpAscent');
     }
     spawnEffect(state, 'dust', f.x, GROUND_Y, '#CBD5E1', f.facing);
     state.audioEvents.push('jump');

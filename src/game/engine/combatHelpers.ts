@@ -35,14 +35,23 @@ function crouchingHeavyPunchFrame(tick: number, move: MoveData): number {
 }
 
 export function advanceAnimation(f: FighterRuntime): boolean {
+  const meta = animationFor(f.charId, f.animId);
   if (f.animId === 'neutralJump') {
-    // Tuck near the top of the arc, then open the legs before landing.
-    const frame = Math.abs(f.vy) < Math.abs(CHARACTERS[f.charId].jumpVelocityY) / 2 ? 1 : 0;
+    const ratio = Math.abs(f.vy) / Math.abs(CHARACTERS[f.charId].jumpVelocityY);
+    const frame =
+      meta.frameCount >= 3
+        ? ratio >= 0.65
+          ? 0
+          : ratio >= 0.3
+            ? 1
+            : 2
+        : ratio < 0.5
+          ? 1
+          : 0;
     const changed = frame !== f.animFrame;
     f.animFrame = frame;
     return changed;
   }
-  const meta = animationFor(f.charId, f.animId);
   if (f.charId === 'soy' && f.state === 'ATTACK' && f.currentMove) {
     // A one-drawing attack keeps its pose across startup, contact and recovery.
     if (meta.frameCount === 1) return false;

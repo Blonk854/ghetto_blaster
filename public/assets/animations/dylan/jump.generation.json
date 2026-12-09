@@ -1,0 +1,15 @@
+{
+  "tool": "Built-in generate_image",
+  "references": [
+    "Supplied Guile sheet (/assets/aistudio/Guile_fd9ae286.png), top Jump row, 4 distinct poses (coiled landing squat, extended upright leap, half-tuck transition, full apex cannonball tuck; airborne poses mirror [1, 2, 3, 2, 1]), blue backdrop and ground shadow removed onto #FFFFFF (output/guile_jump_clean.png).",
+    "Approved Dylan Idle Pose 0 (output/dylan_idle_pose0_white.png) for Rude Dylan's exact likeness, proportions, outfit, palette, and comic-ink cel shading."
+  ],
+  "prompt": "Generate 4 distinct Jump poses matching Guile's Jump row silhouettes (src/assets/images/dylan_jump_4poses_1796840452012.jpg), followed by a targeted 2-pose refinement for the coiled squat (src/assets/images/dylan_jump_squat_half_1796840604433.jpg, left pose) eliminating the leg gap.",
+  "source": [
+    "src/assets/images/dylan_jump_4poses_1796840452012.jpg",
+    "src/assets/images/dylan_jump_squat_half_1796840604433.jpg"
+  ],
+  "registration": "Three 384 x 432 cells at 2x (192 x 216 logical), pivot (192, 400). Extended pose (frame 0) scaled by 0.608 spans y=10..411 (180x402); half-tuck (frame 1) spans y=18..377 (145x360); full apex tuck (frame 2) spans y=26..283 (135x258).",
+  "postProcess": "Exterior BFS floodfill white background removal with 2-pass anti-aliased dark plum (#220C18) outline defringing while preserving opaque white crewneck t-shirt and cream sneakers.",
+  "timing": "At 60 Hz with jumpVelocityY=-13.4 and gravity=0.68, neutralJump tracks |vy|/|jumpVelocityY| across the 39-tick airborne arc: extended (frame 0, 7 ticks) -> half-tuck (frame 1, 7 ticks) -> full tuck (frame 2, 12 ticks) -> half-tuck (frame 1, 7 ticks) -> extended (frame 0, 6 ticks), followed by 5 ticks of jumpLand."
+}

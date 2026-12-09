@@ -1,0 +1,12 @@
+{
+  "tool": "Built-in generate_image",
+  "references": [
+    "Supplied Guile sheet (/assets/aistudio/Guile_fd9ae286.png), top Jump row coiled landing/takeoff squat (output/guile_jump_squat_half.png, left pose).",
+    "Dylan extended jump pose (output/dylan_jump_ext_ref.png) for consistent proportions, likeness, and outfit."
+  ],
+  "prompt": "Targeted 2-pose refinement (src/assets/images/dylan_jump_squat_half_1796840604433.jpg, left pose) keeping the compact coiled landing crouch with rear knee hovering just above the floor, rear heel lifted on planted toes, front sneaker flat, tight fists near chin/cheek, and zero interior background gaps.",
+  "source": "src/assets/images/dylan_jump_squat_half_1796840604433.jpg",
+  "registration": "One 384 x 400 cell at 2x (192 x 200 logical), pivot (192, 368), scaled by 0.47 with upper body centered at x=196 and soles grounded at y=374 (x=86..273, y=103..374).",
+  "postProcess": "Exterior BFS floodfill white background removal with 2-pass anti-aliased dark plum (#220C18) outline defringing.",
+  "timing": "1 frame held for 5 ticks on touchdown (LAND state) before returning to idle or crouchIdle."
+}

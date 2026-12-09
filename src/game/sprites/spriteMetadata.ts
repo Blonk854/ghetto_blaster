@@ -203,8 +203,17 @@ const lorenaStances: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
   defeat: { ...SPRITE_ANIMATIONS.defeat, frameCount: 2, frameWidth: 224, footPivotX: 112, frameDuration: 12 },
 };
 
+const dylanStances: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
+  idle: { ...SPRITE_ANIMATIONS.idle, frameCount: 4 },
+  walkForward: { ...SPRITE_ANIMATIONS.walkForward, frameCount: 8, frameDuration: 4 },
+  walkBackward: { ...SPRITE_ANIMATIONS.walkBackward, frameCount: 8, frameDuration: 4 },
+  neutralJump: { ...SPRITE_ANIMATIONS.neutralJump, frameCount: 3, frameHeight: 216, footPivotY: 200 },
+  jumpLand: { ...SPRITE_ANIMATIONS.jumpLand, frameCount: 1 },
+};
+
 export function animationFor(character: CharacterId, id: AnimationId): SpriteAnimationMeta {
   if (character === 'soy' && soyStances[id]) return soyStances[id]!;
+  if (character === 'dylan' && dylanStances[id]) return dylanStances[id]!;
   if (character === 'lorena' && lorenaStances[id]) return lorenaStances[id]!;
   return SPRITE_ANIMATIONS[id];
 }
