@@ -1,6 +1,6 @@
 import { CHARACTERS } from '../characters';
 import { screenShake } from './screenShake';
-import { SPRITE_ANIMATIONS } from '../sprites/spriteMetadata';
+import { animationFor } from '../sprites/spriteMetadata';
 import { spriteRegistry } from '../sprites/spriteRegistry';
 import { AnimationId, AudioCue, CharacterId } from '../types';
 
@@ -363,7 +363,7 @@ export function stepVictorySequence(
   seq.particles = seq.particles.filter((p) => p.life < p.maxLife);
 
   // Advance sprite frame according to metadata
-  const meta = SPRITE_ANIMATIONS[seq.animId];
+  const meta = animationFor(seq.charId, seq.animId);
   seq.animTick += 1;
   if (seq.animTick >= meta.frameDuration) {
     seq.animTick = 0;

@@ -187,6 +187,7 @@ export function LikenessBoard({ onBackToGame }: { onBackToGame?: () => void }) {
 
   const isAnimVisible = (charId: CharacterId, id: AnimationId) => {
     if (id.startsWith('ryu_') && charId !== 'soy') return false;
+    if (id === 'hipThrow' && charId !== 'soy') return false;
     if (id === 'backwardJump' && charId !== 'lorena') return false;
     if (charId === 'lorena' && (id === 'jumpAscent' || id === 'jumpApex' || id === 'jumpDescent')) {
       return false;

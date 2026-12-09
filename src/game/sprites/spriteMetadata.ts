@@ -195,6 +195,11 @@ const lorenaStances: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
   hitstun: { ...SPRITE_ANIMATIONS.hitstun, frameCount: 2, frameDuration: 6 },
   knockdown: { ...SPRITE_ANIMATIONS.knockdown, frameCount: 4, frameWidth: 224, footPivotX: 112, frameDuration: 6 },
   wakeup: { ...SPRITE_ANIMATIONS.wakeup, frameCount: 3, frameWidth: 224, footPivotX: 112, frameDuration: 5 },
+  intro: { ...SPRITE_ANIMATIONS.intro, frameCount: 6, frameDuration: 8, loop: false },
+  victory: { ...SPRITE_ANIMATIONS.victory, frameCount: 8, frameDuration: 6, loop: false },
+  victoryIntro: { ...SPRITE_ANIMATIONS.victoryIntro, frameCount: 4, frameDuration: 9, loop: false },
+  victoryAction: { ...SPRITE_ANIMATIONS.victoryAction, frameCount: 4, frameDuration: 9, loop: false },
+  victoryHold: { ...SPRITE_ANIMATIONS.victoryHold, frameCount: 2, frameDuration: 12, loop: true },
   defeat: { ...SPRITE_ANIMATIONS.defeat, frameCount: 2, frameWidth: 224, footPivotX: 112, frameDuration: 12 },
 };
 

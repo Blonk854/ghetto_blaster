@@ -1,0 +1,94 @@
+{
+  "character": "lorena",
+  "group": "Match Flow",
+  "animations": [
+    {
+      "animationId": "intro",
+      "output": "public/assets/animations/lorena/intro.png",
+      "atlasWidth": 2304,
+      "atlasHeight": 400,
+      "frameCount": 6,
+      "frameDuration": 8,
+      "loop": false,
+      "frames": [
+        { "index": 0, "phase": "salute", "source": "generated:vic_salute", "role": "Martial kung-fu fist-in-palm salute hold 1" },
+        { "index": 1, "phase": "salute", "source": "generated:vic_salute", "role": "Martial kung-fu fist-in-palm salute hold 2" },
+        { "index": 2, "phase": "ready", "source": "generated:vic_stand", "role": "Confident standing pose lowering hands 1" },
+        { "index": 3, "phase": "ready", "source": "generated:vic_stand", "role": "Confident standing pose lowering hands 2" },
+        { "index": 4, "phase": "drop", "source": "public/assets/animations/lorena/crouch-down.png#0", "role": "Quick knee dip settling into battle guard" },
+        { "index": 5, "phase": "guard", "source": "public/assets/animations/lorena/idle.png#0", "role": "Exact fighting stance idle match" }
+      ]
+    },
+    {
+      "animationId": "victory",
+      "output": "public/assets/animations/lorena/victory.png",
+      "atlasWidth": 3072,
+      "atlasHeight": 400,
+      "frameCount": 8,
+      "frameDuration": 6,
+      "loop": false,
+      "frames": [
+        { "index": 0, "phase": "stand", "source": "generated:vic_stand", "role": "Relaxed upright smile" },
+        { "index": 1, "phase": "crouch", "source": "generated:vic_clasp", "role": "Cheerful laughing clasp crouch" },
+        { "index": 2, "phase": "jump", "source": "generated:vic_yatta_v", "role": "Jumping open-V arms & legs launch" },
+        { "index": 3, "phase": "apex", "source": "generated:vic_yatta_tuck", "role": "Jumping high-V apex tuck" },
+        { "index": 4, "phase": "fall", "source": "generated:vic_yatta_v", "role": "Descending open-V celebration" },
+        { "index": 5, "phase": "land", "source": "generated:vic_clasp", "role": "Landing cheerful laughing clasp" },
+        { "index": 6, "phase": "jump2", "source": "generated:vic_yatta_v", "role": "Second celebratory open-V jump" },
+        { "index": 7, "phase": "apex2", "source": "generated:vic_yatta_tuck", "role": "Final apex tuck before victoryHold" }
+      ]
+    },
+    {
+      "animationId": "victoryIntro",
+      "output": "public/assets/animations/lorena/victory-intro.png",
+      "atlasWidth": 1536,
+      "atlasHeight": 400,
+      "frameCount": 4,
+      "frameDuration": 9,
+      "loop": false,
+      "frames": [
+        { "index": 0, "phase": "crouch", "source": "generated:vic_clasp", "role": "Squatting laughing clasp" },
+        { "index": 1, "phase": "jump", "source": "generated:vic_yatta_v", "role": "Jumping open-V arms & legs" },
+        { "index": 2, "phase": "apex", "source": "generated:vic_yatta_tuck", "role": "Airborne tucked knees & high-V celebration" },
+        { "index": 3, "phase": "fall", "source": "generated:vic_yatta_v", "role": "Descending open-V before clasp" }
+      ]
+    },
+    {
+      "animationId": "victoryAction",
+      "output": "public/assets/animations/lorena/victory-action.png",
+      "atlasWidth": 1536,
+      "atlasHeight": 400,
+      "frameCount": 4,
+      "frameDuration": 9,
+      "loop": false,
+      "frames": [
+        { "index": 0, "phase": "land", "source": "generated:vic_clasp", "role": "Cheerful clasp landing" },
+        { "index": 1, "phase": "straighten", "source": "generated:vic_stand", "role": "Standing poised with warm smile 1" },
+        { "index": 2, "phase": "straighten", "source": "generated:vic_stand", "role": "Standing poised with warm smile 2" },
+        { "index": 3, "phase": "salute", "source": "generated:vic_salute", "role": "Raising hands into kung-fu salute" }
+      ]
+    },
+    {
+      "animationId": "victoryHold",
+      "output": "public/assets/animations/lorena/victory-hold.png",
+      "atlasWidth": 768,
+      "atlasHeight": 400,
+      "frameCount": 2,
+      "frameDuration": 12,
+      "loop": true,
+      "frames": [
+        { "index": 0, "phase": "hold", "source": "generated:vic_salute", "role": "Martial kung-fu salute champion hold" },
+        { "index": 1, "phase": "hold", "source": "generated:vic_salute", "role": "Martial kung-fu salute champion hold" }
+      ]
+    }
+  ],
+  "bakeScale": 2,
+  "frameWidth": 192,
+  "frameHeight": 200,
+  "footPivotX": 96,
+  "footPivotY": 184,
+  "shadowless": true,
+  "references": [
+    "public/assets/aistudio/chun_li_sprite_a70759d6.png (Row 9: Victory 1 & Victory 2)"
+  ]
+}
