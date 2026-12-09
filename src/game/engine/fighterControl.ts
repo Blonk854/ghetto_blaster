@@ -72,7 +72,9 @@ function stepAttackState(
     }
   } else if (m.velocityX !== undefined && !m.launchOnActive) {
     if (f.stateFrame < m.startup + m.active) {
-      f.x += f.vx;
+      if (!m.advanceOnActive || f.stateFrame >= m.startup) {
+        f.x += f.vx;
+      }
     } else {
       f.vx *= 0.72;
       f.x += f.vx;
@@ -100,7 +102,8 @@ function stepAttackState(
         (m.anim === 'airAttack1' ||
           m.anim === 'airAttack2' ||
           m.anim === 'airAttack2H' ||
-          m.anim === 'stompKick')
+          m.anim === 'stompKick' ||
+          m.anim === 'shoulderThrow')
       ) {
         f.vx = prevVx;
         setAnim(f, 'neutralJump');

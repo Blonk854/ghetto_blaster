@@ -106,7 +106,7 @@ export function beginMove(state: MatchState, f: FighterRuntime, move: MoveData):
   f.moveHasHit = false;
   f.moveHitCount = 0;
   f.nextHitFrame = move.startup;
-  if (f.charId === 'lorena' && move.id === 'special2') {
+  if (f.charId === 'lorena' && (move.id === 'special2' || move.id === 'special3')) {
     f.kickMashCount = 0;
     f.kickMashTimer = 0;
   }

@@ -104,12 +104,16 @@ export interface MoveData {
   cancelable: boolean;
   isSpecial?: boolean;
   isCommandGrab?: boolean;
+  /** Command grab that targets airborne opponents instead of grounded ones. */
+  isAirGrab?: boolean;
   armorFrames?: number;
   invulnFrames?: number;
   velocityX?: number;
   velocityY?: number;
   /** Launch on the first active frame and remain committed until landing. */
   launchOnActive?: boolean;
+  /** Delay grounded horizontal velocityX travel until the first active frame. */
+  advanceOnActive?: boolean;
   hoverFrames?: number;
   landRecovery?: number;
   /** Upward velocity rebound applied to the attacker when an airborne hit or block connects. */
@@ -120,6 +124,8 @@ export interface MoveData {
   hitInterval?: number;
   /** Overrides applied on the final strike of a multi-hit move. */
   finalKnockbackX?: number;
+  finalKnockbackY?: number;
+  finalKnockdown?: boolean;
   finalHitstop?: number;
   finalHitstun?: number;
   finalBlockstun?: number;

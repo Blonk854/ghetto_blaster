@@ -1,0 +1,26 @@
+{
+  "character": "lorena",
+  "animationId": "shoulderThrow",
+  "moveName": "Body Toss",
+  "output": "public/assets/animations/lorena/body-toss.png",
+  "atlasWidth": 1792,
+  "atlasHeight": 400,
+  "bakeScale": 2,
+  "frameCount": 4,
+  "frameWidth": 224,
+  "frameHeight": 200,
+  "footPivotX": 112,
+  "footPivotY": 184,
+  "frameDuration": 5,
+  "shadowless": true,
+  "references": [
+    "public/assets/aistudio/chun_li_sprite_a70759d6.png (Row 7: Body Toss — Remove shadow for Air Grab)",
+    "public/assets/aistudio/866abad0a94ad826b27278bd64633ad5_cf650fd5.jpg (Grab/Throw Move)"
+  ],
+  "frames": [
+    { "index": 0, "phase": "grab", "source": "generated:throw_0", "role": "Standing overhead collar-grab twist" },
+    { "index": 1, "phase": "load", "source": "generated:throw_1", "role": "Deep forward judo lunge pull" },
+    { "index": 2, "phase": "slam", "source": "generated:throw_2_alt", "role": "Ultra-low kneeling body-toss slam follow-through" },
+    { "index": 3, "phase": "recovery", "source": "generated:throw_1", "role": "Recovery lunge rise (matches reference reuse)" }
+  ]
+}

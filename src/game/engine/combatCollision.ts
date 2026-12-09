@@ -235,7 +235,13 @@ export function resolveCombatCollisions(state: MatchState, inputs: [InputState, 
     if (maxHits > 1 && (attacker.moveHitCount >= maxHits || attacker.stateFrame < attacker.nextHitFrame)) continue;
     // Projectile moves spawn a projectile instead of hitting via melee unless close? Let's keep projectile clean!
     if (m.projectile) continue;
-    if (m.isCommandGrab && (defender.y < GROUND_Y || defender.state === 'LAND')) continue;
+    if (m.isCommandGrab) {
+      if (m.isAirGrab) {
+        if (defender.y >= GROUND_Y) continue;
+      } else if (defender.y < GROUND_Y || defender.state === 'LAND') {
+        continue;
+      }
+    }
 
     if (attacker.stateFrame >= m.startup && attacker.stateFrame < m.startup + m.active) {
       if (defender.invulnFrames > 0 || defender.state === 'KNOCKDOWN') continue;
@@ -254,6 +260,8 @@ export function resolveCombatCollisions(state: MatchState, inputs: [InputState, 
           ? {
               ...m,
               knockbackX: m.finalKnockbackX ?? m.knockbackX,
+              knockbackY: m.finalKnockbackY ?? m.knockbackY,
+              knockdown: m.finalKnockdown ?? m.knockdown,
               hitstop: m.finalHitstop ?? m.hitstop,
               hitstun: m.finalHitstun ?? m.hitstun,
               blockstun: m.finalBlockstun ?? m.blockstun,

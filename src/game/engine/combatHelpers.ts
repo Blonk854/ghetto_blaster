@@ -139,6 +139,21 @@ export function advanceAnimation(f: FighterRuntime): boolean {
       }
       return true;
     }
+    if (f.animId === 'special3') {
+      const step = m.animTicksPerFrame ?? 3;
+      if (activeFrame < 0) {
+        f.animFrame = Math.min(6, Math.floor((f.stateFrame * 7) / m.startup));
+      } else if (activeFrame < m.active) {
+        f.animFrame = 7 + (Math.floor(activeFrame / step) % 4);
+      } else {
+        f.animFrame = 11 + Math.min(4, Math.floor(((activeFrame - m.active) * 5) / m.recovery));
+      }
+      return true;
+    }
+    if (f.animId === 'shoulderThrow') {
+      f.animFrame = f.stateFrame < 5 ? 0 : f.stateFrame < 11 ? 1 : f.stateFrame < 21 ? 2 : 3;
+      return true;
+    }
     if (
       f.animId === 'attack1L' ||
       f.animId === 'forwardAttack1L' ||

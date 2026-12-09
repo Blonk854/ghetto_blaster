@@ -645,10 +645,21 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
       {
         name: 'Hyaku Retsu Kyaku',
         input: 'Rapid Kick (U/I/O ×4) or S → S+A → A + Kick',
-        summary: 'Blazing multi-hit lightning kick barrage whose speed and hits scale with Kick strength. Also press W at arena walls in mid-air to Wall Jump!',
+        summary: 'Blazing multi-hit lightning kick barrage whose speed and hits scale with Kick strength.',
+      },
+      {
+        name: 'Spinning Bird Kick',
+        input: 'Hold S (0.5s) → W + Kick or S → S+D → D + Kick',
+        summary: 'Inverted helicopter kick glide that lands 3–5 hits and knocks down on the final strike. Press W at arena walls in mid-air to Wall Jump!',
+      },
+      {
+        name: 'Body Toss',
+        input: 'Close ← or → + K (or ← + L) · Air: Close ← or → + K/L',
+        summary: 'Unblockable judo throw on the ground or in mid-air. Hold Back to toss the opponent behind you.',
       },
     ],
-    moves: makeMoves(
+    moves: {
+      ...makeMoves(
       {
         a1M: {
           hitbox: { x: 28, y: -116, w: 82, h: 32 },
@@ -746,6 +757,38 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
         },
       }
     ),
+      special3: {
+        id: 'special3',
+        name: 'Spinning Bird Kick',
+        anim: 'special3',
+        startup: 14,
+        active: 36,
+        recovery: 15,
+        damage: 28,
+        chipDamage: 5,
+        hitstun: 18,
+        blockstun: 14,
+        hitstop: 3,
+        knockbackX: 4.2,
+        knockbackY: 0,
+        knockdown: false,
+        hitLevel: 'mid',
+        cancelable: false,
+        isSpecial: true,
+        velocityX: 4.5,
+        advanceOnActive: true,
+        maxHits: 4,
+        hitInterval: 8,
+        finalKnockbackX: 10.5,
+        finalKnockbackY: -6.2,
+        finalKnockdown: true,
+        finalHitstop: 8,
+        finalHitstun: 24,
+        finalBlockstun: 15,
+        animTicksPerFrame: 3,
+        hitbox: { x: -48, y: -152, w: 120, h: 102 },
+      },
+    },
   },
 };
 

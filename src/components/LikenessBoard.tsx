@@ -74,7 +74,7 @@ const ANIMATION_GROUPS: ReadonlyArray<{ label: string; ids: ReadonlyArray<Animat
   },
   {
     label: 'Specials & Defense',
-    ids: ['special1', 'special2', 'blockStand', 'blockCrouch', 'hitstun', 'knockdown', 'wakeup'],
+    ids: ['special1', 'special2', 'special3', 'shoulderThrow', 'blockStand', 'blockCrouch', 'hitstun', 'knockdown', 'wakeup'],
   },
   {
     label: 'Match Flow',

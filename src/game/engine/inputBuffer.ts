@@ -170,6 +170,14 @@ function detectSpecialIdForButton(
       return 'special1';
     }
     if (
+      f.charId === 'lorena' &&
+      isA2 &&
+      ((f.chargeDownWindow > 0 && (dir === 8 || dir === 7 || dir === 9 || input.up)) ||
+        hasDirectionalSequence(f.inputHistory, [2, 3, 6], MOTION_WINDOW_FRAMES))
+    ) {
+      return 'special3';
+    }
+    if (
       isA2 &&
       (hasDirectionalSequence(f.inputHistory, [2, 1, 4], MOTION_WINDOW_FRAMES) ||
         (f.charId === 'lorena' && f.kickMashCount >= 4))
@@ -337,6 +345,35 @@ export function consumeBufferedSpecial(f: FighterRuntime, airborne: boolean): Mo
         maxHits: 6,
         hitInterval: 5,
         animTicksPerFrame: 1.5,
+      };
+    }
+  }
+  if (f.charId === 'lorena' && sp.moveId === 'special3') {
+    f.chargeDownWindow = 0;
+    if (sp.button === 'a2L') {
+      return {
+        ...move,
+        startup: 12,
+        active: 24,
+        recovery: 13,
+        damage: 30,
+        maxHits: 3,
+        hitInterval: 8,
+        velocityX: 3.8,
+        animTicksPerFrame: 3,
+      };
+    }
+    if (sp.button === 'a2H') {
+      return {
+        ...move,
+        startup: 16,
+        active: 40,
+        recovery: 17,
+        damage: 26,
+        maxHits: 5,
+        hitInterval: 7,
+        velocityX: 5.2,
+        animTicksPerFrame: 2.5,
       };
     }
   }
@@ -514,6 +551,59 @@ export function consumeBufferedNormal(
     if (!crouching && (f.opponentDistance ?? Infinity) < 85 && f.opponentGrounded) {
       if ((input.left || input.right) && ['a1M', 'a1H'].includes(norm.button)) return soyThrow(cfg, norm.button, toRelativeNumpad(input, f.facing) === 4);
       return soyNormal(cfg, norm.button, 'close');
+    }
+  }
+  if (f.charId === 'lorena' && (f.opponentDistance ?? Infinity) < 85 && (input.left || input.right)) {
+    const backward = toRelativeNumpad(input, f.facing) === 4;
+    if (
+      !airborne &&
+      !crouching &&
+      f.opponentGrounded &&
+      (norm.button === 'a1M' || (norm.button === 'a1H' && backward))
+    ) {
+      return {
+        ...cfg.moves[norm.button],
+        name: 'Body Toss',
+        anim: 'shoulderThrow',
+        startup: 2,
+        active: 2,
+        recovery: 24,
+        damage: 115,
+        chipDamage: 0,
+        hitstun: 26,
+        blockstun: 0,
+        hitstop: 8,
+        knockbackX: backward ? -10 : 10,
+        knockbackY: -9.5,
+        knockdown: true,
+        hitLevel: 'mid',
+        isCommandGrab: true,
+        cancelable: false,
+        hitbox: { x: 0, y: -135, w: 56, h: 120 },
+      };
+    }
+    if (airborne && !f.opponentGrounded && (norm.button === 'a1M' || norm.button === 'a1H')) {
+      return {
+        ...cfg.moves.airA1,
+        name: 'Air Body Toss',
+        anim: 'shoulderThrow',
+        startup: 2,
+        active: 4,
+        recovery: 22,
+        damage: 120,
+        chipDamage: 0,
+        hitstun: 26,
+        blockstun: 0,
+        hitstop: 8,
+        knockbackX: backward ? -10.5 : 10.5,
+        knockbackY: -6.5,
+        knockdown: true,
+        hitLevel: 'mid',
+        isCommandGrab: true,
+        isAirGrab: true,
+        cancelable: false,
+        hitbox: { x: -16, y: -145, w: 92, h: 140 },
+      };
     }
   }
   const lorenaCmd = resolveLorenaCommandNormal(f, norm.button, input, crouching, airborne);

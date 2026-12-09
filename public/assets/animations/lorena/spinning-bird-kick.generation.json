@@ -1,0 +1,40 @@
+{
+  "character": "lorena",
+  "animationId": "special3",
+  "moveName": "Spinning Bird Kick",
+  "output": "public/assets/animations/lorena/spinning-bird-kick.png",
+  "atlasWidth": 7168,
+  "atlasHeight": 432,
+  "bakeScale": 2,
+  "frameCount": 16,
+  "frameWidth": 224,
+  "frameHeight": 216,
+  "footPivotX": 112,
+  "footPivotY": 200,
+  "frameDuration": 3,
+  "spinHeadLockY2x": 336,
+  "references": [
+    "public/assets/aistudio/chun_li_sprite_a70759d6.png (Row 7: 16-frame Spinning Bird Kick)",
+    "public/assets/aistudio/866abad0a94ad826b27278bd64633ad5_cf650fd5.jpg (Combo: Spinning Bird Strike)",
+    "public/assets/animations/lorena/crouch.png",
+    "public/assets/animations/lorena/forward-jump.png (cells 0..3)"
+  ],
+  "frames": [
+    { "index": 0, "phase": "startup", "source": "crouch.png[0]", "role": "Crouch coil" },
+    { "index": 1, "phase": "startup", "source": "forward-jump.png[0]", "role": "Rising vertical tuck" },
+    { "index": 2, "phase": "startup", "source": "forward-jump.png[1]", "role": "Forward diving arch" },
+    { "index": 3, "phase": "startup", "source": "forward-jump.png[2]", "role": "Inverted diagonal flip" },
+    { "index": 4, "phase": "startup", "source": "forward-jump.png[3]", "role": "Straight upside-down pike" },
+    { "index": 5, "phase": "startup", "source": "generated:handstand", "role": "Handstand push-off (palms flat on ground)" },
+    { "index": 6, "phase": "startup", "source": "forward-jump.png[3]", "role": "Pike rebound into helicopter height" },
+    { "index": 7, "phase": "active_loop", "source": "generated:back", "role": "Inverted back-view mid-spin" },
+    { "index": 8, "phase": "active_loop", "source": "generated:split", "role": "Wide horizontal helicopter split (left)" },
+    { "index": 9, "phase": "active_loop", "source": "generated:front", "role": "Inverted front-view mid-spin" },
+    { "index": 10, "phase": "active_loop", "source": "generated:split (flipped)", "role": "Wide horizontal helicopter split (right)" },
+    { "index": 11, "phase": "recovery", "source": "generated:handstand (flipped)", "role": "Handstand catch on exit" },
+    { "index": 12, "phase": "recovery", "source": "forward-jump.png[3] (flipped)", "role": "Inverted pike un-flip" },
+    { "index": 13, "phase": "recovery", "source": "forward-jump.png[2] (flipped)", "role": "Diagonal un-flip" },
+    { "index": 14, "phase": "recovery", "source": "forward-jump.png[1] (flipped)", "role": "Forward arch un-flip" },
+    { "index": 15, "phase": "recovery", "source": "forward-jump.png[0] (flipped)", "role": "Vertical landing tuck" }
+  ]
+}
