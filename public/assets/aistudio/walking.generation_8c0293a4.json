@@ -1,0 +1,19 @@
+{
+  "tool": "Built-in generate_image",
+  "references": [
+    "Supplied Guile sheet (/assets/aistudio/Guile_fd9ae286.png), top Walking row, 5 distinct poses (8-frame ping-pong cycle [0, 1, 2, 3, 4, 3, 2, 1]), blue backdrop and ground shadow removed onto #FFFFFF (output/guile_walking_clean.png).",
+    "Approved Rude Dylan Idle frame 0 (/assets/animations/dylan/idle.png) for exact character likeness, proportions, compact upright guard, palette, and comic-ink cel shading (output/dylan_idle_pose0_white.png)."
+  ],
+  "prompts": [
+    "Initial 5-pose Walking strip from output/guile_walking_clean.png and output/dylan_idle_pose0_white.png (src/assets/images/dylan_walk_clean_1796809996835.jpg).",
+    "Pass 2 refinement fixing vertical passing Pose 3 (src/assets/images/dylan_walk_fixed_1796810018167.jpg, supplying Poses 0, 1, and 2).",
+    "Targeted 2-pose refinement on Poses 3 and 4 from output/guile_walk_45_clean.png and Pose 2 straight-leg Dylan reference (src/assets/images/dylan_walk_45_1796810053069.jpg, fixing high-knee lift on Pose 3 and flat forward plant on Pose 4)."
+  ],
+  "sources": [
+    "src/assets/images/dylan_walk_fixed_1796810018167.jpg (Poses 0, 1, 2)",
+    "src/assets/images/dylan_walk_45_1796810053069.jpg (Poses 3, 4)"
+  ],
+  "registration": "Eight 384 x 400 cells at 2x (192 x 200 logical), pivot (192, 368). Packs the 5 distinct poses as [0, 1, 2, 3, 4, 3, 2, 1] scaled to match Idle stature (349-356px tall at 2x) with upper body anchored at x=200 and sneaker soles at y=374 (Pose 1 at y=372). walkBackward plays the same atlas in reverse.",
+  "postProcess": "Exterior BFS floodfill white background removal with 2-pass anti-aliased dark plum (#220C18) outline defringing while preserving opaque white crewneck t-shirt and cream sneakers.",
+  "timing": "8 frames at 4 ticks per frame (60 Hz), looping."
+}

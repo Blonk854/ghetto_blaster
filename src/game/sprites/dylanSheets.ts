@@ -43,8 +43,7 @@ export function drawDylanFrame(
   const sheet = sheets[id];
   if (!sheet) return false;
   const { frameWidth, frameHeight, frameCount } = animationFor('dylan', id);
-  const clamped = Math.max(0, Math.min(frameCount - 1, frame));
-  const atlasFrame = id === 'walkBackward' ? frameCount - 1 - clamped : clamped;
+  const atlasFrame = id === 'walkBackward' ? frameCount - 1 - frame : frame;
   const w = frameWidth * SPRITE_BAKE_SCALE;
   const h = frameHeight * SPRITE_BAKE_SCALE;
   ctx.drawImage(sheet, atlasFrame * w, 0, w, h, x, y, frameWidth, frameHeight);
