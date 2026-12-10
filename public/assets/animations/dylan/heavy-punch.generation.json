@@ -1,0 +1,20 @@
+{
+  "tool": "Built-in generate_image",
+  "references": [
+    "Approved Dylan portrait (/assets/aistudio/portrait_4ae57e02.png) and Idle (/assets/animations/dylan/idle.png) for Rude Dylan's exact proportions, center-parted golden bowl cut with brown undercut, furrowed green eyes, white crewneck t-shirt, dark brown leather belt with brass buckle, brown cuffed chinos, cream striped sneakers, bare muscular forearms, and #220C18 comic ink outlines.",
+    "Super Street Fighter II Guile H. Punch reference (/assets/aistudio/Guile_fd9ae286.png): 5-frame Spinning Backfist sequence [wind-up coil, back-turned mid-spin, wide-stance open-chest horizontal Spinning Backfist, back-3/4 follow-through, forward guard recovery]."
+  ],
+  "prompt": "Five separate 1:1 full-body Spinning Backfist poses on pure #FFFFFF referencing Guile's 5-frame H. Punch sheet and Dylan's approved character model: (0) coiled wind-up with right forearm raised vertically in front of brow/face and left fist across chest, (1) back-turned narrow spinning silhouette with legs pinched and right arm cocked behind shoulder, (2) wide planted stance with chest facing forward, head snapped screen-right, right arm whipped straight horizontally screen-right in a closed backfist strike, and left fist guarded at chest, (3) back-3/4 follow-through carrying momentum past the swing, and (4) 3/4 recovery guard stepping back toward stance.",
+  "sources": {
+    "pose0": "src/assets/images/dylan_hpunch_pose0_1796892710854.jpg",
+    "pose1": "src/assets/images/dylan_hpunch_pose1_1796892710900.jpg",
+    "pose2": "src/assets/images/dylan_hpunch_pose2_1796892710710.jpg",
+    "pose3": "src/assets/images/dylan_hpunch_pose3_1796892711900.jpg",
+    "pose4": "src/assets/images/dylan_hpunch_pose4_1796892713937.jpg"
+  },
+  "registration": {
+    "heavyPunch": "heavy-punch.png: 2240 x 400 sheet at 2x (five 448 x 400 cells, 224 x 200 logical, pivot (96, 184) logical / (192, 368) at 2x) packing [pose0, pose1, pose2, pose3, pose4]. All 5 poses normalized to 340px standing height (y=35..374) with premultiplied Lanczos-3, grounded at y=374 and foot-center locked to x=192.5 (pose2 wide stance x=63..381 with 66px right margin inside 448px cell)."
+  },
+  "postProcess": "Exterior BFS floodfill white background removal (including enclosed cheek-to-forearm background pocket on pose0 at (625, 260)) with 2-pass anti-aliased dark plum (#220C18) outline defringing while preserving opaque white crewneck t-shirt and cream sneakers.",
+  "timing": "5-frame non-looping strip (frameCount: 5, frameDuration: 4, loop: false) phase-synced in combatHelpers.ts to Dylan's a1H Spinning Backfist (startup: 12 ticks -> frames 0/1 [6t, 6t], active: 5 ticks -> frame 2 backfist impact, recovery: 18 ticks -> frames 3/4 [9t, 9t])."
+}

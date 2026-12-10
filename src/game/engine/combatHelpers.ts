@@ -208,6 +208,19 @@ export function advanceAnimation(f: FighterRuntime): boolean {
               : 3;
       return true;
     }
+    if (f.animId === 'attack1H') {
+      f.animFrame =
+        activeFrame < 0
+          ? f.stateFrame < m.startup / 2
+            ? 0
+            : 1
+          : activeFrame < m.active
+            ? 2
+            : activeFrame - m.active < m.recovery / 2
+              ? 3
+              : 4;
+      return true;
+    }
   }
   f.animTick += 1;
   if (f.animTick >= meta.frameDuration) {

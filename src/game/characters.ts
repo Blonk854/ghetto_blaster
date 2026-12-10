@@ -523,7 +523,8 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
     ],
     moves: makeMoves(
       {
-        a1M: { name: 'Spinning Backfist', hitbox: { x: 26, y: -134, w: 68, h: 48 } },
+        a1M: { name: 'Reverse Straight', hitbox: { x: 26, y: -134, w: 68, h: 48 } },
+        a1H: { name: 'Spinning Backfist', hitbox: { x: 28, y: -138, w: 76, h: 52 } },
       },
       {
         pDamage: 1.04,
