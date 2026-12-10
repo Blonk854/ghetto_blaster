@@ -115,6 +115,9 @@ function stepAttackState(
           (f.charId === 'dylan' && Math.abs(prevVx) < 0.1)
         ) {
           setAnim(f, 'neutralJump');
+        } else if (f.charId === 'dylan' && prevVx * f.facing > 0.1) {
+          setAnim(f, 'forwardJump', true);
+          f.animFrame = 6;
         } else {
           setAnim(f, f.vy <= 2.2 ? 'jumpApex' : 'jumpDescent', false);
         }
@@ -250,7 +253,7 @@ function stepGroundedNeutral(
     f.stateFrame = 0;
     if (f.charId === 'lorena') {
       setAnim(f, horiz === f.facing ? 'forwardJump' : horiz === 0 ? 'neutralJump' : 'backwardJump');
-    } else if (f.charId === 'soy' && horiz === f.facing) {
+    } else if ((f.charId === 'soy' || f.charId === 'dylan') && horiz === f.facing) {
       setAnim(f, 'forwardJump');
     } else {
       setAnim(f, (f.charId === 'soy' || f.charId === 'dylan') && horiz === 0 ? 'neutralJump' : 'jumpAscent');

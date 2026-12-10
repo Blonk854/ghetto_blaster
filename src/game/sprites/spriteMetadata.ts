@@ -208,6 +208,7 @@ const dylanStances: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
   walkForward: { ...SPRITE_ANIMATIONS.walkForward, frameCount: 8, frameDuration: 4 },
   walkBackward: { ...SPRITE_ANIMATIONS.walkBackward, frameCount: 8, frameDuration: 4 },
   neutralJump: { ...SPRITE_ANIMATIONS.neutralJump, frameCount: 3, frameHeight: 216, footPivotY: 200 },
+  forwardJump: { ...SPRITE_ANIMATIONS.forwardJump, frameCount: 7, frameHeight: 216, footPivotY: 200, frameDuration: 6 },
   jumpLand: { ...SPRITE_ANIMATIONS.jumpLand, frameCount: 1 },
 };
 

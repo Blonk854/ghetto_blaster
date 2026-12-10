@@ -1,0 +1,18 @@
+{
+  "tool": "Built-in generate_image",
+  "references": [
+    "Supplied Guile sheet (SF2CE_Guile.png), top Forward Jump row, 5 clockwise front-flip poses (horizontal dive, diagonal invert, vertical 180-degree invert, diagonal roll-out, rising open-out), backdrop removed onto #FFFFFF (.playwright-cli/guile_5flip_ref.png, .playwright-cli/guile_poses_4_5_ref.png).",
+    "Approved Dylan Jump Pose 0 and Idle Pose 0 (.playwright-cli/dylan_ref_white.png) plus Portrait (/public/assets/aistudio/portrait_4ae57e02.png) for Rude Dylan's exact likeness, proportions, outfit, palette, and comic-ink cel shading."
+  ],
+  "prompts": [
+    "5-pose horizontal clockwise front-flip strip matching Guile's Forward Jump poses 1-5 on #FFFFFF (src/assets/images/dylan_fwd_jump_5poses_1796877001800.jpg).",
+    "Targeted 2-pose refinement for poses 4 and 5 (diagonal roll-out and rising open-out) matching Guile's exact leg/torso tilt on #FFFFFF (src/assets/images/dylan_fwd_jump_poses4_5_1796877035518.jpg)."
+  ],
+  "source": [
+    "src/assets/images/dylan_fwd_jump_5poses_1796877001800.jpg",
+    "src/assets/images/dylan_fwd_jump_poses4_5_1796877035518.jpg"
+  ],
+  "registration": "Seven 384 x 432 cells at 2x (192 x 216 logical), pivot (192, 400). Cells 0 and 6 copy jump.png cell 0; cells 1-5 scale the 5 flip poses by [0.964, 0.868, 0.709, 0.495, 0.478] centered at x=192 and midpoints y=[205, 200, 195, 205, 215].",
+  "postProcess": "2D connected-component extraction, exterior BFS floodfill white background removal, interior enclosed leg-gap removal on pose 3, and 3-pass anti-aliased dark plum (#220C18) outline defringing while preserving opaque white crewneck t-shirt and cream sneakers.",
+  "timing": "Seven non-looping drawings at 6 ticks per frame (0..5, 6..11, 12..17, 18..23 invert at apex, 24..29, 30..35, 36..39 upright guard) across Dylan's 39-tick airborne arc, followed by 5 ticks of jumpLand."
+}
