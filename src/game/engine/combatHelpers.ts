@@ -221,6 +221,24 @@ export function advanceAnimation(f: FighterRuntime): boolean {
               : 4;
       return true;
     }
+    if (f.animId === 'forwardAttack2H') {
+      if (activeFrame < 0) {
+        f.animFrame =
+          f.stateFrame < 4
+            ? 0
+            : f.stateFrame < 7
+              ? 1
+              : f.stateFrame < 10
+                ? 2
+                : 3;
+      } else if (activeFrame < m.active) {
+        f.animFrame = 4;
+      } else {
+        const recFrame = activeFrame - m.active;
+        f.animFrame = recFrame < 5 ? 5 : recFrame < 10 ? 6 : 7;
+      }
+      return true;
+    }
   }
   f.animTick += 1;
   if (f.animTick >= meta.frameDuration) {

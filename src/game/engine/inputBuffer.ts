@@ -538,6 +538,42 @@ function resolveLorenaCommandNormal(
   return null;
 }
 
+function resolveDylanCommandNormal(
+  f: FighterRuntime,
+  button: MoveButton,
+  input: InputState,
+  crouching: boolean,
+  airborne: boolean
+): MoveData | null {
+  if (f.charId !== 'dylan' || airborne || crouching || toRelativeNumpad(input, f.facing) !== 6) {
+    return null;
+  }
+  if (button === 'a2H') {
+    const cfg = CHARACTERS.dylan;
+    return {
+      ...cfg.moves.a2H,
+      name: 'Reverse Spin Kick',
+      anim: 'forwardAttack2H',
+      startup: 14,
+      active: 5,
+      recovery: 18,
+      damage: 112,
+      chipDamage: 0,
+      hitstun: 24,
+      blockstun: 16,
+      hitstop: 9,
+      knockbackX: 9.5,
+      knockbackY: 0,
+      knockdown: false,
+      hitLevel: 'mid',
+      cancelable: false,
+      velocityX: 2.8,
+      hitbox: { x: 20, y: -150, w: 102, h: 74 },
+    };
+  }
+  return null;
+}
+
 export function consumeBufferedNormal(
   f: FighterRuntime,
   input: InputState,
@@ -610,6 +646,8 @@ export function consumeBufferedNormal(
   }
   const lorenaCmd = resolveLorenaCommandNormal(f, norm.button, input, crouching, airborne);
   if (lorenaCmd) return lorenaCmd;
+  const dylanCmd = resolveDylanCommandNormal(f, norm.button, input, crouching, airborne);
+  if (dylanCmd) return dylanCmd;
   return resolveNormalMove(cfg, norm.button, crouching, airborne);
 }
 
@@ -630,6 +668,7 @@ export function consumeBufferedCancelMove(
     const crouching = f.inputBuffer.normal.crouching || input.down;
     const candidate =
       resolveLorenaCommandNormal(f, f.inputBuffer.normal.button, input, crouching, false) ??
+      resolveDylanCommandNormal(f, f.inputBuffer.normal.button, input, crouching, false) ??
       resolveNormalMove(CHARACTERS[f.charId], f.inputBuffer.normal.button, crouching, false);
     if (canChainCancel(currentMove, candidate)) {
       return candidate;

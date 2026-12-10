@@ -1,0 +1,88 @@
+{
+  "character": "dylan",
+  "move": "forwardAttack2H",
+  "displayName": "Reverse Spin Kick",
+  "input": "Forward + H. Kick (6 + a2H, grounded)",
+  "references": {
+    "spriteSheet": "/public/assets/aistudio/Guile_fd9ae286.png",
+    "spriteRegion": "Forward H. Kick (Row 2, 8-frame box right of H. Punch)",
+    "characterPortrait": "/public/assets/aistudio/portrait_4ae57e02.png",
+    "idleReference": "/public/assets/animations/dylan/idle.png"
+  },
+  "generatedPoses": [
+    {
+      "frame": 0,
+      "role": "launch",
+      "source": "src/assets/images/dylan_fhk_pose0_1796894848900.jpg",
+      "scale": 0.415
+    },
+    {
+      "frame": 1,
+      "role": "flip_tuck",
+      "source": "src/assets/images/dylan_fhk_pose1_1796894849379.jpg",
+      "scale": 0.335
+    },
+    {
+      "frame": 2,
+      "role": "inverted_peak",
+      "source": "src/assets/images/dylan_fhk_pose2_1796894850404.jpg",
+      "scale": 0.34
+    },
+    {
+      "frame": 3,
+      "role": "inverted_coil",
+      "source": "src/assets/images/dylan_fhk_pose3_1796894851871.jpg",
+      "scale": 0.36
+    },
+    {
+      "frame": 4,
+      "role": "reverse_spin_kick_active",
+      "source": "src/assets/images/dylan_fhk_pose4_1796894853261.jpg",
+      "scale": 0.39
+    },
+    {
+      "frame": 5,
+      "role": "retract_follow_through",
+      "source": "src/assets/images/dylan_fhk_pose5_1796894854656.jpg",
+      "scale": 0.36
+    },
+    {
+      "frame": 6,
+      "role": "flip_descent",
+      "derivedFrom": "horizontal mirror of frame 1 around footPivotX (x=192 at 2x)"
+    },
+    {
+      "frame": 7,
+      "role": "landing_recover",
+      "derivedFrom": "horizontal mirror of frame 0 around footPivotX (x=192 at 2x)"
+    }
+  ],
+  "atlas": {
+    "file": "public/assets/animations/dylan/forward-heavy-kick.png",
+    "width": 3584,
+    "height": 432,
+    "frameCount": 8,
+    "cellWidth2x": 448,
+    "cellHeight2x": 432,
+    "logicalFrameWidth": 224,
+    "logicalFrameHeight": 216,
+    "footPivotX": 96,
+    "footPivotY": 200,
+    "groundContactY2x": 406
+  },
+  "postProcess": {
+    "backgroundRemoval": "exterior floodfill white (min>=232, spread<=18) with dark plum (#220C18) semi-transparent edge defringe",
+    "resampling": "premultiplied alpha Lanczos-3",
+    "script": ".playwright-cli/build_fhk.mjs"
+  },
+  "frameData": {
+    "startup": 14,
+    "active": 5,
+    "recovery": 18,
+    "ticksPerFrame": [4, 3, 3, 4, 5, 5, 5, 8],
+    "damage": 112,
+    "hitLevel": "mid",
+    "velocityX": 2.8,
+    "hitbox": { "x": 20, "y": -150, "w": 102, "h": 74 }
+  }
+}
