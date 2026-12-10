@@ -1,0 +1,12 @@
+{
+  "tool": "Built-in generate_image",
+  "references": [
+    "Supplied Guile sheet (/assets/aistudio/Guile_fd9ae286.png), top Crouch row (frame 0 half-crouch transition squat identical to jump landing squat; frame 1 deep kneeling crouch idle).",
+    "Approved Dylan Jump-Land squat (/assets/animations/dylan/jump-land.png) and Idle frame 0 (/assets/animations/dylan/idle.png) for Rude Dylan's exact proportions, center-parted golden bowl cut with brown undercut, green eyes, white crewneck t-shirt, brown cuffed chinos, belt with brass buckle, cream striped sneakers, and closed fists."
+  ],
+  "prompt": "Single centered deep kneeling crouch pose referencing Guile's crouch idle silhouette with Dylan's Jump-Land squat and Idle frame 0 likeness/outfit, rear knee lowered onto the floor plane, front sneaker planted flat, and fists held tight in a compact low guard (src/assets/images/dylan_crouch_deep_1796881280371.jpg).",
+  "source": "src/assets/images/dylan_crouch_deep_1796881280371.jpg",
+  "registration": "crouch.png: one 384 x 400 cell at 2x (192 x 200 logical), pivot (192, 368), scaled by 0.326 with premultiplied Lanczos-3 (w=198, h=245; x=79..276, y=130..374), rear knee grounded at y=374 and front sneaker planted aligned with jump-land.png. crouch-down.png: two 384 x 400 cells [jump-land.png (half-crouch transition), crouch.png (deep crouch idle)]; crouchUp plays crouch-down.png in reverse.",
+  "postProcess": "Exterior BFS floodfill white background removal with 2-pass anti-aliased dark plum (#220C18) outline defringing.",
+  "timing": "At 60 Hz holding Down plays crouchDown for 6 ticks (3 ticks half-crouch, 3 ticks deep crouch), holds 1-frame crouchIdle while Down is held, and releasing Down plays 6-tick crouchUp (3 ticks deep crouch, 3 ticks half-crouch) before returning to idle."
+}

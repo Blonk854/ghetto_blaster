@@ -27,6 +27,8 @@ export async function loadDylanSheets(): Promise<void> {
   loading ??= Promise.all([
     loadDylanSheet('idle.png', ['idle']),
     loadDylanSheet('walking.png', ['walkForward', 'walkBackward']),
+    loadDylanSheet('crouch-down.png', ['crouchDown', 'crouchUp']),
+    loadDylanSheet('crouch.png', ['crouchIdle']),
     loadDylanSheet('jump.png', ['neutralJump']),
     loadDylanSheet('forward-jump.png', ['forwardJump']),
     loadDylanSheet('jump-land.png', ['jumpLand']),
@@ -44,7 +46,7 @@ export function drawDylanFrame(
   const sheet = sheets[id];
   if (!sheet) return false;
   const { frameWidth, frameHeight, frameCount } = animationFor('dylan', id);
-  const atlasFrame = id === 'walkBackward' ? frameCount - 1 - frame : frame;
+  const atlasFrame = id === 'walkBackward' || id === 'crouchUp' ? frameCount - 1 - frame : frame;
   const w = frameWidth * SPRITE_BAKE_SCALE;
   const h = frameHeight * SPRITE_BAKE_SCALE;
   ctx.drawImage(sheet, atlasFrame * w, 0, w, h, x, y, frameWidth, frameHeight);

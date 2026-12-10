@@ -1,7 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { CHARACTERS } from '../characters';
 import { animationFor, SPRITE_BAKE_SCALE } from '../sprites/spriteMetadata';
+import type { MoveData } from '../types';
+import { getFighterHurtbox } from './combatHelpers';
 import { GROUND_Y } from './constants';
 import { createEmptyInput } from './inputs';
 import { createMatchState, stepMatch } from './simulation';
@@ -19,6 +22,9 @@ test('Dylan painted sprite metadata matches 2x PNG atlases without altering othe
     { id: 'idle' as const, file: 'public/assets/animations/dylan/idle.png', fc: 4, fw: 192, fh: 200, py: 184, dur: 7, loop: true },
     { id: 'walkForward' as const, file: 'public/assets/animations/dylan/walking.png', fc: 8, fw: 192, fh: 200, py: 184, dur: 4, loop: true },
     { id: 'walkBackward' as const, file: 'public/assets/animations/dylan/walking.png', fc: 8, fw: 192, fh: 200, py: 184, dur: 4, loop: true },
+    { id: 'crouchDown' as const, file: 'public/assets/animations/dylan/crouch-down.png', fc: 2, fw: 192, fh: 200, py: 184, dur: 3, loop: false },
+    { id: 'crouchIdle' as const, file: 'public/assets/animations/dylan/crouch.png', fc: 1, fw: 192, fh: 200, py: 184, dur: 9, loop: true },
+    { id: 'crouchUp' as const, file: 'public/assets/animations/dylan/crouch-down.png', fc: 2, fw: 192, fh: 200, py: 184, dur: 3, loop: false },
     { id: 'neutralJump' as const, file: 'public/assets/animations/dylan/jump.png', fc: 3, fw: 192, fh: 216, py: 200, dur: 10, loop: false },
     { id: 'forwardJump' as const, file: 'public/assets/animations/dylan/forward-jump.png', fc: 7, fw: 192, fh: 216, py: 200, dur: 6, loop: false },
     { id: 'jumpLand' as const, file: 'public/assets/animations/dylan/jump-land.png', fc: 1, fw: 192, fh: 200, py: 184, dur: 3, loop: false },
@@ -41,6 +47,7 @@ test('Dylan painted sprite metadata matches 2x PNG atlases without altering othe
 
   assert.equal(animationFor('damian', 'idle').frameCount, 6);
   assert.equal(animationFor('damian', 'walkForward').frameCount, 6);
+  assert.equal(animationFor('damian', 'crouchIdle').frameCount, 4);
   assert.equal(animationFor('damian', 'neutralJump').frameCount, 2);
   assert.equal(animationFor('damian', 'forwardJump').frameCount, 6);
   assert.equal(animationFor('damian', 'jumpLand').frameCount, 2);
@@ -215,4 +222,140 @@ test('Dylan walkForward and walkBackward cycle cleanly across 8 frames', () => {
     backFrames.add(dylan.animFrame);
   }
   assert.deepEqual([...backFrames].sort((a, b) => a - b), [0, 1, 2, 3, 4, 5, 6, 7]);
+});
+
+test('Dylan crouch plays 6-tick crouchDown, holds 1-frame crouchIdle with reduced hurtbox, and plays 6-tick crouchUp in both facings', () => {
+  const empty = createEmptyInput();
+  const standHeight = CHARACTERS.dylan.pushHeight;
+  const crouchHeight = Math.round(CHARACTERS.dylan.pushHeight * 0.68);
+
+  for (const facing of [1, -1] as const) {
+    const state = createMatchState('dylan', 'damian', 'medium');
+    state.phase = 'FIGHTING';
+    state.fighters.forEach((f) => {
+      f.state = 'IDLE';
+      f.animId = 'idle';
+      f.invulnFrames = 0;
+    });
+    const [dylan, damian] = state.fighters;
+    dylan.x = 500;
+    damian.x = facing === 1 ? 760 : 240;
+    dylan.facing = facing;
+
+    const standHurt = getFighterHurtbox(dylan);
+    assert.equal(standHurt.bottom - standHurt.top, standHeight);
+
+    const downFrames: number[] = [];
+    for (let t = 0; t < 6; t++) {
+      stepMatch(state, { ...empty, down: true }, empty);
+      assert.equal(String(dylan.state), 'CROUCH_DOWN');
+      assert.equal(String(dylan.animId), 'crouchDown');
+      assert.equal(dylan.facing, facing);
+      downFrames.push(dylan.animFrame);
+      const hurt = getFighterHurtbox(dylan);
+      assert.equal(hurt.bottom - hurt.top, crouchHeight);
+    }
+    assert.deepEqual(downFrames, [0, 0, 1, 1, 1, 1]);
+
+    // Tick 7 enters CROUCH and holds 1-frame crouchIdle while Down remains held
+    for (let t = 0; t < 12; t++) {
+      stepMatch(state, { ...empty, down: true }, empty);
+      assert.equal(String(dylan.state), 'CROUCH');
+      assert.equal(String(dylan.animId), 'crouchIdle');
+      assert.equal(dylan.animFrame, 0);
+      assert.equal(dylan.vx, 0);
+      const hurt = getFighterHurtbox(dylan);
+      assert.equal(hurt.bottom - hurt.top, crouchHeight);
+    }
+
+    // Releasing Down plays 6-tick crouchUp then returns to IDLE
+    const upFrames: number[] = [];
+    for (let t = 0; t < 6; t++) {
+      stepMatch(state, empty, empty);
+      assert.equal(String(dylan.state), 'CROUCH_UP');
+      assert.equal(String(dylan.animId), 'crouchUp');
+      upFrames.push(dylan.animFrame);
+    }
+    assert.deepEqual(upFrames, [0, 0, 1, 1, 1, 1]);
+
+    stepMatch(state, empty, empty);
+    assert.equal(String(dylan.state), 'IDLE');
+    assert.equal(String(dylan.animId), 'idle');
+    const recoveredHurt = getFighterHurtbox(dylan);
+    assert.equal(recoveredHurt.bottom - recoveredHurt.top, standHeight);
+  }
+});
+
+test('Dylan mid-crouch transition reversal continues from the current half/deep pose and crouch block recovers to crouchIdle', () => {
+  const empty = createEmptyInput();
+  const state = createMatchState('dylan', 'damian', 'medium');
+  state.phase = 'FIGHTING';
+  state.fighters.forEach((f) => {
+    f.state = 'IDLE';
+    f.animId = 'idle';
+    f.invulnFrames = 0;
+  });
+  const [dylan, damian] = state.fighters;
+  dylan.x = 500;
+  damian.x = 760;
+
+  // Tap down for 1 tick (crouchDown frame 0 = half-crouch), then release immediately -> jumps straight to crouchUp frame 1 (half-crouch)
+  stepMatch(state, { ...empty, down: true }, empty);
+  assert.equal(String(dylan.state), 'CROUCH_DOWN');
+  assert.equal(dylan.animFrame, 0);
+  stepMatch(state, empty, empty);
+  assert.equal(String(dylan.state), 'CROUCH_UP');
+  assert.equal(String(dylan.animId), 'crouchUp');
+  assert.equal(dylan.animFrame, 1);
+
+  // Reach full crouch, start standing up (crouchUp frame 0 = deep crouch), then re-press down -> jumps straight to crouchDown frame 1 (deep crouch)
+  for (let t = 0; t < 10; t++) stepMatch(state, { ...empty, down: true }, empty);
+  assert.equal(String(dylan.state), 'CROUCH');
+  stepMatch(state, empty, empty);
+  assert.equal(String(dylan.state), 'CROUCH_UP');
+  assert.equal(dylan.animFrame, 0);
+  stepMatch(state, { ...empty, down: true }, empty);
+  assert.equal(String(dylan.state), 'CROUCH_DOWN');
+  assert.equal(String(dylan.animId), 'crouchDown');
+  assert.equal(dylan.animFrame, 1);
+
+  // Blocking a low attack while holding down-back recovers directly to CROUCH (crouchIdle) while down remains held
+  dylan.x = 360;
+  damian.x = 450;
+  dylan.facing = 1;
+  damian.facing = -1;
+  const lowStrike: MoveData = {
+    id: 'a2L',
+    name: 'Test low',
+    anim: 'crouchAttack2L',
+    startup: 1,
+    active: 3,
+    recovery: 10,
+    damage: 50,
+    chipDamage: 5,
+    hitstun: 12,
+    blockstun: 6,
+    hitstop: 3,
+    knockbackX: 4,
+    knockbackY: 0,
+    knockdown: false,
+    hitLevel: 'low',
+    cancelable: false,
+    hitbox: { x: 10, y: -48, w: 110, h: 48 },
+  };
+  damian.state = 'ATTACK';
+  damian.stateFrame = 0;
+  damian.currentMove = lowStrike;
+  damian.moveHasHit = false;
+  damian.animId = lowStrike.anim;
+  damian.animFrame = 0;
+
+  stepMatch(state, { ...empty, down: true, left: true }, empty);
+  assert.equal(String(dylan.state), 'BLOCK_CROUCH');
+  for (let t = 0; t < 16 && String(dylan.state) === 'BLOCK_CROUCH'; t++) {
+    stepMatch(state, { ...empty, down: true }, empty);
+  }
+  assert.equal(String(dylan.state), 'CROUCH');
+  assert.equal(String(dylan.animId), 'crouchIdle');
+  assert.equal(dylan.animFrame, 0);
 });

@@ -268,7 +268,7 @@ function stepGroundedNeutral(
     f.vx = 0;
     if (f.state !== 'CROUCH' && f.state !== 'CROUCH_DOWN') {
       // Reversing two-drawing crouch transitions should continue from the visible pose.
-      const alreadyLow = (f.charId === 'soy' || f.charId === 'lorena') && f.animId === 'crouchUp' && f.animFrame === 0;
+      const alreadyLow = (f.charId === 'soy' || f.charId === 'lorena' || f.charId === 'dylan') && f.animId === 'crouchUp' && f.animFrame === 0;
       f.state = 'CROUCH_DOWN';
       f.stateFrame = 0;
       setAnim(f, 'crouchDown', true);
@@ -281,7 +281,7 @@ function stepGroundedNeutral(
     return;
   } else if (f.state === 'CROUCH' || f.state === 'CROUCH_DOWN') {
     f.vx = 0;
-    const stillUpright = (f.charId === 'soy' || f.charId === 'lorena') && f.animId === 'crouchDown' && f.animFrame === 0;
+    const stillUpright = (f.charId === 'soy' || f.charId === 'lorena' || f.charId === 'dylan') && f.animId === 'crouchDown' && f.animFrame === 0;
     f.state = 'CROUCH_UP';
     f.stateFrame = 0;
     setAnim(f, 'crouchUp', true);
