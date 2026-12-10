@@ -190,6 +190,14 @@ export function advanceAnimation(f: FighterRuntime): boolean {
       return true;
     }
   }
+  if (f.charId === 'dylan' && f.state === 'ATTACK' && f.currentMove) {
+    const m = f.currentMove;
+    const activeFrame = f.stateFrame - m.startup;
+    if (f.animId === 'attack1L') {
+      f.animFrame = activeFrame < 0 ? 0 : activeFrame < m.active ? 1 : 2;
+      return true;
+    }
+  }
   f.animTick += 1;
   if (f.animTick >= meta.frameDuration) {
     f.animTick = 0;

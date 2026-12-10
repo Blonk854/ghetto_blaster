@@ -1,0 +1,17 @@
+{
+  "tool": "Built-in generate_image",
+  "references": [
+    "Approved Dylan Idle frame 0 (/assets/animations/dylan/idle.png) for Rude Dylan's exact proportions, center-parted golden bowl cut with brown undercut, furrowed green eyes, white crewneck t-shirt, dark brown leather belt with brass buckle, brown cuffed chinos, cream striped sneakers, bare muscular forearms, and #220C18 comic ink outlines.",
+    "Classic Street Fighter II Ryu standing jab structure and Big Soy Standing Light Punch (/assets/animations/soy/standing-light-punch.png): 3-frame [chamber, full lead jab extension, chamber] with planted feet."
+  ],
+  "prompt": "Two separate 1:1 full-body standing light punch poses on pure #FFFFFF matching Dylan's idle stance: (1) tight boxing chamber with fists tucked high near cheek/chin and shoulders coiled, and (2) snapped horizontal lead left jab extended straight screen-right with a closed palm-down fist while the rear right fist guards his cheek and both sneakers remain planted.",
+  "sources": {
+    "chamber": "src/assets/images/dylan_lpunch_chamber_1796888261395.jpg",
+    "extension": "src/assets/images/dylan_lpunch_ext_1796888259861.jpg"
+  },
+  "registration": {
+    "lightPunch": "light-punch.png: 1152 x 400 sheet at 2x (three 384 x 400 cells, 192 x 200 logical, pivot (96, 184) logical / (192, 368) at 2x) packing [chamber, extension, chamber]. Chamber scaled by 0.3881 (x=94..290, y=35..374, feet x=95..290) and extension scaled by 0.3812 (x=93..361, y=35..374, feet x=94..291, 22px right margin inside 384px cell) with premultiplied Lanczos-3, both grounded at y=374 and foot-center locked to idle[0] for zero foot sliding."
+  },
+  "postProcess": "Exterior BFS floodfill white background removal (zero interior white gaps) with 2-pass anti-aliased dark plum (#220C18) outline defringing while preserving opaque white crewneck t-shirt and cream sneakers.",
+  "timing": "3-frame non-looping strip (frameCount: 3, frameDuration: 3, loop: false) phase-synced in combatHelpers.ts to Dylan's a1L Jab (startup: 5 ticks -> frame 0 chamber, active: 3 ticks -> frame 1 full extension, recovery: 7 ticks -> frame 2 chamber)."
+}
