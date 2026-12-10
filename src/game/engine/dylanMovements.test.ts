@@ -28,6 +28,8 @@ test('Dylan painted sprite metadata matches 2x PNG atlases without altering othe
     { id: 'neutralJump' as const, file: 'public/assets/animations/dylan/jump.png', fc: 3, fw: 192, fh: 216, py: 200, dur: 10, loop: false },
     { id: 'forwardJump' as const, file: 'public/assets/animations/dylan/forward-jump.png', fc: 7, fw: 192, fh: 216, py: 200, dur: 6, loop: false },
     { id: 'jumpLand' as const, file: 'public/assets/animations/dylan/jump-land.png', fc: 1, fw: 192, fh: 200, py: 184, dur: 3, loop: false },
+    { id: 'blockStand' as const, file: 'public/assets/animations/dylan/block-stand.png', fc: 1, fw: 192, fh: 200, py: 184, dur: 6, loop: false },
+    { id: 'blockCrouch' as const, file: 'public/assets/animations/dylan/block-crouch.png', fc: 1, fw: 192, fh: 200, py: 184, dur: 6, loop: false },
   ];
 
   for (const s of specs) {
@@ -51,6 +53,8 @@ test('Dylan painted sprite metadata matches 2x PNG atlases without altering othe
   assert.equal(animationFor('damian', 'neutralJump').frameCount, 2);
   assert.equal(animationFor('damian', 'forwardJump').frameCount, 6);
   assert.equal(animationFor('damian', 'jumpLand').frameCount, 2);
+  assert.equal(animationFor('damian', 'blockStand').frameCount, 2);
+  assert.equal(animationFor('damian', 'blockCrouch').frameCount, 2);
 });
 
 test('Dylan neutral jump visits all 3 height-synced painted frames and lands in jumpLand', () => {
@@ -358,4 +362,134 @@ test('Dylan mid-crouch transition reversal continues from the current half/deep 
   assert.equal(String(dylan.state), 'CROUCH');
   assert.equal(String(dylan.animId), 'crouchIdle');
   assert.equal(dylan.animFrame, 0);
+});
+
+test('Dylan standing and crouching block work in both facings with chip damage, hurtbox rules, high/low guard, and clean recovery', () => {
+  const empty = createEmptyInput();
+  const standHeight = CHARACTERS.dylan.pushHeight;
+  const crouchHeight = Math.round(CHARACTERS.dylan.pushHeight * 0.68);
+
+  const makeStrike = (hitLevel: MoveData['hitLevel'], overrides: Partial<MoveData> = {}): MoveData => ({
+    id: 'a1M',
+    name: `Test ${hitLevel}`,
+    anim: 'attack1M',
+    startup: 1,
+    active: 3,
+    recovery: 10,
+    damage: 60,
+    chipDamage: 8,
+    hitstun: 14,
+    blockstun: 8,
+    hitstop: 5,
+    knockbackX: 6,
+    knockbackY: 0,
+    knockdown: false,
+    hitLevel,
+    cancelable: false,
+    hitbox: { x: 10, y: -110, w: 110, h: 105 },
+    ...overrides,
+  });
+
+  const setup = (facing: 1 | -1, move: MoveData) => {
+    const state = createMatchState('dylan', 'damian', 'medium');
+    state.phase = 'FIGHTING';
+    const [dylan, opp] = state.fighters;
+    dylan.state = 'IDLE';
+    dylan.animId = 'idle';
+    dylan.animFrame = 0;
+    dylan.invulnFrames = 0;
+    dylan.y = GROUND_Y;
+    dylan.x = facing === 1 ? 360 : 540;
+    dylan.facing = facing;
+
+    opp.state = 'ATTACK';
+    opp.stateFrame = 0;
+    opp.currentMove = move;
+    opp.moveHasHit = false;
+    opp.animId = move.anim;
+    opp.animFrame = 0;
+    opp.invulnFrames = 0;
+    opp.y = GROUND_Y;
+    opp.x = 450;
+    opp.facing = facing === 1 ? -1 : 1;
+    return state;
+  };
+
+  for (const facing of [1, -1] as const) {
+    // 1. Standing block against mid/overhead
+    const standState = setup(facing, makeStrike('overhead', { damage: 70, chipDamage: 9, blockstun: 8 }));
+    const [dStand] = standState.fighters;
+    const holdBack = facing === 1 ? { ...empty, left: true } : { ...empty, right: true };
+    stepMatch(standState, holdBack, empty);
+    assert.equal(String(dStand.state), 'BLOCK_STAND');
+    assert.equal(String(dStand.animId), 'blockStand');
+    assert.equal(dStand.animFrame, 0);
+    assert.equal(dStand.health, CHARACTERS.dylan.maxHealth - 9);
+    assert.equal(getFighterHurtbox(dStand).bottom - getFighterHurtbox(dStand).top, standHeight);
+    assert.equal(standState.audioEvents.includes('block'), true);
+    assert.equal(standState.effects.some((e) => e.kind === 'block'), true);
+
+    for (let t = 0; t < 20 && String(dStand.state) === 'BLOCK_STAND'; t++) {
+      stepMatch(standState, empty, empty);
+      if (String(dStand.state) === 'BLOCK_STAND') {
+        assert.equal(String(dStand.animId), 'blockStand');
+        assert.equal(dStand.animFrame, 0);
+      }
+    }
+    assert.equal(String(dStand.state), 'IDLE');
+    assert.equal(String(dStand.animId), 'idle');
+
+    // 2. Crouching block against low
+    const crouchState = setup(
+      facing,
+      makeStrike('low', { damage: 55, chipDamage: 6, blockstun: 7, hitbox: { x: 10, y: -48, w: 110, h: 48 } })
+    );
+    const [dCrouch] = crouchState.fighters;
+    const holdDownBack = facing === 1 ? { ...empty, down: true, left: true } : { ...empty, down: true, right: true };
+    stepMatch(crouchState, holdDownBack, empty);
+    assert.equal(String(dCrouch.state), 'BLOCK_CROUCH');
+    assert.equal(String(dCrouch.animId), 'blockCrouch');
+    assert.equal(dCrouch.animFrame, 0);
+    assert.equal(dCrouch.health, CHARACTERS.dylan.maxHealth - 6);
+    assert.equal(getFighterHurtbox(dCrouch).bottom - getFighterHurtbox(dCrouch).top, crouchHeight);
+
+    for (let t = 0; t < 20 && String(dCrouch.state) === 'BLOCK_CROUCH'; t++) {
+      stepMatch(crouchState, { ...empty, down: true }, empty);
+      if (String(dCrouch.state) === 'BLOCK_CROUCH') {
+        assert.equal(String(dCrouch.animId), 'blockCrouch');
+        assert.equal(dCrouch.animFrame, 0);
+      }
+    }
+    assert.equal(String(dCrouch.state), 'CROUCH');
+    assert.equal(String(dCrouch.animId), 'crouchIdle');
+  }
+
+  // 3. Guard mixups + stand-to-crouch blockstring transition
+  const overVsCrouch = setup(1, makeStrike('overhead', { damage: 65, chipDamage: 6 }));
+  stepMatch(overVsCrouch, { ...empty, down: true, left: true }, empty);
+  assert.equal(String(overVsCrouch.fighters[0].state), 'HITSTUN');
+  assert.equal(overVsCrouch.fighters[0].health, CHARACTERS.dylan.maxHealth - 65);
+
+  const lowVsStand = setup(1, makeStrike('low', { damage: 50, chipDamage: 5, hitbox: { x: 10, y: -48, w: 110, h: 48 } }));
+  stepMatch(lowVsStand, { ...empty, left: true }, empty);
+  assert.equal(String(lowVsStand.fighters[0].state), 'HITSTUN');
+  assert.equal(lowVsStand.fighters[0].health, CHARACTERS.dylan.maxHealth - 50);
+
+  const chainState = setup(1, makeStrike('high', { damage: 40, chipDamage: 4, blockstun: 12, hitstop: 3 }));
+  const [dChain, oppChain] = chainState.fighters;
+  stepMatch(chainState, { ...empty, left: true }, empty);
+  assert.equal(String(dChain.state), 'BLOCK_STAND');
+  assert.equal(String(dChain.animId), 'blockStand');
+  chainState.hitstopFrames = 0;
+  const lowFollowup = makeStrike('low', { damage: 45, chipDamage: 5, blockstun: 10, hitstop: 3, hitbox: { x: 10, y: -48, w: 110, h: 48 } });
+  oppChain.state = 'ATTACK';
+  oppChain.stateFrame = 0;
+  oppChain.currentMove = lowFollowup;
+  oppChain.moveHasHit = false;
+  oppChain.animId = lowFollowup.anim;
+  stepMatch(chainState, { ...empty, down: true, left: true }, empty);
+  assert.equal(String(dChain.state), 'BLOCK_CROUCH');
+  assert.equal(String(dChain.animId), 'blockCrouch');
+  assert.equal(dChain.animFrame, 0);
+  assert.equal(dChain.health, CHARACTERS.dylan.maxHealth - 9);
 });

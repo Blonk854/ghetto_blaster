@@ -32,6 +32,8 @@ export async function loadDylanSheets(): Promise<void> {
     loadDylanSheet('jump.png', ['neutralJump']),
     loadDylanSheet('forward-jump.png', ['forwardJump']),
     loadDylanSheet('jump-land.png', ['jumpLand']),
+    loadDylanSheet('block-stand.png', ['blockStand']),
+    loadDylanSheet('block-crouch.png', ['blockCrouch']),
   ]);
   await loading;
 }

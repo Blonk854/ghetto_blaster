@@ -82,7 +82,6 @@ test('Lorena blockStand and blockCrouch metadata define single 192x200 cells wit
     assert.equal(lorenaMeta.loop, false);
 
     assert.equal(animationFor('damian', id).frameCount, 2);
-    assert.equal(animationFor('dylan', id).frameCount, 2);
   }
 });
 

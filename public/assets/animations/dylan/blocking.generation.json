@@ -1,0 +1,18 @@
+{
+  "tool": "Built-in generate_image",
+  "references": [
+    "Approved Dylan Idle frame 0 (/assets/animations/dylan/idle.png) and Deep Crouch (/assets/animations/dylan/crouch.png) for Rude Dylan's exact proportions, center-parted golden bowl cut with brown undercut, furrowed green eyes, white crewneck t-shirt, dark brown leather belt with brass buckle, brown cuffed chinos, cream striped sneakers, bare muscular forearms, and #220C18 comic ink outlines.",
+    "Classic Street Fighter II Guile standing and crouching double-forearm defensive guard structure."
+  ],
+  "prompt": "Single centered 1:1 standing block and crouching block sprites on pure #FFFFFF showing Dylan tucked into a tight high double-forearm defensive shell with both bare fists shielding his nose/mouth and furrowed green eyes peeking straight right over his guard, paired with braced standing legs (blockStand) and deep kneeling crouch legs (blockCrouch).",
+  "sources": {
+    "blockStand": "src/assets/images/dylan_block_stand_1796886606616.jpg",
+    "blockCrouch": "src/assets/images/dylan_block_crouch_1796886606530.jpg"
+  },
+  "registration": {
+    "blockStand": "block-stand.png: single 384 x 400 cell at 2x (192 x 200 logical), pivot (192, 368). Scaled by 0.376 with premultiplied Lanczos-3 (w=197, h=336; x=94..290, y=39..374), grounded at y=374 and centered at x=192 matching idle[0] footprint.",
+    "blockCrouch": "block-crouch.png: single 384 x 400 cell at 2x (192 x 200 logical), pivot (192, 368). Scaled by 0.312 with premultiplied Lanczos-3 (w=190, h=259; x=86..275, y=116..374), rear knee and flat front sneaker grounded at y=374 aligned with crouch.png."
+  },
+  "postProcess": "Exterior BFS floodfill white background removal (plus interior arm/thigh gap removal on blockCrouch) with 2-pass anti-aliased dark plum (#220C18) outline defringing while preserving opaque white crewneck t-shirt and cream sneakers.",
+  "timing": "Single non-looping guard drawing per stance (frameCount: 1, frameDuration: 6) held throughout blockstun during BLOCK_STAND (holding Back against high/mid/overhead) and BLOCK_CROUCH (holding Down+Back against high/mid/low), returning cleanly to idle or crouchIdle when stunFrames expires."
+}
