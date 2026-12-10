@@ -1,0 +1,17 @@
+{
+  "tool": "Built-in generate_image",
+  "references": [
+    "Approved Dylan Idle frame 0 (/assets/animations/dylan/idle.png) and Standing Light Punch (/assets/animations/dylan/light-punch.png) for Rude Dylan's exact proportions, center-parted golden bowl cut with brown undercut, furrowed green eyes, white crewneck t-shirt, dark brown leather belt with brass buckle, brown cuffed chinos, cream striped sneakers, bare muscular forearms, and #220C18 comic ink outlines.",
+    "Classic Street Fighter II Ryu standing medium punch / Spinning Backfist concept (named 'Spinning Backfist' in Dylan's move list): 4-frame [coil, 180-degree back-turned backfist extension, unwind coil, idle guard settle] with planted feet."
+  ],
+  "prompt": "Two separate 1:1 full-body standing medium punch poses on pure #FFFFFF matching Dylan's idle stance: (1) front-3/4 coil/unwind with right forearm pulled horizontally across chest/torso with closed fist and left fist up in front guard, and (2) 180-degree back-turned Spinning Backfist extension showing the back of his white crewneck tee, back pockets, and dark brown belt while looking over his right shoulder screen-right with his right arm snapped horizontally straight screen-right in a closed backfist.",
+  "sources": {
+    "coil": "src/assets/images/dylan_mpunch_unwind_1796891415165.jpg",
+    "extension": "src/assets/images/dylan_mpunch_ext_1796891414180.jpg"
+  },
+  "registration": {
+    "mediumPunch": "medium-punch.png: 1664 x 400 sheet at 2x (four 416 x 400 cells, 208 x 200 logical, pivot (96, 184) logical / (192, 368) at 2x) packing [coil, spinning backfist, coil, idle[0]]. Coil scaled by 0.3886 (x=94..290, y=35..374, feet x=95..290) and spinning backfist scaled by 0.3825 (x=91..364, y=35..374, feet x=91..294, 51px right margin inside 416px cell) with premultiplied Lanczos-3, both grounded at y=374 and foot-center locked to idle[0] for zero foot sliding."
+  },
+  "postProcess": "Exterior BFS floodfill white background removal (zero interior white gaps) with 2-pass anti-aliased dark plum (#220C18) outline defringing while preserving opaque white crewneck t-shirt and cream sneakers.",
+  "timing": "4-frame non-looping strip (frameCount: 4, frameDuration: 4, loop: false) phase-synced in combatHelpers.ts to Dylan's a1M Spinning Backfist (startup: 8 ticks -> frame 0 coil, active: 4 ticks -> frame 1 spinning backfist, recovery first half 6 ticks -> frame 2 unwind coil, recovery second half 6 ticks -> frame 3 idle guard settle)."
+}

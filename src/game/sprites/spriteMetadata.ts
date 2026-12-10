@@ -214,6 +214,7 @@ const dylanStances: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
   forwardJump: { ...SPRITE_ANIMATIONS.forwardJump, frameCount: 7, frameHeight: 216, footPivotY: 200, frameDuration: 6 },
   jumpLand: { ...SPRITE_ANIMATIONS.jumpLand, frameCount: 1 },
   attack1L: { ...SPRITE_ANIMATIONS.attack1L, frameCount: 3 },
+  attack1M: { ...SPRITE_ANIMATIONS.attack1M, frameCount: 4, frameWidth: 208 },
   blockStand: { ...SPRITE_ANIMATIONS.blockStand, frameCount: 1 },
   blockCrouch: { ...SPRITE_ANIMATIONS.blockCrouch, frameCount: 1 },
 };
