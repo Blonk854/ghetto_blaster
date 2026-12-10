@@ -31,6 +31,7 @@ test('Dylan painted sprite metadata matches 2x PNG atlases without altering othe
     { id: 'attack1L' as const, file: 'public/assets/animations/dylan/light-punch.png', fc: 3, fw: 192, fh: 200, py: 184, dur: 3, loop: false },
     { id: 'attack1M' as const, file: 'public/assets/animations/dylan/medium-punch.png', fc: 4, fw: 208, fh: 200, py: 184, dur: 4, loop: false },
     { id: 'attack1H' as const, file: 'public/assets/animations/dylan/heavy-punch.png', fc: 5, fw: 224, fh: 200, py: 184, dur: 4, loop: false },
+    { id: 'attack2L' as const, file: 'public/assets/animations/dylan/light-kick.png', fc: 3, fw: 208, fh: 200, py: 184, dur: 3, loop: false },
     { id: 'forwardAttack2H' as const, file: 'public/assets/animations/dylan/forward-heavy-kick.png', fc: 8, fw: 224, fh: 216, py: 200, dur: 4, loop: false },
     { id: 'blockStand' as const, file: 'public/assets/animations/dylan/block-stand.png', fc: 1, fw: 192, fh: 200, py: 184, dur: 6, loop: false },
     { id: 'blockCrouch' as const, file: 'public/assets/animations/dylan/block-crouch.png', fc: 1, fw: 192, fh: 200, py: 184, dur: 6, loop: false },
@@ -1019,6 +1020,168 @@ test('Dylan Forward + H. Kick (forwardAttack2H) Reverse Spin Kick phase-syncs [4
   }
   assert.equal(canceledToFhk, true);
 });
+
+test('Dylan standing L. Kick (attack2L) Quick Snap Kick phase-syncs [6, 4, 8] frames in both facings, connects on active frame 1, and chain-cancels on hit', () => {
+  const empty = createEmptyInput();
+  const snapKick = CHARACTERS.dylan.moves.a2L;
+  assert.equal(snapKick.name, 'Quick Snap Kick');
+  assert.equal(snapKick.anim, 'attack2L');
+  assert.equal(snapKick.startup, 6);
+  assert.equal(snapKick.active, 4);
+  assert.equal(snapKick.recovery, 8);
+  assert.equal(snapKick.hitLevel, 'mid');
+
+  for (const facing of [1, -1] as const) {
+    // 1. Whiff timing: exact [6, 4, 8] frames across 18 ticks, then IDLE
+    const whiffState = createMatchState('dylan', 'damian', 'medium');
+    whiffState.phase = 'FIGHTING';
+    const [dWhiff, oppWhiff] = whiffState.fighters;
+    dWhiff.state = 'IDLE';
+    dWhiff.animId = 'idle';
+    dWhiff.invulnFrames = 0;
+    dWhiff.x = 500;
+    dWhiff.facing = facing;
+    oppWhiff.state = 'IDLE';
+    oppWhiff.animId = 'idle';
+    oppWhiff.invulnFrames = 0;
+    oppWhiff.x = facing === 1 ? 820 : 180;
+    oppWhiff.facing = facing === 1 ? -1 : 1;
+
+    const frames: number[] = [];
+    stepMatch(whiffState, { ...empty, a2L: true }, empty);
+    assert.equal(String(dWhiff.state), 'ATTACK');
+    assert.equal(String(dWhiff.animId), 'attack2L');
+    frames.push(dWhiff.animFrame);
+
+    for (let t = 0; t < 24 && String(dWhiff.state) === 'ATTACK'; t++) {
+      stepMatch(whiffState, empty, empty);
+      if (String(dWhiff.state) === 'ATTACK') {
+        assert.equal(String(dWhiff.animId), 'attack2L');
+        frames.push(dWhiff.animFrame);
+      }
+    }
+
+    assert.deepEqual(frames, [
+      ...Array(6).fill(0),
+      ...Array(4).fill(1),
+      ...Array(8).fill(2),
+    ]);
+    assert.equal(String(dWhiff.state), 'IDLE');
+    assert.equal(String(dWhiff.animId), 'idle');
+
+    // 2. Contact timing at close (80px) and tip poke (135px) range on active frame 1
+    for (const distance of [80, 135]) {
+      const hitState = createMatchState('dylan', 'damian', 'medium');
+      hitState.phase = 'FIGHTING';
+      const [dHit, oppHit] = hitState.fighters;
+      dHit.state = 'IDLE';
+      dHit.animId = 'idle';
+      dHit.invulnFrames = 0;
+      dHit.x = 500;
+      dHit.facing = facing;
+      oppHit.state = 'IDLE';
+      oppHit.animId = 'idle';
+      oppHit.invulnFrames = 0;
+      oppHit.x = 500 + facing * distance;
+      oppHit.facing = facing === 1 ? -1 : 1;
+
+      let connectedTick = -1;
+      let frameAtHit = -1;
+      let sawSwingLight = false;
+      for (let t = 0; t < 16; t++) {
+        stepMatch(hitState, t === 0 ? { ...empty, a2L: true } : empty, empty);
+        if (t === 0) sawSwingLight = hitState.audioEvents.includes('swingLight');
+        if (oppHit.health < CHARACTERS.damian.maxHealth) {
+          connectedTick = t;
+          frameAtHit = dHit.animFrame;
+          break;
+        }
+      }
+
+      assert.equal(sawSwingLight, true);
+      assert.equal(connectedTick, snapKick.startup, `expected hit on tick ${snapKick.startup} at dist=${distance}, facing=${facing}`);
+      assert.equal(frameAtHit, 1);
+      assert.equal(oppHit.health, CHARACTERS.damian.maxHealth - snapKick.damage);
+      assert.equal(String(oppHit.state), 'HITSTUN');
+      assert.ok(hitState.hitsparks.length > 0);
+      assert.equal(hitState.audioEvents.includes('hitLight'), true);
+    }
+  }
+
+  // 3. Standing and crouching guard both block standing mid Quick Snap Kick, and crouching opponent gets hit if unblocked
+  for (const crouchGuard of [false, true]) {
+    const blkState = createMatchState('dylan', 'damian', 'medium');
+    blkState.phase = 'FIGHTING';
+    const [dAtk, oppDef] = blkState.fighters;
+    dAtk.state = 'IDLE';
+    dAtk.animId = 'idle';
+    dAtk.invulnFrames = 0;
+    dAtk.x = 400;
+    dAtk.facing = 1;
+    oppDef.state = crouchGuard ? 'CROUCH' : 'IDLE';
+    oppDef.animId = crouchGuard ? 'crouchIdle' : 'idle';
+    oppDef.invulnFrames = 0;
+    oppDef.x = 495;
+    oppDef.facing = -1;
+
+    const p2Guard = crouchGuard ? { ...empty, down: true, right: true } : { ...empty, right: true };
+    for (let t = 0; t < 12; t++) {
+      stepMatch(blkState, t === 0 ? { ...empty, a2L: true } : empty, p2Guard);
+      if (String(oppDef.state) === 'BLOCK_STAND' || String(oppDef.state) === 'BLOCK_CROUCH') break;
+    }
+    assert.equal(String(oppDef.state), crouchGuard ? 'BLOCK_CROUCH' : 'BLOCK_STAND');
+    assert.equal(oppDef.health, CHARACTERS.damian.maxHealth - snapKick.chipDamage);
+  }
+
+  const crouchHitState = createMatchState('dylan', 'damian', 'medium');
+  crouchHitState.phase = 'FIGHTING';
+  const [dAtkC, oppCrouch] = crouchHitState.fighters;
+  dAtkC.state = 'IDLE';
+  dAtkC.animId = 'idle';
+  dAtkC.invulnFrames = 0;
+  dAtkC.x = 400;
+  dAtkC.facing = 1;
+  oppCrouch.state = 'CROUCH';
+  oppCrouch.animId = 'crouchIdle';
+  oppCrouch.invulnFrames = 0;
+  oppCrouch.x = 505;
+  oppCrouch.facing = -1;
+  for (let t = 0; t < 12; t++) {
+    stepMatch(crouchHitState, t === 0 ? { ...empty, a2L: true } : empty, { ...empty, down: true });
+    if (oppCrouch.health < CHARACTERS.damian.maxHealth) break;
+  }
+  assert.equal(oppCrouch.health, CHARACTERS.damian.maxHealth - snapKick.damage);
+
+  // 4. Chain cancel from Quick Snap Kick (a2L) into Reverse Spin Kick (Forward + a2H) on hit
+  const chainState = createMatchState('dylan', 'damian', 'medium');
+  chainState.phase = 'FIGHTING';
+  const [dChain, oppChain] = chainState.fighters;
+  dChain.state = 'IDLE';
+  dChain.animId = 'idle';
+  dChain.invulnFrames = 0;
+  dChain.x = 500;
+  dChain.facing = 1;
+  oppChain.state = 'IDLE';
+  oppChain.animId = 'idle';
+  oppChain.invulnFrames = 0;
+  oppChain.x = 595;
+  oppChain.facing = -1;
+  for (let t = 0; t < 10; t++) {
+    stepMatch(chainState, t === 0 ? { ...empty, a2L: true } : empty, empty);
+    if (oppChain.health < CHARACTERS.damian.maxHealth) break;
+  }
+  chainState.hitstopFrames = 0;
+  let canceledToFhk = false;
+  for (let t = 0; t < 10; t++) {
+    stepMatch(chainState, t === 0 ? { ...empty, right: true, a2H: true } : { ...empty, right: true }, empty);
+    if (chainState.fighters[0].animId === 'forwardAttack2H') {
+      canceledToFhk = true;
+      break;
+    }
+  }
+  assert.equal(canceledToFhk, true);
+});
+
 
 
 

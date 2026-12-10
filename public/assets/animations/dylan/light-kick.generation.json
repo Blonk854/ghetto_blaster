@@ -1,0 +1,58 @@
+{
+  "character": "dylan",
+  "move": "attack2L",
+  "displayName": "Quick Snap Kick",
+  "input": "L. Kick (U, standing)",
+  "references": {
+    "spriteSheet": "/public/assets/aistudio/Guile_fd9ae286.png",
+    "spriteRegion": "L. Kick (Row 3, 3-frame symmetric box)",
+    "characterPortrait": "/public/assets/aistudio/portrait_4ae57e02.png",
+    "idleReference": "/public/assets/animations/dylan/idle.png"
+  },
+  "generatedPoses": [
+    {
+      "frame": 0,
+      "role": "knee_chamber",
+      "source": "src/assets/images/dylan_lkick_chamber_1796929480126.jpg",
+      "targetHeight2x": 354
+    },
+    {
+      "frame": 1,
+      "role": "snap_kick_extension",
+      "source": "src/assets/images/dylan_lkick_ext_1796929480303.jpg",
+      "targetHeight2x": 342
+    },
+    {
+      "frame": 2,
+      "role": "knee_retract",
+      "derivedFrom": "symmetric reuse of frame 0 (knee_chamber)"
+    }
+  ],
+  "atlas": {
+    "file": "public/assets/animations/dylan/light-kick.png",
+    "width": 1248,
+    "height": 400,
+    "frameCount": 3,
+    "cellWidth2x": 416,
+    "cellHeight2x": 400,
+    "logicalFrameWidth": 208,
+    "logicalFrameHeight": 200,
+    "footPivotX": 96,
+    "footPivotY": 184,
+    "groundContactY2x": 374
+  },
+  "postProcess": {
+    "backgroundRemoval": "exterior floodfill white (min>=232, spread<=18) with dark plum (#220C18) semi-transparent edge defringe",
+    "resampling": "premultiplied alpha Lanczos-3",
+    "script": ".playwright-cli/build_lkick.mjs"
+  },
+  "frameData": {
+    "startup": 6,
+    "active": 4,
+    "recovery": 8,
+    "ticksPerFrame": [6, 4, 8],
+    "damage": 48,
+    "hitLevel": "mid",
+    "hitbox": { "x": 22, "y": -88, "w": 72, "h": 46 }
+  }
+}
