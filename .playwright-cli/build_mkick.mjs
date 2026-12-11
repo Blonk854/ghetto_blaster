@@ -144,6 +144,70 @@ function getBBox(img, yStart = 0, yEnd = img.height - 1, alphaThresh = 16) {
   return { minX, maxX, minY, maxY, w: maxX - minX + 1, h: maxY - minY + 1 };
 }
 
+// Cleanly remove the extra floating middle half-leg from generated p4_touchdown
+// while preserving both the planted right leg (screen-left) and tucked left knee+sneaker (screen-right).
+function cleanTouchdownExtraLeg(img) {
+  const { width, height } = img;
+  const data = new Uint8Array(img.data);
+  const isInk = (x, y) => {
+    const o = (y * width + x) * 4;
+    return data[o] < 75 && data[o + 1] < 55 && data[o + 2] < 65;
+  };
+  const isWhite = (x, y) => {
+    const o = (y * width + x) * 4;
+    return Math.min(data[o], data[o + 1], data[o + 2]) >= 225;
+  };
+  const setWhite = (x, y) => {
+    const o = (y * width + x) * 4;
+    data[o] = 255; data[o + 1] = 255; data[o + 2] = 255; data[o + 3] = 255;
+  };
+
+  for (let y = 634; y <= 980; y++) {
+    // 1. Find where the gap between left thigh and floating leg starts (or x=418 below y=760)
+    let xStart = y >= 800 ? 418 : 435;
+    if (y <= 765) {
+      let foundGap = false;
+      for (let x = 440; x <= 530; x++) {
+        if (isWhite(x, y)) {
+          foundGap = true;
+          while (x <= 540 && isWhite(x, y)) x++;
+          xStart = x;
+          break;
+        }
+      }
+      if (!foundGap && y < 652) xStart = 480;
+    }
+
+    // 2. Determine right bound xEnd:
+    //    - Rows 634..649: above the tucked sneaker opening; the floating knee/crotch seam ends cleanly before x=522.
+    //    - Rows 650..832: locate the left dark #220C18 outline of the upper-right tucked sneaker (or cap safely at 540).
+    let xEnd = y < 650 ? 521 : (y <= 832 ? 540 : 685);
+    if (y >= 650 && y <= 832) {
+      let searchFrom = Math.max(xStart + 10, 498);
+      for (let x = searchFrom; x <= 610; x++) {
+        if (isInk(x, y)) {
+          // Verify there is white/cream sneaker interior right after this ink stroke
+          let hasSneakerAfter = false;
+          for (let dx = 3; dx <= 16; dx++) {
+            const o = (y * width + x + dx) * 4;
+            if (data[o] > 180 && data[o + 1] > 170) { hasSneakerAfter = true; break; }
+          }
+          if (hasSneakerAfter) {
+            xEnd = x - 1; // keep the dark #220C18 outline of the tucked sneaker intact!
+            break;
+          }
+        }
+      }
+    }
+
+    for (let x = xStart; x <= xEnd; x++) {
+      setWhite(x, y);
+    }
+  }
+
+  return { width, height, data };
+}
+
 function removeWhiteBgAndDefringe(img, label, extraSeeds = []) {
   const { width, height } = img;
   const data = new Uint8Array(img.data);
@@ -401,23 +465,19 @@ const landSheet = readPng('public/assets/animations/dylan/jump-land.png');
 const cell6 = padCellBottom(cropCell(landSheet, 0, 0, 384, 400), CELL_W, CELL_H, 32);
 
 const names = ['p0_launch', 'p1_tuck', 'p2_kick', 'p3_recoil', 'p4_touchdown'];
-const extraSeedsByPose = [
-  [[700, 260]],
-  [],
-  [],
-  [],
-  [],
-];
-const raws = [0, 1, 2, 3, 4].map(i =>
-  removeWhiteBgAndDefringe(readPng(`/tmp/mk_p${i}.png`), names[i], extraSeedsByPose[i])
-);
+const p0 = removeWhiteBgAndDefringe(readPng('/tmp/mk_p0.png'), names[0]);
+const p1 = removeWhiteBgAndDefringe(readPng('/tmp/mk_p1.png'), names[1]);
+const p2 = removeWhiteBgAndDefringe(readPng('/tmp/mk_p2.png'), names[2]);
+const p3 = removeWhiteBgAndDefringe(readPng('/tmp/mk_p3.png'), names[3], [[570, 665]]);
+const p4 = removeWhiteBgAndDefringe(cleanTouchdownExtraLeg(readPng('/tmp/mk_p4.png')), names[4]);
+const raws = [p0, p1, p2, p3, p4];
 
 raws.forEach((clean, i) => {
   console.log(`${names[i]} raw bbox:`, getBBox(clean));
 });
 
 // Scale factors tuned to preserve Dylan's exact head & torso scale (~340px idle standing)
-const scales = [0.332, 0.344, 0.372, 0.342, 0.338];
+const scales = [0.388, 0.375, 0.392, 0.356, 0.365];
 
 const genCells = raws.map((clean, i) => {
   const b = getBBox(clean);
@@ -426,26 +486,28 @@ const genCells = raws.map((clean, i) => {
   const sb = getBBox(scaled);
   let dx, dy;
   if (i === 0) {
-    // Coiled launch stance: center stance between front & back feet around pivot x=192, bottom on ground y=406
-    dx = Math.round(192 - sb.w * 0.54);
+    // Coiled hop launch: feet centered around pivot x=192, bottom on ground y=406
+    const feet = getBBox(scaled, sb.maxY - 35, sb.maxY);
+    const feetCx = (feet.minX + feet.maxX) / 2;
+    dx = Math.round(192 - feetCx);
     dy = GROUND_2X - sb.maxY;
   } else if (i === 1) {
-    // Airborne tuck ascent: body tucked high in air
-    dx = Math.round(192 - sb.w * 0.48);
-    dy = 26;
+    // Airborne tuck ascent: body elevated in air, centered slightly forward of pivot
+    dx = Math.round(196 - sb.w * 0.48);
+    dy = 30;
   } else if (i === 2) {
-    // Active Airborne Side Thrust Kick: torso leaned back over/left of pivot x=192, sneaker extending right ~433
-    dx = 92;
-    dy = 24;
+    // Active Airborne Side Thrust Kick: torso leaned back over pivot, sneaker extending far right inside 448px cell
+    dx = Math.min(CELL_W - 10 - sb.w, 84);
+    dy = 18;
   } else if (i === 3) {
-    // Airborne recoil tuck: body descending smoothly toward landing
-    dx = Math.round(192 - sb.w * 0.46);
-    dy = 36;
+    // Airborne recoil tuck: descending slightly forward before touchdown
+    dx = Math.round(202 - sb.w * 0.45);
+    dy = 42;
   } else {
-    // i === 4: Single-foot touchdown: rear foot planted near pivot left (~172), bottom on ground y=406
-    const foot = getBBox(scaled, sb.maxY - 30, sb.maxY);
+    // i === 4: Touchdown landing: planted foot anchored near pivot (~182), bottom on ground y=406
+    const foot = getBBox(scaled, sb.maxY - 35, sb.maxY);
     const footCx = (foot.minX + foot.maxX) / 2;
-    dx = Math.round(172 - footCx);
+    dx = Math.round(182 - footCx);
     dy = GROUND_2X - sb.maxY;
   }
   const cell = placeIntoCell(scaled, CELL_W, CELL_H, dx, dy);
@@ -511,7 +573,7 @@ for (let i = 0; i < 7; i++) {
 
 // Hitbox preview on col 3 (pose2 active kick): pivot y=400 at 2x
 // VISUAL_HITBOX_SCALE = 1.8871
-// { x: 24, y: -124, w: 102, h: 44 }
+// Tuned a2M hitbox: { x: 24, y: -132, w: 104, h: 48 }
 const drawBox = (ox, box, col) => {
   const x1 = Math.round(192 + box.x * 1.8871);
   const x2 = Math.round(192 + (box.x + box.w) * 1.8871);
@@ -530,7 +592,7 @@ const drawBox = (ox, box, col) => {
     }
   }
 };
-drawBox(CELL_W * 3, { x: 24, y: -124, w: 102, h: 44 }, [255, 60, 60]);
+drawBox(CELL_W * 3, { x: 24, y: -132, w: 104, h: 48 }, [255, 60, 60]);
 
 const pairs = [
   [idle0, allCells[0]],

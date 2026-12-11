@@ -4,42 +4,43 @@
   "displayName": "Side Thrust Kick",
   "input": "M. Kick (I, standing)",
   "references": {
+    "gif": "/public/assets/aistudio/guile-cfe-a5_a84df578.gif",
     "spriteSheet": "/public/assets/aistudio/Guile_fd9ae286.png",
-    "spriteRegion": "M. Kick (Row 3, 7-frame airborne side thrust kick sequence)",
+    "spriteRegion": "M. Kick (7-frame airborne side thrust kick sequence)",
     "characterPortrait": "/public/assets/aistudio/portrait_4ae57e02.png",
     "idleReference": "/public/assets/animations/dylan/idle.png",
-    "lightKickReference": "/public/assets/animations/dylan/light-kick.png"
+    "backReference": "/public/assets/animations/dylan/heavy-punch.png"
   },
   "generatedPoses": [
     {
       "frame": 0,
       "role": "hop_launch_windup",
-      "source": "src/assets/images/dylan_mkick_launch_1796930343564.jpg",
-      "scale": 0.332
+      "source": "src/assets/images/dylan_mkick_p0_launch_1796980129049.jpg",
+      "scale": 0.388
     },
     {
       "frame": 1,
       "role": "airborne_tuck_ascent",
-      "source": "src/assets/images/dylan_mkick_tuck_1796930345353.jpg",
-      "scale": 0.344
+      "source": "src/assets/images/dylan_mkick_p1_tuck_1796980131526.jpg",
+      "scale": 0.375
     },
     {
       "frame": 2,
       "role": "airborne_side_thrust_kick",
-      "source": "src/assets/images/dylan_mkick_ext_1796930344463.jpg",
-      "scale": 0.372
+      "source": "src/assets/images/dylan_mkick_p2_kick_1796980127783.jpg",
+      "scale": 0.392
     },
     {
       "frame": 3,
       "role": "airborne_recoil_tuck",
-      "source": "src/assets/images/dylan_mkick_recoil_1796930346119.jpg",
-      "scale": 0.342
+      "source": "src/assets/images/dylan_mkick_p3_recoil_1796980132033.jpg",
+      "scale": 0.356
     },
     {
       "frame": 4,
       "role": "single_foot_touchdown",
-      "source": "src/assets/images/dylan_mkick_touchdown_1796930348656.jpg",
-      "scale": 0.338
+      "source": "src/assets/images/dylan_mkick_p4_touchdown_1796980130415.jpg",
+      "scale": 0.365
     },
     {
       "frame": 5,
@@ -66,7 +67,7 @@
     "groundContactY2x": 406
   },
   "postProcess": {
-    "backgroundRemoval": "exterior floodfill white (min>=232, spread<=18) plus extraSeed [700, 260] on p0_launch, dark plum (#220C18) semi-transparent edge defringe",
+    "backgroundRemoval": "exterior floodfill white (min>=232, spread<=18), enclosed shin-gap seed on p3_recoil, extra-limb cleanup + crotch seam re-ink on p4_touchdown, dark plum (#220C18) semi-transparent edge defringe",
     "resampling": "premultiplied alpha Lanczos-3",
     "script": ".playwright-cli/build_mkick.mjs"
   },
@@ -77,6 +78,6 @@
     "ticksPerFrame": [4, 5, 4, 4, 3, 3, 3],
     "damage": 82,
     "hitLevel": "mid",
-    "hitbox": { "x": 24, "y": -124, "w": 102, "h": 44 }
+    "hitbox": { "x": 24, "y": -132, "w": 104, "h": 48 }
   }
 }
