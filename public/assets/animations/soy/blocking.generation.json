@@ -1,0 +1,29 @@
+{
+  "animations": {
+    "blockStand": "block-stand.png",
+    "blockCrouch": "block-crouch.png"
+  },
+  "references": {
+    "motion": "Blocking (WW), upper section of the supplied Ryu sheet, crop [589, 0, 116, 103] (x, y, width, height).",
+    "identity": "assets/aistudio/portrait_7a2923e8.png",
+    "style": [
+      "assets/animations/soy/idle.png, frame 0",
+      "assets/animations/soy/crouch.png"
+    ]
+  },
+  "generation": {
+    "tool": "Built-in ImageGen",
+    "pairedStudy": {
+      "source": "exec-f4d3c90b-b806-409f-9646-edf9d5f1bafc.png",
+      "used": "Right figure for crouching block",
+      "prompt": "Create one transparent two-pose production character sheet for Big Soy, two separate complete figures in one horizontal row, both facing screen RIGHT with the same anatomical scale and a common floor. The first reference is Big Soy's portrait: preserve his face, swept-up dark hair, thick eyebrows, sculpted beard, tan skin, broad shoulders, white crewneck tee, olive-tan carpenter pants with one slim pocket on the outer thigh, belt and black low shoes. Second and third are his approved in-game standing and kneeling drawings: exactly match their bold cel-painted lines, colors, large head and build. Fourth reference is only for the defensive body language. Draw only Big Soy. Left figure, standing block: his weight recoils back over the bent rear leg on the left, his rightward forward leg braces diagonally with a planted shoe. His chin retreats, eyes still watching right. Press the screen-right forearm diagonally across his brow, elbow up and out to screen right, fist touching the forehead. The other forearm is nearly vertical close beside the cheek, with its elbow low against the ribs. Make a compact asymmetric shield with clearly readable bent elbows and both fists close to the head; keep some beard and eye visible. Right figure, crouching block: same paired high guard, shoulders recoiled and back upright, rear knee on the floor and shin folded back left, front knee high and front shoe planted on the right. Keep the body size consistent: crouched top about 72 percent of standing height. Both figures generously separated, ample empty transparent margin on every side, complete head and shoes. Pure transparent alpha, no shadow, floor, graphics, lettering or other characters."
+    },
+    "standingRevision": {
+      "source": "exec-677cfb8b-297d-4af7-b2ef-9fc0485b5421.png",
+      "used": "Standing block",
+      "prompt": "Draw ONE replacement full-body STANDING block sprite only, facing screen RIGHT, transparent alpha, all extremities inside frame. Edit the standing figure of the first reference, preserving the original Big Soy identity, shirt and carpenter trousers, black shoes, strong facial likeness and same paint style. Match the weight distribution of the standing figure in the second (motion) reference. Crucial correction: the bent weight-bearing leg is on SCREEN LEFT, the rear foot under the hips and back shoulder. Left-of-image knee bows left and its shin is nearly vertical. The forward leg on SCREEN RIGHT reaches diagonally down-right, nearly straight with only a soft knee bend, shoe fully planted. The stance is moderately narrow. RECOIL and lean his entire torso back toward screen LEFT, his head noticeably behind his belt buckle, closer to his left shoe. He still watches his opponent screen RIGHT. Keep the effective arm design: raised screen-right elbow, far forearm slanting across his brow, opposite near fist up beside cheek with near elbow tucked at ribs. Visible stern eye, swept hair, angular beard, believable joined neck. Same relatively large head as the portrait third reference. This is the moment of absorbing a hit, with no opponent or effects. No other poses, ground, shadows, labels or backdrop."
+    }
+  },
+  "registration": "Separate 384 x 400 transparent cells at 2x, pivot (192, 368). Standing and crouching drawings scaled uniformly to 356 and 264 pixels high. Both soles register at y=370. Lead toes register with the approved standing idle (x=313) and kneeling guard (x=336).",
+  "playback": "One held drawing for each existing block state. Back or Down+Back at impact selects the pose. The existing hitstop and blockstun control how long it is held."
+}

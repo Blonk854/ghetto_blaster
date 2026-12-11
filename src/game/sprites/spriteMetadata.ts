@@ -133,6 +133,7 @@ const soyStances: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
   blockStand: { ...SPRITE_ANIMATIONS.blockStand, frameCount: 1 },
   blockCrouch: { ...SPRITE_ANIMATIONS.blockCrouch, frameCount: 1 },
   walkForward: { ...SPRITE_ANIMATIONS.walkForward, frameCount: 5 },
+  walkBackward: { ...SPRITE_ANIMATIONS.walkBackward, frameCount: 5 },
 };
 
 const lorenaKickCell = { frameCount: 5, frameWidth: 224, frameHeight: 216, footPivotY: 200 };

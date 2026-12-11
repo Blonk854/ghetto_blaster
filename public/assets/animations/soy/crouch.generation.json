@@ -1,0 +1,11 @@
+{
+  "animations": ["crouchDown", "crouchIdle", "crouchUp"],
+  "references": {
+    "motion": "Crouching, upper World Warrior section of the supplied Ryu sheet, crop [469, 0, 587, 100].",
+    "identity": "assets/aistudio/portrait_7a2923e8.png",
+    "entryAndStyle": "assets/animations/soy/walk-forward.png, first cell"
+  },
+  "generation": "Built-in ImageGen, exec-aa42c34c-f932-4d96-946a-31aae68c22d3.png. Single right-facing low guard. Fold the rear shin back under Soy, ground the rear knee and raise the front knee toward the belly. Tuck the elbows, hold the lead fist beside his chin and keep the portrait's swept hair, shaped beard, white tee and outer carpenter pocket.",
+  "registration": "384 x 400 cells at 2x, foot pivot (192, 368). Uniform low-pose scale 0.255. Lead toe at x=336, floor at y=370. The crouch-down atlas starts with forward walk cell 0. Its second cell is the held crouch.png artwork.",
+  "playback": "Two drawings on descent, one held drawing while Down is pressed, then the same transition in reverse on release. Uses the existing three-tick transition frame duration."
+}

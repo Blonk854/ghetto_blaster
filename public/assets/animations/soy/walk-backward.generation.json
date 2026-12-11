@@ -1,0 +1,8 @@
+{
+  "animation": "walkBackward",
+  "identity": "assets/aistudio/portrait_7a2923e8.png",
+  "style": "assets/animations/soy/idle.png, first cell",
+  "motion": "Walk Backward (Custom), the five retreat poses from the lower section of the supplied Ryu sheet",
+  "generation": "Built-in ImageGen, lower row of the paired walk study. Soy tucks his chin and fists, steps back, draws in the lead shoe, gathers his stance and extends again.",
+  "registration": "Five 384 x 400 cells at 2x, foot pivot (192, 368). Uniform scale with sole and belt registration."
+}

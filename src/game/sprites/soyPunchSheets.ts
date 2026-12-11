@@ -23,6 +23,13 @@ function loadPunchSheet(filename: string, ids: readonly AnimationId[]): Promise<
 export async function loadSoyPunchSheets(): Promise<void> {
   if (typeof Image === 'undefined') return;
   loading ??= Promise.all([
+    loadPunchSheet('idle.png', ['idle']),
+    loadPunchSheet('walk-forward.png', ['walkForward']),
+    loadPunchSheet('walk-backward.png', ['walkBackward']),
+    loadPunchSheet('crouch-down.png', ['crouchDown', 'crouchUp']),
+    loadPunchSheet('crouch.png', ['crouchIdle']),
+    loadPunchSheet('block-stand.png', ['blockStand']),
+    loadPunchSheet('block-crouch.png', ['blockCrouch']),
     loadPunchSheet('jump.png', ['neutralJump']),
     loadPunchSheet('forward-jump.png', ['forwardJump']),
     loadPunchSheet('jumping-punch.png', SOY_JUMPING_PUNCH_IDS),
@@ -51,9 +58,10 @@ export function drawSoyPunchFrame(
 ): boolean {
   const sheet = sheets[id];
   if (!sheet) return false;
-  const { frameWidth, frameHeight } = animationFor('soy', id);
+  const { frameWidth, frameHeight, frameCount } = animationFor('soy', id);
+  const atlasFrame = id === 'crouchUp' ? frameCount - 1 - frame : frame;
   const w = frameWidth * SPRITE_BAKE_SCALE;
   const h = frameHeight * SPRITE_BAKE_SCALE;
-  ctx.drawImage(sheet, frame * w, 0, w, h, x, y, frameWidth, frameHeight);
+  ctx.drawImage(sheet, atlasFrame * w, 0, w, h, x, y, frameWidth, frameHeight);
   return true;
 }

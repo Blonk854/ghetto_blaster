@@ -1,0 +1,10 @@
+{
+  "animation": "idle",
+  "references": {
+    "identity": "assets/aistudio/portrait_7a2923e8.png",
+    "proportionsAndStyle": "assets/animations/soy/standing-light-punch.png, first cell",
+    "motion": "Four-beat idle sequence from soyKaratePoses.ts"
+  },
+  "generation": "Built-in ImageGen. Single screen-right guard with upright attached head, swept dark hair, full shaped beard, high forward fist, rear fist over sternum, bent knees and outside carpenter pocket.",
+  "registration": "384 x 400 cells at 2x with foot pivot (192, 368). A single painting settles down and forward through the hips and knees over planted shoes, then returns through the middle drawing."
+}

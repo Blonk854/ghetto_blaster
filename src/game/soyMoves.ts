@@ -20,6 +20,8 @@ export function configureSoy(cfg: CharacterConfig): void {
     startup: 3, active: 11, recovery: 24, damage: 125, velocityX: 2.4, velocityY: -12,
     hoverFrames: undefined, invulnFrames: 12, landRecovery: 18,
     knockbackX: 7, knockbackY: -12, hitbox: { x: 12, y: -160, w: 44, h: 76 } };
+  // Span the standing jab's outstretched forearm and knuckles.
+  cfg.moves.a1L.hitbox = { x: 36, y: -152, w: 53, h: 27 };
   Object.assign(cfg.moves.a1H, { name: 'Fierce Straight' });
   const highKickBox = { x: 30, y: -198, w: 58, h: 78 };
   Object.assign(cfg.moves.a2L, { name: 'Standing Short', hitLevel: 'mid', hitbox: highKickBox });

@@ -166,6 +166,7 @@ for (const button of ['a1M', 'a1H'] as const) {
 // Painted normals stay grounded and connect on the contact drawing.
 for (const facing of [1, -1] as const) {
   for (const [button, anim, contact, holds] of [
+    ['a1L', 'attack1L', 1, [5, 3, 7]],
     ['a2L', 'attack2L', 2, [3, 3, 4, 4, 4]],
     ['a2M', 'attack2M', 2, [5, 4, 4, 7, 6]],
     ['a2H', 'attack2H', 2, [7, 6, 5, 10, 10]],

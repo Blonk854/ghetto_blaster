@@ -1,0 +1,8 @@
+{
+  "animation": "walkForward",
+  "identity": "assets/aistudio/portrait_7a2923e8.png",
+  "style": "assets/animations/soy/idle.png, first cell",
+  "motion": "Walking (WW), the five forward poses from the upper section of the supplied Ryu sheet",
+  "generation": "Built-in ImageGen, upper row of a paired walk study. Soy keeps his chin guarded as he transfers weight, gathers the rear shoe, lifts the lead knee and steps out.",
+  "registration": "Five 384 x 400 cells at 2x, foot pivot (192, 368). Uniform scale with sole and belt registration."
+}
