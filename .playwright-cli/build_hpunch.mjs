@@ -128,6 +128,24 @@ function padCell(img, dstW, dstH) {
   return { width: dstW, height: dstH, data: out };
 }
 
+function shiftCellX(img, shiftX) {
+  const { width, height, data } = img;
+  const out = new Uint8Array(width * height * 4);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const tx = x + shiftX;
+      if (tx < 0 || tx >= width) continue;
+      const so = (y * width + x) * 4;
+      const to = (y * width + tx) * 4;
+      out[to] = data[so];
+      out[to + 1] = data[so + 1];
+      out[to + 2] = data[so + 2];
+      out[to + 3] = data[so + 3];
+    }
+  }
+  return { width, height, data: out };
+}
+
 function getBBox(img, yStart = 0, yEnd = img.height - 1, alphaThresh = 16) {
   let minX = img.width, maxX = -1, minY = img.height, maxY = -1;
   for (let y = Math.max(0, yStart); y <= Math.min(img.height - 1, yEnd); y++) {
@@ -192,7 +210,6 @@ function removeWhiteBgAndDefringe(img, label, extraSeeds = []) {
     }
   }
 
-  // Diagnostic: check for any remaining pure-white connected components (excluding tiny speckles)
   const vis = new Uint8Array(width * height);
   const whiteRegions = [];
   for (let i = 0; i < width * height; i++) {
@@ -232,7 +249,6 @@ function removeWhiteBgAndDefringe(img, label, extraSeeds = []) {
   }
   console.log(`[${label}] interior pure-white regions (>=40px):`, whiteRegions);
 
-  // 2-pass anti-aliased #220C18 outline defringing along transparent boundary
   const OR = 34, OG = 12, OB = 24;
   for (let pass = 0; pass < 2; pass++) {
     const snap = new Uint8Array(data);
@@ -390,59 +406,86 @@ function blendOver(dst, dstW, src, ox, oy, tint = null) {
 // ---------- Main ----------
 const CELL_W = 448; // frameWidth=224 logical * 2x, footPivotX=96 logical -> x=192 at 2x
 const CELL_H = 400; // frameHeight=200 logical * 2x, footPivotY=184 logical -> y=368, ground=374 at 2x
+const GROUND_2X = 374;
 
 const idleSheet = readPng('public/assets/animations/dylan/idle.png');
-const idle0Raw = cropCell(idleSheet, 0, 0, 384, 400);
-const idle0 = padCell(idle0Raw, CELL_W, CELL_H);
+const idle0 = padCell(cropCell(idleSheet, 0, 0, 384, 400), CELL_W, CELL_H);
 const idleB = getBBox(idle0);
-const idleHead = getBBox(idle0, idleB.minY, idleB.minY + 60);
 const idleFeet = getBBox(idle0, idleB.maxY - 35, idleB.maxY);
 const idleFeetCx = (idleFeet.minX + idleFeet.maxX) / 2;
-console.log('idle0 bbox:', idleB, 'head:', idleHead, 'feet:', idleFeet, 'feetCx:', idleFeetCx);
+console.log('idle0 bbox:', idleB, 'feet:', idleFeet, 'feetCx:', idleFeetCx);
 
-const names = ['p0_coil', 'p1_backspin', 'p2_backfist', 'p3_follow', 'p4_recover'];
-const extraSeedsByPose = [[[625, 260]], [], [], [], []];
-const raws = [0, 1, 2, 3, 4].map(i =>
-  removeWhiteBgAndDefringe(readPng(`/tmp/hpunch_p${i}.png`), names[i], extraSeedsByPose[i])
-);
+// Preserve approved frames 2 (idx 1), 4 (idx 3), 5 (idx 4) from original heavy-punch sheet
+const origSheet = readPng('/tmp/heavy_punch_orig.png');
+const keptF2Base = cropCell(origSheet, CELL_W * 1, 0, CELL_W, CELL_H);
+const keptF4Base = cropCell(origSheet, CELL_W * 3, 0, CELL_W, CELL_H);
+const keptF5Base = cropCell(origSheet, CELL_W * 4, 0, CELL_W, CELL_H);
 
-const cells = raws.map((clean, idx) => {
-  const b = getBBox(clean);
-  const scale = idleB.h / b.h;
-  const crop = cropCell(clean, b.minX, b.minY, b.w, b.h);
-  const scaled = resizeLanczosPremul(crop, Math.round(b.w * scale), Math.round(b.h * scale));
-  const sb = getBBox(scaled);
-  const sFeet = getBBox(scaled, sb.maxY - 36, sb.maxY);
-  const sHead = getBBox(scaled, sb.minY, sb.minY + 62);
-  const sFeetCx = (sFeet.minX + sFeet.maxX) / 2;
+// Clean & scale the 2 new replacement poses: frame 1 (wind-up) and frame 3 (wide-lunge backfist)
+const f1Clean = removeWhiteBgAndDefringe(readPng('/tmp/hpunch_f1.png'), 'f1_windup');
+const f3Clean = removeWhiteBgAndDefringe(readPng('/tmp/hpunch_f3.png'), 'f3_backfist');
 
-  // For pose 2 (wide stance), align body/head center (roughly feet center) to idleFeetCx;
-  // For pose 1 & pose 3 (tight pivoted spin), align center of feet to idleFeetCx!
-  const dx = Math.round(idleFeetCx - sFeetCx);
-  const dy = 374 - sb.maxY;
-  const cell = placeIntoCell(scaled, CELL_W, CELL_H, dx, dy);
-  const cb = getBBox(cell);
-  const cFeet = getBBox(cell, 339, 374);
-  const cHead = getBBox(cell, cb.minY, cb.minY + 62);
-  console.log(`${names[idx]}: raw=(${b.w}x${b.h}) scale=${scale.toFixed(4)} -> cell=${JSON.stringify(cb)} feet=${JSON.stringify(cFeet)} head=${JSON.stringify(cHead)} rightMargin=${CELL_W - 1 - cb.maxX}`);
-  return cell;
+const f1B = getBBox(f1Clean);
+const f3B = getBBox(f3Clean);
+console.log('f1 raw bbox:', f1B);
+console.log('f3 raw bbox:', f3B);
+
+// Frame 1 (coiled stance): scale to 322px tall (crouched wind-up matching Dylan's idle head proportions)
+const f1Scale = 322 / f1B.h;
+const f1Crop = cropCell(f1Clean, f1B.minX, f1B.minY, f1B.w, f1B.h);
+const f1Scaled = resizeLanczosPremul(f1Crop, Math.round(f1B.w * f1Scale), Math.round(f1B.h * f1Scale));
+const f1SB = getBBox(f1Scaled);
+const f1Feet = getBBox(f1Scaled, f1SB.maxY - 35, f1SB.maxY);
+const f1FeetCx = (f1Feet.minX + f1Feet.maxX) / 2;
+// Slight forward coil (+8px from idleFeetCx)
+const f1Dx = Math.round(idleFeetCx + 8 - f1FeetCx);
+const f1Dy = GROUND_2X - f1SB.maxY;
+const cell0 = placeIntoCell(f1Scaled, CELL_W, CELL_H, f1Dx, f1Dy);
+
+// Frame 2 (approved back-turn): step forward +20px toward the strike
+const cell1 = shiftCellX(keptF2Base, 20);
+
+// Frame 3 (wide-lunge back-turned Spinning Backfist): scale to 326px tall (wide lower lunge matching Dylan's head/torso proportions)
+const f3Scale = 326 / f3B.h;
+const f3Crop = cropCell(f3Clean, f3B.minX, f3B.minY, f3B.w, f3B.h);
+const f3Scaled = resizeLanczosPremul(f3Crop, Math.round(f3B.w * f3Scale), Math.round(f3B.h * f3Scale));
+const f3SB = getBBox(f3Scaled);
+const f3Feet = getBBox(f3Scaled, f3SB.maxY - 35, f3SB.maxY);
+const f3FeetCx = (f3Feet.minX + f3Feet.maxX) / 2;
+// Step forward strongly on impact (+40px from idleFeetCx, clamped to leave clean right margin inside 448px cell)
+const maxF3Dx = CELL_W - 10 - f3SB.maxX;
+const f3Dx = Math.min(maxF3Dx, Math.round(idleFeetCx + 40 - f3FeetCx));
+const f3Dy = GROUND_2X - f3SB.maxY;
+const cell2 = placeIntoCell(f3Scaled, CELL_W, CELL_H, f3Dx, f3Dy);
+
+// Frame 4 (approved follow-through): step slightly back (+16px forward of original, mid-way back to ready)
+const cell3 = shiftCellX(keptF4Base, 16);
+
+// Frame 5 (approved ready guard): planted cleanly back at ready pivot (0 shift)
+const cell4 = keptF5Base;
+
+const cells = [cell0, cell1, cell2, cell3, cell4];
+cells.forEach((c, idx) => {
+  const cb = getBBox(c);
+  const cFeet = getBBox(c, GROUND_2X - 35, GROUND_2X);
+  console.log(`FINAL frame ${idx}:`, cb, 'feet:', cFeet, 'rightMargin:', CELL_W - 1 - cb.maxX);
 });
 
-// Check arm tip Y on pose 2
-const p2Arm = getBBox({
+// Check arm tip Y on pose 2 (cell2, x > 320)
+const f3ArmTip = getBBox({
   width: CELL_W,
   height: CELL_H,
   data: (() => {
-    const sub = new Uint8Array(cells[2].data);
+    const sub = new Uint8Array(cell2.data);
     for (let y = 0; y < CELL_H; y++) {
-      for (let x = 0; x < 310; x++) sub[(y * CELL_W + x) * 4 + 3] = 0;
+      for (let x = 0; x < 320; x++) sub[(y * CELL_W + x) * 4 + 3] = 0;
     }
     return sub;
   })(),
 });
-console.log('pose2 armTip bbox:', p2Arm);
+console.log('cell2 backfist armTip bbox:', f3ArmTip);
 
-// Pack 2240 x 400 = [p0, p1, p2, p3, p4]
+// Pack 2240 x 400 = [cell0, cell1, cell2, cell3, cell4]
 const sheetW = CELL_W * 5, sheetH = CELL_H;
 const sheet = new Uint8Array(sheetW * sheetH * 4);
 for (let i = 0; i < 5; i++) {
@@ -455,7 +498,7 @@ for (let i = 0; i < 5; i++) {
 writePng('public/assets/animations/dylan/heavy-punch.png', sheetW, sheetH, sheet);
 console.log(`Wrote public/assets/animations/dylan/heavy-punch.png (${sheetW}x${sheetH})`);
 
-// Build visual inspection sheet: 6 columns (idle0 + 5 frames) x 2 rows = 2688 x 800
+// Build visual inspection sheet: 6 cols (idle0 + 5 frames) x 2 rows = 2688 x 800
 const chkCols = 6;
 const chkW = CELL_W * chkCols, chkH = CELL_H * 2;
 const chk = new Uint8Array(chkW * chkH * 4);
@@ -472,7 +515,7 @@ for (let row = 0; row < 2; row++) {
   for (let col = 0; col < chkCols; col++) {
     const ox = col * CELL_W;
     for (let x = ox; x < ox + CELL_W; x++) {
-      const o = ((oy + 374) * chkW + x) * 4;
+      const o = ((oy + GROUND_2X) * chkW + x) * 4;
       chk[o] = 255; chk[o + 1] = 0; chk[o + 2] = 200;
     }
     for (let y = oy; y < oy + CELL_H; y++) {
@@ -488,14 +531,20 @@ for (let row = 0; row < 2; row++) {
   }
 }
 
-// Top row: [idle0, p0, p1, p2, p3, p4]
 blendOver(chk, chkW, idle0, 0, 0);
 for (let i = 0; i < 5; i++) {
   blendOver(chk, chkW, cells[i], CELL_W * (i + 1), 0);
 }
 
-// Draw tuned a1H world hitbox ({ x: 28, y: -138, w: 76, h: 52 } * 1.17/1.24 * 2 -> x=245..388, y=108..206) on col 3 (p2)
-const hbX1 = 245, hbX2 = 388, hbY1 = 108, hbY2 = 206;
+// Draw tuned a1H hitbox ({ x: 32, y: -138, w: 96, h: 48 })
+// scale = 1.24, renderScale = 1.17 -> world-to-2x = (1.17 / 1.24) * 2 = 1.8871
+const S = (1.17 / 1.24) * 2;
+const hb = { x: 32, y: -138, w: 96, h: 48 };
+const hbX1 = Math.round(192 + hb.x * S);
+const hbX2 = Math.round(192 + (hb.x + hb.w) * S);
+const hbY1 = Math.round(368 + hb.y * S);
+const hbY2 = Math.round(368 + (hb.y + hb.h) * S);
+console.log('Hitbox 2x preview:', { hbX1, hbX2, hbY1, hbY2 });
 for (let x = hbX1; x <= hbX2; x++) {
   for (const y of [hbY1, hbY2]) {
     const o = (y * chkW + CELL_W * 3 + x) * 4;
@@ -509,7 +558,6 @@ for (let y = hbY1; y <= hbY2; y++) {
   }
 }
 
-// Bottom row: ghost transitions [idle0+p0, p0+p1, p1+p2, p2+p3, p3+p4, p4+idle0]
 const pairs = [
   [idle0, cells[0]],
   [cells[0], cells[1]],
