@@ -108,6 +108,10 @@ export const SOY_JUMPING_PUNCH_IDS = [
   'ryu_neutral_a1L', 'ryu_neutral_a1M', 'ryu_neutral_a1H',
 ] as const;
 const soyStances: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
+  special3: { ...SPRITE_ANIMATIONS.special3, frameCount: 12, frameDuration: 5,
+    frameHeight: 272, footPivotY: 256 },
+  special2: { ...SPRITE_ANIMATIONS.special2, frameCount: 11, frameDuration: 2,
+    frameWidth: 256, frameHeight: 224, footPivotX: 128, footPivotY: 208 },
   ryu_jump_a2L: { ...SPRITE_ANIMATIONS.ryu_jump_a2L, frameCount: 1 },
   ryu_jump_a2M: { ...SPRITE_ANIMATIONS.ryu_jump_a2M, frameCount: 3, frameWidth: 224 },
   ryu_jump_a2H: { ...SPRITE_ANIMATIONS.ryu_jump_a2H, frameCount: 3, frameWidth: 224 },
@@ -124,8 +128,8 @@ const soyStances: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
   ryu_close_a2L: { ...SPRITE_ANIMATIONS.ryu_close_a2L, frameWidth: 208, frameHeight: 216, footPivotY: 200 },
   ryu_close_a2H: { ...SPRITE_ANIMATIONS.ryu_close_a2H, frameCount: 3, frameWidth: 252, frameHeight: 244, footPivotY: 228 },
   crouchIdle: { ...SPRITE_ANIMATIONS.crouchIdle, frameCount: 1 },
-  ryu_crouch_a1L: { ...SPRITE_ANIMATIONS.ryu_crouch_a1L, frameCount: 3 },
-  ryu_crouch_a1M: { ...SPRITE_ANIMATIONS.ryu_crouch_a1M, frameCount: 3 },
+  ryu_crouch_a1L: { ...SPRITE_ANIMATIONS.ryu_crouch_a1L, frameCount: 3, frameWidth: 232 },
+  ryu_crouch_a1M: { ...SPRITE_ANIMATIONS.ryu_crouch_a1M, frameCount: 3, frameWidth: 232 },
   ryu_crouch_a1H: { ...SPRITE_ANIMATIONS.ryu_crouch_a1H, frameCount: 4, frameHeight: 244, footPivotY: 228 },
   ryu_crouch_a2L: { ...SPRITE_ANIMATIONS.ryu_crouch_a2L, frameCount: 3, frameWidth: 208 },
   ryu_crouch_a2M: { ...SPRITE_ANIMATIONS.ryu_crouch_a2M, frameCount: 3, frameWidth: 260 },

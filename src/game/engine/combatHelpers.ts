@@ -1,4 +1,5 @@
 import { CHARACTERS } from '../characters';
+import { hurricaneFrame, shoryukenFrame } from '../soyMoves';
 import { animationFor } from '../sprites/spriteMetadata';
 import { AnimationId, Box, FighterRuntime, MatchState, MoveData } from '../types';
 import { VISUAL_HITBOX_SCALE } from './constants';
@@ -36,6 +37,10 @@ function crouchingHeavyPunchFrame(tick: number, move: MoveData): number {
 
 export function advanceAnimation(f: FighterRuntime): boolean {
   const meta = animationFor(f.charId, f.animId);
+  if (f.charId === 'soy' && f.animId === 'special3' && f.state === 'LAND') {
+    f.animFrame = 9 + Math.floor(3 * f.stateFrame / f.stunFrames);
+    return true;
+  }
   if (f.animId === 'neutralJump') {
     const ratio = Math.abs(f.vy) / Math.abs(CHARACTERS[f.charId].jumpVelocityY);
     const frame =
@@ -57,6 +62,14 @@ export function advanceAnimation(f: FighterRuntime): boolean {
     if (meta.frameCount === 1) return false;
     const m = f.currentMove;
     const activeFrame = f.stateFrame - m.startup;
+    if (f.animId === 'special2') {
+      f.animFrame = hurricaneFrame(f.stateFrame, m);
+      return true;
+    }
+    if (f.animId === 'special3') {
+      f.animFrame = shoryukenFrame(f.stateFrame, m, CHARACTERS.soy.gravity);
+      return true;
+    }
     if (f.animId === 'ryu_crouch_a2H') {
       if (activeFrame < 0) f.animFrame = 0;
       else if (activeFrame < m.active) f.animFrame = 1;
@@ -78,7 +91,6 @@ export function advanceAnimation(f: FighterRuntime): boolean {
       return true;
     }
     f.animFrame = activeFrame < 0 ? 0 : activeFrame >= m.active ? meta.frameCount - 1
-      : m.id === 'special2' ? 1 + Math.floor(activeFrame / 3) % 4
       : Math.min(meta.frameCount - 2, 1 + Math.floor(activeFrame / Math.max(1, m.active / (meta.frameCount - 2))));
     return true;
   }

@@ -1,4 +1,5 @@
 import { CHARACTERS } from '../characters';
+import { shoryukenFlightTicks } from '../soyMoves';
 import { CharacterConfig, FighterRuntime, InputState, MatchState } from '../types';
 import { setAnim, spawnEffect, triggerCombatShake } from './combatHelpers';
 import { beginMove, tryStartAttack, tryStartCancelMove } from './commandParser';
@@ -14,6 +15,7 @@ function stepAttackState(
 ): boolean {
   const m = f.currentMove!;
   const total = m.startup + m.active + m.recovery;
+  const shoryuken = f.charId === 'soy' && m.id === 'special3';
 
   // Spawn projectile on the first active frame if applicable
   if (m.projectile && f.stateFrame === m.startup) {
@@ -54,6 +56,12 @@ function stepAttackState(
     const hovering = m.hoverFrames && f.stateFrame >= m.startup + 6 && f.stateFrame < m.startup + m.hoverFrames;
     if (hovering) f.vy = 0;
     else f.vy += cfg.gravity;
+    if (shoryuken) {
+      // Cover the same distance during the ascent, then fall vertically.
+      const flight = shoryukenFlightTicks(m, cfg.gravity);
+      const rise = Math.floor(flight / 2);
+      f.vx = f.stateFrame - m.startup < rise ? m.velocityX! * f.facing * flight / rise : 0;
+    }
     f.x += f.vx;
     f.y += f.vy;
     if (f.y >= GROUND_Y) {
@@ -65,7 +73,12 @@ function stepAttackState(
       f.stunFrames = m.landRecovery ?? 0;
       f.state = 'LAND';
       f.stateFrame = 0;
-      setAnim(f, 'jumpLand', true);
+      if (shoryuken) {
+        // Keep the uppercut sheet for the landing, knee dip and guard recovery.
+        f.animFrame = 9;
+      } else {
+        setAnim(f, f.charId === 'soy' && m.id === 'special2' ? 'idle' : 'jumpLand', true);
+      }
       spawnEffect(state, 'dust', f.x, GROUND_Y, '#CBD5E1', f.facing);
       state.audioEvents.push('land');
       return true;

@@ -1,5 +1,6 @@
-import { MatchState } from '../types';
-import { STAGE_HEIGHT, STAGE_WIDTH } from './constants';
+import { CHARACTERS } from '../characters';
+import { FighterRuntime, MatchState } from '../types';
+import { GROUND_Y, STAGE_HEIGHT, STAGE_WIDTH } from './constants';
 
 export const CAMERA_MIN_ZOOM = 1.0;
 export const CAMERA_MAX_ZOOM = 1.28;
@@ -24,6 +25,16 @@ function clamp(v: number, min: number, max: number): number {
 
 function clamp01(v: number): number {
   return clamp(v, 0, 1);
+}
+
+function fighterTop(f: FighterRuntime): number {
+  if (f.charId !== 'soy' || f.animId !== 'special3' || !f.currentMove) return Math.max(0, f.y - 245);
+  // Start pulling back during the wind-up. The camera eases over several
+  // ticks, and the extended fist is about 300 world units above the pivot.
+  const { gravity } = CHARACTERS.soy;
+  const vy = f.stateFrame < f.currentMove.startup ? f.currentMove.velocityY! : f.vy;
+  const remainingRise = Math.min(vy, 0) ** 2 / (2 * gravity);
+  return f.y - remainingRise - 300 - 96;
 }
 
 function computeCameraTargets(state: MatchState): {
@@ -88,8 +99,8 @@ function computeCameraTargets(state: MatchState): {
   }
 
   // Ensure vertical jump arcs stay framed comfortably below the HUD and above the floor edge
-  const topNeeded = Math.max(0, Math.min(f1.y, f2.y) - 245);
-  const bottomNeeded = Math.min(STAGE_HEIGHT, Math.max(f1.y, f2.y) + 56);
+  const topNeeded = Math.min(fighterTop(f1), fighterTop(f2));
+  const bottomNeeded = topNeeded < 0 ? GROUND_Y + 56 : Math.min(STAGE_HEIGHT, Math.max(f1.y, f2.y) + 56);
   const verticalSpan = Math.max(240, bottomNeeded - topNeeded);
   const vertZoom = STAGE_HEIGHT / verticalSpan;
 
@@ -99,11 +110,13 @@ function computeCameraTargets(state: MatchState): {
   const halfH = (STAGE_HEIGHT * 0.5) / targetZoom;
 
   const rawX = (f1.x + f2.x) * 0.5;
-  const rawY = (topNeeded + bottomNeeded) * 0.5;
+  // The highest Shoryuken needs extra sky above the stage to clear the timer.
+  const rawY = topNeeded < 0 ? topNeeded + halfH : (topNeeded + bottomNeeded) * 0.5;
+  const minY = topNeeded < 0 ? GROUND_Y + 12 - halfH : halfH;
 
   return {
     targetX: clamp(rawX, halfW, STAGE_WIDTH - halfW),
-    targetY: clamp(rawY, halfH, STAGE_HEIGHT - halfH),
+    targetY: clamp(rawY, minY, STAGE_HEIGHT - halfH),
     targetZoom,
     isCinematicFinish: false,
   };
@@ -158,6 +171,9 @@ export function stepMatchCamera(camera: MatchCameraState, state: MatchState): vo
 
   // Zoom out slightly faster than zooming in; smooth filmic easing during winner zoom-in
   const maxAllowedZoom = Math.max(CAMERA_MAX_ZOOM, targetZoom);
+  // Ease back from the extra sky without relaxing the normal stage bounds
+  // for other jumps or for an ordinary change in zoom.
+  const aboveStage = camera.y < STAGE_HEIGHT * 0.5 / camera.zoom || targetY < STAGE_HEIGHT * 0.5 / targetZoom;
   const zoomRate = isCinematicFinish ? 0.068 : targetZoom < camera.zoom ? 0.11 : 0.075;
   const panRate = isCinematicFinish ? 0.095 : 0.12;
   camera.zoom = clamp(
@@ -170,7 +186,8 @@ export function stepMatchCamera(camera: MatchCameraState, state: MatchState): vo
   const halfH = (STAGE_HEIGHT * 0.5) / camera.zoom;
 
   camera.x = clamp(camera.x + (targetX - camera.x) * panRate, halfW, STAGE_WIDTH - halfW);
-  camera.y = clamp(camera.y + (targetY - camera.y) * panRate, halfH, STAGE_HEIGHT - halfH);
+  const minY = aboveStage ? Math.min(halfH, GROUND_Y + 12 - halfH) : halfH;
+  camera.y = clamp(camera.y + (targetY - camera.y) * panRate, minY, STAGE_HEIGHT - halfH);
 }
 
 export function applyCameraToContext(

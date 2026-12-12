@@ -1,18 +1,17 @@
 {
   "tool": "Built-in image_gen",
+  "animations": [
+    "ryu_crouch_a1L",
+    "ryu_crouch_a1M"
+  ],
   "references": [
-    "Approved rendered crouchIdle frame 0 (output/crouchIdle-0.png), edit target and planted pose",
-    "Supplied Ryu sheet, upper World Warrior Crouching Light/Medium Punch row, crop [309,350,502,464], motion reference",
-    "Approved standing-light-punch.png frame 0, painting and proportions",
-    "portrait_7a2923e8.png, likeness"
+    "Approved crouch.png, held kneeling guard and planted legs",
+    "assets/aistudio/portrait_7a2923e8.png, likeness",
+    "Supplied Ryu sheet, upper World Warrior Crouching Light/Medium Punch row, crop [309, 350, 502, 464], motion",
+    "Approved standing-light-punch.png, jab anatomy and shading"
   ],
-  "prompts": [
-    "Use case: identity-preserve. Produce one transparent full-body videogame sprite, Big Soy at the moment of his crouching jab. Image 1 (Soy crouch sprite) is the exact edit target: this is a single-animation cel edit. Image 2 (three Ryu poses) is the motion guide: transfer only the change from its first pose to its middle pose. Image 3 is the approved standing sprite for linework, image 4 the portrait for likeness. Match the original image 1 almost exactly. He faces screen right, in a low asymmetric kneel. His torso stays still and his head stays seated on the neck, eyes focused toward screen right. Keep his viewer-left foreground shoulder, bent elbow and bare guarding fist held at the top of his chest. The ONLY moving limb is the far (viewer-right) arm: replace its upturned fist next to his cheek with a straight HORIZONTAL jab projecting to screen right, at shoulder / beard-bottom level. Slim white short sleeve where far shoulder meets chest, then bare upper arm, forearm, and closed knuckles. The back of the punching hand is on top and the fist is in side view. Reach about two head widths to the right of his face; elbow very slightly bent. Keep the head, hair, full beard, upright white crewneck tee, dark belt, tan carpenter pants with slim outside seam pocket, forward raised knee, rear grounded knee and tucked black shoes registered exactly as in image 1. Thick limbs, large head and line weight consistent with the source. Warm skin, restrained cel shading. Complete one isolated silhouette, entire fist and feet visible with generous clear margins. Genuine transparency everywhere outside the figure and between his limbs. No panel, backdrop, shadow, lettering, motion effects, wraps or gloves."
-  ],
-  "sources": [
-    "exec-9ef7f705-6b0c-4814-aa77-bb8775ef28ce.png"
-  ],
-  "registration": "Three 384 x 400 cells at 2x with pivot (192, 368). Startup and recovery use exact crouchIdle pixels. The source row advances the crown two pixels and near shoulder one pixel on contact. The contact pose applies that shift to the original crouch rig while keeping the pelvis and feet planted. The generated far sleeve, forearm and fist sit behind the registered torso and share the original plum silhouette outline.",
-  "timing": "60 Hz engine ticks excluding hitstop. Guard, extension, return: light [4, 3, 7], medium [6, 4, 12]. Both hold the extension for the full active window.",
-  "review": "Approved by the user on December 4, 2026 (“Looks good.”). The looping comparison uses slowed light timing. The still shows both strengths’ hold counts."
+  "prompt": "Use case: identity-preserve. Edit image 1, original fighter Big Soy's painted kneeling guard, to make ONE transparent full-body game animation cel of his crouching jab at full extension. Image 2 is his portrait for facial identity. Image 3 is solely a movement study: apply the change from the first to the MIDDLE drawing. Image 4 shows the approved linework, colors, anatomy and fist of Soy's standing jab. Only render Big Soy in the kneeling pose. Preserve image 1 exactly from the waist down: same planted front shoe, raised knee, grounded rear knee, tucked black shoe, slim outside carpenter pocket, tan fabric and belt. Match image 1's proportions, broad athletic build, large head with swept dark hair, shaped beard, serious eyes looking screen right. Keep the head down and leaning forward, seated on neck. Advance head and shoulder just a few pixels. The farther arm (screen-right fist currently by his chin) shoots out fully extended horizontally to screen RIGHT just under his beard, a short white sleeve, bare muscular arm straight across, aligned wrist, closed bare fist thumb below, horizontal knuckles. Reach two head widths beyond his nose. Keep the near elbow tucked low to the left at the ribs; draw the near guarding fist slightly back toward the near shoulder and up, tightening the guard over the near pectoral. Keep chest visible, same white crewneck. No stepping or rising. Match original's crisp thin dark contours and restrained flat cel shading. Whole silhouette isolated with generous transparent margins beyond the extended fist, head and both shoes. Genuine transparency. No background, shadow, outline glow, text, effects, gloves or wraps. One figure only.",
+  "source": "exec-5a4c2c4a-afdf-4c1a-903a-5649c106ba8c.png",
+  "registration": "Three 464 x 400 cells at 2x with foot pivot (192, 368). Guard and return use crouch.png unchanged. Contact uses the new upper body at scale 0.295 and offset (55, 87), joined above the original belt and raised knee. The striking arm is aligned about (315, 198) with a 0.058 radian clockwise turn and 0.90 horizontal scale. The head advances about nine pixels and the guarding fist draws back toward the shoulder. Knuckles reach x=440.",
+  "timing": "60 Hz engine ticks excluding hitstop. Guard, extension, return. Light [4, 3, 7], medium [6, 4, 12]. Both hold the extension throughout the active window."
 }

@@ -69,7 +69,11 @@ test('Lorena Spinning Bird Kick (special3) metadata matches the 16-frame 2x PNG 
   assert.equal(png.width, 224 * SPRITE_BAKE_SCALE * 16);
   assert.equal(png.height, 216 * SPRITE_BAKE_SCALE);
 
-  for (const other of ['soy', 'damian', 'dylan'] as const) {
+  const soy = animationFor('soy', 'special3');
+  assert.equal(soy.frameCount, 12);
+  assert.equal(soy.frameWidth, 192);
+  assert.equal(soy.frameHeight, 272);
+  for (const other of ['damian', 'dylan'] as const) {
     const otherMeta = animationFor(other, 'special3');
     assert.equal(otherMeta.frameCount, 6);
     assert.equal(otherMeta.frameWidth, 192);

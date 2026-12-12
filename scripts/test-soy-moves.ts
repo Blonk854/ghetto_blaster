@@ -7,7 +7,8 @@ import { consumeBufferedSpecial, consumeBufferedNormal, clearInputBuffer } from 
 import { stepFighterControl } from '../src/game/engine/fighterControl';
 import { resolveCombatCollisions } from '../src/game/engine/combatCollision';
 import { getFighterHurtbox } from '../src/game/engine/combatHelpers';
-import { GROUND_Y } from '../src/game/engine/constants';
+import { GROUND_Y, STAGE_HEIGHT } from '../src/game/engine/constants';
+import { createMatchCamera, stepMatchCamera } from '../src/game/engine/camera';
 import { soySpecial } from '../src/game/soyMoves';
 import { MoveButton } from '../src/game/types';
 
@@ -105,6 +106,127 @@ for (const diagonal of [false, true]) {
   assert.equal(soy.state, 'JUMP');
   assert.equal(soy.animId, diagonal ? 'jumpApex' : 'neutralJump');
 }
+// Forward, down, down-forward + punch. The ascent covers the original
+// travel distance, then Soy turns underneath his fist and drops in place.
+for (const facing of [1, -1] as const) for (const [button, travel, flight] of [
+  ['a1L', 41.6, 26], ['a1M', 84, 35], ['a1H', 123, 41],
+] as const) {
+  const state = fixture(), [soy, opponent] = state.fighters;
+  soy.x = 480;
+  soy.facing = facing;
+  opponent.x = soy.x + facing * 370;
+  const forward = facing === 1 ? 'right' : 'left';
+  const empty = createEmptyInput();
+  stepMatch(state, { ...empty, [forward]: true }, empty);
+  stepMatch(state, { ...empty, down: true }, empty);
+  const start = soy.x;
+  const poses: number[] = [];
+  for (let tick = 0; tick < flight + 2 + 18; tick++) {
+    stepMatch(state, tick ? empty : { ...empty, [forward]: true, down: true, [button]: true }, empty);
+    assert.equal(soy.animId, 'special3');
+    assert.equal(soy.facing, facing);
+    assert.equal(soy.y < GROUND_Y, tick >= 3 && tick < flight + 2);
+    if (tick < 3) assert.equal(soy.x, start);
+    if (tick >= 2 + Math.floor(flight / 2)) assert(Math.abs(soy.x - start - travel * facing) < 0.001);
+    if (tick >= flight + 2) {
+      assert.equal(soy.state, 'LAND');
+      assert.equal(soy.animFrame, 9 + Math.floor((tick - flight - 2) / 6));
+    }
+    if (poses.at(-1) !== soy.animFrame) poses.push(soy.animFrame);
+  }
+  assert.deepEqual(poses, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+  stepMatch(state, empty, empty);
+  assert.equal(soy.animId, 'idle');
+  assert.equal(opponent.health, opponent.maxHealth);
+
+  const close = fixture(), [attacker, target] = close.fighters;
+  attacker.x = 460;
+  target.x = attacker.x + facing * 90;
+  attacker.facing = facing;
+  const camera = createMatchCamera(close);
+  beginMove(close, attacker, soySpecial(CHARACTERS.soy.moves.special3!, button));
+  for (let i = 0; i < 100 && attacker.currentMove; i++) {
+    const before = target.health;
+    stepMatch(close, empty, empty);
+    stepMatchCamera(camera, close);
+    if (target.health < before) assert.equal(attacker.animFrame, 3);
+    if (attacker.animFrame >= 3 && attacker.animFrame <= 8) {
+      const fistHeight = [471, 465, 456, 448, 452, 445][attacker.animFrame - 3];
+      const top = Math.round(attacker.y) - fistHeight * CHARACTERS.soy.spriteScale / 2;
+      assert(STAGE_HEIGHT / 2 + (top - camera.y) * camera.zoom > 78, 'Raised fist behind HUD');
+      assert(STAGE_HEIGHT / 2 + (target.y - camera.y) * camera.zoom < STAGE_HEIGHT - 4);
+    }
+  }
+  assert.equal(target.maxHealth - target.health, 125);
+  assert.equal(attacker.state, 'LAND');
+}
+// The fist passes back over Soy's head partway through the active window.
+// Measure the defender's near edge at the height of the raised fist.
+for (const facing of [1, -1] as const) for (const [tick, reach] of [[3, 64], [12, 42]] as const) {
+  for (const gap of [0, 1]) {
+    const state = fixture(), [soy, target] = state.fighters;
+    const empty = createEmptyInput();
+    soy.facing = facing;
+    soy.x = 460;
+    beginMove(state, soy, soySpecial(CHARACTERS.soy.moves.special3!, 'a1H'));
+    for (let i = 0; i < tick; i++) stepFighterControl(state, soy, target, empty);
+    const hurt = getFighterHurtbox(target);
+    target.x = soy.x + facing * (reach + gap + (hurt.right - hurt.left) / 2);
+    target.y = soy.y - 276;
+    resolveCombatCollisions(state, [empty, empty]);
+    assert.equal(target.maxHealth - target.health, gap ? 0 : 125);
+  }
+}
+// Quarter-circle back + kick plays complete turns between the same wind-up and exit.
+for (const facing of [1, -1] as const) for (const [button, turns] of [
+  ['a2L', 2], ['a2M', 3], ['a2H', 4],
+] as const) {
+  const state = fixture(), [soy, opponent] = state.fighters;
+  soy.x = 480;
+  opponent.x = soy.x + facing * 370;
+  const back = facing === 1 ? 'left' : 'right';
+  const empty = createEmptyInput();
+  stepMatch(state, { ...empty, down: true }, empty);
+  stepMatch(state, { ...empty, down: true, [back]: true }, empty);
+  const frames = [
+    0, 0, 1, 2, 2, 3, 3,
+    ...Array(turns).fill([4, 4, 5, 5, 6, 6, 7, 7]).flat(),
+    8, 8, 8, 9, 9, 9, 10, 10, 10,
+  ];
+  for (const [tick, frame] of frames.entries()) {
+    const x = soy.x;
+    stepMatch(state, tick ? empty : { ...empty, [back]: true, [button]: true }, empty);
+    assert.equal(soy.animId, 'special2');
+    assert.equal(soy.animFrame, frame);
+    assert.equal(soy.facing, facing);
+    assert.equal(soy.y < GROUND_Y, frame >= 4);
+    assert.equal(Math.sign(soy.x - x), frame < 4 ? 0 : facing);
+  }
+  for (let tick = 0; tick <= 12; tick++) {
+    stepMatch(state, empty, empty);
+    assert.equal(soy.state, tick < 12 ? 'LAND' : 'IDLE');
+    assert.equal(soy.y, GROUND_Y);
+    assert.equal(soy.animId, 'idle');
+  }
+  assert.equal(opponent.health, opponent.maxHealth);
+}
+// Test both sides during each quarter turn, including the edge of the shoe.
+for (const facing of [1, -1] as const) for (const side of [1, -1]) {
+  for (let spin = 0; spin < 8; spin++) for (const distance of [120, 124]) {
+    const state = fixture(), [soy, opponent] = state.fighters;
+    const move = soySpecial(CHARACTERS.soy.moves.special2, 'a2H');
+    soy.facing = facing;
+    soy.x = 480;
+    beginMove(state, soy, move);
+    soy.stateFrame = move.startup + 8 + spin;
+    soy.y = GROUND_Y - 36;
+    const halfWidth = (getFighterHurtbox(opponent).right - getFighterHurtbox(opponent).left) / 2;
+    opponent.x = soy.x + facing * side * (distance + halfWidth);
+    resolveCombatCollisions(state, [createEmptyInput(), createEmptyInput()]);
+    const extended = side === 1 ? spin === 2 || spin === 3 : spin === 6 || spin === 7;
+    assert.equal(opponent.maxHealth - opponent.health, extended && distance === 120 ? 105 : 0);
+  }
+}
 for (const id of ['special2','special3'] as const) for (const button of ['a1L','a1M','a1H'] as const) {
   const state = fixture(), [f,opp] = state.fighters;
   const move = soySpecial(CHARACTERS.soy.moves[id]!,button);
@@ -167,6 +289,8 @@ for (const button of ['a1M', 'a1H'] as const) {
 for (const facing of [1, -1] as const) {
   for (const [button, anim, contact, holds] of [
     ['a1L', 'attack1L', 1, [5, 3, 7]],
+    ['a1M', 'attack1M', 2, [4, 4, 4, 6, 6]],
+    ['a1H', 'attack1H', 2, [6, 6, 5, 9, 9]],
     ['a2L', 'attack2L', 2, [3, 3, 4, 4, 4]],
     ['a2M', 'attack2M', 2, [5, 4, 4, 7, 6]],
     ['a2H', 'attack2H', 2, [7, 6, 5, 10, 10]],
@@ -233,6 +357,28 @@ for (const facing of [1, -1] as const) {
       assert.equal(initialHealth - opponent.health, crouchDamage[button]);
     }
     assert.deepEqual(counts, holds);
+  }
+}
+// Test the edge of each painted arm in its 2x cell, relative to the x=192 pivot.
+// The uppercut rises above a crouching defender, so test its reach standing.
+for (const facing of [1, -1] as const) for (const [button, edge] of [
+  ['a1L', 440], ['a1M', 440], ['a1H', 348],
+] as const) {
+  const reach = (edge - 192) / 2 * CHARACTERS.soy.spriteScale;
+  for (const gap of [-3, 3]) {
+    const state = fixture(), [soy, opponent] = state.fighters;
+    const halfWidth = getFighterHurtbox(opponent).right - opponent.x;
+    soy.x = 600;
+    opponent.x = soy.x + facing * (reach + gap + halfWidth);
+    const down = { ...createEmptyInput(), down: true };
+    const defender = button === 'a1H' ? createEmptyInput() : down;
+    for (let i = 0; i < 8; i++) stepMatch(state, down, defender);
+    const health = opponent.health;
+    stepMatch(state, { ...down, [button]: true }, defender);
+    assert.equal(soy.animId, `ryu_crouch_${button}`);
+    for (let tick = 0; tick < 60 && soy.state === 'ATTACK'; tick++) stepMatch(state, down, defender);
+    assert.equal(soy.animId, 'crouchIdle');
+    assert.equal(opponent.health < health, gap < 0, `${button} facing ${facing}, gap ${gap}`);
   }
 }
 assert(CHARACTERS.damian.moves.special3 === undefined);

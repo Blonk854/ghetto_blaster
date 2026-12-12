@@ -1,4 +1,5 @@
 import { CHARACTERS } from '../characters';
+import { hurricaneHitbox, shoryukenHitbox } from '../soyMoves';
 import { FighterRuntime, HitsparkTier, InputState, MatchState, MoveData } from '../types';
 import {
   boxesOverlap,
@@ -246,7 +247,15 @@ export function resolveCombatCollisions(state: MatchState, inputs: [InputState, 
     if (attacker.stateFrame >= m.startup && attacker.stateFrame < m.startup + m.active) {
       if (defender.invulnFrames > 0 || defender.state === 'KNOCKDOWN') continue;
 
-      const hb = getWorldBox(attacker, m.hitbox);
+      let box = m.hitbox;
+      if (attacker.charId === 'soy' && m.id === 'special2') {
+        const kick = hurricaneHitbox(attacker.stateFrame, m);
+        if (!kick) continue;
+        box = kick;
+      } else if (attacker.charId === 'soy' && m.id === 'special3') {
+        box = shoryukenHitbox(attacker.stateFrame, m, CHARACTERS.soy.gravity);
+      }
+      const hb = getWorldBox(attacker, box);
       const hurt = getFighterHurtbox(defender);
       if (boxesOverlap(hb, hurt)) {
         const hitIdx = attacker.moveHitCount;

@@ -42,5 +42,6 @@ export function drawSkyGradient(
   grad.addColorStop(0.55, mid);
   grad.addColorStop(1, bot);
   ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, STAGE_WIDTH, GROUND_Y);
+  // Extend the top color behind the HUD when a rising uppercut lifts the camera.
+  ctx.fillRect(0, -64, STAGE_WIDTH, GROUND_Y + 64);
 }

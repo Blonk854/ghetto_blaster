@@ -216,21 +216,28 @@ soyKaratePoses.special1 = ({ base, f }) => {
     expression: release ? 'shout' : 'fierce', smear: undefined };
 };
 soyKaratePoses.special2 = ({ base, f }) => {
-  if (f === 0 || f === 5) return { ...base, pelvis: { x: -3, y: -43 }, torsoLean: 0.02 };
-  const turn = (f - 1) * Math.PI / 2;
+  // Keep the rig overlay and fallback in the same order as the painted cells.
+  if (f < 3) return { ...base, pelvis: { x: -9, y: -43 }, torsoLean: f === 0 ? 0.02 : -0.32,
+    chestTurn: f === 0 ? 0.25 : -0.7, backFoot: { x: -39, y: 0 }, frontFoot: { x: 43, y: 0 } };
+  const [x, y] = [[12, -33], [-10, -57], [75, -57], [8, -57], [-75, -57],
+    [52, -24], [-52, -24], [-12, -17]][f - 3];
   return { ...base, groundFeet: false, pelvis: { x: -8, y: -58 }, torsoLean: 0,
-    chestTurn: Math.cos(turn) * 0.7, headTilt: Math.sin(turn) * 0.07,
+    chestTurn: [-0.7, -0.7, 0.35, 0.7, -0.35, 0.5, -0.35, -0.7][f - 3],
     frontHand: { x: 23, y: -101 }, backHand: { x: -13, y: -98 },
-    frontFoot: { x: Math.cos(turn) * 75, y: -57 }, backFoot: { x: -8, y: -8 },
+    frontFoot: { x, y }, backFoot: { x: -8, y: -8 },
     frontFootTilt: -0.1, handOpenFront: false, handOpenBack: false, expression: 'shout', smear: undefined };
 };
 soyKaratePoses.special3 = ({ base, f }) => {
-  const rise = f > 0 && f < 4;
-  return { ...base, groundFeet: !rise, pelvis: { x: rise ? 5 : -4, y: rise ? -54 : -42 },
-    torsoLean: rise ? -0.12 : 0.16, frontHand: { x: rise ? 26 : 16, y: rise ? -132 : -72 },
-    backHand: { x: -4, y: -80 }, frontFoot: { x: 22, y: rise ? -26 : 0 },
-    backFoot: { x: -17, y: rise ? -3 : 0 }, frontWristTilt: 0,
-    handOpenFront: false, handOpenBack: false, expression: rise ? 'shout' : 'fierce', smear: undefined };
+  const air = f >= 3 && f <= 8;
+  const dip = f < 2 || f === 10;
+  const [x, y] = [[12,-54], [15,-52], [40,-90], [25,-135], [-6,-135], [-15,-133],
+    [-23,-130], [-24,-130], [-26,-122], [-26,-101], [12,-78], [14,-87]][f];
+  return { ...base, groundFeet: !air, pelvis: { x: f === 3 ? 10 : 0, y: air ? -58 : dip ? -34 : -46 },
+    torsoLean: dip ? 0.2 : 0, chestTurn: [0.3,-0.3,-0.6,-0.7,-0.4,0,0.4,0.6,0.7,0.7,0.5,0.3][f],
+    frontHand: { x, y }, backHand: { x: f >= 2 && f <= 5 ? -19 : 27, y: -61 },
+    frontFoot: { x: air && f >= 6 ? -13 : 29, y: air ? -26 : 0 },
+    backFoot: { x: air ? (f >= 6 ? 13 : -6) : -30, y: air ? -6 : 0 }, frontWristTilt: 0,
+    handOpenFront: false, handOpenBack: false, expression: air ? 'shout' : 'fierce', smear: undefined };
 };
 for (const anim of ['shoulderThrow', 'hipThrow'] as const) soyKaratePoses[anim] = ({ base, f }) => ({
   ...base, pelvis: { x: 0, y: anim === 'hipThrow' ? -40 : -47 }, torsoLean: f < 2 ? -0.1 : 0.52,
