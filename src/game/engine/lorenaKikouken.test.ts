@@ -60,7 +60,8 @@ test('Lorena Kikouken (special1) metadata matches the 4-frame 2x PNG atlas witho
   assert.equal(png.width, 224 * SPRITE_BAKE_SCALE * 4);
   assert.equal(png.height, 200 * SPRITE_BAKE_SCALE);
 
-  for (const other of ['soy', 'damian', 'dylan'] as const) {
+  // Soy has his own three-pose sheet. These fighters still use the default.
+  for (const other of ['damian', 'dylan'] as const) {
     const otherMeta = animationFor(other, 'special1');
     assert.equal(otherMeta.frameCount, 6);
     assert.equal(otherMeta.frameWidth, 192);

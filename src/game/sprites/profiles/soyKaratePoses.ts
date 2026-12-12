@@ -207,12 +207,13 @@ soyKaratePoses.airAttack1 = ctx => normal(ctx, 'a1H', 'jump');
 soyKaratePoses.airAttack2 = ctx => normal(ctx, 'a2H', 'jump');
 
 soyKaratePoses.special1 = ({ base, f }) => {
-  const release = f > 0 && f < 5;
-  return { ...base, pelvis: { x: release ? 4 : -8, y: -48 }, torsoLean: release ? 0.24 : -0.08,
-    frontHand: { x: release ? 66 : -5, y: release ? -78 : -66 },
-    backHand: { x: release ? 52 : -13, y: release ? -76 : -64 },
-    frontFoot: { x: 34, y: 0 }, backFoot: { x: -38, y: 0 },
-    handOpenFront: release, handOpenBack: release, openHandWorldAligned: true,
+  const release = f === 2;
+  return { ...base, pelvis: { x: [-25, -8, 10][f], y: [-50, -45, -42][f] },
+    torsoLean: [0.18, 0.12, 0.42][f], chestTurn: [0.25, 0.55, -0.6][f],
+    frontHand: { x: [-10, -33, 84][f], y: [-87, -70, -88][f] },
+    backHand: { x: [-43, -32, 82][f], y: [-67, -53, -74][f] },
+    frontFoot: { x: 55, y: 0 }, backFoot: { x: -59, y: 0 },
+    handOpenFront: true, handOpenBack: true, openHandWorldAligned: release,
     expression: release ? 'shout' : 'fierce', smear: undefined };
 };
 soyKaratePoses.special2 = ({ base, f }) => {

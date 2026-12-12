@@ -62,6 +62,11 @@ export function advanceAnimation(f: FighterRuntime): boolean {
     if (meta.frameCount === 1) return false;
     const m = f.currentMove;
     const activeFrame = f.stateFrame - m.startup;
+    if (f.animId === 'special1') {
+      // Two equal wind-ups, then hold the extended palms as the fireball travels.
+      f.animFrame = f.stateFrame < m.startup / 2 ? 0 : activeFrame < 0 ? 1 : 2;
+      return true;
+    }
     if (f.animId === 'special2') {
       f.animFrame = hurricaneFrame(f.stateFrame, m);
       return true;
@@ -70,10 +75,12 @@ export function advanceAnimation(f: FighterRuntime): boolean {
       f.animFrame = shoryukenFrame(f.stateFrame, m, CHARACTERS.soy.gravity);
       return true;
     }
-    if (f.animId === 'ryu_crouch_a2H') {
-      if (activeFrame < 0) f.animFrame = 0;
-      else if (activeFrame < m.active) f.animFrame = 1;
-      else f.animFrame = 2 + Math.min(2, Math.floor((activeFrame - m.active) * 3 / m.recovery));
+    if (f.animId === 'ryu_close_a2H' || f.animId === 'ryu_crouch_a2H') {
+      // The axe kick winds up in four poses, the sweep in one. Both recover in three.
+      const contact = f.animId === 'ryu_close_a2H' ? 4 : 1;
+      if (activeFrame < 0) f.animFrame = Math.floor(f.stateFrame * contact / m.startup);
+      else if (activeFrame < m.active) f.animFrame = contact;
+      else f.animFrame = contact + 1 + Math.min(2, Math.floor((activeFrame - m.active) * 3 / m.recovery));
       return true;
     }
     if (f.animId === 'ryu_crouch_a1H') {

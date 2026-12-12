@@ -293,6 +293,8 @@ export interface FighterRuntime {
 }
 
 export interface Projectile {
+  /** Start of a horizontal sweep, consumed on the release tick. */
+  launchX?: number;
   id: number;
   ownerSlot: 0 | 1;
   x: number;

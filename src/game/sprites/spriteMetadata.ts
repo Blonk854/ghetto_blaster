@@ -108,6 +108,7 @@ export const SOY_JUMPING_PUNCH_IDS = [
   'ryu_neutral_a1L', 'ryu_neutral_a1M', 'ryu_neutral_a1H',
 ] as const;
 const soyStances: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
+  special1: { ...SPRITE_ANIMATIONS.special1, frameCount: 3, frameDuration: 6, frameWidth: 224 },
   special3: { ...SPRITE_ANIMATIONS.special3, frameCount: 12, frameDuration: 5,
     frameHeight: 272, footPivotY: 256 },
   special2: { ...SPRITE_ANIMATIONS.special2, frameCount: 11, frameDuration: 2,
@@ -125,8 +126,8 @@ const soyStances: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
   attack2L: { ...SPRITE_ANIMATIONS.attack2L, ...standingKickCell },
   attack2M: { ...SPRITE_ANIMATIONS.attack2M, ...standingKickCell },
   attack2H: { ...SPRITE_ANIMATIONS.attack2H, ...standingKickCell, frameWidth: 216 },
-  ryu_close_a2L: { ...SPRITE_ANIMATIONS.ryu_close_a2L, frameWidth: 208, frameHeight: 216, footPivotY: 200 },
-  ryu_close_a2H: { ...SPRITE_ANIMATIONS.ryu_close_a2H, frameCount: 3, frameWidth: 252, frameHeight: 244, footPivotY: 228 },
+  ryu_close_a2L: { ...SPRITE_ANIMATIONS.ryu_close_a2L, frameWidth: 240, frameHeight: 216, footPivotY: 200 },
+  ryu_close_a2H: { ...SPRITE_ANIMATIONS.ryu_close_a2H, frameCount: 8, frameWidth: 280, frameHeight: 256, footPivotY: 240 },
   crouchIdle: { ...SPRITE_ANIMATIONS.crouchIdle, frameCount: 1 },
   ryu_crouch_a1L: { ...SPRITE_ANIMATIONS.ryu_crouch_a1L, frameCount: 3, frameWidth: 232 },
   ryu_crouch_a1M: { ...SPRITE_ANIMATIONS.ryu_crouch_a1M, frameCount: 3, frameWidth: 232 },

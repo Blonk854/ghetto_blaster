@@ -39,6 +39,7 @@ export async function loadSoyPunchSheets(): Promise<void> {
     loadPunchSheet('block-stand.png', ['blockStand']),
     loadPunchSheet('block-crouch.png', ['blockCrouch']),
     loadPunchSheet('jump.png', ['neutralJump']),
+    loadPunchSheet('hadouken.png', ['special1']),
     loadPunchSheet('hurricane-kick.png', ['special2']),
     loadPunchSheet('shoryuken.png', ['special3']),
     loadPunchSheet('forward-jump.png', ['forwardJump']),

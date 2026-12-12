@@ -312,8 +312,9 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
             color: '#34D399',
             coreColor: '#ECFDF5',
             lifetime: 120,
-            offsetX: 52,
-            offsetY: -96,
+            // The first movement tick puts the core between Soy's extended palms.
+            offsetX: 113,
+            offsetY: -104,
           },
         },
         special2: {

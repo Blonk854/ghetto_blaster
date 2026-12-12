@@ -103,9 +103,10 @@ export function soyNormal(cfg: CharacterConfig, button: MoveButton, context: Ryu
     damage: [40, 70, 105][tier], hitLevel: air ? 'overhead' : context === 'crouch' && !punch ? 'low' : 'mid',
     knockdown: sweep, knockbackY: sweep ? -6 : 0, cancelable: !air && !sweep,
     hitbox: closeFierce ? { x: 18, y: -235, w: 42, h: 134 }
-      // Follow the close short's lowered shin and shoe, below the punch box.
-      : closeShort ? { x: 46, y: -100, w: 56, h: 58 }
-      : closeRoundhouse ? { x: 58, y: -194, w: 106, h: 75 }
+      // The close short runs from the bent knee to the toe at x=459 in the 2x cell.
+      : closeShort ? { x: 67, y: -119, w: 78, h: 63 }
+      // The descending leg reaches the heel at x=537 in the 2x cell.
+      : closeRoundhouse ? { x: 58, y: -190, w: 129, h: 95 }
       // The kneeling jab reaches from the lead shoulder to the extended knuckles.
       : crouchStraight ? { x: 58, y: -103, w: 78, h: 24 }
       // Follow the rising arm over the planted lead foot, up to the knuckles.

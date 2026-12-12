@@ -1,0 +1,56 @@
+{
+  "tool": "Built-in image_gen",
+  "animation": "special1",
+  "review": "Approved December 12, 2026.",
+  "references": [
+    "ryu-redhado.gif supplied by the user, 245 x 84. All six composited frames have 100 ms delays. Use 0, 1 and 3 as unobscured pose guides. The ball obscures the hands in 2. The body in 3–5 is identical.",
+    "idle.png cell 0 for Big Soy proportions and costume. portrait_7a2923e8.png for face and likeness."
+  ],
+  "sequence": [
+    "Load over the rear leg",
+    "Cup hands at the hip",
+    "Drive forward with open palms"
+  ],
+  "timing": "Reference poses 0, 1, 2, 2, 2, 2 at 100 ms each. Gameplay holds for 6, 6 and 29 ticks at 60 Hz before hitstop. The first tick of the last drawing launches the existing green projectile. The comparison samples heavy punch on ticks 0, 6, 12, 18, 24 and 30.",
+  "registration": "Three 448 x 400 cells at 2x, pivot (192, 368). Trim alpha below 60, then register the rear shoe at baseline 372. Rows give source, left inclusive, right exclusive, source shoe X, source baseline Y, destination shoe X, horizontal scale, vertical scale.",
+  "cells": [
+    [
+      "cup",
+      0,
+      684,
+      110,
+      674,
+      66,
+      0.527,
+      0.526
+    ],
+    [
+      "cup",
+      684,
+      1354,
+      760,
+      674,
+      61,
+      0.522,
+      0.522
+    ],
+    [
+      "first",
+      1354,
+      2172,
+      1418,
+      673,
+      56,
+      0.502,
+      0.513
+    ]
+  ],
+  "sources": {
+    "first": "exec-a7c512c8-6cbb-42e5-bb3b-e25b9dfb9454.png",
+    "cup": "exec-1f36dbb0-d42f-458e-9baa-3c6b54e5d44e.png"
+  },
+  "prompts": {
+    "first": "Use case: identity-preserve. Create a single wide landscape game animation sprite sheet, three completely separate full body drawings in ONE horizontal row on transparent alpha. Image 1 is the approved game model Big Soy, image 2 is his portrait identity, image 3 is the exact three POSES to match from left to right. Replace the figures in image 3 with the man from image 1. Match the pose silhouettes and the weight shifting across a wide stance precisely. Match the proportions and finish of image 1: broad athletic build, relatively LARGE head, tall thick swept dark brown hair with short sides, stern eyes and prominent thick eyebrows, full sculpted black beard and mustache. Keep head solidly on neck. White short sleeve crew neck tee tucked into tan carpenter pants with one small slim flap pocket on OUTSIDE of near thigh, brown belt with steel buckle, black low top lace-up shoes with black soles. Bare hands. No headband, gloves or wristbands. Polished strong clean ink contours, warm skin and simple restrained cel shadows like image 1. Fixed camera, heads all SAME size, eyes always looking screen RIGHT. Same ground line. All three have BOTH shoes firmly on floor far apart. Leave clear transparent gaps and generous margin around every figure. No floor shadow, letters, borders, effects or fireballs.\nLEFT: load weight way back onto bent screen LEFT leg, screen RIGHT leg stretched out straight diagonally down to right, toe up very slightly. Hips over left knee. Chest faces viewer, head tilts to right. Elbows bent apart, both bare hands curl toward each other, one near chest and one lower near waist to LEFT as he begins gathering.\nMIDDLE: weight shifts to center, front screen RIGHT knee now bent forward, left leg starting to straighten. Chest twists toward LEFT, head turns looking RIGHT over shoulder. Both hands now cupped closely TOGETHER pulled way back against his screen LEFT hip, foreground forearm crosses belly horizontally. \nRIGHT: explosive two palm push to screen RIGHT exactly like the last pose of image 3. Long low forward lunge, rightward knee deeply bent, trailing leg stretched straight diagonally back to left. Hips shifted right, torso pitches forward and turns into side view, head tucked low behind shoulder looking right. BOTH arms shoot out straight and horizontal to RIGHT with locked elbows and wrists almost touching at shoulder height. Open palms pushing right one above the other, far fingers point UP and near fingers point DOWN like image 3. Anatomically correct hands. Leave room for complete fingers and both shoes. Exactly three figures.",
+    "cup": "Precise-object-edit. The FIRST image is my three-frame Big Soy sprite strip. Preserve exactly these 3 drawings and positions, transparent backdrop and palette. Only correct his bare hands in the first and second poses. LEFT pose: loosen both fists, slightly open his hands, fingers curling naturally facing one another. MIDDLE pose: instead of clenched fists, show hands gathered at his left hip, gently cupped around an invisible baseball sized space, palms facing each other, fingers of one hand curling up and the other down with a little gap between the palms. Do not draw an object between them. Maintain the exact position of wrists and elbows, keep hands at screen left of his belly. RIGHT pose: unchanged full extension, keep both hands fully visible with wrist heels together and fingers fanned up and down. Maintain the man's exact face, large head, hair, beard, stance, clothes, slim pocket at outside thigh only, shading and ink contours of image 1. Keep spacing, full bodies with both shoes showing and clear margin at edges. Image 2 and 3 are supporting identity references, image 4 a motion guide only. No extra details or shadows, no effects, no text."
+  }
+}

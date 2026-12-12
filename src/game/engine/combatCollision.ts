@@ -303,7 +303,11 @@ export function resolveCombatCollisions(state: MatchState, inputs: [InputState, 
       const a = state.projectiles[i];
       const b = state.projectiles[j];
       if (a.ownerSlot === b.ownerSlot) continue;
-      if (Math.hypot(a.x - b.x, a.y - b.y) <= a.radius + b.radius) {
+      // Two palm thrusts can cross before either projectile is drawn.
+      const start = (a.launchX ?? a.x) - (b.launchX ?? b.x);
+      const end = a.x - b.x;
+      const dx = start * end <= 0 ? 0 : Math.min(Math.abs(start), Math.abs(end));
+      if (Math.hypot(dx, a.y - b.y) <= a.radius + b.radius) {
         toRemove.add(a.id);
         toRemove.add(b.id);
         spawnHitsparkBurst(state, 'special', (a.x + b.x) * 0.5, (a.y + b.y) * 0.5, 1, '#F8FAFC');
@@ -315,7 +319,10 @@ export function resolveCombatCollisions(state: MatchState, inputs: [InputState, 
   // Projectile vs Opponent
   for (const p of state.projectiles) {
     if (toRemove.has(p.id)) continue;
-    if (p.framesLeft <= 0 || p.x < -40 || p.x > STAGE_WIDTH + 40) {
+    const left = Math.min(p.launchX ?? p.x, p.x);
+    const right = Math.max(p.launchX ?? p.x, p.x);
+    p.launchX = undefined;
+    if (p.framesLeft <= 0 || right < -40 || left > STAGE_WIDTH + 40) {
       toRemove.add(p.id);
       continue;
     }
@@ -326,9 +333,11 @@ export function resolveCombatCollisions(state: MatchState, inputs: [InputState, 
 
     if (defender.invulnFrames > 0 || defender.state === 'KNOCKDOWN') continue;
 
+    // A close defender may be between Soy's chest and his extended palms.
+    const contactX = Math.max(left, Math.min(defender.x, right));
     const pBox = {
-      left: p.x - p.radius,
-      right: p.x + p.radius,
+      left: contactX - p.radius,
+      right: contactX + p.radius,
       top: p.y - p.radius,
       bottom: p.y + p.radius,
     };
@@ -356,7 +365,7 @@ export function resolveCombatCollisions(state: MatchState, inputs: [InputState, 
         isSpecial: true,
         hitbox: { x: 0, y: 0, w: 0, h: 0 },
       };
-      applyStrikeHit(state, attacker, defender, defInput, pseudoMove, p.x, p.y);
+      applyStrikeHit(state, attacker, defender, defInput, pseudoMove, contactX, p.y);
     }
   }
 

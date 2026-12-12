@@ -1,8 +1,14 @@
 # Big Soy animation handoff
 
-Updated December 11, 2026. This document supports continuing in a fresh chat without loading the long original conversation. Verify current files and Git status before working because this snapshot will age.
+Updated December 12, 2026. This document supports continuing in a fresh chat without loading the long original conversation. Verify current files and Git status before working because this snapshot will age.
 
 ## Start here
+
+**Revised Close Light Kick approved December 12, 2026 ("That's absolutely perfect!").** U at close range (`ryu_close_a2L`) follows the upper World Warrior row. Soy lifts his knee, turns his back into a short bent-knee kick and retracts through the same chamber. The first and last cells match the approved idle guard. The five cells hold for 2/2/3/4/3 ticks excluding hitstop. All five matched the inspector and both gameplay facings without clipping. Hits and misses at the new reach passed. Review `output/big-soy-close-light-kick.gif`, `output/big-soy-close-light-kick-comparison.png` and `output/big-soy-close-light-kick-gameplay.gif`. Wait for the user to select the next move.
+
+**Hadoken approved December 12, 2026 ("Tremendous work!").** Quarter-circle forward + J/K/L (`special1`, Hadouken in game) follows the user's `ryu-redhado.gif`. The six 100 ms frames show three distinct body poses. Soy loads over the rear leg, cups his hands at the hip and holds the two-palm extension as his green fireball travels. Gameplay holds the drawings for 6/6/29 ticks excluding hitstop. The release checks the full thrust for close hits, blocks and projectile clashes. All three drawings matched the inspector and both gameplay facings without clipping. Review `output/big-soy-hadouken.gif`, `output/big-soy-hadouken-comparison.png` and `output/big-soy-hadouken-gameplay.gif`. Wait for the user to select the next move.
+
+**Revised Close Heavy Kick approved December 12, 2026 ("That's terrific.").** O at close range (`ryu_close_a2H`) follows the user's `ryu-cvs-axe.gif`. The comparison holds the approved idle guard for one second, then shows eight new drawings at 100 ms each. These replace the earlier three-pose version. Gameplay holds them for 3/2/2/2/5/7/6/6 ticks, excluding hitstop. Contact follows the descending heel on the fifth drawing. All eight drawings matched the inspector and both gameplay facings without clipping. Review `output/big-soy-close-heavy-kick.gif`, `output/big-soy-close-heavy-kick-comparison.png` and `output/big-soy-close-heavy-kick-gameplay.gif`. Wait for the user to select the next move.
 
 **Shoryuken approved December 11, 2026 ("Great!").** Forward, down, down-forward + J/K/L (`special3`) follows the user's `ryu-cfe-shoryuken.gif`. The comparison uses all 17 reference frames at 80 ms each. Soy uses his approved idle guard and 12 drawings in `public/assets/animations/soy/shoryuken.png`. Each strength covers its original travel distance on the rise, then drops vertically into a three-pose landing. Contact follows the raised fist through the turn. The camera leaves room under the timer for the fist. All 12 drawings matched the inspector and both gameplay facings without clipping. Review `output/big-soy-shoryuken.gif`, `output/big-soy-shoryuken-comparison.png` and `output/big-soy-shoryuken-match.gif`. Wait for the user to select the next move.
 
@@ -121,7 +127,7 @@ The painted attacks currently loaded by `src/game/sprites/soyPunchSheets.ts`
 | standing-medium-heavy-punch.png | attack1M, attack1H | 5 | 416 x 416 | 192, 384 |
 | close-heavy-punch.png | ryu_close_a1H | 5 | 384 x 488 | 192, 456 |
 | close-light-punch.png | ryu_close_a1L | 3 | 384 x 432 | 192, 400 |
-| close-light-kick.png | ryu_close_a2L | 5 | 416 x 432 | 192, 400 |
+| close-light-kick.png | ryu_close_a2L | 5 | 480 x 432 | 192, 400 |
 
 Each PNG has a sibling `.generation.json` containing reference roles, generation direction or prompt history, and registration notes. Read these before generating artwork in the same family.
 
@@ -131,7 +137,7 @@ Close heavy uses back-facing wind-up, chest turn with fist prepared, grounded fi
 
 Close light uses guard, bent-arm contact with forearm across the brow and elbow extended toward the opponent at eye level, then the identical guard. Its belt, trousers, and planted shoes reuse approved guard pixels. Generation created a new upper body, registered and composited to those existing parts. Three frames match the source row. Generic three-frame timing already supports this move.
 
-Close Light Kick reuses the approved guard for its first and last cells. Two generated drawings supply the knee chamber and low kick; the chamber is repeated for recovery. The final correction folds the raised shoe behind the supporting shin. Contact turns the white-shirted back toward the viewer, drops the near arm, and points the kicking toes down-right. Both drawings preserve the large head and slim outside carpenter pocket. Support toe is registered at x=268 and the visible sole at y=406 in every cell. Generation prompt history is in the sibling JSON. The user approved this final result on December 4, 2026.
+Close Light Kick uses idle cell 0 at both ends. The raised shin crosses in front of the supporting shin, with the shoe hanging to the left. At contact Soy turns his back toward the viewer, drops his near fist and points the kicking toes down-right. Keep the slim carpenter pocket on the outside of the raised thigh. The supporting shoe ends at x=315 and y=399 in every cell. The kicking shoe reaches x=459 on the third drawing. These bounds are exclusive.
 
 ## Repeatable workflow for one move
 
@@ -161,7 +167,7 @@ Close Light Kick reuses the approved guard for its first and last cells. Two gen
 
 Controls are WASD movement, J/K/L light/medium/heavy punch, U/I/O light/medium/heavy kick. Close normal IDs follow `ryu_close_a1L` for light punch through `ryu_close_a2H` for heavy kick. Specials are Hadouken (`special1`), Tatsumaki (`special2`), and Shoryuken (`special3`). The full vocabulary already exists, including contextual air/crouch normals and throws. Visual parity for all of it is still pending.
 
-The engine uses 60 Hz ticks. Close light punch holds frames for 4 startup, 3 active, and 7 recovery ticks. Close heavy punch holds its five frames for 5, 4, 5, 10, and 9 ticks, excluding hitstop. Its hitbox was expanded to follow the rising arm from chest to apex. Close Light Kick uses 4 startup, 3 active, and 7 recovery ticks distributed over its five drawings as [2, 2, 3, 4, 3]. Its hitbox is {x:46, y:-100, w:56, h:58}, following the lowered shin and shoe; it retains mid block classification. `VISUAL_HITBOX_SCALE` is 1.17. Timings and damage are currently tuned to this engine. The supplied still sheet supports visual comparison but alone cannot establish original ROM timings or hitboxes. Avoid claiming exact full game parity solely from a matching still pose.
+The engine uses 60 Hz ticks. Close light punch holds frames for 4 startup, 3 active, and 7 recovery ticks. Close heavy punch holds its five frames for 5, 4, 5, 10, and 9 ticks, excluding hitstop. Its hitbox was expanded to follow the rising arm from chest to apex. Close Light Kick uses 4 startup, 3 active, and 7 recovery ticks distributed over its five drawings as [2, 2, 3, 4, 3]. Its hitbox is {x:67, y:-119, w:78, h:63} from the bent knee to the shoe. It retains mid block classification. `VISUAL_HITBOX_SCALE` is 1.17. Timings and damage are currently tuned to this engine. The supplied still sheet supports visual comparison but alone cannot establish original ROM timings or hitboxes. Avoid claiming exact full game parity solely from a matching still pose.
 
 ## Local verification and review resources
 
@@ -181,7 +187,7 @@ Dev runs Vite on port 3000. The title screen has a development Rig & Likeness In
 
 Latest checks before the close punches were committed passed lint, production build, Soy tests, and the focused atlas/gameplay/inspector comparisons in both directions. The full review reported 61 animations, 268 frames, and no clipped frames after the close light frame count changed. The build also displayed Vite configuration and bundle size warnings.
 
-Close Light Kick also passed lint, production build, Soy gameplay tests, and the full review (61 animations, 268 frames, no clipping). Its focused review verified all five final PNG cells against both the gameplay renderer and inspector, mirrored rendering, exact guard reuse, repeated chamber, a stable floor, and the striking shoe inside the hitbox. The Vite warnings remain. The comparison GIF is deliberately slowed and does not claim original Ryu timings.
+The revised Close Light Kick passed lint, production build and Soy gameplay tests. The focused review verified both facings, guard reuse, repeated chamber, floor alignment and contact. The comparison runs at one-sixth speed with an extra pause at guard.
 
 Local helper scripts and review results, available on this machine but currently untracked
 
@@ -191,7 +197,7 @@ Local helper scripts and review results, available on this machine but currently
 - `output/big-soy-close-light.gif` and `big-soy-close-light-comparison.png` are the latest light review artifacts.
 - `output/big-soy-close-heavy.gif` and `big-soy-close-heavy-comparison.png` are the heavy review artifacts.
 - Similar standing jab/straight, walk, idle, crouch, and block previews and helpers also exist under `output/`.
-- Close Light Kick helpers: `output/pack-close-light-kick.mjs`, `output/review-close-light-kick.ts`, and `output/compare-close-light-kick.py`. The review exports right/left facing frames, `output/close-light-kick-review.json`, and `output/close-light-kick-hitbox.png`.
+- Revised Close Light Kick helpers in `output/clk/` include `pack.mjs`, `review.mjs` and `compare.mjs`. The review exports both facings, `ticks.json` and `contact.png`.
 
 Raw generated close-punch source art used by the packers
 
@@ -202,7 +208,7 @@ C:/Users/s_sme/.codex/generated_images/01a23aae-8b86-7a02-b861-01d8ae37008e/exec
 
 The first is the three new heavy poses, the second is the raised-elbow light pose. Original generation sources and local helpers may be absent on another machine. The committed runtime sheets and metadata remain sufficient to render the completed moves. Inspect those sheets to recover the approved reference poses if necessary.
 
-Final Close Light Kick source: `C:/Users/s_sme/.codex/generated_images/01a23fe8-d4ca-74c3-ae8f-7b2ef80f5282/exec-38d5483d-ff1b-4e0c-8933-44cbab31a97f.png`. The packer takes this path as its first argument. The runtime PNG is already saved in the project, independently of this local generation source.
+The December 12 Close Light Kick source is `output/clk/source.png` (original `exec-525f2d82-76fe-43ca-8070-7015bad733da.png`). The runtime sheet and generation notes are in `public/assets/animations/soy/`.
 
 ## Suggested opening prompt for a new chat
 

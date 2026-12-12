@@ -22,6 +22,7 @@ function stepAttackState(
     state.projectiles.push({
       id: state.nextEntityId++,
       ownerSlot: f.slot,
+      launchX: f.charId === 'soy' ? f.x : undefined,
       x: f.x + m.projectile.offsetX * VISUAL_HITBOX_SCALE * f.facing,
       y: f.y + m.projectile.offsetY * VISUAL_HITBOX_SCALE,
       vx: m.projectile.speed * f.facing,
