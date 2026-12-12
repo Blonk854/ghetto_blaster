@@ -62,46 +62,7 @@ class HeadSheetRegistry {
   private initPromise: Promise<void> | null = null;
 
   public async ensureInitialized(): Promise<void> {
-    if (typeof Image === 'undefined' || typeof document === 'undefined') {
-      return;
-    }
-    if (this.initPromise) return this.initPromise;
-
-    this.initPromise = Promise.all(
-      CHARACTER_ORDER.map(
-        (charId) =>
-          new Promise<void>((resolve) => {
-            const spec = HEAD_SHEET_SPECS[charId];
-            const img = new Image();
-            img.onload = () => {
-              let outlineCanvas: HTMLCanvasElement | null = null;
-              try {
-                outlineCanvas = document.createElement('canvas');
-                outlineCanvas.width = img.naturalWidth || HEAD_CELL_SIZE * 5;
-                outlineCanvas.height = img.naturalHeight || HEAD_CELL_SIZE;
-                const octx = outlineCanvas.getContext('2d');
-                if (octx) {
-                  octx.drawImage(img, 0, 0);
-                  octx.globalCompositeOperation = 'source-in';
-                  octx.fillStyle = spec.outlineColor;
-                  octx.fillRect(0, 0, outlineCanvas.width, outlineCanvas.height);
-                }
-              } catch {
-                outlineCanvas = null;
-              }
-              this.sheets[charId] = { image: img, outlineCanvas, spec };
-              resolve();
-            };
-            img.onerror = () => {
-              // Keep vector head fallback active if image fails to load
-              resolve();
-            };
-            img.src = spec.url;
-          })
-      )
-    ).then(() => undefined);
-
-    return this.initPromise;
+    return;
   }
 
   public hasHead(charId: CharacterId): boolean {

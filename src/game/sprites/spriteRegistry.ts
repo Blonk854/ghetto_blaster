@@ -53,37 +53,50 @@ class SpriteRegistry {
     if (this.initPromise) return this.initPromise;
 
     this.initPromise = (async () => {
-      // 1. Preload raster expression head sheets, modular body parts & portraits before baking
-      await Promise.all([
-        loadSoyPunchSheets(),
-        loadDylanSheets(),
-        loadLorenaSheets(),
-        headSheetRegistry.ensureInitialized(),
-        bodyPartRegistry.ensureInitialized(),
-        ...CHARACTER_ORDER.map(
-          (charId) =>
-            new Promise<void>((resolve) => {
-              const img = new Image();
-              img.onload = () => {
-                this.portraits[charId] = img;
-                resolve();
-              };
-              img.onerror = () => {
-                // Keep non-blocking if image fails in edge environments
-                resolve();
-              };
-              img.src = CHARACTERS[charId].portraitUrl;
-            })
-        ),
-      ]);
+      try {
+        // 1. Preload raster expression head sheets, modular body parts & portraits before baking
+        await Promise.all([
+          loadSoyPunchSheets(),
+          loadDylanSheets(),
+          loadLorenaSheets(),
+          headSheetRegistry.ensureInitialized(),
+          bodyPartRegistry.ensureInitialized(),
+          ...CHARACTER_ORDER.map(
+            (charId) =>
+              new Promise<void>((resolve) => {
+                const img = new Image();
+                let settled = false;
+                const done = () => {
+                  if (!settled) {
+                    settled = true;
+                    resolve();
+                  }
+                };
+                img.onload = () => {
+                  this.portraits[charId] = img;
+                  done();
+                };
+                img.onerror = done;
+                setTimeout(done, 1000);
+                img.src = CHARACTERS[charId].portraitUrl;
+              })
+          ),
+        ]);
 
-      // 2. Bake all character sprite sheets into cached offscreen canvases
-      for (const charId of CHARACTER_ORDER) {
-        this.baked[charId] = bakeCharacterSpriteSheets(charId);
-        this.verifyCharacterAnimations(charId);
+        // 2. Bake all character sprite sheets into cached offscreen canvases
+        for (const charId of CHARACTER_ORDER) {
+          this.baked[charId] = bakeCharacterSpriteSheets(charId);
+          try {
+            this.verifyCharacterAnimations(charId);
+          } catch (e) {
+            console.warn('Animation verification warning:', e);
+          }
+        }
+      } catch (err) {
+        console.error('SpriteRegistry init error:', err);
+      } finally {
+        this.initialized = true;
       }
-
-      this.initialized = true;
     })();
 
     return this.initPromise;

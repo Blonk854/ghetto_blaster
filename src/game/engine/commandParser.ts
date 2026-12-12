@@ -1,4 +1,5 @@
 import { CHARACTERS } from '../characters';
+import { soyNormal } from '../soyMoves';
 import { FighterRuntime, InputState, MatchState, MoveData } from '../types';
 import { setAnim } from './combatHelpers';
 import { CHARGE_RELEASE_WINDOW, CHARGE_REQUIRED_FRAMES, GROUND_Y } from './constants';
@@ -8,6 +9,7 @@ import {
   consumeBufferedCancelMove,
   consumeBufferedNormal,
   consumeBufferedSpecial,
+  resolveNormalMove,
 } from './inputBuffer';
 import { getPressedButtons, toRelativeNumpad } from './inputs';
 
@@ -97,8 +99,15 @@ export function tryStartAttack(
 export function beginMove(state: MatchState, f: FighterRuntime, move: MoveData): void {
   // World Warrior permits one owned fireball on screen. The button still produces a normal.
   if ((f.charId === 'soy' || f.charId === 'lorena') && move.projectile && state.projectiles.some(p => p.ownerSlot === f.slot)) {
-    const button = f.inputBuffer.special?.button ?? 'a1M';
-    move = CHARACTERS[f.charId].moves[button];
+    const sp = f.inputBuffer.special;
+    const button = sp?.button ?? 'a1M';
+    const crouching = sp?.crouching ?? false;
+    const cfg = CHARACTERS[f.charId];
+    if (f.charId === 'soy' && !crouching && (f.opponentDistance ?? Infinity) < 85 && f.opponentGrounded) {
+      move = soyNormal(cfg, button, 'close');
+    } else {
+      move = resolveNormalMove(cfg, button, crouching, false);
+    }
   }
   f.state = 'ATTACK';
   f.stateFrame = 0;

@@ -16,9 +16,14 @@ import {
   SessionStreak,
 } from './game/types';
 
+function autostartRequested(): boolean {
+  if (typeof window === 'undefined') return false;
+  return new URLSearchParams(window.location.search).get('autostart') === '1';
+}
+
 export default function App() {
-  const [assetsReady, setAssetsReady] = useState(() => spriteRegistry.isReady());
-  const [screen, setScreen] = useState<ScreenFlow>('TITLE');
+  const [assetsReady, setAssetsReady] = useState(true);
+  const [screen, setScreen] = useState<ScreenFlow>(() => (autostartRequested() ? 'MATCH' : 'TITLE'));
   const [matchMode, setMatchMode] = useState<'versus' | 'demo'>('versus');
   const [difficulty, setDifficulty] = useState<Difficulty>('medium');
   const [playerChar, setPlayerChar] = useState<CharacterId>('soy');
@@ -28,18 +33,33 @@ export default function App() {
   const [matchKey, setMatchKey] = useState(1);
   const [lastResult, setLastResult] = useState<MatchResultSummary | null>(null);
   const [sessionStreak, setSessionStreak] = useState<SessionStreak>(INITIAL_SESSION_STREAK);
-  const [devLikenessOpen, setDevLikenessOpen] = useState(
-    () => import.meta.env.DEV || likenessBoardRequested()
-  );
+  const [devLikenessOpen, setDevLikenessOpen] = useState(() => likenessBoardRequested());
   const lastDemoPairRef = useRef<[CharacterId, CharacterId] | undefined>(undefined);
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    if (import.meta.env.DEV && (devLikenessOpen || likenessBoardRequested())) {
+      document.body.dataset.state = 'inspector';
+    } else if (screen === 'MATCH') {
+      document.body.dataset.state = 'playing';
+    } else if (screen === 'RESULTS') {
+      document.body.dataset.state = 'gameover';
+    } else {
+      document.body.dataset.state = 'title';
+    }
+  }, [devLikenessOpen, screen]);
 
   useEffect(() => {
     let active = true;
     spriteRegistry.ensureInitialized().then(() => {
       if (active) setAssetsReady(true);
     });
+    const timer = setTimeout(() => {
+      if (active) setAssetsReady(true);
+    }, 1500);
     return () => {
       active = false;
+      clearTimeout(timer);
     };
   }, []);
 

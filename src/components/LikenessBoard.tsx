@@ -58,6 +58,17 @@ const ANIMATION_GROUPS: ReadonlyArray<{ label: string; ids: ReadonlyArray<Animat
     ],
   },
   {
+    label: 'Close Attacks',
+    ids: [
+      'ryu_close_a1L',
+      'ryu_close_a1M',
+      'ryu_close_a1H',
+      'ryu_close_a2L',
+      'ryu_close_a2M',
+      'ryu_close_a2H',
+    ],
+  },
+  {
     label: 'Crouch & Air',
     ids: [
       'crouchAttack1',
@@ -71,11 +82,29 @@ const ANIMATION_GROUPS: ReadonlyArray<{ label: string; ids: ReadonlyArray<Animat
       'forwardAirAttack2',
       'forwardAirAttack2H',
       'stompKick',
+      'ryu_crouch_a1L',
+      'ryu_crouch_a1M',
+      'ryu_crouch_a1H',
+      'ryu_crouch_a2L',
+      'ryu_crouch_a2M',
+      'ryu_crouch_a2H',
+      'ryu_neutral_a1L',
+      'ryu_neutral_a1M',
+      'ryu_neutral_a1H',
+      'ryu_neutral_a2L',
+      'ryu_neutral_a2M',
+      'ryu_neutral_a2H',
+      'ryu_jump_a1L',
+      'ryu_jump_a1M',
+      'ryu_jump_a1H',
+      'ryu_jump_a2L',
+      'ryu_jump_a2M',
+      'ryu_jump_a2H',
     ],
   },
   {
     label: 'Specials & Defense',
-    ids: ['special1', 'special2', 'special3', 'shoulderThrow', 'blockStand', 'blockCrouch', 'hitstun', 'knockdown', 'wakeup'],
+    ids: ['special1', 'special2', 'special3', 'shoulderThrow', 'hipThrow', 'blockStand', 'blockCrouch', 'hitstun', 'knockdown', 'wakeup'],
   },
   {
     label: 'Match Flow',
@@ -140,11 +169,11 @@ function InspectorThumbCanvas({
 }
 
 export function LikenessBoard({ onBackToGame }: { onBackToGame?: () => void }) {
-  const [selectedChar, setSelectedChar] = useState<CharacterId>('lorena');
+  const [selectedChar, setSelectedChar] = useState<CharacterId>('soy');
   const [selectedAnim, setSelectedAnim] = useState<AnimationId>('idle');
   const [frameIdx, setFrameIdx] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
-  const [showRigOverlay, setShowRigOverlay] = useState(true);
+  const [showRigOverlay, setShowRigOverlay] = useState(false);
   const [zoom, setZoom] = useState<number>(3);
 
   const inspectorCanvasRef = useRef<HTMLCanvasElement>(null);
@@ -189,6 +218,17 @@ export function LikenessBoard({ onBackToGame }: { onBackToGame?: () => void }) {
     if (id.startsWith('ryu_') && charId !== 'soy') return false;
     if (id === 'hipThrow' && charId !== 'soy') return false;
     if (id === 'backwardJump' && charId !== 'lorena') return false;
+    if (
+      charId === 'soy' &&
+      (id.startsWith('forwardAttack') ||
+        id.startsWith('crouchAttack') ||
+        id.startsWith('airAttack') ||
+        id.startsWith('forwardAirAttack') ||
+        id === 'stompKick' ||
+        id === 'wallJump')
+    ) {
+      return false;
+    }
     if (charId === 'lorena' && (id === 'jumpAscent' || id === 'jumpApex' || id === 'jumpDescent')) {
       return false;
     }

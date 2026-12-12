@@ -665,11 +665,18 @@ export function consumeBufferedCancelMove(
   if (sp) return sp;
 
   if (!airborne && f.inputBuffer.normal && f.inputBuffer.normal.ttl > 0) {
+    const cfg = CHARACTERS[f.charId];
     const crouching = f.inputBuffer.normal.crouching || input.down;
-    const candidate =
-      resolveLorenaCommandNormal(f, f.inputBuffer.normal.button, input, crouching, false) ??
-      resolveDylanCommandNormal(f, f.inputBuffer.normal.button, input, crouching, false) ??
-      resolveNormalMove(CHARACTERS[f.charId], f.inputBuffer.normal.button, crouching, false);
+    const closeSoy =
+      f.charId === 'soy' &&
+      !crouching &&
+      (f.opponentDistance ?? Infinity) < 85 &&
+      f.opponentGrounded;
+    const candidate = closeSoy
+      ? soyNormal(cfg, f.inputBuffer.normal.button, 'close')
+      : resolveLorenaCommandNormal(f, f.inputBuffer.normal.button, input, crouching, false) ??
+        resolveDylanCommandNormal(f, f.inputBuffer.normal.button, input, crouching, false) ??
+        resolveNormalMove(cfg, f.inputBuffer.normal.button, crouching, false);
     if (canChainCancel(currentMove, candidate)) {
       return candidate;
     }

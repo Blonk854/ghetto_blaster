@@ -269,7 +269,7 @@ function stepGroundedNeutral(
     } else if ((f.charId === 'soy' || f.charId === 'dylan') && horiz === f.facing) {
       setAnim(f, 'forwardJump');
     } else {
-      setAnim(f, (f.charId === 'soy' || f.charId === 'dylan') && horiz === 0 ? 'neutralJump' : 'jumpAscent');
+      setAnim(f, f.charId === 'soy' || (f.charId === 'dylan' && horiz === 0) ? 'neutralJump' : 'jumpAscent');
     }
     spawnEffect(state, 'dust', f.x, GROUND_Y, '#CBD5E1', f.facing);
     state.audioEvents.push('jump');
