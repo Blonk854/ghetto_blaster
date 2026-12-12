@@ -168,22 +168,29 @@ export const soyProfile: CharacterSpriteProfile = {
   poseOverrides: {
     ...soyKaratePoses,
     hitstun({ base, f }) {
-      const recoil = f === 0 ? 0.85 : f === 1 ? 1.06 : 0.45;
+      // Stunned: roll the shoulder and drop the chin over two planted shoes.
+      const forward = f === 1;
       return {
         ...base,
-        pelvis: { x: -8.5 * recoil, y: base.pelvis.y + 4.5 },
-        torsoLean: -0.32 * recoil,
-        headTilt: -0.30 * recoil,
-        chestTurn: -0.24 * recoil,
-        frontHand: { x: 22 + recoil * 4, y: -102 + recoil * 3 },
-        backHand: { x: -22 - recoil * 2, y: -86 },
-        frontWristTilt: -0.22 * recoil,
-        backWristTilt: 0.16 * recoil,
-        handOpenFront: true,
-        handOpenBack: false,
-        openHandWorldAligned: false,
-        frontFoot: { x: 24 + recoil * 2, y: 0 },
-        backFoot: { x: -30 - recoil * 2, y: 0 },
+        pelvis: { x: forward ? -3 : -8, y: -87 },
+        torsoLean: forward ? 0.33 : 0.06,
+        headTilt: forward ? 0.52 : 0.25,
+        frontHand: { x: forward ? 54 : 43, y: -103 },
+        backHand: forward ? { x: 13, y: -118 } : { x: 1, y: -115 },
+        frontFoot: { x: 20, y: 0 },
+        backFoot: { x: -33, y: 0 },
+        backShoeScaleX: -0.65,
+        lightFarSleeve: true,
+        projectedJoints: {
+          chest: { x: forward ? 11 : -5, y: -132 },
+          head: forward ? { x: 30, y: -147 } : { x: 7, y: -151 },
+          nearShoulder: forward ? { x: -3, y: -137 } : { x: -23, y: -131 },
+          farShoulder: { x: forward ? 26 : 13, y: -127 },
+          nearElbow: forward ? { x: -13, y: -109 } : { x: -26, y: -107 },
+          farElbow: { x: forward ? 28 : 16, y: -102 },
+          nearKnee: { x: forward ? -18 : -15, y: -52 },
+          farKnee: { x: forward ? 24 : 21, y: -57 },
+        },
         expression: 'hurt',
       };
     },

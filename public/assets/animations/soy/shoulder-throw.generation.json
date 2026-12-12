@@ -1,0 +1,44 @@
+{
+  "tool": "Built-in image_gen",
+  "animation": "shoulderThrow",
+  "references": [
+    "Big Soy idle.png cell 0 for proportions, style, color and clothing.",
+    "portrait_7a2923e8.png for face and hair.",
+    "User-supplied ryu-cfe-throw.gif, 110 x 106, nine distinct frames of 100 ms each. Motion guides group frames 0–2, 3–5 and 6–8 in order."
+  ],
+  "sequence": [
+    "grip",
+    "draw in",
+    "pivot",
+    "load",
+    "throw",
+    "release",
+    "follow-through",
+    "rise",
+    "reset"
+  ],
+  "timing": "Back + K follows the source directly. Forward + K mirrors the turn after the grip. Startup and active frames use the opening grip for 2 + 2 ticks, then frames 1–8 play for 3 ticks each. Contact adds 6 ticks of hitstop. The comparison uses the source GIF delays.",
+  "registration": "Nine 384 x 432 cells at 2x, foot pivot (192, 400). The four folded and loading poses share the supporting toe at x=106. Each row gives source index, 724 px column, source x/y, destination x/y and x/y scale. Clear alpha below 40, set above 229 to opaque.",
+  "cells": [
+    [0, 0, 542, 689, 315, 401, 0.537, 0.546],
+    [0, 1, 1248, 689, 305, 401, 0.55, 0.551],
+    [0, 2, 1648, 689, 137, 401, 0.547, 0.552],
+    [1, 0, 209, 640, 106, 402, 0.57, 0.576],
+    [1, 1, 937, 640, 106, 402, 0.57, 0.585],
+    [1, 2, 1653, 643, 106, 402, 0.57, 0.585],
+    [2, 0, 212, 677, 106, 402, 0.558, 0.579],
+    [2, 1, 913, 677, 96, 402, 0.545, 0.558],
+    [2, 2, 1644, 679, 91, 402, 0.543, 0.551]
+  ],
+  "sources": [
+    "exec-1a976b71-1281-4218-95ff-189cf109f8cd.png",
+    "exec-8e5dad30-2109-44ba-bd40-4f423a632395.png",
+    "exec-c8422425-4436-4cec-bd8b-3a4d924469ef.png"
+  ],
+  "prompts": [
+    "Use case identity-preserve. One transparent full-body 2D fighting game sprite sheet of Big Soy. Image 1 is the approved game model to draw exactly, image 2 is his portrait for face likeness. Image 3 is ONLY the three pose silhouettes and limb angles to follow exactly, left to right. Replace each pose in image 3 with Big Soy in the polished clean hand-inked style of image 1, fine dark outline, restrained warm cel shading, same scale, broad athletic build, relatively large head, high swept-back dark brown hair with cropped sides, thick eyebrows, stern eyes and full shaped black beard, strong neck. Plain white fitted short-sleeve crewneck T-shirt tucked into tan carpenter pants, slim rectangular flap pocket on OUTSIDE thigh, dark belt silver buckle, black low top lace up shoes, bare hands. No headband, ribbons, gloves, gi, opponent or props. Landscape, exactly THREE separate full body figures in ONE horizontal row. Fixed side view, consistent body proportions, same floor, generous transparent margins and gaps, no cropping, shadows, labels, effects, dividers, no background. The first three frames of a shoulder throw, turning from right to left. LEFT: facing screen RIGHT in three-quarter back view, bending forward to grab an invisible opponent, both bare fists reaching forward CLOSE TOGETHER at chest height, near elbow bent down, far arm mostly obscured. Looking down right. Rear leg long diagonal back to left with heel lifted, front knee bent, front shoe pointing right. CENTER: pivot toward viewer, low crouch knees wide, left of picture heel high on toe, right shoe flat. Torso leaning RIGHT, near elbow raised way over head, forearm crosses OVER his forehead diagonally down-right, both grasping fists close together to RIGHT of face, far elbow below. RIGHT: turns to face LEFT, chest still visible, deeply flexed knees both pointing left, foot on left up on ball with heel raised, foot at right planted. Both arms folded UP elbows high above shoulders, near elbow highest by ear, fists near each side of his head as if he is pulling a weight across his upper back. Face looking left obscured by arms. Follow reference 3 precisely, including the leg pivots.",
+    "Use case identity-preserve. One transparent full-body 2D fighting game sprite sheet of Big Soy. Image 1 is the approved game model to draw exactly, image 2 is his portrait for face likeness. Image 3 is ONLY the three pose silhouettes and limb angles to follow exactly, left to right. Replace each pose in image 3 with Big Soy in the polished clean hand-inked style of image 1, fine dark outline, restrained warm cel shading, same scale, broad athletic build, relatively large head, high swept-back dark brown hair with cropped sides, thick eyebrows, stern eyes and full shaped black beard, strong neck. Plain white fitted short-sleeve crewneck T-shirt tucked into tan carpenter pants, slim rectangular flap pocket on OUTSIDE thigh, dark belt silver buckle, black low top lace up shoes, bare hands. No headband, ribbons, gloves, gi, opponent or props. Landscape, exactly THREE separate full body figures in ONE horizontal row. Fixed side view, consistent body proportions, same floor, generous transparent margins and gaps, no cropping, shadows, labels, effects, dividers, no background. These are the middle of a shoulder throw, all facing screen LEFT. Match the three silhouettes of image 3 very precisely, including height changes. LEFT: viewed from 3/4 BACK, turning towards LEFT, slightly stooped forward, both elbows thrust out left horizontally and both fists clenched close TOGETHER beside his forehead over the left shoulder, head bowed and obscured behind forearms. Both knees bent to left, front leg crouching up on toes pointing left, other shoe further right. CENTER: he suddenly FOLDS DOUBLE forward to the LEFT like a deep standing toe touch, hips very high are TOPMOST part of silhouette. Back and seat facing us. Head tucked down completely hidden by near shoulder. Both arms pulling DOWN under chest, bent elbows, fists close together beside shin at mid-calf height. Support leg nearly straight and vertical under hip, black shoe toe points left heel raised. Near leg straight diagonally back down to right completely off the floor showing shoe sole toward viewer just above ground. RIGHT: same deeply folded over pose hips high, bends even deeper and rounder with head and shoulders down at knee height, his fists pulling down near the shin now beginning to open and elbows bent, same support shoe. Near leg kicks back to right bending knee a little, black shoe with visible sole lifted higher and farther right. Keep poses 2 and 3 very deeply folded, face hidden and head lower than waist like image 3, no upside down faces.",
+    "Use case identity-preserve. One transparent full-body 2D fighting game sprite sheet of Big Soy. Image 1 is the approved game model to draw exactly, image 2 is his portrait for face likeness. Image 3 is ONLY the three pose silhouettes and limb angles to follow exactly, left to right. Replace each pose in image 3 with Big Soy in the polished clean hand-inked style of image 1, fine dark outline, restrained warm cel shading, same scale, broad athletic build, relatively large head, high swept-back dark brown hair with cropped sides, thick eyebrows, stern eyes and full shaped black beard, strong neck. Plain white fitted short-sleeve crewneck T-shirt tucked into tan carpenter pants, slim rectangular flap pocket on OUTSIDE thigh, dark belt silver buckle, black low top lace up shoes, bare hands. No headband, ribbons, gloves, gi, opponent or props. Landscape, exactly THREE separate full body figures in ONE horizontal row. Fixed side view, consistent body proportions, same floor, generous transparent margins and gaps, no cropping, shadows, labels, effects, dividers, no background. These are the final three frames of a shoulder throw. All face LEFT. Follow the sequence rising out of a very deep forward fold. LEFT: From 3/4 back, he is completely folded double toward the left with hips and belt at the HIGHEST point of the silhouette, head tucked down and face hidden behind near shoulder by knee. Back and seat visible. Arms hanging down bent, hands close together open by shin at mid-calf height, support leg nearly vertical under hip, heel raised and shoe pointing left. Other leg lifted behind him bent 90 degrees at knee, near shin goes out to right and down a little, black shoe sole visible at calf height. CENTER: in profile looking LEFT, torso now raised to horizontal, face visible looking down-left, near arm hanging down elbow a little bent, hand loose by knee, far arm behind. Stand on bent front leg, shoe on floor pointing left, back knee bent so his shin is horizontal, suspended black shoe to RIGHT behind him at calf height. RIGHT: three-quarter chest visible facing LEFT, both feet planted wide, leaning forward looking left, rising but still slightly stooped, near arm crossed forward loosely at lower chest, far fist hangs lower in front at waist as in reference. Maintain same physical scale across drawings. Pose 1 fully doubled over reaches only 76% of final height."
+  ],
+  "review": "Approved December 12, 2026."
+}

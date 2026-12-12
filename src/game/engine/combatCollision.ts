@@ -1,10 +1,11 @@
 import { CHARACTERS } from '../characters';
-import { hurricaneHitbox, shoryukenHitbox } from '../soyMoves';
+import { hurricaneHitbox, shoryukenHitbox, SOY_CLOSE_RANGE } from '../soyMoves';
 import { FighterRuntime, HitsparkTier, InputState, MatchState, MoveData } from '../types';
 import {
   boxesOverlap,
   getFighterHurtbox,
   getWorldBox,
+  hasCrouchingHurtbox,
   setAnim,
   spawnEffect,
   triggerCombatDamageShake,
@@ -47,6 +48,8 @@ function isBlockingMove(
   return true;
 }
 
+type StrikeReaction = 'hitstun' | 'closeAbdomenHit' | 'closeHeadHit' | 'crouchingHit';
+
 function applyStrikeHit(
   state: MatchState,
   attacker: FighterRuntime,
@@ -54,7 +57,8 @@ function applyStrikeHit(
   defenderInput: InputState,
   move: MoveData,
   impactX: number,
-  impactY: number
+  impactY: number,
+  reaction: StrikeReaction = 'hitstun'
 ): void {
   // Check armor on defender
   if (
@@ -105,6 +109,10 @@ function applyStrikeHit(
   }
 
   // Clean Hit!
+  // Read the stance before clearing an interrupted crouching move.
+  if (defender.charId === 'soy' && hasCrouchingHurtbox(defender)) {
+    reaction = 'crouchingHit';
+  }
   defender.health = Math.max(0, defender.health - move.damage);
   const isKO = defender.health <= 0;
   defender.currentMove = null;
@@ -123,6 +131,10 @@ function applyStrikeHit(
 
   if (airborneKnockdown) {
     defender.vy = move.knockbackY < 0 ? move.knockbackY : -6.2;
+    // Start the lift off the floor so grounded knockdown friction doesn't cancel it.
+    if (attacker.charId === 'soy' && (move.anim === 'shoulderThrow' || move.anim === 'hipThrow')) {
+      defender.y = GROUND_Y - 1;
+    }
     defender.state = 'KNOCKDOWN';
     defender.stateFrame = 0;
     defender.stunFrames = 32;
@@ -131,7 +143,7 @@ function applyStrikeHit(
     defender.state = 'HITSTUN';
     defender.stateFrame = 0;
     defender.stunFrames = move.hitstun;
-    setAnim(defender, 'hitstun', true);
+    setAnim(defender, reaction, true);
   }
 
   const tier: HitsparkTier =
@@ -178,6 +190,45 @@ function applyStrikeHit(
   }
 }
 
+// From the last active tick through the open-hand release, relative to Soy's floor pivot.
+// The grip follows the incoming side until the overhead pivot on the third drawing.
+const shoulderCarry = [
+  [68, 12], [60, 38], [45, 72], [24, 106],
+  [0, 134], [8, 150], [20, 160],
+  [36, 162], [55, 158], [73, 146],
+  [90, 125], [104, 102], [116, 78],
+  [126, 58],
+] as const;
+
+// Throw 2 rolls onto the back, then releases as the leg reaches its peak on drawing five.
+const hipCarry = [
+  [72, 18], [63, 51], [49, 82], [29, 104],
+  [0, 112], [39, 112], [80, 114],
+  [124, 117], [148, 124], [166, 139], [181, 150],
+] as const;
+
+function carrySoyThrow(soy: FighterRuntime, target: FighterRuntime): boolean {
+  const move = soy.currentMove;
+  if (soy.charId !== 'soy' || soy.state !== 'ATTACK' ||
+      (move?.anim !== 'shoulderThrow' && move?.anim !== 'hipThrow') ||
+      !soy.moveHasHit || target.state !== 'KNOCKDOWN') return false;
+  const tick = soy.stateFrame - (move.startup + move.active - 1);
+  const shoulder = move.anim === 'shoulderThrow';
+  const carry = shoulder ? shoulderCarry : hipCarry;
+  const offset = carry[tick];
+  if (!offset) return false;
+
+  const direction = move.knockbackX > 0 ? soy.facing : -soy.facing;
+  const dx = offset[0] * (tick < 4 ? soy.facing : direction);
+  // Keep the pair together at a wall, including when throwing out of the corner.
+  target.x = Math.max(ARENA_LEFT, Math.min(ARENA_RIGHT, soy.x + dx));
+  soy.x = target.x - dx;
+  target.y = GROUND_Y - offset[1];
+  const releaseVelocity = shoulder ? 14 : 5.5;
+  target.vy = tick === carry.length - 1 ? releaseVelocity : 0;
+  return true;
+}
+
 export function resolvePushboxesAndBounds(state: MatchState): void {
   const [f1, f2] = state.fighters;
   const cfg1 = CHARACTERS[f1.charId];
@@ -186,6 +237,8 @@ export function resolvePushboxesAndBounds(state: MatchState): void {
   // Clamp to stage walls
   f1.x = Math.max(ARENA_LEFT, Math.min(ARENA_RIGHT, f1.x));
   f2.x = Math.max(ARENA_LEFT, Math.min(ARENA_RIGHT, f2.x));
+
+  if (carrySoyThrow(f1, f2) || carrySoyThrow(f2, f1)) return;
 
   // Only separate if vertical ranges overlap
   const vOverlap = Math.abs(f1.y - f2.y) < 128;
@@ -278,11 +331,24 @@ export function resolveCombatCollisions(state: MatchState, inputs: [InputState, 
           : m;
         const sparkJitterY = maxHits > 1 ? [-28, 6, 26, -14, 18, -4][hitIdx % 6] : 0;
         const impactX = (Math.max(hb.left, hurt.left) + Math.min(hb.right, hurt.right)) * 0.5;
+        // Classify the actual overlap before adding cosmetic spark jitter.
+        const contactY = (Math.max(hb.top, hurt.top) + Math.min(hb.bottom, hurt.bottom)) * 0.5;
+        let reaction: StrikeReaction = 'hitstun';
+        if (defender.charId === 'soy' && hurt.bottom - hurt.top === CHARACTERS.soy.pushHeight &&
+            Math.abs(attacker.x - defender.x) < SOY_CLOSE_RANGE) {
+          const contactHeight = (hurt.bottom - contactY) / CHARACTERS.soy.pushHeight;
+          // High jabs can center below the head. Other strikes use the actual contact height.
+          if (strikeMove.hitLevel === 'high' || (strikeMove.hitLevel !== 'low' && contactHeight > 0.85)) {
+            reaction = 'closeHeadHit';
+          } else if (strikeMove.hitLevel === 'mid' && contactHeight >= 0.45) {
+            reaction = 'closeAbdomenHit';
+          }
+        }
         const impactY = Math.max(
           hurt.top + 8,
-          Math.min(hurt.bottom - 8, (Math.max(hb.top, hurt.top) + Math.min(hb.bottom, hurt.bottom)) * 0.5 + sparkJitterY)
+          Math.min(hurt.bottom - 8, contactY + sparkJitterY)
         );
-        applyStrikeHit(state, attacker, defender, defInput, strikeMove, impactX, impactY);
+        applyStrikeHit(state, attacker, defender, defInput, strikeMove, impactX, impactY, reaction);
         if (m.bounceVy !== undefined && attacker.y < GROUND_Y) {
           attacker.vy = m.bounceVy;
         }

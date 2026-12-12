@@ -1,5 +1,7 @@
 import { CharacterConfig, MoveButton, MoveData, RyuNormalContext } from './types';
 
+export const SOY_CLOSE_RANGE = 85;
+
 // Gravity is applied before movement. After n ticks the height offset is
 // n * (velocityY + gravity * (n + 1) / 2). Include the tick that lands.
 export function shoryukenFlightTicks(move: MoveData, gravity: number): number {
@@ -63,8 +65,8 @@ export function configureSoy(cfg: CharacterConfig): void {
     startup: 3, active: 11, recovery: 24, damage: 125, velocityX: 2.4, velocityY: -12,
     hoverFrames: undefined, invulnFrames: 12, landRecovery: 18,
     knockbackX: 7, knockbackY: -12, hitbox: { x: 17, y: -256, w: 38, h: 164 } };
-  // Span the standing jab's outstretched forearm and knuckles.
-  cfg.moves.a1L.hitbox = { x: 36, y: -152, w: 53, h: 27 };
+  // Standing jab spans the extended arm to the knuckles at x=374 in the 2x cell.
+  cfg.moves.a1L.hitbox = { x: 37, y: -161, w: 62, h: 35 };
   // Both standing straights use the same extended forearm. The lower edge
   // overlaps the standing head hurtbox even for the shortest fighter.
   const straightBox = { x: 58, y: -166, w: 58, h: 40 };
@@ -93,7 +95,7 @@ export function soyNormal(cfg: CharacterConfig, button: MoveButton, context: Ryu
   const sweep = context === 'crouch' && !punch && tier === 2;
   const uppercut = context === 'crouch' && punch && tier === 2;
   const crouchStraight = context === 'crouch' && punch && tier < 2;
-  // Cover the close fierce's rising arm from chest level to its overhead apex.
+  const closeJab = context === 'close' && button === 'a1L';
   const closeFierce = context === 'close' && button === 'a1H';
   const closeShort = context === 'close' && button === 'a2L';
   const closeRoundhouse = context === 'close' && button === 'a2H';
@@ -102,7 +104,10 @@ export function soyNormal(cfg: CharacterConfig, button: MoveButton, context: Ryu
     startup: [4, 6, 9][tier], active: air ? 10 : [3, 4, 5][tier], recovery: [7, 12, 19][tier],
     damage: [40, 70, 105][tier], hitLevel: air ? 'overhead' : context === 'crouch' && !punch ? 'low' : 'mid',
     knockdown: sweep, knockbackY: sweep ? -6 : 0, cancelable: !air && !sweep,
-    hitbox: closeFierce ? { x: 18, y: -235, w: 42, h: 134 }
+    // The raised elbow reaches x=282 in the 2x cell. Include the upper arm down to the sleeve.
+    hitbox: closeJab ? { x: 20, y: -186, w: 29, h: 60 }
+      // The close fierce sweeps from chest level to the fist at y=12, elbow at x=322 (2x).
+      : closeFierce ? { x: 37, y: -241, w: 34, h: 140 }
       // The close short runs from the bent knee to the toe at x=459 in the 2x cell.
       : closeShort ? { x: 67, y: -119, w: 78, h: 63 }
       // The descending leg reaches the heel at x=537 in the 2x cell.
@@ -126,5 +131,7 @@ export function soyThrow(cfg: CharacterConfig, button: MoveButton, backward: boo
   return { ...cfg.moves[button], name: button === 'a1M' ? 'Shoulder Throw' : 'Hip Throw',
     anim: button === 'a1M' ? 'shoulderThrow' : 'hipThrow', startup: 2, active: 2, recovery: 24,
     isCommandGrab: true, cancelable: false, damage: 120, knockdown: true,
-    knockbackX: backward ? -10 : 10, knockbackY: -10, hitbox: { x: 0, y: -125, w: 48, h: 110 } };
+    knockbackX: backward ? -10 : 10, knockbackY: -10,
+    // Cover each grip from the reaching forearms down to a low guard.
+    hitbox: button === 'a1M' ? { x: 43, y: -157, w: 51, h: 80 } : { x: 30, y: -151, w: 55, h: 74 } };
 }

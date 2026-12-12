@@ -54,7 +54,7 @@ test('Lorena Hitstun, Knockdown, Wakeup, and Defeat metadata match 2x PNG atlase
   }
 
   for (const other of ['soy', 'damian', 'dylan'] as const) {
-    assert.equal(animationFor(other, 'hitstun').frameCount, 3);
+    assert.equal(animationFor(other, 'hitstun').frameCount, other === 'soy' ? 2 : 3);
     assert.equal(animationFor(other, 'knockdown').frameWidth, 192);
     assert.equal(animationFor(other, 'wakeup').frameWidth, 192);
     assert.equal(animationFor(other, 'defeat').frameWidth, 192);

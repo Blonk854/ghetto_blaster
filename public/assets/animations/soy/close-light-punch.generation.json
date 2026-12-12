@@ -1,10 +1,14 @@
 {
   "tool": "Built-in image_gen",
   "references": [
-    "Approved Big Soy painted standing guard",
-    "User-supplied World Warrior Close Light Punch strip",
-    "/assets/aistudio/portrait_7a2923e8.png"
+    "Approved idle cell 0 (output/walk-guard.png)",
+    "/assets/aistudio/portrait_7a2923e8.png",
+    "/assets/likeness/soy.jpg",
+    "Supplied World Warrior Close Light Punch row, upper section"
   ],
-  "direction": "Draw the middle pose facing right. Lift the elbow to eye level, fold the forearm back toward the brow and chamber the other fist beside the belt. Preserve the approved head size, beard, white shirt and planted stance.",
-  "registration": "Three 384 x 432 cells at 2x with a foot pivot at (192, 400). Use the approved guard in cells one and three. Register the painted upper body to the existing belt in cell two and reuse the guard trousers and shoes."
+  "prompt": "Edit image 1, the approved in-game idle guard of original fighter Big Soy, into ONE full-body game sprite for the CENTER contact drawing in the motion study in image 4. Images 2 and 3 are his portrait and likeness. Render only Big Soy. The action is a very short rising ELBOW strike to the right. Precisely follow the shape in the middle of image 4: his screen-RIGHT upper arm juts diagonally UP and RIGHT, ending with the point of the elbow thrust out to screen right at eye height. That high elbow is sharply bent. Its forearm folds diagonally UP and BACK LEFT across the brow to a tightly clenched bare fist just over the hairline, forming an inverted V high above the raised sleeve. Leave a little air between the wrist and forehead. Keep his intense eyes visible beneath it looking to the RIGHT. Other arm on screen LEFT pulls down and back, clenched fist chambered beside the belt at the left waist. Front of shirt visible. Lift his chest and head a little higher out of guard, tilt slightly to screen right, open his shoulders toward the viewer, neck connected, no lunge. Keep his belt, hips, wide bent knees and both shoes planted in EXACTLY the positions from image 1. Match image 1's proportions, large head, broad powerful athletic physique, white crewneck short-sleeved tee, dark belt with green buckle, tan carpenter trousers with slim OUTSIDE tool pocket and black sneakers. Preserve the swept dark pompadour, thick angled brows, brown eyes, shaped full dark beard and stern likeness. Same clean fine outlines and restrained cel shading, warm skin palette. Full isolated figure facing right, real transparent background, generous clear margins above fist and around both shoes. No graphics, no shadow, no text, no effects, no additional figures.",
+  "source": "exec-56e7f07f-6bfd-44d0-9d6a-e64480ecdf43.png",
+  "registration": "Three 384 × 432 cells at 2x with foot pivot (192, 400). Guard and return use idle cell 0 with 32 pixels of top padding. Place the new drawing at (-38, -10) scaled to 428 × 472. Join inside the shirt and around the lower fist at the belt, preserving the guard's legs and shoes.",
+  "contact": "The elbow reaches x=282 in the active cell. The hitbox covers the raised elbow and upper arm, extending down slightly past the sleeve to reach all standing hurtboxes.",
+  "timing": "4 startup, 3 active and 7 recovery ticks at 60 Hz, excluding hitstop."
 }

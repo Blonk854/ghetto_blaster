@@ -1,5 +1,5 @@
 import { CHARACTERS } from '../characters';
-import { soyNormal } from '../soyMoves';
+import { SOY_CLOSE_RANGE, soyNormal } from '../soyMoves';
 import { FighterRuntime, InputState, MatchState, MoveData } from '../types';
 import { setAnim } from './combatHelpers';
 import { CHARGE_RELEASE_WINDOW, CHARGE_REQUIRED_FRAMES, GROUND_Y } from './constants';
@@ -103,7 +103,7 @@ export function beginMove(state: MatchState, f: FighterRuntime, move: MoveData):
     const button = sp?.button ?? 'a1M';
     const crouching = sp?.crouching ?? false;
     const cfg = CHARACTERS[f.charId];
-    if (f.charId === 'soy' && !crouching && (f.opponentDistance ?? Infinity) < 85 && f.opponentGrounded) {
+    if (f.charId === 'soy' && !crouching && (f.opponentDistance ?? Infinity) < SOY_CLOSE_RANGE && f.opponentGrounded) {
       move = soyNormal(cfg, button, 'close');
     } else {
       move = resolveNormalMove(cfg, button, crouching, false);

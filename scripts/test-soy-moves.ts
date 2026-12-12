@@ -7,9 +7,9 @@ import { consumeBufferedSpecial, consumeBufferedNormal, clearInputBuffer } from 
 import { stepFighterControl } from '../src/game/engine/fighterControl';
 import { resolveCombatCollisions } from '../src/game/engine/combatCollision';
 import { getFighterHurtbox } from '../src/game/engine/combatHelpers';
-import { GROUND_Y, STAGE_HEIGHT } from '../src/game/engine/constants';
+import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y, STAGE_HEIGHT } from '../src/game/engine/constants';
 import { createMatchCamera, stepMatchCamera } from '../src/game/engine/camera';
-import { soySpecial } from '../src/game/soyMoves';
+import { soyNormal, soySpecial } from '../src/game/soyMoves';
 import { animationFor } from '../src/game/sprites/spriteMetadata';
 import { MoveButton } from '../src/game/types';
 
@@ -50,6 +50,129 @@ for (const context of ['stand','close','crouch','jump','neutral'] as const) {
     if (context === 'crouch' && button === 'a2L') assert(!move.knockdown);
   }
   assert.equal(animations.size,6,`${context} must have six distinct normal animations`);
+}
+// Painted reactions use the attacker's hitstop and stun budget.
+assert.equal(animationFor('soy', 'hitstun').frameCount, 2);
+assert.equal(animationFor('soy', 'closeAbdomenHit').frameCount, 4);
+assert.equal(animationFor('soy', 'closeHeadHit').frameCount, 3);
+assert.equal(animationFor('soy', 'crouchingHit').frameCount, 2);
+for (const facing of [1, -1] as const) {
+  for (const [button, holdDown, holds] of [
+    ['a2L', true, [5, 9]],
+    ['a2M', false, [7, 12]],
+  ] as const) {
+    const state = fixture(), [soy, damian] = state.fighters;
+    soy.x = 500;
+    damian.x = soy.x + 96 * facing;
+    const down = { ...createEmptyInput(), down: true };
+    for (let i = 0; i < 8; i++) stepMatch(state, down, createEmptyInput());
+    assert.equal(soy.animId, 'crouchIdle');
+    const top = getFighterHurtbox(soy).top;
+    const health = soy.health, move = CHARACTERS.damian.moves[button];
+    const frames: number[] = [];
+    for (let tick = 0; tick < 60; tick++) {
+      const input = holdDown || !frames.length ? down : createEmptyInput();
+      stepMatch(state, input, { ...createEmptyInput(), [button]: tick === 0 });
+      if (soy.state !== 'HITSTUN') {
+        if (frames.length) break;
+        continue;
+      }
+      assert.equal(soy.animId, 'crouchingHit');
+      assert.equal(soy.y, GROUND_Y);
+      assert.equal(getFighterHurtbox(soy).top, top);
+      frames.push(soy.animFrame);
+    }
+    assert.equal(health - soy.health, move.damage);
+    assert.equal(frames.length, move.hitstop + move.hitstun);
+    assert.deepEqual(frames, [...Array(move.hitstop + holds[0]).fill(0), ...Array(holds[1]).fill(1)]);
+    assert.equal(soy.animId, holdDown ? 'crouchIdle' : 'idle');
+  }
+  for (const [button, distance, reaction, holds] of [
+    ['a1L', 85, 'hitstun', [7, 6]],
+    ['a1M', 85, 'hitstun', [9, 9]],
+    ['a2M', 85, 'hitstun', [10, 9]],
+    ['a1L', 84, 'closeHeadHit', [3, 4, 6]],
+    ['a1M', 84, 'closeAbdomenHit', [3, 3, 6, 6]],
+    ['a2M', 84, 'closeAbdomenHit', [4, 3, 6, 6]],
+  ] as const) {
+    const state = fixture(), [soy, damian] = state.fighters;
+    soy.x = 500;
+    damian.x = soy.x + distance * facing;
+    const health = soy.health, move = CHARACTERS.damian.moves[button];
+    const frames: number[] = [];
+    for (let tick = 0; tick < 60; tick++) {
+      const down = button === 'a2M' && frames.length > 0;
+      stepMatch(state, { ...createEmptyInput(), down }, { ...createEmptyInput(), [button]: tick === 0 });
+      if (soy.state !== 'HITSTUN') {
+        if (frames.length) break;
+        continue;
+      }
+      assert.equal(soy.animId, reaction);
+      assert.equal(soy.y, GROUND_Y);
+      assert.equal(soy.facing, facing);
+      frames.push(soy.animFrame);
+    }
+    assert.equal(health - soy.health, move.damage);
+    assert.equal(frames.length, move.hitstop + move.hitstun);
+    assert.deepEqual(frames, holds.flatMap((n, frame) =>
+      Array(n + (frame === 0 ? move.hitstop : 0)).fill(frame)));
+    assert.equal(soy.animId, button === 'a2M' ? 'crouchIdle' : 'idle');
+  }
+  for (const [button, distance, crouched, blocking, expected] of [
+    ['a1M', 85, false, false, 'hitstun'],
+    ['a1L', 85, false, false, 'hitstun'],
+    ['a1L', 74, false, false, 'closeHeadHit'],
+    ['a1L', 74, false, true, 'blockStand'],
+    ['a1L', 74, true, false, 'crouchingHit'],
+    ['a2L', 74, false, false, 'hitstun'],
+    ['a2M', 74, true, false, 'crouchingHit'],
+    ['a2L', 74, true, true, 'blockCrouch'],
+    ['a2H', 74, true, false, 'knockdown'],
+    ['a1M', 74, false, true, 'blockStand'],
+    ['a1H', 74, false, false, 'knockdown'],
+  ] as const) {
+    const state = fixture(), [soy, damian] = state.fighters;
+    soy.x = 500;
+    soy.facing = facing;
+    if (crouched) soy.state = 'CROUCH';
+    damian.x = soy.x + distance * facing;
+    damian.facing = facing === 1 ? -1 : 1;
+    const move = CHARACTERS.damian.moves[button];
+    beginMove(state, damian, move);
+    damian.stateFrame = move.startup;
+    const input = createEmptyInput();
+    input.down = crouched;
+    if (blocking) input[facing === 1 ? 'left' : 'right'] = true;
+    resolveCombatCollisions(state, [input, createEmptyInput()]);
+    assert.equal(soy.animId, expected, button + ' at ' + distance);
+  }
+  // A projectile can interrupt the crouching uppercut while low or during its rise.
+  for (const [tick, expected] of [[0, 'crouchingHit'], [5, 'hitstun'], [14, 'crouchingHit']] as const) {
+    const state = fixture(), soy = state.fighters[0];
+    soy.facing = facing;
+    beginMove(state, soy, soyNormal(CHARACTERS.soy, 'a1H', 'crouch'));
+    soy.stateFrame = tick;
+    state.projectiles.push({
+      id: state.nextEntityId++, ownerSlot: 1, x: soy.x, y: GROUND_Y - 60, vx: -4 * facing,
+      radius: 10, damage: 30, chipDamage: 2, hitstun: 16, blockstun: 8,
+      color: '#fff', coreColor: '#fff', framesLeft: 10,
+    });
+    resolveCombatCollisions(state, [createEmptyInput(), createEmptyInput()]);
+    assert.equal(soy.animId, expected);
+    assert.equal(soy.currentMove, null);
+  }
+  // Soy's close elbow is a mid for blocking, but makes contact at head height.
+  const mirror = createMatchState('soy', 'soy', 'medium');
+  const [defender, attacker] = mirror.fighters;
+  mirror.phase = 'FIGHTING';
+  mirror.fighters.forEach(f => { f.state = 'IDLE'; f.invulnFrames = 0; });
+  defender.x = 500;
+  attacker.x = defender.x + facing * 74;
+  for (let tick = 0; tick < 10 && defender.state !== 'HITSTUN'; tick++) {
+    stepMatch(mirror, createEmptyInput(), { ...createEmptyInput(), a1L: tick === 0 });
+  }
+  assert.equal(attacker.animId, 'ryu_close_a1L');
+  assert.equal(defender.animId, 'closeHeadHit');
 }
 // Neutral jump reuses the extended drawing before landing in either facing.
 for (const facing of [1, -1] as const) {
@@ -311,16 +434,61 @@ for (const id of ['special2','special3'] as const) for (const button of ['a1L','
     stepFighterControl(state,f,opp,createEmptyInput()); assert.equal(f.state,'LAND');
   }
 }
-for (const backward of [false,true]) {
-  const state=fixture(),[f,opp]=state.fighters; opp.x=f.x+65;
-  f.opponentDistance=65; f.opponentGrounded=true;
-  const input=createEmptyInput(); input[backward?'left':'right']=true; input.a1M=true;
-  updateChargeAndHistory(f,input);
-  const move=consumeBufferedNormal(f,input,false)!;
-  assert(move.isCommandGrab); assert.equal(Math.sign(move.knockbackX),backward?-1:1);
-  beginMove(state,f,move); f.stateFrame=move.startup;
-  const guard=createEmptyInput(); guard.right=true;
-  resolveCombatCollisions(state,[input,guard]); assert.equal(opp.state,'KNOCKDOWN');
+for (const [button, anim, release] of [['a1M','shoulderThrow',16], ['a1H','hipThrow',13]] as const)
+for (const facing of [1,-1] as const) for (const backward of [false,true]) {
+  for (const scenario of ['standing','crouching','corner','miss']) {
+    const state = scenario === 'corner' ? createMatchState('lorena','soy','medium') : fixture();
+    state.phase = 'FIGHTING';
+    const soy = state.fighters[scenario === 'corner' ? 1 : 0], opp = state.fighters[1 - soy.slot];
+    const direction = backward ? -facing : facing;
+    soy.x = scenario === 'corner'
+      ? (direction > 0 ? ARENA_RIGHT : ARENA_LEFT) - (backward ? 0 : 74 * facing)
+      : 480;
+    opp.x = soy.x + 74 * facing;
+    for (const f of state.fighters) {
+      f.state = 'IDLE'; f.animId = 'idle'; f.invulnFrames = 0;
+    }
+    if (scenario === 'miss') opp.invulnFrames = 10;
+    const guard = { ...createEmptyInput(), down: scenario === 'crouching', [facing > 0 ? 'right' : 'left']: true };
+    const holds = Array(9).fill(0);
+    const hp = opp.health;
+    for (let t = 0; t < 40; t++) {
+      const input = createEmptyInput();
+      if (!t) { input[button] = true; input[direction > 0 ? 'right' : 'left'] = true; }
+      const frozen = state.hitstopFrames > 0;
+      if (soy.slot === 0) stepMatch(state,input,guard);
+      else stepMatch(state,guard,input);
+      if (frozen) continue;
+      if (soy.state === 'IDLE') break;
+      assert.equal(soy.animId,anim);
+      assert.equal(soy.y,GROUND_Y);
+      const low = anim === 'hipThrow' && soy.animFrame >= 2 && soy.animFrame <= 7;
+      assert.equal(getFighterHurtbox(soy).top < GROUND_Y - 120, !low);
+      holds[soy.animFrame]++;
+      for (const f of state.fighters) assert(f.x >= ARENA_LEFT && f.x <= ARENA_RIGHT);
+      if (scenario === 'miss' || soy.stateFrame < 2) {
+        assert.equal(opp.health,hp);
+        continue;
+      }
+      assert.equal(opp.state,'KNOCKDOWN');
+      assert.equal(hp - opp.health,120);
+      if (soy.stateFrame === 7) {
+        assert.equal(soy.x,opp.x);
+        assert(opp.y < GROUND_Y - (anim === 'hipThrow' ? 105 : 125));
+        assert.equal(soy.facing,facing);
+      }
+      if (soy.stateFrame === release) {
+        assert.equal(soy.animFrame,anim === 'hipThrow' ? 4 : 5);
+        assert.equal(Math.sign(opp.x - soy.x),direction);
+        assert.equal(Math.sign(opp.vx),direction);
+        assert(opp.vy > 0 && opp.y < GROUND_Y);
+      }
+    }
+    assert.deepEqual(holds,[4,3,3,3,3,3,3,3,3]);
+    assert.equal(soy.animId,'idle');
+    assert.equal(opp.y,GROUND_Y);
+    if (scenario !== 'miss') assert.equal(Math.sign(opp.x - soy.x),direction);
+  }
 }
 {
   const state=fixture(),[f,opp]=state.fighters;
@@ -427,17 +595,21 @@ for (const facing of [1, -1] as const) {
     assert.deepEqual(counts, holds);
   }
 }
-// Select each kick up close, then move the defender across the painted shoe's edge.
-for (const facing of [1, -1] as const) for (const gap of [-3, 3]) for (const [button, edge, damage] of [
-  ['a2L', 459, 40], ['a2H', 537, 105],
+// Select each normal at its intended range, then test just inside and outside the painted limb.
+for (const facing of [1, -1] as const) for (const gap of [-3, 3]) for (const [button, anim, edge, damage] of [
+  ['a1L', 'attack1L', 374, 42],
+  ['a1L', 'ryu_close_a1L', 282, 40],
+  ['a1H', 'ryu_close_a1H', 322, 105],
+  ['a2L', 'attack2L', 386, 46], ['a2M', 'attack2M', 386, 78],
+  ['a2L', 'ryu_close_a2L', 459, 40], ['a2H', 'ryu_close_a2H', 537, 105],
 ] as const) {
   const state = fixture(), [soy, opponent] = state.fighters;
   soy.x = 600;
-  opponent.x = soy.x + facing * 70;
+  opponent.x = soy.x + facing * (anim.startsWith('attack') ? 100 : 70);
   const health = opponent.health;
   stepMatch(state, { ...createEmptyInput(), [button]: true }, createEmptyInput());
-  assert.equal(soy.animId, `ryu_close_${button}`);
-  const reach = (edge - 192) / 2 * CHARACTERS.soy.spriteScale;
+  assert.equal(soy.animId, anim);
+  const reach = (edge / 2 - animationFor('soy', anim).footPivotX) * CHARACTERS.soy.spriteScale;
   const halfWidth = getFighterHurtbox(opponent).right - opponent.x;
   opponent.x = soy.x + facing * (reach + gap + halfWidth);
   for (let i = 0; i < 60 && soy.state === 'ATTACK'; i++) {

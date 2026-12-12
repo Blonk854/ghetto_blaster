@@ -1,13 +1,24 @@
 {
   "tool": "Built-in image_gen",
-  "references": [
-    "standing-light-punch.png (approved guard, proportions and palette)",
-    "Upper World Warrior Light/Medium Kick row (430, 229) to (709, 341), motion reference",
-    "portrait_7a2923e8.png (facial likeness)"
+  "animations": [
+    "attack2L",
+    "attack2M"
   ],
-  "prompt": "Use case: identity-preserve. Repose the painted Big Soy guard in image 1 into exactly TWO full body drawings, side by side with generous transparent margin. Image 2 is the exact World Warrior pose reference: reproduce only its second and third drawings. Image 3 provides face identity. Match image 1's tall proportions, relatively large head, swept dark hair, shaped beard, white short sleeve crewneck, belt, straight tan carpenter pants with slim outside seam tool pocket, black shoes, precise outlines and restrained painted shading. Both face screen right, chest visible to camera. Left: shift weight onto screen LEFT (rear) leg, rotate its planted foot slightly left, raise the forward knee just above belt; folded lower leg points straight down, shoe hangs below knee and off floor. Slight left lean, elbows tucked, near fist at jaw and far at ribs. Right: same supporting foot planted, leg now straight, hip lifted, torso and head lean screen left, gaze right; extend the raised leg in a straight diagonal up-right from hip to shoe, shoe at crown height, toe angled slightly down at end as in reference. Near elbow folded tight, fist by cheek, far arm balances close behind kicking thigh. Keep head attached, neck and shoulders natural. Each figure identical scale, with complete hair, fists and shoes. Real transparent background. No ground shadow, letters or extra drawings.",
-  "source": "exec-bcea73c8-55a2-47ac-8912-d4d1f9d021c6.png",
-  "registration": "Five 384 × 432 cells at 2x with pivot (192, 400). Reuse the approved guard with 32 px top padding. Scale both new drawings by 0.4, placing rear ankle center x=150 and sole y=406. Repeat chamber and guard for recovery.",
-  "timing": "Light holds [3,3,4,4,4] ticks and Medium [5,4,4,7,6] excluding hitstop.",
-  "review": "Approved by the user on December 4, 2026: Looks Great!"
+  "references": [
+    "Big Soy idle.png cell 0 enlarged 2x for style, costume and proportions. The original opens and closes the animation.",
+    "portrait_7a2923e8.png for Big Soy’s face, hair and beard.",
+    "User-supplied Ryu - Street Fighter II_ The World Warrior _ Street Fighter II Turbo_ Hyper Fighting - SNES.png. Upper World Warrior Light/Medium Kick row (430,229,279,112). Poses 2 and 3 cropped at (484,248,124,89) and enlarged 10x for motion."
+  ],
+  "source": "exec-ec62bfb7-6cd0-4d35-ba62-dabecc93f36a.png",
+  "prompt": "Use case: identity-preserve. Create ONE transparent fighting game sprite sheet of exactly TWO full-body drawings side by side of the same Big Soy doing his standing light kick, facing RIGHT. Image 1 is the approved game sprite to repose, image 2 is his portrait for identity, image 3 is the exact pair of poses to match for motion and silhouette only. Draw the man from image 1 in both poses in image 3. Match the fine clean dark outlines and restrained painted cel shading, warm skin, muscular broad shoulders, sturdy athletic build, relatively LARGE head (hair through chin one fifth of height), short faded sides and swept dark brown pompadour, stern intense eyes, thick brows, full sculpted dark beard and mustache. White short sleeve crew neck tee tucked into straight tan carpenter trousers, dark brown belt with small dull green metal buckle, slim flap tool pocket on OUTSIDE of supporting thigh only, plain black lace up low shoes, bare fists. No gloves or headband.\nSide view game camera, chest and belt buckle visible to viewer in BOTH. Looking right, chin tucked. In BOTH drawings balance entirely on the near leg with the supporting black shoe planted flat on ground pointing to screen LEFT. The far leg lifts and kicks to screen RIGHT. Keep same body scale, supporting shoe, head size, costume and lighting. \nLEFT drawing: knee lift. Torso tilts just a little left, face directly above planted ankle. Standing knee flexed slightly left. Raise front knee just ABOVE the belt to screen right, fold shin vertically down with shoe hanging toes down at supporting mid calf level. Keep elbows in, close bare near fist just under chin by beard, other fist held low between belly and raised knee. \nRIGHT drawing: high snap kick. Strong diagonal lean LEFT through torso, head a full head width LEFT of supporting ankle. Head still held up looking right, neck naturally attached to shoulders. Standing leg straight vertical, planted shoe still pointing left. Lift the hip and extend the raised leg completely straight in one long diagonal line about 38 degrees UP to the RIGHT. The striking black shoe is at the height of the TOP OF HIS HAIR, instep extended right, toe tips down a little. Near fist stays tight guarding cheek, forearm vertical with elbow tucked, far arm swings down-right BEHIND the kicking thigh, just a bit of its clenched fist visible below thigh as in image 3. \nLandscape. Two separate figures with wide transparent gap, full hair to soles on same baseline, clear margins around all edges including kicking foot. Genuine transparent background. No floor shadows, motion lines, effects, lettering, extra drawings, borders or pixel art.",
+  "sequence": [
+    "idle",
+    "knee lift",
+    "high kick",
+    "knee lift",
+    "idle"
+  ],
+  "registration": "Five 416 × 432 cells at 2x, pivot (224,400). Offset idle cell 0 by (32,32). Split the 1596 × 985 source at x=600. Clear alpha below 40 and make alpha 245 and above opaque. Scale by (0.435,0.427), mapping (247,950) and (980,950) to (155,403). Supporting sole ends at y=404 in all cells. The striking shoe ends at x=386, 162 pixels forward of the pivot, preserving the original reach. Bounds are exclusive.",
+  "timing": "Light holds [3,3,4,4,4] ticks and Medium [5,4,4,7,6] at 60 Hz excluding hitstop. Both hold the extension for the full active window. The still reference supplies poses only.",
+  "review": "Approved December 12, 2026. Outstanding!"
 }

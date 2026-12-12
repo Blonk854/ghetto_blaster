@@ -29,6 +29,12 @@ export function setAnim(f: FighterRuntime, animId: AnimationId, resetFrame = tru
   }
 }
 
+function soyThrowFrame(tick: number, move: MoveData, frameDuration: number): number {
+  // Keep the grip for both active ticks. The eight remaining poses divide recovery.
+  const recoveryTick = tick - move.startup - move.active;
+  return recoveryTick < 0 ? 0 : 1 + Math.floor(recoveryTick / frameDuration);
+}
+
 function crouchingHeavyPunchFrame(tick: number, move: MoveData): number {
   if (tick < move.startup / 2) return 0;
   if (tick < move.startup) return 1;
@@ -37,6 +43,26 @@ function crouchingHeavyPunchFrame(tick: number, move: MoveData): number {
 
 export function advanceAnimation(f: FighterRuntime): boolean {
   const meta = animationFor(f.charId, f.animId);
+  if (f.state === 'HITSTUN' && (
+    (f.charId === 'soy' && f.animId === 'hitstun') ||
+    f.animId === 'closeAbdomenHit' || f.animId === 'closeHeadHit' || f.animId === 'crouchingHit'
+  )) {
+    // Fit one complete reaction to the attacker's stun duration after hitstop.
+    const progress = f.stateFrame / (f.stateFrame + f.stunFrames);
+    let frame: number;
+    if (f.animId === 'hitstun') {
+      frame = progress < 1 / 2 ? 0 : 1;
+    } else if (f.animId === 'crouchingHit') {
+      frame = progress < 1 / 3 ? 0 : 1;
+    } else if (f.animId === 'closeHeadHit') {
+      frame = progress < 1 / 6 ? 0 : progress < 1 / 2 ? 1 : 2;
+    } else {
+      frame = progress < 1 / 6 ? 0 : progress < 1 / 3 ? 1 : progress < 2 / 3 ? 2 : 3;
+    }
+    const changed = f.animFrame !== frame;
+    f.animFrame = frame;
+    return changed;
+  }
   if (f.charId === 'soy' && f.animId === 'special3' && f.state === 'LAND') {
     f.animFrame = 9 + Math.floor(3 * f.stateFrame / f.stunFrames);
     return true;
@@ -62,6 +88,10 @@ export function advanceAnimation(f: FighterRuntime): boolean {
     if (meta.frameCount === 1) return false;
     const m = f.currentMove;
     const activeFrame = f.stateFrame - m.startup;
+    if (f.animId === 'shoulderThrow' || f.animId === 'hipThrow') {
+      f.animFrame = soyThrowFrame(f.stateFrame, m, meta.frameDuration);
+      return true;
+    }
     if (f.animId === 'special1') {
       // Two equal wind-ups, then hold the extended palms as the fireball travels.
       f.animFrame = f.stateFrame < m.startup / 2 ? 0 : activeFrame < 0 ? 1 : 2;
@@ -322,23 +352,33 @@ export function getWorldBox(
   };
 }
 
-export function getFighterHurtbox(
-  f: FighterRuntime
-): { left: number; right: number; top: number; bottom: number } {
-  const cfg = CHARACTERS[f.charId];
+export function hasCrouchingHurtbox(f: FighterRuntime): boolean {
   // Collisions run before animation advancement. Read the current tick for the stance.
   const uppercutFrame = f.animId === 'ryu_crouch_a1H' && f.currentMove
     ? crouchingHeavyPunchFrame(f.stateFrame, f.currentMove) : undefined;
-  const isCrouching =
+  // From the seated tuck through the kneeling recovery, Soy stays below standing height.
+  if (f.state === 'ATTACK' && f.animId === 'hipThrow' && f.charId === 'soy' && f.currentMove) {
+    const frame = soyThrowFrame(f.stateFrame, f.currentMove, animationFor('soy', 'hipThrow').frameDuration);
+    return frame >= 2 && frame <= 7;
+  }
+  return (
     f.state === 'CROUCH' ||
     f.state === 'CROUCH_DOWN' ||
     f.state === 'BLOCK_CROUCH' ||
+    (f.state === 'HITSTUN' && f.animId === 'crouchingHit') ||
     (f.state === 'ATTACK' && (f.currentMove?.id === 'crouchA1' || f.currentMove?.id === 'crouchA2' ||
       f.animId === 'crouchAttack2L' || f.animId === 'crouchAttack2M' ||
       f.animId === 'ryu_crouch_a1L' || f.animId === 'ryu_crouch_a1M' ||
       f.animId === 'ryu_crouch_a2L' || f.animId === 'ryu_crouch_a2M' || f.animId === 'ryu_crouch_a2H' ||
-      uppercutFrame === 0 || uppercutFrame === 3));
-  const h = isCrouching ? Math.round(cfg.pushHeight * 0.68) : cfg.pushHeight;
+        uppercutFrame === 0 || uppercutFrame === 3))
+  );
+}
+
+export function getFighterHurtbox(
+  f: FighterRuntime
+): { left: number; right: number; top: number; bottom: number } {
+  const cfg = CHARACTERS[f.charId];
+  const h = hasCrouchingHurtbox(f) ? Math.round(cfg.pushHeight * 0.68) : cfg.pushHeight;
   const w = cfg.pushWidth + 8;
   return {
     left: f.x - w / 2,

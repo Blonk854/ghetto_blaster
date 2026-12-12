@@ -90,6 +90,9 @@ export const SPRITE_ANIMATIONS = {
   blockStand: anim('blockStand', 2, 6, false),
   blockCrouch: anim('blockCrouch', 2, 6, false),
   hitstun: anim('hitstun', 3, 5, false),
+  closeAbdomenHit: anim('closeAbdomenHit', 4, 4, false),
+  closeHeadHit: anim('closeHeadHit', 3, 4, false),
+  crouchingHit: anim('crouchingHit', 2, 4, false),
   knockdown: anim('knockdown', 4, 6, false),
   wakeup: anim('wakeup', 3, 5, false),
   intro: anim('intro', 6, 8, false),
@@ -103,11 +106,17 @@ export const SPRITE_ANIMATIONS = {
 // Extra headroom for the rise and room at the front for the extended fist.
 const straightCell = { frameCount: 5, frameWidth: 208, frameHeight: 208, footPivotY: 192 };
 const standingKickCell = { frameCount: 5, frameHeight: 216, footPivotY: 200 };
+// Pad behind the leaning shoulder without moving the guard in world space.
+const lightMediumKickCell = { ...standingKickCell, frameWidth: 208, footPivotX: 112 };
 export const SOY_JUMPING_PUNCH_IDS = [
   'ryu_jump_a1L', 'ryu_jump_a1M', 'ryu_jump_a1H',
   'ryu_neutral_a1L', 'ryu_neutral_a1M', 'ryu_neutral_a1H',
 ] as const;
 const soyStances: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
+  shoulderThrow: { ...SPRITE_ANIMATIONS.shoulderThrow, frameCount: 9, frameDuration: 3,
+    frameHeight: 216, footPivotY: 200 },
+  hipThrow: { ...SPRITE_ANIMATIONS.hipThrow, frameCount: 9, frameDuration: 3,
+    frameWidth: 304, footPivotX: 152, frameHeight: 216, footPivotY: 200 },
   special1: { ...SPRITE_ANIMATIONS.special1, frameCount: 3, frameDuration: 6, frameWidth: 224 },
   special3: { ...SPRITE_ANIMATIONS.special3, frameCount: 12, frameDuration: 5,
     frameHeight: 272, footPivotY: 256 },
@@ -118,13 +127,14 @@ const soyStances: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
   ryu_jump_a2H: { ...SPRITE_ANIMATIONS.ryu_jump_a2H, frameCount: 3, frameWidth: 224 },
   ...Object.fromEntries(SOY_JUMPING_PUNCH_IDS.map(id => [id, { ...SPRITE_ANIMATIONS[id], frameCount: 3 }])),
   idle: { ...SPRITE_ANIMATIONS.idle, frameCount: 4 },
+  hitstun: anim('hitstun', 2, 9, true),
   attack1L: { ...SPRITE_ANIMATIONS.attack1L, frameCount: 3 },
   ryu_close_a1L: { ...SPRITE_ANIMATIONS.ryu_close_a1L, frameCount: 3, frameHeight: 216, footPivotY: 200 },
   attack1M: { ...SPRITE_ANIMATIONS.attack1M, ...straightCell },
   attack1H: { ...SPRITE_ANIMATIONS.attack1H, ...straightCell },
   ryu_close_a1H: { ...SPRITE_ANIMATIONS.ryu_close_a1H, frameHeight: 244, footPivotY: 228 },
-  attack2L: { ...SPRITE_ANIMATIONS.attack2L, ...standingKickCell },
-  attack2M: { ...SPRITE_ANIMATIONS.attack2M, ...standingKickCell },
+  attack2L: { ...SPRITE_ANIMATIONS.attack2L, ...lightMediumKickCell },
+  attack2M: { ...SPRITE_ANIMATIONS.attack2M, ...lightMediumKickCell },
   attack2H: { ...SPRITE_ANIMATIONS.attack2H, ...standingKickCell, frameWidth: 216 },
   ryu_close_a2L: { ...SPRITE_ANIMATIONS.ryu_close_a2L, frameWidth: 240, frameHeight: 216, footPivotY: 200 },
   ryu_close_a2H: { ...SPRITE_ANIMATIONS.ryu_close_a2H, frameCount: 8, frameWidth: 280, frameHeight: 256, footPivotY: 240 },

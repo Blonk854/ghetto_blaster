@@ -1,4 +1,4 @@
-import { soyNormal, soySpecial, soyThrow } from '../soyMoves';
+import { SOY_CLOSE_RANGE, soyNormal, soySpecial, soyThrow } from '../soyMoves';
 import { CHARACTERS } from '../characters';
 import {
   BufferedMoveIntent,
@@ -586,7 +586,7 @@ export function consumeBufferedNormal(
   const crouching = norm.crouching || input.down;
   if (f.charId === 'soy') {
     if (airborne) return soyNormal(cfg, norm.button, Math.abs(f.vx) < 0.1 ? 'neutral' : 'jump');
-    if (!crouching && (f.opponentDistance ?? Infinity) < 85 && f.opponentGrounded) {
+    if (!crouching && (f.opponentDistance ?? Infinity) < SOY_CLOSE_RANGE && f.opponentGrounded) {
       if ((input.left || input.right) && ['a1M', 'a1H'].includes(norm.button)) return soyThrow(cfg, norm.button, toRelativeNumpad(input, f.facing) === 4);
       return soyNormal(cfg, norm.button, 'close');
     }
@@ -670,7 +670,7 @@ export function consumeBufferedCancelMove(
     const closeSoy =
       f.charId === 'soy' &&
       !crouching &&
-      (f.opponentDistance ?? Infinity) < 85 &&
+      (f.opponentDistance ?? Infinity) < SOY_CLOSE_RANGE &&
       f.opponentGrounded;
     const candidate = closeSoy
       ? soyNormal(cfg, f.inputBuffer.normal.button, 'close')

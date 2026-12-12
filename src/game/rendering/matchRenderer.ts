@@ -590,6 +590,10 @@ export function renderMatchScene(
 
   for (const f of drawOrder) {
     const cfg = CHARACTERS[f.charId];
+    // The painted throw turns back. Mirror the pivot for forward throws without reversing inputs.
+    const forwardThrow = f.charId === 'soy' && (f.animId === 'shoulderThrow' || f.animId === 'hipThrow') &&
+      f.animFrame >= 2 && f.currentMove && f.currentMove.knockbackX > 0;
+    const spriteFacing = forwardThrow ? (f.facing === 1 ? -1 : 1) : f.facing;
     const shakeX =
       f.hitShakeFrames > 0
         ? (f.hitShakeFrames % 2 === 0 ? 1 : -1) * Math.min(5, Math.ceil(f.hitShakeFrames * 0.6))
@@ -613,7 +617,7 @@ export function renderMatchScene(
         f.animFrame,
         f.x + shakeX,
         f.y,
-        f.facing,
+        spriteFacing,
         cfg.spriteScale,
         flash
       );
@@ -626,7 +630,7 @@ export function renderMatchScene(
         f.animFrame,
         f.x + shakeX,
         f.y,
-        f.facing,
+        spriteFacing,
         cfg.spriteScale,
         flash
       );
