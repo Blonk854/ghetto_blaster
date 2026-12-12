@@ -1,8 +1,8 @@
 import { CHARACTERS } from '../characters';
 import { hurricaneFrame, shoryukenFrame } from '../soyMoves';
-import { animationFor } from '../sprites/spriteMetadata';
+import { animationFor, frameTicks } from '../sprites/spriteMetadata';
 import { AnimationId, Box, FighterRuntime, MatchState, MoveData } from '../types';
-import { VISUAL_HITBOX_SCALE } from './constants';
+import { GROUND_Y, VISUAL_HITBOX_SCALE } from './constants';
 import {
   DamageShakeParams,
   screenShake,
@@ -43,6 +43,16 @@ function crouchingHeavyPunchFrame(tick: number, move: MoveData): number {
 
 export function advanceAnimation(f: FighterRuntime): boolean {
   const meta = animationFor(f.charId, f.animId);
+  // The third drawing is back impact. Keep the horizontal fall through long launches and KOs.
+  if (f.charId === 'soy' && f.animId === 'knockdown' && f.animFrame === 1 &&
+      f.y < GROUND_Y && f.animTick === meta.frameDuration - 1) return false;
+  if (f.charId === 'soy' && f.animId === 'wakeup') {
+    // Seven two-tick poses, then the idle guard on the last tick of wakeup.
+    const frame = Math.min(meta.frameCount - 1, Math.floor(f.stateFrame / meta.frameDuration));
+    const changed = frame !== f.animFrame;
+    f.animFrame = frame;
+    return changed;
+  }
   if (f.state === 'HITSTUN' && (
     (f.charId === 'soy' && f.animId === 'hitstun') ||
     f.animId === 'closeAbdomenHit' || f.animId === 'closeHeadHit' || f.animId === 'crouchingHit'
@@ -301,7 +311,7 @@ export function advanceAnimation(f: FighterRuntime): boolean {
     }
   }
   f.animTick += 1;
-  if (f.animTick >= meta.frameDuration) {
+  if (f.animTick >= frameTicks(meta, f.animFrame)) {
     f.animTick = 0;
     if (f.animFrame < meta.frameCount - 1) {
       f.animFrame += 1;

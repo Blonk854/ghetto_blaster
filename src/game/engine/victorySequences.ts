@@ -1,6 +1,6 @@
 import { CHARACTERS } from '../characters';
 import { screenShake } from './screenShake';
-import { animationFor } from '../sprites/spriteMetadata';
+import { animationFor, frameTicks } from '../sprites/spriteMetadata';
 import { spriteRegistry } from '../sprites/spriteRegistry';
 import { AnimationId, AudioCue, CharacterId } from '../types';
 
@@ -49,21 +49,15 @@ export interface VictorySequenceRuntime {
 export const VICTORY_SEQUENCES: Record<CharacterId, VictorySequenceStep[]> = {
   soy: [
     {
-      stateId: 'SLIP_AND_HOOK',
+      stateId: 'VICTORY_DIP',
       animId: 'victoryIntro',
-      durationFrames: 36,
-      audioTriggers: [{ atFrame: 12, cue: 'swingHeavy' }],
-      bursts: [{ atFrame: 15, kind: 'uppercut', shake: 4 }],
+      durationFrames: 24,
     },
     {
-      stateId: 'CHEST_THUMP',
+      stateId: 'FIST_RAISE',
       animId: 'victoryAction',
-      durationFrames: 36,
-      audioTriggers: [
-        { atFrame: 10, cue: 'hitLight' },
-        { atFrame: 24, cue: 'hitHeavy' },
-      ],
-      bursts: [{ atFrame: 24, kind: 'glint', shake: 3 }],
+      durationFrames: 10,
+      audioTriggers: [{ atFrame: 5, cue: 'swingHeavy' }],
     },
     {
       stateId: 'CHAMPION_RAISE',
@@ -365,7 +359,7 @@ export function stepVictorySequence(
   // Advance sprite frame according to metadata
   const meta = animationFor(seq.charId, seq.animId);
   seq.animTick += 1;
-  if (seq.animTick >= meta.frameDuration) {
+  if (seq.animTick >= frameTicks(meta, seq.animFrame)) {
     seq.animTick = 0;
     if (seq.animFrame < meta.frameCount - 1) {
       seq.animFrame += 1;
@@ -442,6 +436,11 @@ export function renderVictorySequence(
   ctx.fill();
 
   // Whole-character sprite animated frame
+  const scale = cfg.spriteScale * 1.13;
+  // Leave room for Soy's overhead fist without changing scale during the rise.
+  const poseScale = seq.charId === 'soy'
+    ? Math.min(scale, (groundY - 10) / animationFor('soy', 'victory').footPivotY)
+    : scale;
   spriteRegistry.drawSpriteFrame(
     ctx,
     seq.charId,
@@ -450,7 +449,7 @@ export function renderVictorySequence(
     centerX,
     groundY,
     1,
-    cfg.spriteScale * 1.13
+    poseScale
   );
 
   // Celebration particles

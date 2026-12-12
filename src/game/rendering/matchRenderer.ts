@@ -697,6 +697,9 @@ export function renderMatchScene(
     }
   } else if (state.phase === 'ROUND_END' && state.lastRoundOutcome) {
     const o = state.lastRoundOutcome;
+    // Keep the banner below Soy's face and the path of his raised fist.
+    const soyVictory = state.fighters.some(f => f.charId === 'soy' && f.state === 'VICTORY');
+    const yOffset = soyVictory ? 210 : 0;
     if (o.kind === 'KO') {
       const winName = CHARACTERS[state.fighters[o.winner].charId].name.toUpperCase();
       if (state.isMatchWinningFinish) {
@@ -704,19 +707,20 @@ export function renderMatchScene(
         const easePop = 1 - Math.pow(1 - popT, 3);
         const fadeOutT = Math.min(1, Math.max(0, (54 - state.phaseFrame) / 8));
         drawBanner(ctx, 'K.O.!', `${winName} DELIVERS THE FINAL BLOW`, '#FACC15', {
+          yOffset,
           alpha: Math.max(0.15, fadeOutT),
-          scale: 1 + (1 - easePop) * 0.28,
+          scale: soyVictory ? 0.9 + easePop * 0.1 : 1 + (1 - easePop) * 0.28,
           eyebrow: 'DECISIVE FINISH',
           glowColor: 'rgba(250, 204, 21, 0.6)',
         });
       } else {
-        drawBanner(ctx, 'K.O.!', `${winName} TAKES THE ROUND`, '#F59E0B');
+        drawBanner(ctx, 'K.O.!', `${winName} TAKES THE ROUND`, '#F59E0B', { yOffset });
       }
     } else if (o.kind === 'DOUBLE_KO') {
       drawBanner(ctx, 'DOUBLE K.O.!', 'SIMULTANEOUS KNOCKOUT — DRAW ROUND', '#38BDF8');
     } else if (o.kind === 'TIME_OVER') {
       const winName = CHARACTERS[state.fighters[o.winner].charId].name.toUpperCase();
-      drawBanner(ctx, 'TIME OVER', `${winName} WINS BY HEALTH ADVANTAGE`, '#F59E0B');
+      drawBanner(ctx, 'TIME OVER', `${winName} WINS BY HEALTH ADVANTAGE`, '#F59E0B', { yOffset });
     } else {
       drawBanner(ctx, 'TIME OVER · DRAW', 'EQUAL REMAINING HEALTH', '#38BDF8');
     }
@@ -734,8 +738,8 @@ export function renderMatchScene(
           : 'CPU WINS THE MATCH';
       drawBanner(ctx, 'WINNER', subText, winnerCfg.accentColor, {
         alpha,
-        scale: 1 + (1 - easePop) * 0.28,
-        yOffset: 138,
+        scale: winnerCfg.id === 'soy' ? 0.9 + easePop * 0.1 : 1 + (1 - easePop) * 0.28,
+        yOffset: winnerCfg.id === 'soy' ? 210 : 138,
         eyebrow: `${winnerCfg.name.toUpperCase()} · ${winnerCfg.title.toUpperCase()}`,
         glowColor: 'rgba(250, 204, 21, 0.65)',
       });

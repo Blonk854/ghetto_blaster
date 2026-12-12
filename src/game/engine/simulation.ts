@@ -1,4 +1,5 @@
 import { CHARACTERS } from '../characters';
+import { animationFor } from '../sprites/spriteMetadata';
 import { CharacterId, Difficulty, FighterRuntime, InputState, MatchState, RoundOutcome } from '../types';
 import { resolveCombatCollisions, resolvePushboxesAndBounds } from './combatCollision';
 import { advanceAnimation, getFighterHurtbox, setAnim, triggerCombatShake } from './combatHelpers';
@@ -351,7 +352,10 @@ export function stepMatch(state: MatchState, p1Input: InputState, p2Input: Input
     advanceAnimation(f2);
     if (state.winnerSlot === 0 || state.winnerSlot === 1) {
       const winner = state.fighters[state.winnerSlot];
-      if (winner.animId === 'victory' && winner.animFrame >= 7 && winner.animTick === 0) {
+      // Soy's last drawing is also his hold, so switching mid-frame is seamless.
+      if (winner.animId === 'victory' &&
+          winner.animFrame === animationFor(winner.charId, 'victory').frameCount - 1 &&
+          (winner.animTick === 0 || winner.charId === 'soy')) {
         setAnim(winner, 'victoryHold', true);
       }
     }

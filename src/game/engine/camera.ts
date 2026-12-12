@@ -28,6 +28,8 @@ function clamp01(v: number): number {
 }
 
 function fighterTop(f: FighterRuntime): number {
+  // Reserve the overhead reach through the wind-up so the camera settles before the raise.
+  if (f.charId === 'soy' && f.state === 'VICTORY') return f.y - 320 - 96;
   if (f.charId !== 'soy' || f.animId !== 'special3' || !f.currentMove) return Math.max(0, f.y - 245);
   // Start pulling back during the wind-up. The camera eases over several
   // ticks, and the extended fist is about 300 world units above the pivot.
@@ -44,6 +46,22 @@ function computeCameraTargets(state: MatchState): {
   isCinematicFinish: boolean;
 } {
   const [f1, f2] = state.fighters;
+
+  // Soy's fist reaches 320 units above the floor. Frame it below the HUD
+  // during both the final blow and the winner close-up.
+  if ((state.phase === 'ROUND_END' || state.phase === 'MATCH_OVER') && state.isMatchWinningFinish) {
+    const winner = state.fighters.find(f => f.charId === 'soy' && f.state === 'VICTORY');
+    if (winner) {
+      const targetZoom = state.phase === 'MATCH_OVER' ? 1.24 : 1.18;
+      const halfW = (STAGE_WIDTH * 0.5) / targetZoom;
+      return {
+        targetX: clamp(winner.x + winner.facing * 10, halfW, STAGE_WIDTH - halfW),
+        targetY: GROUND_Y - 188,
+        targetZoom,
+        isCinematicFinish: true,
+      };
+    }
+  }
 
   // Match-over winner close-up zoom
   if (state.phase === 'MATCH_OVER' && (state.winnerSlot === 0 || state.winnerSlot === 1)) {

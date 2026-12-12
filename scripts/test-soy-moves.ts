@@ -56,7 +56,54 @@ assert.equal(animationFor('soy', 'hitstun').frameCount, 2);
 assert.equal(animationFor('soy', 'closeAbdomenHit').frameCount, 4);
 assert.equal(animationFor('soy', 'closeHeadHit').frameCount, 3);
 assert.equal(animationFor('soy', 'crouchingHit').frameCount, 2);
+assert.equal(animationFor('soy', 'knockdown').frameCount, 6);
+assert.equal(animationFor('soy', 'wakeup').frameCount, 8);
 for (const facing of [1, -1] as const) {
+  for (const holdDown of [false, true]) {
+    const state = fixture(), [soy, damian] = state.fighters;
+    soy.x = 500;
+    damian.x = soy.x + 74 * facing;
+    const fall: number[] = [], rise: number[] = [];
+    for (let tick = 0; tick < 100; tick++) {
+      stepMatch(state, { ...createEmptyInput(), down: holdDown },
+        { ...createEmptyInput(), down: true, a2H: tick === 0 });
+      if (state.hitstopFrames) continue;
+      if (soy.state === 'KNOCKDOWN') {
+        assert.equal(soy.animId, 'knockdown');
+        fall.push(soy.animFrame);
+      } else if (soy.state === 'WAKEUP') {
+        assert.equal(soy.animId, 'wakeup');
+        assert.equal(soy.y, GROUND_Y);
+        assert.equal(soy.invulnFrames, 14 - rise.length);
+        rise.push(soy.animFrame);
+      } else if (rise.length) break;
+    }
+    assert.deepEqual(fall, [3, 4, 4, 4, 4, 13].flatMap((n, i) => Array(n).fill(i)));
+    assert.deepEqual(rise, Array.from({ length: 15 }, (_, tick) => Math.floor(tick / 2)));
+    assert.equal(soy.animId, holdDown ? 'crouchIdle' : 'idle');
+  }
+  // A long launch must not show ground impact or the resting pose in the air.
+  for (const ko of [false, true]) {
+    const state = fixture(), [soy, damian] = state.fighters;
+    soy.x = 500;
+    damian.x = soy.x + 74 * facing;
+    soy.y = GROUND_Y - 40;
+    soy.facing = facing;
+    damian.facing = facing === 1 ? -1 : 1;
+    if (ko) soy.health = 1;
+    const move = CHARACTERS.damian.moves.a1H;
+    beginMove(state, damian, move);
+    damian.stateFrame = move.startup - 1;
+    const seen = new Set<number>();
+    for (let tick = 0; tick < 80; tick++) {
+      stepMatch(state, createEmptyInput(), createEmptyInput());
+      if (soy.animId !== 'knockdown') break;
+      if (soy.y < GROUND_Y) assert(soy.animFrame < 2);
+      seen.add(soy.animFrame);
+    }
+    assert.deepEqual([...seen], [0, 1, 2, 3, 4, 5]);
+    assert.equal(soy.animId, ko ? 'knockdown' : 'wakeup');
+  }
   for (const [button, holdDown, holds] of [
     ['a2L', true, [5, 9]],
     ['a2M', false, [7, 12]],

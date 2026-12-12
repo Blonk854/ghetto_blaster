@@ -39,7 +39,7 @@ test('Lorena Intro & Victory metadata match 2x PNG atlases without altering othe
     assert.equal(png.height, 200 * SPRITE_BAKE_SCALE);
   }
 
-  for (const other of ['soy', 'damian', 'dylan'] as const) {
+  for (const other of ['damian', 'dylan'] as const) {
     assert.equal(animationFor(other, 'victoryIntro').frameCount, 6);
     assert.equal(animationFor(other, 'victoryAction').frameCount, 6);
     assert.equal(animationFor(other, 'victoryHold').frameCount, 6);

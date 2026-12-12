@@ -4,6 +4,7 @@ import { renderCharacterInspectorFrame } from '../game/sprites/characterArtist';
 import {
   ALL_ANIMATION_IDS,
   animationFor,
+  frameTicks,
 } from '../game/sprites/spriteMetadata';
 import { spriteRegistry } from '../game/sprites/spriteRegistry';
 import { AnimationId, CharacterId } from '../game/types';
@@ -179,6 +180,7 @@ export function LikenessBoard({ onBackToGame }: { onBackToGame?: () => void }) {
   const inspectorCanvasRef = useRef<HTMLCanvasElement>(null);
   const meta = animationFor(selectedChar, selectedAnim);
   const clampedFrame = Math.max(0, Math.min(meta.frameCount - 1, frameIdx));
+  const duration = frameTicks(meta, clampedFrame);
 
   const handleSelectAnim = (nextAnim: AnimationId) => {
     setSelectedAnim(nextAnim);
@@ -187,7 +189,7 @@ export function LikenessBoard({ onBackToGame }: { onBackToGame?: () => void }) {
 
   useEffect(() => {
     if (!isPlaying) return;
-    const frameIntervalMs = (meta.frameDuration / 60) * 1000;
+    const frameIntervalMs = (duration / 60) * 1000;
     let rafId = 0;
     let lastTick = performance.now();
 
@@ -206,7 +208,7 @@ export function LikenessBoard({ onBackToGame }: { onBackToGame?: () => void }) {
 
     rafId = requestAnimationFrame(step);
     return () => cancelAnimationFrame(rafId);
-  }, [isPlaying, meta.frameCount, meta.frameDuration, meta.loop]);
+  }, [isPlaying, selectedChar, selectedAnim, meta.frameCount, duration, meta.loop]);
 
   useEffect(() => {
     const canvas = inspectorCanvasRef.current;
@@ -301,7 +303,7 @@ export function LikenessBoard({ onBackToGame }: { onBackToGame?: () => void }) {
               </h2>
               <span className="text-sm text-slate-400">{char.title}</span>
               <span className="text-xs font-mono text-slate-400 tabular-nums">
-                · {selectedAnim} · Frame {clampedFrame + 1}/{meta.frameCount} · {meta.frameDuration}t/f (60Hz) ·{' '}
+                · {selectedAnim} · Frame {clampedFrame + 1}/{meta.frameCount} · {duration}t/f (60Hz) ·{' '}
                 {meta.loop ? 'Loop' : 'Once'}
               </span>
             </div>

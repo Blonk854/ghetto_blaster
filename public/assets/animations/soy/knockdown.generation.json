@@ -1,0 +1,49 @@
+{
+  "tool": "Built-in image_gen",
+  "animation": "knockdown",
+  "references": [
+    "Big Soy idle.png cell 0 for the approved model, outfit, proportions and ink.",
+    "portrait_7a2923e8.png for likeness.",
+    "User-supplied ryu-cfe-getup.gif, 116 x 122. Source frame numbers are one-based. Each guide uses the complete GIF canvas at 5x with margins."
+  ],
+  "sequence": [
+    "recoil",
+    "horizontal fall",
+    "back impact",
+    "bounce",
+    "settle",
+    "down"
+  ],
+  "timing": "GIF drawings 1–6. The comparison uses 100 ms each and 500 ms on the last. A grounded hit plays 3/4/4/4/4/13 ticks outside hitstop. A long launch holds the second drawing until landing. KO ends on the last.",
+  "registration": "Six 480 x 400 cells at 2x, pivot (240, 368). Rows list source index, horizontal crop start and exclusive end, source anchor x/y, destination anchor x/y, and x/y scales. Clear alpha below 60 and set alpha above 222 to opaque after scaling.",
+  "cells": [
+    [0, 0, 900, 83, 763, 64, 360, 0.455, 0.453],
+    [0, 900, 1942, 975, 512, 64, 250, 0.43, 0.46],
+    [1, 0, 1254, 119, 1092, 73, 370, 0.264, 0.257],
+    [2, 790, 1962, 878, 727, 39, 370, 0.395, 0.41],
+    [3, 0, 1080, 1036, 609, 450, 371, 0.414, 0.435],
+    [3, 1080, 2172, 2131, 608, 450, 371, 0.414, 0.435]
+  ],
+  "sources": [
+    {
+      "file": "exec-82a25982-ffe7-4ecb-9538-7639f6edb90b.png",
+      "guideFrames": [1, 2],
+      "prompt": "Use case identity-preserve. Create a production sprite sheet on genuine transparent alpha for a 2D fighting game. Image 1 is Big Soy's approved full body sprite. Match its exact character model, proportions, fine clean dark ink and restrained cel shading. Image 2 is the portrait for likeness. Image 3 is the user's motion guide ONLY. Replace each figure from image 3 with Big Soy maintaining its exact pose, view, angles and foreshortening. Broad athletic adult man, large head with dark swept-back high hair and tapered sides, strong brows, full neatly shaped dark beard, thick neck, plain white short sleeve fitted crewneck T-shirt tucked into tan carpenter trousers with slim tool pocket on OUTSIDE of thigh, dark belt silver buckle, black low lace-up shoes, bare hands. No gi, headband, ribbons, gloves, bare feet, text, dividers, shadows, floor, effects or props. Side camera. One horizontal row of separated full-body drawings with generous transparent margins and gaps between figures, all shoes fingers and hair completely in frame. Maintain body size and head scale throughout. Exactly TWO airborne backward fall poses, side by side landscape. Both have his head on screen LEFT and shoes to RIGHT. Left drawing: struck, reeling diagonally backward 45 degrees, back arched sharply chest thrust up, head thrown back eyes shut face to sky, arms limp along sides hands loose below hips, legs hanging down to right with slight knee bend, one foot lower. Right drawing: airborne almost completely HORIZONTAL lying on back parallel to ground, head thrown back to left, chest facing up, both knees bent slightly upwards, BOTH SHOES at far right in air with toes up, elbows by sides hands loosely lifted above belly. Match two different angles of guide."
+    },
+    {
+      "file": "exec-6e5df15e-ab6c-4648-8c07-2b0c76deb9f9.png",
+      "guideFrames": [3],
+      "prompt": "Use case identity-preserve. Create a production sprite sheet on genuine transparent alpha for a 2D fighting game. Image 1 is Big Soy's approved full body sprite. Match its exact character model, proportions, fine clean dark ink and restrained cel shading. Image 2 is the portrait for likeness. Image 3 is the user's motion guide ONLY. Replace each figure from image 3 with Big Soy maintaining its exact pose, view, angles and foreshortening. Broad athletic adult man, large head with dark swept-back high hair and tapered sides, strong brows, full neatly shaped dark beard, thick neck, plain white short sleeve fitted crewneck T-shirt tucked into tan carpenter trousers with slim tool pocket on OUTSIDE of thigh, dark belt silver buckle, black low lace-up shoes, bare hands. No gi, headband, ribbons, gloves, bare feet, text, dividers, shadows, floor, effects or props. Side camera. One horizontal row of separated full-body drawings with generous transparent margins and gaps between figures, all shoes fingers and hair completely in frame. Maintain body size and head scale throughout. ONE single impact drawing in center, square image. Follow the curled pose in image 3 precisely. Back slamming onto floor, lying horizontally on upper back, head on left eyes closed, hips kicked up to right, knees pulled very tightly against chest. Legs flung upwards, lower legs spread wide apart with one big black shoe sole facing out to viewer over chest, other shoe sole farther to right and slightly higher. Near arm bent up, elbow pointing left, one open hand just above forehead, partially hiding face. His far arm is behind his torso hidden from view. Only ONE visible hand. Exactly two legs. No extra limbs. Keep strong features and full swept hair."
+    },
+    {
+      "file": "exec-6b51bf9e-688b-4ad7-b1cb-cdde0bb6cd09.png",
+      "guideFrames": [3, 4],
+      "prompt": "Use case identity-preserve. Create a production sprite sheet on genuine transparent alpha for a 2D fighting game. Image 1 is Big Soy's approved full body sprite. Match its exact character model, proportions, fine clean dark ink and restrained cel shading. Image 2 is the portrait for likeness. Image 3 is the user's motion guide ONLY. Replace each figure from image 3 with Big Soy maintaining its exact pose, view, angles and foreshortening. Broad athletic adult man, large head with dark swept-back high hair and tapered sides, strong brows, full neatly shaped dark beard, thick neck, plain white short sleeve fitted crewneck T-shirt tucked into tan carpenter trousers with slim tool pocket on OUTSIDE of thigh, dark belt silver buckle, black low lace-up shoes, bare hands. No gi, headband, ribbons, gloves, bare feet, text, dividers, shadows, floor, effects or props. Side camera. One horizontal row of separated full-body drawings with generous transparent margins and gaps between figures, all shoes fingers and hair completely in frame. Maintain body size and head scale throughout. Exactly TWO low horizontal drawings side by side. Head on LEFT shoes on RIGHT. Left drawing: hitting floor on upper back, hips off floor, both knees folded tight against chest, both shins sticking up and out to right, two black shoe soles facing viewer spread apart, one elbow up by head and arms flung up over face. Right drawing: bouncing flat onto his back, head slightly lifted to left looking straight up, elbows down and open loose hands flung up above waist, near leg stretched out almost straight to right with heel slightly lifted, far knee still bent up and far foot suspended above near shin. Closely match bent limbs in guide."
+    },
+    {
+      "file": "exec-4e5b716a-1086-4c82-9fba-ab31d1c59c40.png",
+      "guideFrames": [5, 6],
+      "prompt": "Use case identity-preserve. Create a production sprite sheet on genuine transparent alpha for a 2D fighting game. Image 1 is Big Soy's approved full body sprite. Match its exact character model, proportions, fine clean dark ink and restrained cel shading. Image 2 is the portrait for likeness. Image 3 is the user's motion guide ONLY. Replace each figure from image 3 with Big Soy maintaining its exact pose, view, angles and foreshortening. Broad athletic adult man, large head with dark swept-back high hair and tapered sides, strong brows, full neatly shaped dark beard, thick neck, plain white short sleeve fitted crewneck T-shirt tucked into tan carpenter trousers with slim tool pocket on OUTSIDE of thigh, dark belt silver buckle, black low lace-up shoes, bare hands. No gi, headband, ribbons, gloves, bare feet, text, dividers, shadows, floor, effects or props. Side camera. One horizontal row of separated full-body drawings with generous transparent margins and gaps between figures, all shoes fingers and hair completely in frame. Maintain body size and head scale throughout. Very wide landscape. Exactly TWO nearly identical full length supine drawings side by side. Each is stretched out ON HIS BACK ON THE GROUND horizontally, HEAD ON LEFT resting on ground eyes closed facing sky in profile. Chest up. Near arm lying loosely straight on floor beside body, hand relaxed palm up. Other hand resting on belly. Near leg fully straight and relaxed along floor, shoe at far RIGHT. Far knee bent up, far foot planted behind straight leg. Both are the SAME pose. In first pose chest slightly higher, head just settling onto ground, in second pose head laid all the way back, chest slightly lower. Keep both bodies long, identical, very low to ground. Wide gap between."
+    }
+  ]
+}

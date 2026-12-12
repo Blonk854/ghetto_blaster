@@ -1,0 +1,54 @@
+{
+  "tool": "Built-in image_gen",
+  "animation": "wakeup",
+  "references": [
+    "Big Soy idle.png cell 0 for the approved model, outfit, proportions and ink.",
+    "portrait_7a2923e8.png for likeness.",
+    "User-supplied ryu-cfe-getup.gif, 116 x 122. Source frame numbers are one-based. Each guide uses the complete GIF canvas at 5x with margins."
+  ],
+  "sequence": [
+    "tuck",
+    "roll onto shoulders",
+    "handstand",
+    "push off",
+    "airborne tuck",
+    "kneel",
+    "rise",
+    "idle.png cell 0"
+  ],
+  "timing": "GIF drawings 7–14. The comparison uses 100 ms each and 500 ms on the final guard. Gameplay uses seven two-tick drawings and one tick of the approved idle guard. The existing wakeup and invulnerability windows are unchanged.",
+  "registration": "Eight 384 x 480 cells at 2x, pivot (192, 448). The last cell is idle cell 0 at (0, 80). Rows list source index, horizontal crop start and exclusive end, source anchor x/y, destination anchor x/y, and x/y scales. Clear alpha below 60 and set alpha above 222 to opaque after scaling.",
+  "cells": [
+    [0, 0, 700, 32, 703, 9, 450, 0.59, 0.59],
+    [0, 700, 1400, 890, 710, 140, 451, 0.516, 0.566],
+    [0, 1400, 2132, 1641, 717, 140, 451, 0.58, 0.58],
+    [1, 0, 820, 317, 843, 140, 451, 0.516, 0.502],
+    [1, 820, 1740, 966, 713, 65, 385, 0.542, 0.541],
+    [2, 0, 870, 643, 864, 315, 450, 0.49, 0.466],
+    [2, 870, 1740, 1536, 865, 315, 450, 0.506, 0.458]
+  ],
+  "handstandCorrection": {
+    "cell": 2,
+    "file": "exec-880eb668-3b97-4da8-8eeb-b406b55a1518.png",
+    "guide": "Rotate the original handstand upright for the edit. Source 0 crop (1470, 0, 520, 738) at (0, 30) on a 520 x 800 canvas before rotation by 180 degrees.",
+    "registration": "Replace only the head and buckle on the original cell. With the guide origin at (342.42, 481.74) and scale (-0.58, -0.58), fit the edited image to (7, 1, 526, 797) for the head and (0, 0, 520, 800) for the belt. Leave all other pixels untouched. Local packer in output/getup/fix.mjs.",
+    "prompt": "Use case precise-object-edit. Edit this one transparent game sprite. Fix two drawing mistakes on the same figure. This is a three-quarter BACK VIEW of a man facing AWAY from us with arms bent and raised above his shoulders, wearing a tucked white shirt. His current head is impossibly upside down and facing the wrong direction. REPLACE THE ENTIRE HEAD with the BACK OF HIS HEAD, normal orientation with crown at top, nape at bottom touching the collar. His chin is tucked DOWN toward his chest on the invisible far side of the body. Show only handsome swept-back DARK brown hair, voluminous brushed crown, neat close tapered sides and back, nape and a single ear on screen right, a very small hint of sideburn. He is facing away and slightly toward the LEFT edge. Completely hide ALL facial features behind his skull. NO eyes, nose, mouth, chin, or face visible. Keep his head compact in the same space between arms. Second fix: erase the silver buckle in the middle of the lower back, replace it with continuous solid dark brown leather belt, one narrow tan belt loop at center back, NO metal. Preserve every other aspect of image, same placement of body, shoes, angle, hand position, arm silhouette, pose, back, trousers, pocket, palette, line width, transparent margins and clean cel shading. No background, shadows, text or effects. Keep the entire figure exactly in this orientation, feet at bottom, head at top."
+  },
+  "sources": [
+    {
+      "file": "exec-7285afa0-63cb-470c-b5ae-10a56b3fa506.png",
+      "guideFrames": [7, 8, 9],
+      "prompt": "Use case identity-preserve. Create a production sprite sheet on genuine transparent alpha for a 2D fighting game. Image 1 is Big Soy's approved full body sprite. Match its exact character model, proportions, fine clean dark ink and restrained cel shading. Image 2 is the portrait for likeness. Image 3 is the user's motion guide ONLY. Replace each figure from image 3 with Big Soy maintaining its exact pose, view, angles and foreshortening. Broad athletic adult man, large head with dark swept-back high hair and tapered sides, strong brows, full neatly shaped dark beard, thick neck, plain white short sleeve fitted crewneck T-shirt tucked into tan carpenter trousers with slim tool pocket on OUTSIDE of thigh, dark belt silver buckle, black low lace-up shoes, bare hands. No gi, headband, ribbons, gloves, bare feet, text, dividers, shadows, floor, effects or props. Side camera. One horizontal row of separated full-body drawings with generous transparent margins and gaps between figures, all shoes fingers and hair completely in frame. Maintain body size and head scale throughout. Exactly THREE consecutive different acrobatic back roll drawings side by side, following guide. Left: head on left lying on back, knees tucked tightly to chest, shins horizontal folded back to right, both shoe soles facing viewer, both arms reaching back over his face to plant hands by ears. Middle: rolled back onto shoulders, back of head touching ground, palms flat on ground on either side of his head, elbows folded, hips lifted high above face, both knees tightly folded over head, shoe soles side by side toward viewer. Right: UPSIDE DOWN in bent arm handstand facing screen RIGHT, hands planted on ground, elbows still bent out, head now just clear of ground tucked in, BOTH legs extended straight up together high into sky angled a little to left. Match heights in guide, left is half the height of right."
+    },
+    {
+      "file": "exec-8d7fec60-2c8b-4e70-b529-9e96a0867eb6.png",
+      "guideFrames": [10, 11],
+      "prompt": "Use case identity-preserve. Create a production sprite sheet on genuine transparent alpha for a 2D fighting game. Image 1 is Big Soy's approved full body sprite. Match its exact character model, proportions, fine clean dark ink and restrained cel shading. Image 2 is the portrait for likeness. Image 3 is the user's motion guide ONLY. Replace each figure from image 3 with Big Soy maintaining its exact pose, view, angles and foreshortening. Broad athletic adult man, large head with dark swept-back high hair and tapered sides, strong brows, full neatly shaped dark beard, thick neck, plain white short sleeve fitted crewneck T-shirt tucked into tan carpenter trousers with slim tool pocket on OUTSIDE of thigh, dark belt silver buckle, black low lace-up shoes, bare hands. No gi, headband, ribbons, gloves, bare feet, text, dividers, shadows, floor, effects or props. Side camera. One horizontal row of separated full-body drawings with generous transparent margins and gaps between figures, all shoes fingers and hair completely in frame. Maintain body size and head scale throughout. Exactly TWO distinct poses side by side in an acrobatic handstand push-off facing RIGHT. Left: UPSIDE DOWN, handstand on two fully straight arms, both open hands flat on floor, head looking down toward right between straight arms, chest facing right, hips high to upper left, legs tipping back to left with knees bent, black shoes high in air on LEFT. Right: he has pushed off ground, entire body airborne tucked tightly in a ball. Head on RIGHT, chin tucked, gaze down-right, both knees folded tight beneath chest, shoes tucked up against seat on LEFT, both open hands hovering below face, fingers spread pointing down, elbows slightly bent to sides. Torso near horizontal. Match silhouettes exactly."
+    },
+    {
+      "file": "exec-23d3b93c-3076-4acb-a02b-8020677f8ce2.png",
+      "guideFrames": [12, 13],
+      "prompt": "Use case identity-preserve. Create a production sprite sheet on genuine transparent alpha for a 2D fighting game. Image 1 is Big Soy's approved full body sprite. Match its exact character model, proportions, fine clean dark ink and restrained cel shading. Image 2 is the portrait for likeness. Image 3 is the user's motion guide ONLY. Replace each figure from image 3 with Big Soy maintaining its exact pose, view, angles and foreshortening. Broad athletic adult man, large head with dark swept-back high hair and tapered sides, strong brows, full neatly shaped dark beard, thick neck, plain white short sleeve fitted crewneck T-shirt tucked into tan carpenter trousers with slim tool pocket on OUTSIDE of thigh, dark belt silver buckle, black low lace-up shoes, bare hands. No gi, headband, ribbons, gloves, bare feet, text, dividers, shadows, floor, effects or props. Side camera. One horizontal row of separated full-body drawings with generous transparent margins and gaps between figures, all shoes fingers and hair completely in frame. Maintain body size and head scale throughout. Exactly TWO distinct rising guard poses facing RIGHT, three-quarter front, as in guide. Left: low one-knee kneeling guard, rear knee on ground to left, rear shoe tucked back beneath him, front knee up high on right with front foot planted flat on right. Body hunched, chin tucked, near fist up to chin, far fist extends forward to right at chest level. Right: now standing up on both feet, knees still bent, feet apart, front foot on right, torso leaning slightly forward, chin down, near arm bent up with fist under beard, far fist pulled low near belt. Gaze right. Match poses of image 3 with mature face and exact clothing of image 1."
+    }
+  ]
+}

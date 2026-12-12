@@ -1,0 +1,44 @@
+{
+  "tool": "Built-in image_gen",
+  "animation": "victory",
+  "references": [
+    "Big Soy idle.png cell 0 for scale, proportions, clothing and line work.",
+    "portrait_7a2923e8.png for identity.",
+    "User-supplied ryu-winpose-sf2.gif, 69 x 124. All five frames decoded at full canvas size and grouped 1–2 and 3–5 at 5x nearest-neighbor scale with margins."
+  ],
+  "sequence": [
+    "lean",
+    "dip",
+    "turn",
+    "lift",
+    "hold"
+  ],
+  "referenceDelaysMs": [330, 70, 80, 80, 2000],
+  "ticksAt60Hz": [20, 4, 5, 5, 120],
+  "timing": "Round-end playback follows the five cells, subject to match hitstop, slow motion and the end of the round. Results use victoryIntro (0–1), victoryAction (2–3) and victoryHold (4), holding the raised fist until leaving or replaying.",
+  "registration": "Five 384 x 544 cells at 2x with foot pivot (192, 512). Each row contains the source index, crop start and exclusive end x, source anchor x/y, destination anchor x/y and x/y scale. Keep the full source height. Clear alpha below 68 and set alpha above 222 to opaque after high-quality scaling. Local packer in output/victory/pack.mjs.",
+  "cells": [
+    [0, 0, 875, 250, 854, 94, 514, 0.407, 0.444],
+    [0, 875, 1774, 1074, 854, 96, 514, 0.424, 0.438],
+    [1, 0, 780, 305, 713, 96, 514, 0.617, 0.636],
+    [1, 780, 1380, 925, 713, 96, 514, 0.617, 0.636],
+    [2, 0, 996, 215, 1525, 97, 514, 0.335, 0.335]
+  ],
+  "sources": [
+    {
+      "file": "exec-0ff248fb-23c0-45c4-9560-d46e6337ce17.png",
+      "guide": "Frames 1 and 2",
+      "prompt": "Use case identity-preserve. A production quality transparent sprite sheet for one 2D fighting game victory animation. Image 1 is the approved game sprite of Big Soy. Keep that model EXACTLY including his slightly oversized head, massive broad shoulders, muscular arms, proportions, slim dark ink outlines, precise clean restrained cel shadows and palette. Image 2 is his portrait, match the adult face, warm tan complexion, high swept dark brown hair, short sides, strong thick eyebrows, dark shaped full beard and moustache. Image 3 is the user's motion guide ONLY. Replace each drawing of the pixel figure with a full-body smooth, crisply inked Big Soy following each pose, viewing angle and weight shift very precisely. ALWAYS wear a plain snug tucked white short-sleeve crew neck T-shirt, dark brown belt with silver buckle, tan khaki carpenter pants with a slim tool pocket on OUTSIDE of thigh, black lace-up low shoes and bare hands. No gloves, headband, gi, ribbons, bare feet, effects, shadows on floor, text or separators. True transparent alpha. A single horizontal lineup of separated full-body drawings, side by side, same horizontal floor, same scale. Give generous transparent space between figures and on all sides. No clipping of fists or toes. Both shoes remain planted in the SAME wide stance, screen left shoe pointed slightly left, screen right shoe pointed slightly right. Follow the guide for all limb positions. Exactly TWO drawings. He is winding up for a victory salute. Both drawings face screen right with chest visible three quarter front, head bowed low, chin tucked, looking down and right, shoulders hunched forward, both fists tightly closed. His anatomical right arm (on screen LEFT) folds across chest horizontally with elbow out toward left and fist just under his beard. Other arm (screen RIGHT) tucked with fist low just above belt. First drawing: weight shifted distinctly to LEFT. Hips left, screen left knee bent pointing sharply out to left beyond left foot, screen right leg nearly straight sloping down to right. Upper body leans over to right. Second drawing: dip down, his head and shoulders lower, hips shift RIGHT to center between feet, knees both bent outward over their own shoes, face a little more toward camera still down-right. Keep fists in almost same positions relative to chest."
+    },
+    {
+      "file": "exec-67a49229-dde8-47f1-bc16-2ffacacc3ec4.png",
+      "guide": "Frames 3 through 5",
+      "prompt": "Use case identity-preserve. A production quality transparent sprite sheet for one 2D fighting game victory animation. Image 1 is the approved game sprite of Big Soy. Keep that model EXACTLY including his slightly oversized head, massive broad shoulders, muscular arms, proportions, slim dark ink outlines, precise clean restrained cel shadows and palette. Image 2 is his portrait, match the adult face, warm tan complexion, high swept dark brown hair, short sides, strong thick eyebrows, dark shaped full beard and moustache. Image 3 is the user's motion guide ONLY. Replace each drawing of the pixel figure with a full-body smooth, crisply inked Big Soy following each pose, viewing angle and weight shift very precisely. ALWAYS wear a plain snug tucked white short-sleeve crew neck T-shirt, dark brown belt with silver buckle, tan khaki carpenter pants with a slim tool pocket on OUTSIDE of thigh, black lace-up low shoes and bare hands. No gloves, headband, gi, ribbons, bare feet, effects, shadows on floor, text or separators. True transparent alpha. A single horizontal lineup of separated full-body drawings, side by side, same horizontal floor, same scale. Give generous transparent space between figures and on all sides. No clipping of fists or toes. Both shoes remain planted in the SAME wide stance, screen left shoe pointed slightly left, screen right shoe pointed slightly right. Follow the guide for all limb positions. Exactly THREE drawings. A victorious fist raise. From bent knees and bowed head to standing tall with his anatomical LEFT fist (on SCREEN RIGHT) thrust straight up into the sky. The fist on SCREEN LEFT is pulled back beside lower ribs just above belt in ALL three. FIRST drawing on left: bent knees, torso slightly hunched forward turned three quarters toward screen right, chin tucked looking down-right with a grin, fist on SCREEN RIGHT just at shoulder height with elbow below it close to ribs. SECOND drawing middle: opens up chest to face viewer straight on, lifting head looking straight ahead with confident grin. Legs nearly straight, SCREEN RIGHT elbow out to side at shoulder level, bent at right angle with fist beside top of his hair. THIRD drawing right: triumphant broad toothy smile, chin lifted, head tilted slightly back gazing up toward screen LEFT, body tall, chest out and turned slightly to left, legs straight, his left arm (on SCREEN RIGHT) stretched up to full length vertically, elbow straight, clenched fist very HIGH above head. Opposite fist still tucked beside waist on left. Keep same size heads. Feet all on same baseline. Fist on final drawing much higher than the other two heads. Extra space above fist."
+    },
+    {
+      "file": "exec-2eba4df9-15d1-4e52-9d0b-c393cc4d5e72.png",
+      "guide": "Final figure of source 1 on a transparent 556 x 880 canvas with the source origin at (-1430, 135). Turn the face toward screen left and extend the fist higher.",
+      "prompt": "Use case precise-object-edit. Edit this one game sprite with true transparency. Fix the direction of his face. Turn his head to look toward the upper LEFT corner of this image, AWAY from the raised arm. He must look to the LEFT side of the canvas above the lowered fist. His nose points to the LEFT and we see his ear on the viewer's RIGHT. Raise his chin, show him grinning broadly with teeth, triumphant. Preserve his mature handsome facial likeness, shaped dark beard and swept-up hair. Keep his raised fist on the RIGHT side of the image. Extend his raised arm even higher by half a head height, with elbow locked fully straight. Use the ample empty space already above his fist. Preserve the rest of the image, exact same pose and body, hand on hip, T-shirt, trousers and shoes, palette, matching thin dark ink outlines and cel shading. Keep BOTH shoes and whole fist in frame, same scale and proportions. No background, text or effects."
+    }
+  ]
+}

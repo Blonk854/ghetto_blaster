@@ -7,6 +7,10 @@ export interface SpriteAnimationMeta {
   frameCount: number;
   /** Number of 60Hz ticks per frame */
   frameDuration: number;
+  /** Optional per-drawing timing for animation with uneven holds. */
+  frameDurations?: readonly number[];
+  /** First source cell when several clips share a sheet. */
+  sheetOffset?: number;
   loop: boolean;
   /** X coordinate inside frame cell representing character center */
   footPivotX: number;
@@ -19,6 +23,10 @@ export const SPRITE_FRAME_H = 200;
 export const SPRITE_FOOT_X = 96;
 export const SPRITE_FOOT_Y = 184;
 export const SPRITE_BAKE_SCALE = 2;
+
+export function frameTicks(meta: SpriteAnimationMeta, frame: number): number {
+  return meta.frameDurations?.[frame] ?? meta.frameDuration;
+}
 
 function anim(
   id: AnimationId,
@@ -112,7 +120,21 @@ export const SOY_JUMPING_PUNCH_IDS = [
   'ryu_jump_a1L', 'ryu_jump_a1M', 'ryu_jump_a1H',
   'ryu_neutral_a1L', 'ryu_neutral_a1M', 'ryu_neutral_a1H',
 ] as const;
+// 330, 70, 80, 80 and 2000 ms in the supplied victory GIF, rounded to 60 Hz.
+const soyVictoryTicks = [20, 4, 5, 5, 120];
+function soyVictoryClip(id: AnimationId, start: number, end: number): SpriteAnimationMeta {
+  const ticks = soyVictoryTicks.slice(start, end);
+  return {
+    ...anim(id, ticks.length, ticks[0], id === 'victoryHold'),
+    frameHeight: 272, footPivotY: 256, sheetOffset: start, frameDurations: ticks,
+  };
+}
+
 const soyStances: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
+  victory: soyVictoryClip('victory', 0, 5),
+  victoryIntro: soyVictoryClip('victoryIntro', 0, 2),
+  victoryAction: soyVictoryClip('victoryAction', 2, 4),
+  victoryHold: soyVictoryClip('victoryHold', 4, 5),
   shoulderThrow: { ...SPRITE_ANIMATIONS.shoulderThrow, frameCount: 9, frameDuration: 3,
     frameHeight: 216, footPivotY: 200 },
   hipThrow: { ...SPRITE_ANIMATIONS.hipThrow, frameCount: 9, frameDuration: 3,
@@ -128,6 +150,8 @@ const soyStances: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
   ...Object.fromEntries(SOY_JUMPING_PUNCH_IDS.map(id => [id, { ...SPRITE_ANIMATIONS[id], frameCount: 3 }])),
   idle: { ...SPRITE_ANIMATIONS.idle, frameCount: 4 },
   hitstun: anim('hitstun', 2, 9, true),
+  knockdown: { ...anim('knockdown', 6, 4, false), frameWidth: 240, footPivotX: 120 },
+  wakeup: { ...anim('wakeup', 8, 2, false), frameHeight: 240, footPivotY: 224 },
   attack1L: { ...SPRITE_ANIMATIONS.attack1L, frameCount: 3 },
   ryu_close_a1L: { ...SPRITE_ANIMATIONS.ryu_close_a1L, frameCount: 3, frameHeight: 216, footPivotY: 200 },
   attack1M: { ...SPRITE_ANIMATIONS.attack1M, ...straightCell },

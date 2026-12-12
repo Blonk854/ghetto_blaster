@@ -39,6 +39,9 @@ export async function loadSoyPunchSheets(): Promise<void> {
     loadPunchSheet('block-stand.png', ['blockStand']),
     loadPunchSheet('block-crouch.png', ['blockCrouch']),
     loadPunchSheet('stunned.png', ['hitstun']),
+    loadPunchSheet('knockdown.png', ['knockdown']),
+    loadPunchSheet('wakeup.png', ['wakeup']),
+    loadPunchSheet('victory.png', ['victory', 'victoryIntro', 'victoryAction', 'victoryHold']),
     loadPunchSheet('close-abdomen-hit.png', ['closeAbdomenHit']),
     loadPunchSheet('close-head-hit.png', ['closeHeadHit']),
     loadPunchSheet('crouching-hit.png', ['crouchingHit']),
@@ -75,8 +78,8 @@ export function drawSoyPunchFrame(
 ): boolean {
   const sheet = sheets[id];
   if (!sheet) return false;
-  const { frameWidth, frameHeight, frameCount } = animationFor('soy', id);
-  const atlasFrame = id === 'crouchUp' ? frameCount - 1 - frame : frame;
+  const { frameWidth, frameHeight, frameCount, sheetOffset = 0 } = animationFor('soy', id);
+  const atlasFrame = sheetOffset + (id === 'crouchUp' ? frameCount - 1 - frame : frame);
   const w = frameWidth * SPRITE_BAKE_SCALE;
   const h = frameHeight * SPRITE_BAKE_SCALE;
   ctx.drawImage(sheet, atlasFrame * w, 0, w, h, x, y, frameWidth, frameHeight);
