@@ -245,6 +245,9 @@ function stepGroundedNeutral(
 ): void {
   // Auto-face opponent when neutral/walking/crouching
   const desiredFacing: 1 | -1 = opp.x >= f.x ? 1 : -1;
+  // Frame zero is a return from a locked action (e.g. the throw already
+  // includes its own turn). Only insert a turn from an existing stance.
+  const turned = f.charId === 'soy' && f.stateFrame > 0 && f.facing !== desiredFacing;
   f.facing = desiredFacing;
 
   // Check attack start
@@ -306,7 +309,9 @@ function stepGroundedNeutral(
     if (f.stateFrame < 6) return;
   }
 
-  // Horizontal walk
+  // Turning changes only the drawing. Facing, movement and command checks
+  // take effect immediately. The one-cell clip finishes when animTick wraps.
+  const turning = turned || (f.animId === 'turnaround' && f.animTick !== 0);
   const horiz = (input.right ? 1 : 0) - (input.left ? 1 : 0);
   if (horiz !== 0) {
     const movingFwd = horiz === f.facing;
@@ -316,8 +321,8 @@ function stepGroundedNeutral(
     if (f.state !== targetState) {
       f.state = targetState;
       f.stateFrame = 0;
-      setAnim(f, movingFwd ? 'walkForward' : 'walkBackward', true);
     }
+    setAnim(f, turning ? 'turnaround' : movingFwd ? 'walkForward' : 'walkBackward', turned);
     return;
   }
 
@@ -326,8 +331,8 @@ function stepGroundedNeutral(
   if (f.state !== 'IDLE') {
     f.state = 'IDLE';
     f.stateFrame = 0;
-    setAnim(f, 'idle', true);
   }
+  setAnim(f, turning ? 'turnaround' : 'idle', turned);
 }
 
 export function stepFighterControl(

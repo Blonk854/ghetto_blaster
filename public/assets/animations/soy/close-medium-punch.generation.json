@@ -1,0 +1,221 @@
+{
+  "tool": "Built-in image_gen",
+  "references": [
+    "/assets/animations/soy/idle.png cell 0 for the approved guard and sprite proportions",
+    "/assets/aistudio/portrait_7a2923e8.png and /assets/likeness/soy.jpg for identity",
+    "User-supplied ryu-cfe-a1.gif for motion, 86 × 124, 200 ms then nine 100 ms frames"
+  ],
+  "passes": [
+    {
+      "id": "first",
+      "inputs": "Approved guard, portrait, likeness, GIF frames 1–4",
+      "source": "exec-2a2526ca-ca4c-4d22-b020-3170cb2beade.png",
+      "prompt": "Create a very wide landscape transparent animation sprite strip of FOUR isolated full-body drawings of Big Soy, side by side in ONE row, left to right. Image 1 is Big Soy's approved game sprite to repose. Images 2 and 3 are his portrait and likeness. Image 4 is the precise pose guide. Match its four silhouettes pose for pose, every lean, knee, foot angle, arm bend and shoulder turn. Draw only Big Soy. Preserve his distinctive large head, swept dark pompadour and faded sides, angled eyebrows, brown eyes, full sculpted dark beard, tan skin, athletic muscular build, white short sleeve crewneck T shirt, brown belt with small green buckle, khaki carpenter trousers, slim tool pocket on outside thigh seam and black sneakers. Bare fists. Use the same clean fine outlines, restrained cel shading, colors and proportions as image 1. Equal character scale, heads same size, feet on one horizontal ground line. Fighter faces an opponent on screen RIGHT. \n1. Leftmost drawing: narrow staggered stance. Chest visible, tilting his head and shoulders down to screen right, chin tucked. His near arm comes diagonally across his chest, fist under chin, elbow down left. His other fist is pulled low beside right hip, elbow out. Bend screen-left knee out left and draw screen-right leg in, toes toward viewer.\n2. Turn his whole BACK to viewer, fold his torso deeply forward toward screen right with head dipped almost entirely behind the high right shoulder. Rear elbow pulled back to screen left. On the right the bent arm reaches outward at waist height, fist pointing out further right than head. Long diagonal rear leg back left, front knee bent over flat right-pointing shoe.\n3. Unwind to show near shoulder and side of his chest, head dipped to right, gaze right. Hike near elbow up on the LEFT at shoulder level, its forearm sweeps diagonally DOWN and RIGHT across his chest to a fist just below his beard on screen right. Other fist down at right hip. Same wide stance as pose 2.\n4. Chest completely open toward camera, hips left of head, body tilts to screen right, chin tucked looking right. Elbows flared outward. Fist at screen left drawn up to collarbone, other fist held well out to right at shoulder height, elbow below it, as in fourth pose of guide. Wide legs spread in inverted V, feet flat. Fully visible hair, fists and shoes with ample transparent margins above and below and generous clear gutters BETWEEN figures. No extra drawings, no text or effects, shadows on ground, background, panels or guide marks. Genuine transparency."
+    },
+    {
+      "id": "second",
+      "inputs": "Approved guard, portrait, likeness, GIF frames 5, 6, 8, 9 and first strip",
+      "source": "exec-8a9fd88b-7cf3-491b-b2f3-2c1a8b53a781.png",
+      "prompt": "Create a very wide landscape transparent animation sprite strip of FOUR isolated full-body drawings of Big Soy, side by side in ONE row, left to right. Image 1 is Big Soy's approved game sprite to repose. Images 2 and 3 are his portrait and likeness. Image 4 is the precise pose guide. Match its four silhouettes pose for pose, every lean, knee, foot angle, arm bend and shoulder turn. Draw only Big Soy. Preserve his distinctive large head, swept dark pompadour and faded sides, angled eyebrows, brown eyes, full sculpted dark beard, tan skin, athletic muscular build, white short sleeve crewneck T shirt, brown belt with small green buckle, khaki carpenter trousers, slim tool pocket on outside thigh seam and black sneakers. Bare fists. Use the same clean fine outlines, restrained cel shading, colors and proportions as image 1. Equal character scale, heads same size, feet on one horizontal ground line. Fighter faces an opponent on screen RIGHT. Image 5 shows the preceding four drawings for absolute consistency in identity, linework and scale. Make the next four drawings, following image 4. He has just spun around, chest fully visible. Keep the chest square to viewer, his face near frontal and chin down. In all four drawings his weight is on the bent SCREEN LEFT knee and left shoe points LEFT planted flat, and his screen RIGHT leg stretches diagonally back right to a planted shoe with toes facing viewer. Keep his feet in exactly the same places for all four. Wide stance. Hips shifted to left, shoulders leaning to right. In drawings 1-3 keep his fist on screen LEFT tight to his waist, elbow tucked behind him. His SCREEN RIGHT arm is doing a rising bent-arm punch, elbow juts out to screen right, bare fist hooks back LEFT above the hair.\n1 Leftmost: full upward strike, screen right shoulder hiked way up to ear, elbow higher than forehead, fist a half head height above his hair, forearm angles up-left, eyes under brow. Lean his torso to right. \n2 Second: fist still above hair but a little lower, bent elbow pulled a little further out to right and down to level with top of hair, shoulder opens up. Head a little farther left, slight turn toward viewer.\n3 Third: elbow lowers to cheek height, fist just barely higher than hair. Head centered and facing almost straight at viewer, shoulders more upright.\n4 Last: recover. Lower that elbow to chest height and tuck fist to right side of face. His other fist draws up to his chest. His torso comes forward, looking to screen right, legs closer to original guard with toes turning to right.\nFollow the exact arm angles and heights of guide image 4. Keep head the same large size and sculpted likeness as image 5. Fully visible hair, fists and shoes with ample transparent margins above and below and generous clear gutters BETWEEN figures. No extra drawings, no text or effects, shadows on ground, background, panels or guide marks. Genuine transparency."
+    },
+    {
+      "id": "pivot",
+      "inputs": "Second strip and GIF frames 5, 6, 8, 9",
+      "source": "exec-ae9b2b7d-7c2a-440f-8d96-96917bfcb73f.png",
+      "prompt": "Edit the FIRST THREE Big Soy drawings of image 1 into a 3-sprite transparent strip. Match the first 3 silhouettes in image 2 more precisely. Omit the fourth figure entirely. Keep Big Soy's exact facial likeness, beard, hair, broad physique, large head, clothes, white tee, tan pants with slim carpenter pocket, belt, same clean fine line weight and cel shading.\nIn ALL THREE figures REVERSE HIS FOOT STANCE so it matches the pixel movement guide. Rotate his hips to face slightly screen LEFT. The screen LEFT black shoe must point toward the LEFT edge of the page in side view, flat on the floor. His leftmost knee is bent over that foot. The leg on the RIGHT is long stretched straight diagonally to the right, the rightmost shoe seen head-on with toes toward viewer. Feet fixed at the same width about 3 head widths apart. His weight shifts onto the bent screen left leg, while he leans his chest to the right like the guide. His leftmost fist stays at the belt. \nCorrect the HEIGHT of the bent punching arm on the RIGHT. Pose one keep the high elbow and fist of image 1. Pose two keep elbow up at hair level, RAISE the fist clearly ABOVE his hair with a gap about half a fist between knuckles and hairline, sweep forearm back to left more. Pose three RAISE elbow to eye level and fist just ABOVE the crown of his hair, with forearm angled back to left. Chin tucked, looking slightly toward viewer. Keep all three fists above his hair in a descending progression. \nExactly THREE full body sprites side by side, wide empty gutters between, generous empty clear margins above knuckles and below sneakers. True transparent background, no shadows, lettering or effects."
+    },
+    {
+      "id": "recover",
+      "inputs": "Pivot strip, GIF frames 5, 6, 8, 9 and approved guard",
+      "source": "exec-a1e3731c-478d-40ce-b197-aa9ba22f2ac9.png",
+      "prompt": "Draw ONE full-body transparent game sprite of Big Soy. Edit the RIGHTMOST pose of image 1 to match the RIGHTMOST pose in image 2. This is the very next frame of movement, just as he is turning back toward his usual guard (image 3). Same character, exact same head size, face, physique, colors, fine outlines, clean cel shading, white crewneck T shirt, black trainers, belt and khaki carpenter pants with slim outside tool pocket. Keep both feet well apart and planted, knees bent. Screen left shoe still points to the LEFT edge, left knee bent outward. Screen right shoe now points to the right. Chest facing viewer, shoulders almost level, torso just slightly leaning right. Chin tucked, turn head toward screen right, eyes focused right. Bring his clenched fist on screen RIGHT down to EYE level beside his head, that elbow flared out to the right at chest level. His other fist comes up to the bottom of his rib cage on the left, elbow tucked in. Study image 2 fourth pose for the exact foot and arm angles. Show a single complete figure centered with extra margin around all sides on genuine transparency. No text, ground, shadow, scenery, extra poses or effects."
+    },
+    {
+      "id": "bare",
+      "inputs": "Recovery drawing and approved guard",
+      "source": "exec-68434553-8a48-4a70-94d1-2549fd6851e6.png",
+      "prompt": "Make one surgical correction to this one sprite. Remove the two brown wrist bands from both arms of the fighter in image 1. Both wrists must be completely bare, plain continuous tan skin from sleeve to knuckles, like the approved sprite in image 2. Preserve the brown belt with green buckle. Preserve the exact pose of image 1, its elbows, fists, feet, hair and beard, proportions, shading, linework, expression, camera, and clothing. No additions. One full body sprite, uncropped with clear margins on transparent background."
+    },
+    {
+      "id": "clean",
+      "inputs": "Pivot strip and bare-wrist recovery",
+      "source": "exec-f78cc8e8-dfa5-48e9-827a-cc94d028da46.png",
+      "prompt": "Make a precise local edit of the three drawings in image 1. Remove ALL dark brown wristbands, both on the raised fists AND the fists by his belt. Make the forearms completely bare with natural continuous tan skin right up to the knuckles as in the bare wrist example in image 2. Keep the belts. Preserve all three full bodies, poses, large head size, bearded likeness, hair, shirt, carpenter pants and feet EXACTLY as in image 1, identical spacing and fine dark outlines and cel shading. First fist high above his hair, second fist more to the left slightly lower, third close to hair at the side. Keep the raised elbows bent, backs of fists visible. Draw exactly three sprites from image 1 on true transparency in one row with generous empty margins above fists and below shoes, no extra poses, no lettering or shadows."
+    },
+    {
+      "id": "reach",
+      "inputs": "Clean strip and GIF frames 5, 6, 8, 9",
+      "source": "exec-1ca125f7-be7c-41b9-ac47-881212f12a61.png",
+      "prompt": "Edit only the first (leftmost) sprite from image 1 into the peak of the punch, following the leftmost pose in image 2. Draw ONE complete Big Soy in precisely that stance, same style and face, same big head, muscular athletic frame, color, linework, white short sleeve tee, slim outer thigh pocket, belt, tan trousers and shoes as in image 1. Keep his screen left shoe pointing completely to the left and knee bent to the left, his screen right leg stretched out diagonally to the right and right shoe pointing at viewer. Keep screen left fist at his belt. Both wrists bare skin. Change: Lean his chest and shoulders BACK toward the RIGHT, hips still left of center, head upright, chin dipped just a little, eyes forward under furrowed brow. Raise his screen right shoulder to his ear and extend his punching elbow much HIGHER and further to the RIGHT, so his upper arm rises almost vertically alongside his head and the elbow is higher than the top of his hair. Forearm bent up-left with his clenched fist at least half a head ABOVE his hair, a tall bent-arm rising punch. His elbow reaches out to the right just above his right knee. Match the leftmost pose in image 2. No wrist bands or gloves. Single isolated entire sprite, plenty of clear margins above the fist and below both shoes, transparent background, no effects, no shadows or text."
+    }
+  ],
+  "registration": "Nine 384 × 480 cells at 2x, pivot (192, 448). For each new cell, crop the indicated horizontal interval at full height. Scale around the source anchor, mapping it to the destination anchor. Clear alpha below 16. Cell 8 uses idle cell 0 with 80 pixels of top padding.",
+  "cells": [
+    {
+      "source": "first",
+      "cropX": [
+        0,
+        460
+      ],
+      "anchor": [
+        54,
+        684
+      ],
+      "destination": [
+        64,
+        449
+      ],
+      "scale": [
+        0.58,
+        0.598
+      ]
+    },
+    {
+      "source": "first",
+      "cropX": [
+        465,
+        1059
+      ],
+      "anchor": [
+        515,
+        681
+      ],
+      "destination": [
+        61,
+        449
+      ],
+      "scale": [
+        0.555,
+        0.6
+      ]
+    },
+    {
+      "source": "first",
+      "cropX": [
+        1060,
+        1600
+      ],
+      "anchor": [
+        1071,
+        681
+      ],
+      "destination": [
+        61,
+        449
+      ],
+      "scale": [
+        0.554,
+        0.6
+      ]
+    },
+    {
+      "source": "first",
+      "cropX": [
+        1600,
+        2172
+      ],
+      "anchor": [
+        1645,
+        681
+      ],
+      "destination": [
+        61,
+        449
+      ],
+      "scale": [
+        0.555,
+        0.6
+      ]
+    },
+    {
+      "source": "reach",
+      "cropX": [
+        0,
+        1024
+      ],
+      "anchor": [
+        86,
+        1438
+      ],
+      "destination": [
+        61,
+        448
+      ],
+      "scale": [
+        0.314,
+        0.318
+      ]
+    },
+    {
+      "source": "clean",
+      "cropX": [
+        720,
+        1430
+      ],
+      "anchor": [
+        807,
+        697
+      ],
+      "destination": [
+        61,
+        449
+      ],
+      "scale": [
+        0.541,
+        0.6
+      ]
+    },
+    {
+      "source": "clean",
+      "cropX": [
+        1430,
+        2172
+      ],
+      "anchor": [
+        1519,
+        697
+      ],
+      "destination": [
+        61,
+        449
+      ],
+      "scale": [
+        0.527,
+        0.6
+      ]
+    },
+    {
+      "source": "bare",
+      "cropX": [
+        0,
+        1199
+      ],
+      "anchor": [
+        141,
+        1183
+      ],
+      "destination": [
+        61,
+        449
+      ],
+      "scale": [
+        0.282,
+        0.32
+      ]
+    }
+  ],
+  "gifToCell": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    5,
+    6,
+    7,
+    8
+  ],
+  "timing": "The two similar overhead poses in GIF frames 6 and 7 share one drawing. Gameplay holds each cell for 2, 1, 2, 1, 4, 5, 2, 3 and 2 ticks at 60 Hz, excluding hitstop.",
+  "contact": "Cell 4 carries the four active ticks. The elbow reaches x=298 and the knuckles rise to y=20. The sweep starts at the previous lower edge of the mid strike."
+}

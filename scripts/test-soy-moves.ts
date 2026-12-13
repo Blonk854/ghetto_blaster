@@ -221,6 +221,23 @@ for (const facing of [1, -1] as const) {
   assert.equal(attacker.animId, 'ryu_close_a1L');
   assert.equal(defender.animId, 'closeHeadHit');
 }
+// Touchdown advances the animation clock once. Show the dip for two ticks
+// and the rise for three, whether the jump or an air normal hits the floor.
+function checkLanding(state: ReturnType<typeof fixture>) {
+  const [soy] = state.fighters;
+  const x = soy.x;
+  for (const frame of [0, 0, 1, 1, 1]) {
+    assert.equal(soy.state, 'LAND');
+    assert.equal(soy.animId, 'jumpLand');
+    assert.equal(soy.animFrame, frame);
+    assert.equal(soy.y, GROUND_Y);
+    assert.equal(soy.x, x);
+    assert.equal(soy.currentMove, null);
+    stepMatch(state, createEmptyInput(), createEmptyInput());
+  }
+  assert.equal(soy.animId, 'idle');
+}
+
 // Neutral jump reuses the extended drawing before landing in either facing.
 for (const facing of [1, -1] as const) {
   const state = fixture(), [soy, opponent] = state.fighters;
@@ -231,19 +248,13 @@ for (const facing of [1, -1] as const) {
     stepMatch(state, { ...createEmptyInput(), up: tick === 0 }, createEmptyInput());
     assert.equal(soy.x, 600);
     assert.equal(soy.facing, facing);
-    if (soy.state === 'LAND') {
-      assert.equal(soy.y, GROUND_Y);
-      assert.equal(soy.animId, 'jumpLand');
-      break;
-    }
+    if (soy.state === 'LAND') break;
     assert.equal(soy.animId, 'neutralJump');
     assert(soy.y < GROUND_Y);
     if (poses[poses.length - 1] !== soy.animFrame) poses.push(soy.animFrame);
   }
   assert.deepEqual(poses, [0, 1, 0]);
-  assert.equal(soy.state, 'LAND');
-  for (let i = 0; i < 5; i++) stepMatch(state, createEmptyInput(), createEmptyInput());
-  assert.equal(soy.animId, 'idle');
+  checkLanding(state);
 }
 // Only forward takeoffs play the six-drawing flip.
 for (const facing of [1, -1] as const) for (const forward of [true, false]) {
@@ -263,19 +274,52 @@ for (const facing of [1, -1] as const) for (const forward of [true, false]) {
   assert.equal(soy.state, 'LAND');
   assert.equal(Math.sign(soy.x - 600), dir);
   if (forward) assert.deepEqual([...frames], [0, 1, 2, 3, 4, 5]);
+  checkLanding(state);
 }
-// A light air normal should resume the corresponding jump family even though
-// finishing the attack clears horizontal velocity.
-for (const diagonal of [false, true]) {
-  const state = fixture(), [soy] = state.fighters;
+for (const facing of [1, -1] as const) {
+  const state = fixture(), [soy, opponent] = state.fighters;
+  soy.x = 500;
+  opponent.x = soy.x + facing * 400;
+  for (let tick = 0; tick < 50 && soy.state !== 'LAND'; tick++) {
+    const input = createEmptyInput();
+    if (tick === 0) { input.up = true; input[facing === 1 ? 'right' : 'left'] = true; }
+    if (tick === 32) input.a2H = true;
+    stepMatch(state, input, createEmptyInput());
+    if (tick === 32) assert.equal(soy.animId, 'ryu_jump_a2H');
+  }
+  checkLanding(state);
+}
+// An early traveling normal has 18, 11 or just one airborne tick left.
+// Count the apex as part of the tuck and never loop back out of high guard.
+for (const facing of [1, -1] as const) for (const direction of [0, facing, -facing]) {
   const empty = createEmptyInput();
-  stepMatch(state, { ...empty, up: true, right: diagonal }, empty);
-  assert.equal(soy.animId, diagonal ? 'forwardJump' : 'neutralJump');
-  stepMatch(state, { ...empty, a1L: true }, empty);
-  assert.equal(soy.animId, diagonal ? 'ryu_jump_a1L' : 'ryu_neutral_a1L');
-  for (let i = 0; i < 32 && soy.state === 'ATTACK'; i++) stepMatch(state, empty, empty);
-  assert.equal(soy.state, 'JUMP');
-  assert.equal(soy.animId, diagonal ? 'jumpApex' : 'neutralJump');
+  for (const button of buttons) {
+    const match = fixture(), [fighter, opponent] = match.fighters;
+    fighter.x = 480;
+    opponent.x = fighter.x + facing * 390;
+    stepMatch(match, { ...empty, up: true, right: direction > 0, left: direction < 0 }, empty);
+    assert.equal(fighter.animId, direction === facing ? 'forwardJump' : 'neutralJump');
+    stepMatch(match, { ...empty, [button]: true }, empty);
+    assert.equal(fighter.animId, `ryu_${direction ? 'jump' : 'neutral'}_${button}`);
+    const poses = [];
+    for (let i = 0; i < 45 && fighter.state !== 'LAND'; i++) {
+      stepMatch(match, empty, empty);
+      if (fighter.state !== 'JUMP') continue;
+      assert.equal(fighter.facing, facing);
+      assert.equal(fighter.vx, 0);
+      assert(fighter.y < GROUND_Y);
+      assert.equal(fighter.animId, direction === 0 ? 'neutralJump' : fighter.vy <= 2.2 ? 'jumpApex' : 'jumpDescent');
+      poses.push(fighter.animFrame);
+    }
+    if (direction !== 0) {
+      const holds = button.endsWith('L') ? [4, 4, 10] : button.endsWith('M') ? [3, 4, 4] : [0, 0, 1];
+      assert.deepEqual(poses, holds.flatMap((ticks, frame) => Array(ticks).fill(frame)), button);
+    } else {
+      assert(poses.length > 0);
+      assert.equal(poses.at(-1), 0);
+    }
+    checkLanding(match);
+  }
 }
 // Hadouken uses two 100 ms wind-ups, then holds the palms out through recovery.
 const hadouken = animationFor('soy', 'special1');
@@ -578,8 +622,10 @@ for (const facing of [1, -1] as const) {
     ['a2M', 'attack2M', 2, [5, 4, 4, 7, 6]],
     ['a2H', 'attack2H', 2, [7, 6, 5, 10, 10]],
     ['a1L', 'ryu_close_a1L', 1, [4, 3, 7]],
+    ['a1M', 'ryu_close_a1M', 4, [2, 1, 2, 1, 4, 5, 2, 3, 2]],
     ['a1H', 'ryu_close_a1H', 2, [5, 4, 5, 10, 9]],
     ['a2L', 'ryu_close_a2L', 2, [2, 2, 3, 4, 3]],
+    ['a2M', 'ryu_close_a2M', 3, [2, 2, 2, 4, 2, 2, 3, 3, 2]],
     ['a2H', 'ryu_close_a2H', 4, [3, 2, 2, 2, 5, 7, 6, 6]],
     ['a1L', 'ryu_crouch_a1L', 1, [4, 3, 7]],
     ['a1M', 'ryu_crouch_a1M', 1, [6, 4, 12]],
@@ -646,9 +692,11 @@ for (const facing of [1, -1] as const) {
 for (const facing of [1, -1] as const) for (const gap of [-3, 3]) for (const [button, anim, edge, damage] of [
   ['a1L', 'attack1L', 374, 42],
   ['a1L', 'ryu_close_a1L', 282, 40],
+  ['a1M', 'ryu_close_a1M', 298, 70],
   ['a1H', 'ryu_close_a1H', 322, 105],
   ['a2L', 'attack2L', 386, 46], ['a2M', 'attack2M', 386, 78],
-  ['a2L', 'ryu_close_a2L', 459, 40], ['a2H', 'ryu_close_a2H', 537, 105],
+  ['a2L', 'ryu_close_a2L', 459, 40], ['a2M', 'ryu_close_a2M', 441, 70],
+  ['a2H', 'ryu_close_a2H', 537, 105],
 ] as const) {
   const state = fixture(), [soy, opponent] = state.fighters;
   soy.x = 600;

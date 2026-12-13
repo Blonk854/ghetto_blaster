@@ -1,0 +1,64 @@
+{
+  "tool": "Built-in image_gen",
+  "animation": "ryu_close_a2M",
+  "references": [
+    "Big Soy idle.png cell 0 enlarged 2x for design and proportions. The original opens the kick.",
+    "portrait_7a2923e8.png for identity. Checked the finished sequence against likeness/soy.jpg.",
+    "User-supplied ryu-mkc.gif, 113 × 112. Nine composited frames at 70 ms each. Removed magenta and enlarged 5x for pose guides."
+  ],
+  "sequence": [
+    "Guard",
+    "Shift weight forward",
+    "Raise rear knee",
+    "Drive knee",
+    "Lift guard",
+    "Recoil",
+    "Retract",
+    "Step back",
+    "Settle"
+  ],
+  "timing": "The preview follows the nine 70 ms source delays. Gameplay uses 2/2/2/4/2/2/3/3/2 ticks excluding hitstop. Contact on drawing four covers the folded leg out to x=441 (exclusive).",
+  "registration": "Nine 480 × 464 cells at 2x. Pivot (192,432). Place idle cell 0 at (0,64). Rows for cells 1–8 list source, left inclusive, right exclusive, source X/Y, destination X/Y, scale X/Y. Before high-quality resampling clear alpha below 45 (150 for endArt) and set alpha above 244 to opaque. Clear alpha below 16 afterward. The planted toe ends at x=315 throughout.",
+  "cells": [
+    ["guardFix", 0, 900, 751, 872, 315, 433, 0.388, 0.43],
+    ["startArt", 900, 1750, 1388, 872, 315, 431, 0.436, 0.434],
+    ["pocket", 0, 740, 416, 714, 314.5, 430.5, 0.547, 0.555],
+    ["pocket", 740, 1450, 1109, 714, 315, 431, 0.547, 0.56],
+    ["pocket", 1450, 2145, 1800, 714, 315, 430.5, 0.555, 0.56],
+    ["endArt", 95, 650, 385, 697, 315, 431, 0.554, 0.548],
+    ["endArt", 650, 1300, 1148, 697, 315, 431, 0.555, 0.55],
+    ["endArt", 1300, 1980, 1920, 698, 315, 433, 0.505, 0.545]
+  ],
+  "passes": [
+    {
+      "id": "startArt",
+      "inputs": "Guard, portrait, frames 2–3",
+      "source": "exec-5d1393e5-8881-4418-b3fe-72852bf8e314.png",
+      "prompt": "Use case: identity-preserve. A transparent 2D fighting game sprite sheet. Replace each pose of image 3 with the SAME original character Big Soy from image 1. Image 1 sets exact approved adult proportions, costume, size of head, palette and clean dark fine ink outlines with restrained painted cel shading. Image 2 is portrait for exact facial likeness: swept-back high dark brown hair, short faded sides, strong angular brows, intense eyes, full sculpted very dark beard enclosing mouth and chin, warm tan skin. Large head, thick neck firmly attached, muscular broad shoulders, strong legs. Plain white short sleeve crewneck tucked into tan carpenter trousers, slim small tan flap tool pocket on OUTSIDE of near thigh halfway to knee, dark belt and small dull green metal buckle at FRONT only, black low lace-up shoes with black soles. Bare hands. No gloves, ribbons, headband, jewelry or accessories. Use image 3 for motion only. All face and look RIGHT, fixed side-view camera. Preserve the compact silhouettes, hand and foot positions in image 3, while keeping the handsome large head and sturdy build of image 1. Full bodies, one horizontal row on a genuine transparent background, consistent scale and balanced on same ground line. Generous clear margins all around and wide air gaps, silhouettes never touch. Don't clip hair, hands or shoes. No labels, panels, lines, shadows on floor, effects or scenery. No pixel art.\nExactly TWO full body figures side by side. These are the two load poses for a knee strike. LEFT: transfer weight forward onto bent front leg, both shoes flat on ground, wide stance rear leg stretched straight back to left, front knee pushed forward to right. Show front 3/4 view of chest. Tip head forward and down a little, lift NEAR fist in guard over nose and other fist in front below chin. RIGHT: rise and turn to show 3/4 BACK to viewer, chin tucked looking to right over raised near shoulder. The near arm is bent with elbow down and forearm extending forward at chest height fingers loosely curled, far arm hidden. Lift the NEAR knee up in front to HIP height, thigh horizontal, shin folded tightly BACK underneath, with lifted shoe pointing DOWN-right directly below thigh in front of support knee. Balance on one slightly bent leg, support shoe flat on ground pointing right. Preserve identity throughout."
+    },
+    {
+      "id": "guardFix",
+      "inputs": "startArt, frames 2–3",
+      "source": "exec-b4a0730c-3210-44bd-a8cf-614decf6825a.png",
+      "prompt": "Use case: precise-object-edit. Edit image 1 of two transparent game sprites. Correct the positions of the two arms in the LEFT figure only. Use the exact position in the LEFT pose guide of image 2. Raise his NEAR arm, the one that starts on the left of the picture, bringing that fist up to COVER HIS NOSE. That fist should partially hide his face, elbow raised out to the left, biceps almost horizontal, forearm crossing his chest diagonally UP RIGHT. The far fist on the right side moves DOWN and FORWARD, to chest height out in front of him, lower than the other fist. This is a high boxing guard, two bare fists. Preserve his face and head, beard, proportions, lean, slim thigh pocket, trousers, stance, shoes, colors, fine dark ink and cel style. Do not change the RIGHT figure at all. Retain both full bodies in the same layout on a genuine transparent background, no clipping or shadows. No additional objects or text."
+    },
+    {
+      "id": "strike",
+      "inputs": "Guard, portrait, frames 4–6",
+      "source": "exec-e4fb4de0-c7c9-45c5-a77d-9303685d2c0e.png",
+      "prompt": "Use case: identity-preserve. A transparent 2D fighting game sprite sheet. Replace each pose of image 3 with the SAME original character Big Soy from image 1. Image 1 sets exact approved adult proportions, costume, size of head, palette and clean dark fine ink outlines with restrained painted cel shading. Image 2 is portrait for exact facial likeness: swept-back high dark brown hair, short faded sides, strong angular brows, intense eyes, full sculpted very dark beard enclosing mouth and chin, warm tan skin. Large head, thick neck firmly attached, muscular broad shoulders, strong legs. Plain white short sleeve crewneck tucked into tan carpenter trousers, slim small tan flap tool pocket on OUTSIDE of near thigh halfway to knee, dark belt and small dull green metal buckle at FRONT only, black low lace-up shoes with black soles. Bare hands. No gloves, ribbons, headband, jewelry or accessories. Use image 3 for motion only. All face and look RIGHT, fixed side-view camera. Preserve the compact silhouettes, hand and foot positions in image 3, while keeping the handsome large head and sturdy build of image 1. Full bodies, one horizontal row on a genuine transparent background, consistent scale and balanced on same ground line. Generous clear margins all around and wide air gaps, silhouettes never touch. Don't clip hair, hands or shoes. No labels, panels, lines, shadows on floor, effects or scenery. No pixel art.\nWide landscape. Exactly THREE full body figures in ONE row, consecutive keyframes in a KNEE strike. Match the three poses of image 3 extremely closely. In ALL THREE show 3/4 BACK to viewer, near shoulder high, NO buckle visible, face looking over shoulder screen right, chin tucked. Balance high on ball of supporting shoe, heel raised, toe pointing right. Tall support leg, hips thrust forward, shoulders leaning BACK LEFT. Drive NEAR KNEE high and forward, above belt almost up to chest, thigh slopes up towards right. Fold shin TIGHTLY back UNDER thigh, lifted foot tucked high directly below thigh with black toe pointing down-right. The knee is the rightmost part. Slim pocket on outer raised thigh. Far arm hidden. LEFT: Most back visible, head dipped behind high near shoulder, visible arm bent back at elbow, forearm sweeps DOWN forward, bare hand palm down flat low over raised thigh at belt level. Knee highest here. MIDDLE: head rises, shoulders lean back, slightly more profile, visible arm now bends UP at elbow, hand up at chest height, fingers loosely curled and thumb up. Knee held high, toe hangs diagonally down to right a bit lower than first. RIGHT: very similar to middle, HOLD THE SAME HIGH KNEE, only slight recoil, tilt head back a little and open fingers a bit, hand rises slightly, toe of folded leg swings a little to right. No extended legs, never straighten the kick out."
+    },
+    {
+      "id": "pocket",
+      "inputs": "strike, guard",
+      "source": "exec-15e6b4a4-cb95-437f-b273-bdf821245aac.png",
+      "prompt": "Use case: precise-object-edit. One minor clothing correction to image 1, a transparent animated sprite strip. Preserve all three full bodies, every pose, feet, facial features, hands, colors, scale, fine black ink, cel shading, silhouette, framing, transparency. On each sprite the tan patch pocket is over the kneecap. Please move it to the LEFT, closer to the HIP so it is on the OUTSIDE of the raised thigh halfway between belt and knee, BELOW his forearm. Rotate pocket with leg so the small flap is toward hip (on the LEFT side of pocket) and bottom toward knee. Make it a little smaller and slimmer like the pocket in image 2. Leave the knee plain unbroken tan fabric with natural folds. One visible small pocket on each sprite. No other modifications, no ground shadows or text."
+    },
+    {
+      "id": "endArt",
+      "inputs": "Guard, portrait, frames 7–9",
+      "source": "exec-01b609b1-5e45-4fa4-a5c2-b848db10f66b.png",
+      "prompt": "Use case: identity-preserve. A transparent 2D fighting game sprite sheet. Replace each pose of image 3 with the SAME original character Big Soy from image 1. Image 1 sets exact approved adult proportions, costume, size of head, palette and clean dark fine ink outlines with restrained painted cel shading. Image 2 is portrait for exact facial likeness: swept-back high dark brown hair, short faded sides, strong angular brows, intense eyes, full sculpted very dark beard enclosing mouth and chin, warm tan skin. Large head, thick neck firmly attached, muscular broad shoulders, strong legs. Plain white short sleeve crewneck tucked into tan carpenter trousers, slim small tan flap tool pocket on OUTSIDE of near thigh halfway to knee, dark belt and small dull green metal buckle at FRONT only, black low lace-up shoes with black soles. Bare hands. No gloves, ribbons, headband, jewelry or accessories. Use image 3 for motion only. All face and look RIGHT, fixed side-view camera. Preserve the compact silhouettes, hand and foot positions in image 3, while keeping the handsome large head and sturdy build of image 1. Full bodies, one horizontal row on a genuine transparent background, consistent scale and balanced on same ground line. Generous clear margins all around and wide air gaps, silhouettes never touch. Don't clip hair, hands or shoes. No labels, panels, lines, shadows on floor, effects or scenery. No pixel art.\nWide landscape. Exactly THREE full body figures in ONE row, consecutive landing and recovery frames from a knee strike. Show front of chest turning toward viewer, gaze screen right. LEFT: still balancing on ONE bent leg with supporting heel raised and toes pointing right. Near thigh horizontal raised at hip level, near knee bent sharply, shin folded BACK to left crossing in FRONT of supporting shin, toe points down toward right, lifted shoe just above and to left of planted ankle. Upper body leans forward. Near arm reaching horizontally toward RIGHT fingers loosely spread at shoulder height, other fist lower in front of chest. CENTER: near leg uncurls down-left to land BEHIND him, knee bent and shoe just off floor left of supporting leg, rear toes pointed down. Crouch on bent front leg with flat shoe pointing right. Near forearm across chest reaching out slightly less far than previous frame, hand loosely curled, other hand low in front. RIGHT: both feet now planted wide apart in a low stance like image 1 with weight centered, near leg to the left. Show more front of chest. Draw near hand back to guard just under chin and extend far forearm forward with fist low at rib height. Match image 3 closely."
+    }
+  ]
+}

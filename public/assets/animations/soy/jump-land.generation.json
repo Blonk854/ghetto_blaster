@@ -1,0 +1,12 @@
+{
+  "tool": "Built-in image_gen",
+  "animation": "jumpLand",
+  "references": [
+    "Approved Big Soy idle.png cell 0, jump.png and portrait_7a2923e8.png.",
+    "The supplied upper World Warrior Jump and Diagonal Jump rows end in the air. The two grounded poses are original transitions to Idle."
+  ],
+  "source": "exec-39c4ce18-9b9c-4f5e-a6c2-a7ce5a10ac43.png",
+  "prompt": "Use case: identity-preserve. Draw a horizontal 2D fighting game sprite strip of exactly TWO full body drawings of Big Soy side by side on genuine transparent RGBA background. Image 1 is the approved idle model. Match his exact head and body proportions, look, palette, crisp thin outline, restrained cel shading and clothing. Image 2 is his airborne guard before touchdown, image 3 his portrait for likeness. Draw only the two NEW landing poses between the airborne pose and idle. Both looking to SCREEN RIGHT at the opponent, visible chest turned three quarters like image 1. Same stance width as image 1 in BOTH, both black shoes PLANTED on identical ground line, back shoe on screen left facing viewer, lead shoe pointing right. Left drawing: deep impact squat, both knees bent deeply outward, thighs almost level, seat just above knee level. Chest leans forward over belt, chin tucked looking up right under brows, front fist on right above eyebrow, near fist protecting chin, elbows tucked. Right drawing: push up halfway out of the squat, knees still flexed, shoulders rise and chest straightens, lead fist comes down to cheek height, near fist guarding upper chest, almost back to image 1. Head visibly higher on second figure. Keep his large head seated on thick neck, swept dark hair, full shaped beard, muscular arms, bare fists and wrists, tucked white short sleeve crewneck shirt, slim dark brown belt with simple buckle, warm tan carpenter trousers with slim outside thigh pocket and black low work shoes. Equal size heads, identical scale. Two complete separate figures, generous clear margins on every side and wide empty gutter. No shadows on ground, background, haze, text or effects.",
+  "registration": "Two 384 × 400 cells at 2x. Pivot (192,368). Register each rear shoe center at x=90, front toe at x=314 and floor at y=371. Scale the source uniformly by 224/517 and 224/524 respectively.",
+  "timing": "The existing five LAND ticks display two ticks of compression and three of rising into guard. The animation clock advances on touchdown. Special move landings keep their own artwork."
+}

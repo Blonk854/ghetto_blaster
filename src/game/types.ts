@@ -14,6 +14,7 @@ export type AnimationId =
   | 'hipThrow'
   | 'special3'
   | 'idle'
+  | 'turnaround'
   | 'walkForward'
   | 'walkBackward'
   | 'crouchDown'

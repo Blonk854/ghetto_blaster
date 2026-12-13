@@ -77,6 +77,16 @@ export function advanceAnimation(f: FighterRuntime): boolean {
     f.animFrame = 9 + Math.floor(3 * f.stateFrame / f.stunFrames);
     return true;
   }
+  if (f.charId === 'soy' && f.animId === 'jumpDescent') {
+    // Count the tuck at the apex as part of recovery. Skip ahead for attacks
+    // that end late in the fall so the foot is down before touchdown.
+    const fall = f.vy / Math.abs(CHARACTERS.soy.jumpVelocityY);
+    const earliest = fall >= 0.75 ? 2 : fall >= 0.55 ? 1 : 0;
+    const frame = Math.min(meta.frameCount - 1, Math.max(earliest, Math.floor(f.stateFrame / meta.frameDuration)));
+    const changed = frame !== f.animFrame;
+    f.animFrame = frame;
+    return changed;
+  }
   if (f.animId === 'neutralJump') {
     const ratio = Math.abs(f.vy) / Math.abs(CHARACTERS[f.charId].jumpVelocityY);
     const frame =
@@ -98,6 +108,17 @@ export function advanceAnimation(f: FighterRuntime): boolean {
     if (meta.frameCount === 1) return false;
     const m = f.currentMove;
     const activeFrame = f.stateFrame - m.startup;
+    if (meta.frameDurations) {
+      // Sample the attack clock so hitstop holds the same drawing as the hitbox.
+      let tick = f.stateFrame;
+      let frame = 0;
+      while (frame < meta.frameCount - 1 && tick >= meta.frameDurations[frame]) {
+        tick -= meta.frameDurations[frame];
+        frame++;
+      }
+      f.animFrame = frame;
+      return true;
+    }
     if (f.animId === 'shoulderThrow' || f.animId === 'hipThrow') {
       f.animFrame = soyThrowFrame(f.stateFrame, m, meta.frameDuration);
       return true;

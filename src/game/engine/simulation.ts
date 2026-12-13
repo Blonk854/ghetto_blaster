@@ -122,6 +122,19 @@ function resetForNextRound(state: MatchState): void {
   state.cameraX = 0;
 }
 
+function enterTimeOver(f: FighterRuntime): void {
+  f.state = 'DEFEAT';
+  if (f.charId === 'soy') {
+    // Finish the arc before planting both shoes in the standing pose.
+    if (f.y < GROUND_Y) {
+      setAnim(f, 'neutralJump');
+      return;
+    }
+    f.vx = 0;
+  }
+  setAnim(f, 'defeat');
+}
+
 function finalizeRoundOutcome(state: MatchState, outcome: RoundOutcome): void {
   state.phase = 'ROUND_END';
   state.phaseFrame = 0;
@@ -139,8 +152,7 @@ function finalizeRoundOutcome(state: MatchState, outcome: RoundOutcome): void {
         f2.state = 'KNOCKDOWN';
         setAnim(f2, 'knockdown', true);
       } else {
-        f2.state = 'DEFEAT';
-        setAnim(f2, 'defeat', true);
+        enterTimeOver(f2);
       }
     } else {
       state.p2Rounds += 1;
@@ -150,8 +162,7 @@ function finalizeRoundOutcome(state: MatchState, outcome: RoundOutcome): void {
         f1.state = 'KNOCKDOWN';
         setAnim(f1, 'knockdown', true);
       } else {
-        f1.state = 'DEFEAT';
-        setAnim(f1, 'defeat', true);
+        enterTimeOver(f1);
       }
     }
   } else {
@@ -162,10 +173,8 @@ function finalizeRoundOutcome(state: MatchState, outcome: RoundOutcome): void {
       setAnim(f1, 'knockdown', true);
       setAnim(f2, 'knockdown', true);
     } else {
-      f1.state = 'DEFEAT';
-      f2.state = 'DEFEAT';
-      setAnim(f1, 'defeat', true);
-      setAnim(f2, 'defeat', true);
+      enterTimeOver(f1);
+      enterTimeOver(f2);
     }
   }
 
@@ -299,7 +308,10 @@ export function stepMatch(state: MatchState, p1Input: InputState, p2Input: Input
         f.vy += cfg.gravity;
         f.x = Math.max(ARENA_LEFT, Math.min(ARENA_RIGHT, f.x + f.vx * 0.6));
         f.y = Math.min(GROUND_Y, f.y + f.vy);
-        if (f.y === GROUND_Y) f.vy = 0;
+        if (f.y === GROUND_Y) {
+          f.vy = 0;
+          if (f.charId === 'soy' && f.state === 'DEFEAT') enterTimeOver(f);
+        }
       } else if (Math.abs(f.vx) > 0.1) {
         f.x = Math.max(ARENA_LEFT, Math.min(ARENA_RIGHT, f.x + f.vx * 0.6));
         f.vx *= 0.84;

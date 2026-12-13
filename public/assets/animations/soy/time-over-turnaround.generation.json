@@ -1,0 +1,16 @@
+{
+  "tool": "Built-in image_gen",
+  "animations": [
+    "defeat",
+    "turnaround"
+  ],
+  "references": [
+    "Big Soy idle.png, cell 0 for proportions, line work and clothing.",
+    "portrait_7a2923e8.png for face, hair and beard.",
+    "User-supplied SNES Ryu sheet, upper World Warrior Time Over/Turnaround drawing. Crop (712, 4, 55, 98) at 9x nearest neighbor with stray label removed."
+  ],
+  "source": "exec-19e3d1f5-3183-48ae-8734-0bf22e53a39c.png",
+  "prompt": "Use case identity-preserve. Draw exactly ONE full-body standalone 2D fighting game sprite with true transparent alpha. Image 1 is the approved Big Soy sprite for exact character model, large head, build, proportions, wardrobe, palette, line weight and restrained cel shading. Image 2 is his portrait for precise facial likeness. Image 3 is the motion guide for body pose ONLY. Draw Big Soy in exactly that third pose with his own face, body, clothes and smooth inked sprite style from image 1. He has stood fully upright out of his fighting crouch for a momentary turnaround / time over. Square frontal view, chest, shoulders and hips straight toward viewer. His head alone turns toward screen RIGHT, three quarter face, eyes looking right, stern composed expression, level chin. Keep his large head attached to thick neck, high dark swept-back hair with short sides, strong eyebrows, neatly shaped full dark beard and moustache, warm tan skin, massive broad athletic shoulders, muscular arms. Both elbows bent down close by sides. Bare closed fist on screen LEFT held LOW turned palm up just above the belt by his side, forearm nearly horizontal and foreshortened, elbow at waist. Other bare closed fist on screen RIGHT held HIGH pulled inward over his own upper chest at pectoral level, elbow down and outside, forearm diagonal up and inward. Copy the strong asymmetry of the fists in image 3. Legs straight, knees extended, vertical with a slight outward splay. Feet planted flat parallel on same baseline shoulder width apart, much NARROWER stance than image 1. Toes face mostly toward camera, slightly turned out. Equal weight on both feet. Plain fitted white short sleeve crew neck T-shirt tucked into tan khaki carpenter work pants, dark brown belt with small silver buckle at center, slim carpenter pocket along OUTER thigh, black low lace-up shoes. Smooth fine dark ink contours, crisp flat cel-shaded color shapes and highlights exactly like first sprite. Keep his head size about one fifth of total body height. Centered complete figure with comfortable transparent margins around hair, elbows and both shoes. No gloves, headband, gi, bare feet, lettering, ground shadow, background or effects.",
+  "registration": "One 384 x 448 transparent cell at 2x. Foot pivot (192, 416). Source width 941, anchor x=462. Scale x by 0.31 with center at 192. Map rows [81,741) into [18,205) and [741,1596) into [205,421) to register the belt and head with the approved standing scale. High-quality canvas sampling. Clear alpha below 68 and set alpha above 222 to opaque. Local packer in output/time-over/pack.mjs.",
+  "timing": "A single shared drawing. Hold through a time loss or draw after landing. On a standing facing change, play for three 60 Hz ticks unless interrupted. The still sheet supplies no duration. The review GIF slows the turn to 360 ms."
+}

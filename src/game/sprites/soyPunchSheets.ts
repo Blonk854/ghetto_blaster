@@ -32,6 +32,8 @@ export async function loadSoyPunchSheets(): Promise<void> {
   if (typeof Image === 'undefined') return;
   loading ??= Promise.all([
     loadPunchSheet('idle.png', ['idle']),
+    loadPunchSheet('intro.png', ['intro']),
+    loadPunchSheet('time-over-turnaround.png', ['defeat', 'turnaround']),
     loadPunchSheet('walk-forward.png', ['walkForward']),
     loadPunchSheet('walk-backward.png', ['walkBackward']),
     loadPunchSheet('crouch-down.png', ['crouchDown', 'crouchUp']),
@@ -46,6 +48,8 @@ export async function loadSoyPunchSheets(): Promise<void> {
     loadPunchSheet('close-head-hit.png', ['closeHeadHit']),
     loadPunchSheet('crouching-hit.png', ['crouchingHit']),
     loadPunchSheet('jump.png', ['neutralJump']),
+    loadPunchSheet('air-recovery.png', ['jumpDescent', 'jumpApex', 'jumpAscent']),
+    loadPunchSheet('jump-land.png', ['jumpLand']),
     loadPunchSheet('hadouken.png', ['special1']),
     loadPunchSheet('hurricane-kick.png', ['special2']),
     loadPunchSheet('shoryuken.png', ['special3']),
@@ -58,7 +62,9 @@ export async function loadSoyPunchSheets(): Promise<void> {
     loadPunchSheet('neutral-jumping-kick.png', ['ryu_neutral_a2L', 'ryu_neutral_a2M', 'ryu_neutral_a2H']),
     loadPunchSheet('standing-light-punch.png', ['attack1L']),
     loadPunchSheet('close-light-punch.png', ['ryu_close_a1L']),
+    loadPunchSheet('close-medium-punch.png', ['ryu_close_a1M']),
     loadPunchSheet('close-light-kick.png', ['ryu_close_a2L']),
+    loadPunchSheet('close-medium-kick.png', ['ryu_close_a2M']),
     loadPunchSheet('close-heavy-kick.png', ['ryu_close_a2H']),
     loadPunchSheet('standing-light-medium-kick.png', ['attack2L', 'attack2M']),
     loadPunchSheet('standing-heavy-kick.png', ['attack2H']),

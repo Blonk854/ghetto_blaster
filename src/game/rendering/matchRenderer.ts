@@ -446,6 +446,7 @@ interface BannerOptions {
   alpha?: number;
   scale?: number;
   yOffset?: number;
+  insetY?: number;
   eyebrow?: string;
   glowColor?: string;
 }
@@ -461,8 +462,9 @@ function drawBanner(
   if (alpha <= 0.01) return;
 
   const cy = STAGE_HEIGHT * 0.43 + yOffset;
-  const top = cy - (eyebrow ? 54 : 48);
-  const height = subText ? (eyebrow ? 116 : 106) : 86;
+  const inset = options.insetY ?? 0;
+  const top = cy - (eyebrow ? 54 : 48) + inset;
+  const height = (subText ? (eyebrow ? 116 : 106) : 86) - inset * 2;
 
   ctx.save();
   ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
@@ -659,6 +661,8 @@ export function renderMatchScene(
 
   // Phase banners
   if (state.phase === 'INTRO') {
+    // Leave room for Soy's upright salute below the round and fight banners.
+    const soyIntro = state.fighters.some(f => f.charId === 'soy');
     if (state.phaseFrame < 58) {
       const isFinalRound = state.roundNumber >= 3;
       const title = isFinalRound ? 'FINAL ROUND' : `ROUND ${state.roundNumber}`;
@@ -667,7 +671,7 @@ export function renderMatchScene(
       const fadeOutT = Math.min(1, Math.max(0, (58 - state.phaseFrame) / 10));
       const alpha = easeOut * fadeOutT;
       const scale = 1 + (1 - easeOut) * 0.14;
-      const yOffset = (1 - easeOut) * -6;
+      const yOffset = soyIntro ? -96 : (1 - easeOut) * -6;
 
       drawBanner(
         ctx,
@@ -678,6 +682,7 @@ export function renderMatchScene(
           alpha,
           scale,
           yOffset,
+          insetY: soyIntro ? 7 : 0,
           eyebrow: isFinalRound ? 'DECIDING BOUT · MATCH POINT' : 'GET READY',
           glowColor: isFinalRound
             ? 'rgba(251, 113, 133, 0.55)'
@@ -692,14 +697,16 @@ export function renderMatchScene(
       drawBanner(ctx, 'FIGHT!', undefined, '#34D399', {
         alpha: easePop * fadeOutT,
         scale: 1 + (1 - easePop) * 0.22,
+        yOffset: soyIntro ? -96 : 0,
         glowColor: 'rgba(52, 211, 153, 0.55)',
       });
     }
   } else if (state.phase === 'ROUND_END' && state.lastRoundOutcome) {
     const o = state.lastRoundOutcome;
-    // Keep the banner below Soy's face and the path of his raised fist.
+    // Keep the banner below Soy's guard at time over and his fist in victory.
     const soyVictory = state.fighters.some(f => f.charId === 'soy' && f.state === 'VICTORY');
-    const yOffset = soyVictory ? 210 : 0;
+    const soyTimeOver = state.fighters.some(f => f.charId === 'soy' && f.state === 'DEFEAT');
+    const yOffset = soyVictory || soyTimeOver ? 210 : 0;
     if (o.kind === 'KO') {
       const winName = CHARACTERS[state.fighters[o.winner].charId].name.toUpperCase();
       if (state.isMatchWinningFinish) {
@@ -722,7 +729,7 @@ export function renderMatchScene(
       const winName = CHARACTERS[state.fighters[o.winner].charId].name.toUpperCase();
       drawBanner(ctx, 'TIME OVER', `${winName} WINS BY HEALTH ADVANTAGE`, '#F59E0B', { yOffset });
     } else {
-      drawBanner(ctx, 'TIME OVER · DRAW', 'EQUAL REMAINING HEALTH', '#38BDF8');
+      drawBanner(ctx, 'TIME OVER · DRAW', 'EQUAL REMAINING HEALTH', '#38BDF8', { yOffset });
     }
   } else if (state.phase === 'MATCH_OVER') {
     const popInT = Math.min(1, state.phaseFrame / 12);

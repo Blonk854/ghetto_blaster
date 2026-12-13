@@ -96,8 +96,10 @@ export function soyNormal(cfg: CharacterConfig, button: MoveButton, context: Ryu
   const uppercut = context === 'crouch' && punch && tier === 2;
   const crouchStraight = context === 'crouch' && punch && tier < 2;
   const closeJab = context === 'close' && button === 'a1L';
+  const closeStrong = context === 'close' && button === 'a1M';
   const closeFierce = context === 'close' && button === 'a1H';
   const closeShort = context === 'close' && button === 'a2L';
+  const closeForward = context === 'close' && button === 'a2M';
   const closeRoundhouse = context === 'close' && button === 'a2H';
   const names = punch ? ['Jab', 'Strong', 'Fierce'] : ['Short', 'Forward', 'Roundhouse'];
   return { ...base, name: `${context} ${names[tier]}`, anim: `ryu_${context}_${button}`,
@@ -106,10 +108,14 @@ export function soyNormal(cfg: CharacterConfig, button: MoveButton, context: Ryu
     knockdown: sweep, knockbackY: sweep ? -6 : 0, cancelable: !air && !sweep,
     // The raised elbow reaches x=282 in the 2x cell. Include the upper arm down to the sleeve.
     hitbox: closeJab ? { x: 20, y: -186, w: 29, h: 60 }
+      // Sweep up to the bent arm at x=298, y=20 in the 2x cell.
+      : closeStrong ? { x: 14, y: -232, w: 44, h: 142 }
       // The close fierce sweeps from chest level to the fist at y=12, elbow at x=322 (2x).
       : closeFierce ? { x: 37, y: -241, w: 34, h: 140 }
       // The close short runs from the bent knee to the toe at x=459 in the 2x cell.
       : closeShort ? { x: 67, y: -119, w: 78, h: 63 }
+      // The folded leg reaches x=441 at the knee, with the tucked shoe below it.
+      : closeForward ? { x: 55, y: -147, w: 80, h: 69 }
       // The descending leg reaches the heel at x=537 in the 2x cell.
       : closeRoundhouse ? { x: 58, y: -190, w: 129, h: 95 }
       // The kneeling jab reaches from the lead shoulder to the extended knuckles.

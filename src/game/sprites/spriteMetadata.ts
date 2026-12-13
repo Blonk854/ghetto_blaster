@@ -59,6 +59,7 @@ export const SPRITE_ANIMATIONS = {
   shoulderThrow: anim('shoulderThrow', 5, 5, false),
   hipThrow: anim('hipThrow', 5, 5, false),
   idle: anim('idle', 6, 7, true),
+  turnaround: anim('turnaround', 1, 3, false),
   walkForward: anim('walkForward', 6, 6, true),
   walkBackward: anim('walkBackward', 6, 6, true),
   crouchDown: anim('crouchDown', 2, 3, false),
@@ -130,7 +131,21 @@ function soyVictoryClip(id: AnimationId, start: number, end: number): SpriteAnim
   };
 }
 
+// The upright World Warrior drawing serves both the standing turn and time over.
+const soyTurnCell = { frameCount: 1, frameHeight: 224, footPivotY: 208 };
 const soyStances: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
+  // Plant the step on the FIGHT cue at tick 58. Finish on idle cell zero.
+  intro: {
+    ...anim('intro', 6, 14, false), frameHeight: 224, footPivotY: 208,
+    frameDurations: [14, 8, 26, 10, 9, 29],
+  },
+  // A traveling air normal can finish near the apex. Hold the tuck there,
+  // then open into the same guard that ends the forward flip.
+  jumpAscent: anim('jumpAscent', 1, 4, false),
+  jumpApex: anim('jumpApex', 1, 4, false),
+  jumpDescent: anim('jumpDescent', 3, 4, false),
+  turnaround: { ...SPRITE_ANIMATIONS.turnaround, ...soyTurnCell },
+  defeat: { ...SPRITE_ANIMATIONS.defeat, ...soyTurnCell },
   victory: soyVictoryClip('victory', 0, 5),
   victoryIntro: soyVictoryClip('victoryIntro', 0, 2),
   victoryAction: soyVictoryClip('victoryAction', 2, 4),
@@ -154,6 +169,11 @@ const soyStances: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
   wakeup: { ...anim('wakeup', 8, 2, false), frameHeight: 240, footPivotY: 224 },
   attack1L: { ...SPRITE_ANIMATIONS.attack1L, frameCount: 3 },
   ryu_close_a1L: { ...SPRITE_ANIMATIONS.ryu_close_a1L, frameCount: 3, frameHeight: 216, footPivotY: 200 },
+  ryu_close_a1M: {
+    ...SPRITE_ANIMATIONS.ryu_close_a1M, frameCount: 9, frameHeight: 240, footPivotY: 224,
+    // Four wind-up drawings, the rising strike, then four drawings back to guard.
+    frameDurations: [2, 1, 2, 1, 4, 5, 2, 3, 2],
+  },
   attack1M: { ...SPRITE_ANIMATIONS.attack1M, ...straightCell },
   attack1H: { ...SPRITE_ANIMATIONS.attack1H, ...straightCell },
   ryu_close_a1H: { ...SPRITE_ANIMATIONS.ryu_close_a1H, frameHeight: 244, footPivotY: 228 },
@@ -161,6 +181,11 @@ const soyStances: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
   attack2M: { ...SPRITE_ANIMATIONS.attack2M, ...lightMediumKickCell },
   attack2H: { ...SPRITE_ANIMATIONS.attack2H, ...standingKickCell, frameWidth: 216 },
   ryu_close_a2L: { ...SPRITE_ANIMATIONS.ryu_close_a2L, frameWidth: 240, frameHeight: 216, footPivotY: 200 },
+  ryu_close_a2M: {
+    ...SPRITE_ANIMATIONS.ryu_close_a2M, frameCount: 9, frameWidth: 240, frameHeight: 232, footPivotY: 216,
+    // Drive the knee on the fourth drawing, then lift the hand as the knee settles.
+    frameDurations: [2, 2, 2, 4, 2, 2, 3, 3, 2],
+  },
   ryu_close_a2H: { ...SPRITE_ANIMATIONS.ryu_close_a2H, frameCount: 8, frameWidth: 280, frameHeight: 256, footPivotY: 240 },
   crouchIdle: { ...SPRITE_ANIMATIONS.crouchIdle, frameCount: 1 },
   ryu_crouch_a1L: { ...SPRITE_ANIMATIONS.ryu_crouch_a1L, frameCount: 3, frameWidth: 232 },

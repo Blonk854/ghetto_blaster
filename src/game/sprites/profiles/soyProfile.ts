@@ -1,5 +1,27 @@
 import { soyKaratePoses } from './soyKaratePoses';
-import { CharacterSpriteProfile, lerp } from '../artistTypes';
+import { CharacterSpriteProfile, lerp, PoseBuildContext } from '../artistTypes';
+
+function timeOverPose({ base }: PoseBuildContext) {
+  return {
+    ...base,
+    pelvis: { x: 0, y: -100 },
+    torsoLean: 0,
+    headTilt: 0,
+    chestTurn: 0,
+    frontHand: { x: 16, y: -136 },
+    backHand: { x: -23, y: -111 },
+    frontFoot: { x: 22, y: 0 },
+    backFoot: { x: -22, y: 0 },
+    backShoeScaleX: -0.65,
+    lightFarSleeve: true,
+    projectedJoints: {
+      chest: { x: 0, y: -144 }, head: { x: 3, y: -169 },
+      nearShoulder: { x: -28, y: -141 }, farShoulder: { x: 28, y: -141 },
+      nearElbow: { x: -36, y: -113 }, farElbow: { x: 36, y: -116 },
+      nearKnee: { x: -19, y: -53 }, farKnee: { x: 19, y: -53 },
+    },
+  };
+}
 
 export const soyProfile: CharacterSpriteProfile = {
   id: 'soy',
@@ -194,25 +216,8 @@ export const soyProfile: CharacterSpriteProfile = {
         expression: 'hurt',
       };
     },
-    defeat({ base }) {
-      return {
-        ...base,
-        pelvis: { x: -5, y: -32 },
-        torsoLean: 0.42,
-        headTilt: 0.22,
-        chestTurn: 0.16,
-        frontHand: { x: 17, y: -29 },
-        backHand: { x: -16, y: -27 },
-        frontWristTilt: 0.14,
-        backWristTilt: -0.1,
-        handOpenFront: true,
-        handOpenBack: true,
-        openHandWorldAligned: false,
-        frontFoot: { x: 21, y: 0 },
-        backFoot: { x: -25, y: 0 },
-        expression: 'hurt',
-      };
-    },
+    defeat: timeOverPose,
+    turnaround: timeOverPose,
   },
 
   buildIntroPose({ base, t }) {
