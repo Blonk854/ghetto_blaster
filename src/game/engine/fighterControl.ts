@@ -70,6 +70,13 @@ function stepAttackState(
       f.vy = 0;
       f.vx = 0;
       f.wallJumpUsed = false;
+      // On a low catch finish the grip and release from the planted stance.
+      if (m.isAirGrab && f.moveHasHit && f.animFrame < 2) {
+        setAnim(f, 'shoulderThrow');
+        spawnEffect(state, 'dust', f.x, GROUND_Y, '#CBD5E1', f.facing);
+        state.audioEvents.push('land');
+        return true;
+      }
       f.currentMove = null;
       f.stunFrames = m.landRecovery ?? 0;
       f.state = 'LAND';
@@ -117,7 +124,7 @@ function stepAttackState(
           m.anim === 'airAttack2' ||
           m.anim === 'airAttack2H' ||
           m.anim === 'stompKick' ||
-          m.anim === 'shoulderThrow')
+          m.anim === 'airBodyToss')
       ) {
         f.vx = prevVx;
         setAnim(f, 'neutralJump');
@@ -390,6 +397,8 @@ export function stepFighterControl(
   }
 
   if (f.state === 'KNOCKDOWN') {
+    // The pair is positioned together after both fighters have stepped.
+    if (f.bodyToss && f.stateFrame <= f.bodyToss.releaseTick) return;
     if (f.y < GROUND_Y) {
       f.vy += cfg.gravity;
       f.x += f.vx;
@@ -398,6 +407,11 @@ export function stepFighterControl(
         f.y = GROUND_Y;
         f.vy = 0;
         f.vx *= 0.45;
+        if (f.bodyToss) {
+          f.bodyToss = undefined;
+          f.animFrame = f.charId === 'soy' ? 2 : 1;
+          f.animTick = 0;
+        }
         triggerCombatShake(state, 'groundSlam', f.facing);
         spawnEffect(state, 'dust', f.x, GROUND_Y, '#CBD5E1', f.facing);
         state.audioEvents.push('land');

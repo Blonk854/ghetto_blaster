@@ -43,6 +43,13 @@ function crouchingHeavyPunchFrame(tick: number, move: MoveData): number {
 
 export function advanceAnimation(f: FighterRuntime): boolean {
   const meta = animationFor(f.charId, f.animId);
+  // A tossed fighter must stay in a falling drawing until the actual landing.
+  if (f.bodyToss && f.animId === 'knockdown') {
+    const frame = f.charId === 'soy' && f.stateFrame >= 3 ? 1 : 0;
+    const changed = frame !== f.animFrame;
+    f.animFrame = frame;
+    return changed;
+  }
   // The third drawing is back impact. Keep the horizontal fall through long launches and KOs.
   if (f.charId === 'soy' && f.animId === 'knockdown' && f.animFrame === 1 &&
       f.y < GROUND_Y && f.animTick === meta.frameDuration - 1) return false;
@@ -165,7 +172,7 @@ export function advanceAnimation(f: FighterRuntime): boolean {
   if (f.charId === 'lorena' && f.state === 'ATTACK' && f.currentMove) {
     const m = f.currentMove;
     const activeFrame = f.stateFrame - m.startup;
-    if (f.animId === 'attack2L' || f.animId === 'attack2M' || f.animId === 'airAttack2') {
+    if (f.animId === 'attack1L' || f.animId === 'attack2L' || f.animId === 'attack2M' || f.animId === 'airAttack2') {
       if (activeFrame < 0) f.animFrame = f.stateFrame < m.startup / 2 ? 0 : 1;
       else if (activeFrame < m.active) f.animFrame = 2;
       else f.animFrame = activeFrame - m.active < m.recovery / 2 ? 3 : 4;
@@ -175,16 +182,6 @@ export function advanceAnimation(f: FighterRuntime): boolean {
       if (activeFrame < 0) f.animFrame = 0;
       else if (activeFrame < m.active) f.animFrame = 1;
       else f.animFrame = activeFrame - m.active < m.recovery / 2 ? 2 : 3;
-      return true;
-    }
-    if (f.animId === 'forwardAttack2M') {
-      if (activeFrame < 0) {
-        f.animFrame = f.stateFrame < m.startup / 3 ? 0 : f.stateFrame < (m.startup * 2) / 3 ? 1 : 2;
-      } else if (activeFrame < m.active) {
-        f.animFrame = 3;
-      } else {
-        f.animFrame = 4;
-      }
       return true;
     }
     if (f.animId === 'forwardAttack2H') {
@@ -247,12 +244,17 @@ export function advanceAnimation(f: FighterRuntime): boolean {
       }
       return true;
     }
-    if (f.animId === 'shoulderThrow') {
-      f.animFrame = f.stateFrame < 5 ? 0 : f.stateFrame < 11 ? 1 : f.stateFrame < 21 ? 2 : 3;
+    if (f.animId === 'forwardAttack2M' || f.animId === 'shoulderThrow' || f.animId === 'airBodyToss') {
+      let tick = f.stateFrame;
+      let frame = 0;
+      while (frame < meta.frameCount - 1 && tick >= frameTicks(meta, frame)) {
+        tick -= frameTicks(meta, frame);
+        frame++;
+      }
+      f.animFrame = frame;
       return true;
     }
     if (
-      f.animId === 'attack1L' ||
       f.animId === 'forwardAttack1L' ||
       f.animId === 'attack1M' ||
       f.animId === 'attack1H' ||

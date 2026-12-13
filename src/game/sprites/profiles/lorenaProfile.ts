@@ -206,6 +206,22 @@ function drawLorenaQipaoFlap(
   ctx.restore();
 }
 
+// Joint centers in the 2x Flip Kick cells, in drawing order. Each row records
+// pelvis/chest/head, near then far shoulder/elbow/fist, near then far knee/shoe.
+const flipKickJoints = [
+  [169,247, 204,183, 225,139, 178,180, 157,212, 201,220, 222,182, 238,209, 273,183, 186,315, 121,381, 239,301, 244,380],
+  [165,212, 175,148, 178,102, 145,148, 162,177, 214,141, 200,148, 222,176, 269,161, 155,297, 155,386, 242,210, 229,301],
+  [144,198, 153,129, 157,86, 119,132, 104,166, 132,175, 171,132, 201,163, 195,101, 130,285, 129,385, 228,190, 202,282],
+  [147,228, 100,180, 81,129, 77,179, 61,216, 105,224, 122,167, 149,184, 120,151, 163,304, 129,385, 230,249, 333,253],
+  [164,264, 98,263, 53,252, 95,278, 133,304, 177,320, 108,252, 130,249, 106,233, 221,299, 178,366, 253,252, 331,245],
+  [181,204, 126,261, 85,313, 121,283, 160,296, 225,283, 128,262, 147,243, 175,237, 281,188, 321,277, 249,139, 321,75],
+  [204,224, 204,301, 204,357, 241,305, 247,266, 195,259, 167,305, 160,266, 215,274, 187,123, 187,39, 221,123, 222,39],
+  [232,224, 276,286, 285,351, 259,283, 244,261, 249,242, 299,290, 302,262, 235,272, 138,190, 82,166, 182,139, 135,85],
+  [174,136, 229,112, 270,145, 228,101, 220,144, 250,185, 234,130, 214,165, 201,169, 136,242, 112,334, 174,240, 147,344],
+  [167,306, 191,239, 202,192, 164,235, 153,272, 195,277, 214,237, 227,268, 254,246, 185,355, 126,385, 239,301, 241,384],
+  [156,236, 162,164, 181,122, 136,168, 124,208, 171,213, 190,168, 205,205, 239,180, 162,306, 121,384, 220,295, 239,383],
+];
+
 export const lorenaProfile: CharacterSpriteProfile = {
   id: 'lorena',
   palette: {
@@ -377,26 +393,58 @@ export const lorenaProfile: CharacterSpriteProfile = {
 
   poseOverrides: {
     attack1L({ base, f }) {
-      const ext = f === 1 ? 1 : f === 2 ? 0.82 : f === 0 ? -0.22 : 0.18;
-      const fwd = Math.max(0, ext);
-      return {
-        ...base,
-        pelvis: { x: base.pelvis.x + ext * 8.5, y: base.pelvis.y + (fwd > 0 ? 1 : 0.5) },
-        torsoLean: base.torsoLean + ext * 0.22,
-        headTilt: base.headTilt - fwd * 0.04,
-        chestTurn: Math.min(0.84, Math.max(0.16, base.chestTurn + ext * 0.30)),
-        frontHand: {
-          x: ext < 0 ? lerp(base.frontHand.x, 34, -ext) : lerp(38, 63, fwd),
-          y: ext < 0 ? lerp(base.frontHand.y, -92, -ext) : lerp(-94, -97, fwd),
+      // Project the painted joints relative to the foot pivot for the inspector and fallback rig.
+      const point = (x: number, y: number): Pt => ({ x, y });
+      const stance = { ...base, backFoot: point(-36, 0), frontFoot: point(42, 0) };
+      if (f === 4) return {
+        ...stance,
+        pelvis: point(-18, -82), frontFoot: point(23, 0),
+        frontHand: point(20, -105), backHand: point(-17, -93),
+        handOpenFront: false,
+        projectedJoints: {
+          chest: point(-15, -118), head: point(-5, -139),
+          nearShoulder: point(-28, -115), farShoulder: point(-1, -115),
+          nearElbow: point(-34, -96), farElbow: point(6, -93),
+          nearKnee: point(-15, -47), farKnee: point(14, -52),
         },
-        backHand: { x: 9, y: -61 },
-        frontWristTilt: ext > 0.45 ? -0.24 : base.frontWristTilt,
-        backWristTilt: 0.10,
-        handOpenFront: true,
-        handOpenBack: false,
-        openHandWorldAligned: false,
-        expression: f === 1 ? 'fierce' : base.expression,
-        smear: f === 1 ? { kind: 'punch', x: 60, y: -97, radius: 24, angle: -0.02, intensity: 0.88 } : undefined,
+      };
+      if (f === 1) return {
+        ...stance,
+        pelvis: point(0, -91), chestTurn: -0.42,
+        frontHand: point(42, -150), backHand: point(-13, -110),
+        expression: 'fierce',
+        projectedJoints: {
+          chest: point(5, -129), head: point(13, -148),
+          nearShoulder: point(-2, -123), farShoulder: point(23, -128),
+          nearElbow: point(-1, -101), farElbow: point(42, -132),
+          nearKnee: point(-17, -51), farKnee: point(31, -56),
+        },
+      };
+      if (f === 2) return {
+        ...stance,
+        pelvis: point(1, -86), torsoLean: 0.2, chestTurn: 0.68,
+        frontHand: point(57, -122), backHand: point(-11, -105),
+        frontWristTilt: -0.24, expression: 'fierce',
+        smear: { kind: 'punch', x: 65, y: -122, radius: 24, angle: -0.02, intensity: 0.88 },
+        projectedJoints: {
+          chest: point(8, -124), head: point(14, -144),
+          nearShoulder: point(-7, -119), farShoulder: point(20, -120),
+          nearElbow: point(-18, -100), farElbow: point(37, -120),
+          nearKnee: point(-13, -47), farKnee: point(31, -54),
+        },
+      };
+      // The same closed-hand chamber opens the attack and catches the retraction.
+      return {
+        ...stance,
+        pelvis: point(0, -84), frontFoot: point(39, 0),
+        frontHand: point(12, -90), backHand: point(-1, -95),
+        handOpenFront: false, expression: 'fierce',
+        projectedJoints: {
+          chest: point(5, -119), head: point(9, -140),
+          nearShoulder: point(-9, -116), farShoulder: point(14, -114),
+          nearElbow: point(-16, -96), farElbow: point(13, -98),
+          nearKnee: point(-13, -47), farKnee: point(30, -51),
+        },
       };
     },
     attack1M({ base, f }) {
@@ -494,6 +542,27 @@ export const lorenaProfile: CharacterSpriteProfile = {
         openHandWorldAligned: false,
         expression: f >= 1 && f <= 3 ? 'shout' : 'fierce',
         smear: f === 2 ? { kind: 'kick', x: 58, y: -80, radius: 29, angle: -0.18, intensity: 0.98 } : undefined,
+      };
+    },
+    forwardAttack2M({ base, f }) {
+      const row = flipKickJoints[f];
+      const joint = (i: number): Pt => ({ x: row[i * 2] / 2 - 96, y: row[i * 2 + 1] / 2 - 200 });
+      const pelvis = joint(0);
+      const chest = joint(1);
+      const airborne = f >= 4 && f <= 8;
+      return {
+        ...base, pelvis, groundFeet: !airborne,
+        torsoLean: Math.atan2(chest.x - pelvis.x, pelvis.y - chest.y),
+        backHand: joint(5), frontHand: joint(8),
+        backFoot: airborne ? joint(10) : { x: joint(10).x, y: 0 },
+        frontFoot: joint(12),
+        handOpenFront: false, handOpenBack: false,
+        projectedJoints: {
+          chest, head: joint(2),
+          nearShoulder: joint(3), nearElbow: joint(4),
+          farShoulder: joint(6), farElbow: joint(7),
+          nearKnee: joint(9), farKnee: joint(11),
+        },
       };
     },
     attack2H({ base, f }) {

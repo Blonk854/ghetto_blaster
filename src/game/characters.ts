@@ -665,6 +665,10 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
     moves: {
       ...makeMoves(
       {
+        a1L: {
+          // Standing palm at shoulder height. Keep the jab's original 77-unit reach.
+          hitbox: { x: 57, y: -136, w: 20, h: 17 },
+        },
         a1M: {
           hitbox: { x: 28, y: -116, w: 82, h: 32 },
         },

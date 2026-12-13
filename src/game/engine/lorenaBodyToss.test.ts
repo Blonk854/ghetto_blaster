@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { animationFor, SPRITE_BAKE_SCALE } from '../sprites/spriteMetadata';
-import { GROUND_Y } from './constants';
+import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from './constants';
 import { createEmptyInput } from './inputs';
 import { createMatchState, stepMatch } from './simulation';
 
@@ -42,6 +42,14 @@ test('Lorena Body Toss (shoulderThrow) metadata matches the 4-frame 2x PNG atlas
   const png = readPngDims('public/assets/animations/lorena/body-toss.png');
   assert.equal(png.width, 224 * SPRITE_BAKE_SCALE * 4);
   assert.equal(png.height, 200 * SPRITE_BAKE_SCALE);
+  const air = animationFor('lorena', 'airBodyToss');
+  assert.deepEqual(readPngDims('public/assets/animations/lorena/air-body-toss.png'), {
+    width: air.frameCount * air.frameWidth * SPRITE_BAKE_SCALE,
+    height: air.frameHeight * SPRITE_BAKE_SCALE,
+  });
+  assert.equal(air.frameCount, 4);
+  assert.equal(air.footPivotX, meta.footPivotX);
+  assert.equal(air.footPivotY, meta.footPivotY);
 
   for (const other of ['soy', 'damian', 'dylan'] as const) {
     const otherMeta = animationFor(other, 'shoulderThrow');
@@ -133,7 +141,7 @@ test('Air Body Toss grabs close airborne opponents in both facings and reverses 
 
       stepMatch(state, { ...empty, ...holdKey, a1M: true }, empty);
       assert.equal(lorena.state, 'ATTACK');
-      assert.equal(lorena.animId, 'shoulderThrow');
+      assert.equal(lorena.animId, 'airBodyToss');
       assert.equal(lorena.currentMove?.name, 'Air Body Toss');
       assert.equal(lorena.currentMove?.isAirGrab, true);
 
@@ -152,6 +160,80 @@ test('Air Body Toss grabs close airborne opponents in both facings and reverses 
       assert.equal(startHp - opp.health, 120);
       assert.equal(Math.sign(throwVx), facing * (dir === 'fwd' ? 1 : -1));
     }
+  }
+});
+
+test('Body Toss carries across the shoulder, releases in the chosen direction and impacts on touchdown', () => {
+  const empty = createEmptyInput();
+  for (const facing of [1, -1] as const) for (const back of [false, true]) {
+    for (const height of [0, 96, 24]) for (const slot of [0, 1] as const) {
+      const state = createMatchState(slot ? 'soy' : 'lorena', slot ? 'lorena' : 'damian', 'medium');
+      state.phase = 'FIGHTING';
+      const l = state.fighters[slot], target = state.fighters[1 - slot];
+      for (const f of state.fighters) {
+        f.state = height ? 'JUMP' : 'IDLE';
+        f.animId = height ? 'neutralJump' : 'idle';
+        f.facing = f === l ? facing : facing === 1 ? -1 : 1;
+        f.x = 450 + (f === l ? 0 : 70 * facing);
+        f.y = GROUND_Y - height;
+        f.vy = height === 24 ? 4 : height ? -2 : 0;
+      }
+      const direction = back ? -facing : facing;
+      const press = { ...empty, a1M: true, right: direction > 0, left: direction < 0 };
+      let overShoulder = false, releaseX = 0, impacts = 0;
+      const airFrames = new Set<number>();
+      for (let i = 0; i < 55; i++) {
+        const previousY = target.y;
+        stepMatch(state, i === 0 && slot === 0 ? press : empty, i === 0 && slot === 1 ? press : empty);
+        if (l.animId === 'airBodyToss') airFrames.add(l.animFrame);
+        if (target.state !== 'KNOCKDOWN') continue;
+        if (Math.abs(target.x - l.x) < 20 && target.y < l.y - 65) {
+          overShoulder = true;
+          assert.equal(l.animFrame, 1);
+        }
+        if (target.vy > 0 && !releaseX) {
+          assert.ok(overShoulder);
+          assert.equal(l.animFrame, 2);
+          assert.ok((target.x - l.x) * direction > 80);
+          releaseX = target.x;
+        }
+        if (previousY < GROUND_Y && target.y === GROUND_Y) {
+          impacts++;
+          assert.ok(releaseX && (target.x - releaseX) * direction > 0);
+          assert.ok(state.audioEvents.includes('land'));
+          assert.ok(state.effects.some(fx => fx.kind === 'dust' && fx.frame === 0 && fx.x === target.x));
+          assert.equal(target.animFrame, slot ? 2 : 1);
+        }
+      }
+      assert.equal(impacts, 1);
+      if (height === 96) assert.deepEqual([...airFrames], [0, 1, 2, 3]);
+    }
+  }
+});
+
+test('Corner Body Toss finishes the carry and landing even on KO', () => {
+  const empty = createEmptyInput();
+  for (const facing of [1, -1] as const) for (const back of [false, true]) {
+    const { state, lorena, opp } = makeFightingFixture(facing, 70);
+    const direction = back ? -facing : facing;
+    const wall = direction > 0 ? ARENA_RIGHT : ARENA_LEFT;
+    lorena.x = wall - (back ? 0 : 70 * direction);
+    opp.x = lorena.x + 70 * facing;
+    opp.health = 1;
+    let lifted = false, landed = false;
+    for (let i = 0; i < 45; i++) {
+      stepMatch(state, i ? empty : { ...empty, a1M: true, right: direction > 0, left: direction < 0 }, empty);
+      for (const f of state.fighters) assert.ok(f.x >= ARENA_LEFT && f.x <= ARENA_RIGHT);
+      if (opp.y < GROUND_Y - 80) lifted = true;
+      if (lifted && state.audioEvents.includes('land')) {
+        assert.equal(opp.y, GROUND_Y);
+        assert.equal(opp.x, wall);
+        landed = true;
+      }
+    }
+    assert.ok(landed);
+    assert.equal(state.p1Rounds, 1);
+    assert.equal(lorena.animId, 'victory');
   }
 });
 

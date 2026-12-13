@@ -15,17 +15,47 @@
     "nbDive": "src/assets/images/lorena_nb_dive_1796633469784.jpg",
     "nbLand": "src/assets/images/lorena_nb_land_1796633467945.jpg"
   },
-  "registration": "forward-medium-kick.png (5 cells: [p0, fkThrust, flipVert, flipDiag, flipTuck]) and forward-heavy-kick.png (6 cells: [nbLaunch, flipTuck, flipDiag, flipVert, nbDive, nbLand]) packed in 448 x 432 cells at 2x (224 x 216 logical, pivot (96, 200) / 2x (192, 400)) preserving Chun-Li's mid-air elevation heights and height ratios vs idle[0] (325px).",
+  "flipKickRevision": {
+    "tool": "Built-in image_gen",
+    "references": [
+      "idle.png cell 0 for identity and proportions",
+      "jump-heavy-kick.png cells 1 and 2 for the thrust and flip transition",
+      "Supplied Chun-Li Forward M. Kick row for the rotation sequence. Contact is on the forward extension. The landing and guard extend the reference."
+    ],
+    "thrust": {
+      "source": "exec-35b6d522-0b3b-45a1-9782-296f29ce7732.png",
+      "prompt": "Create ONE new transparent 2D full-body game sprite of the exact same original adult fighter Lorena. First attached image is the character model, second is her old animation. Redraw ONLY the left pose from the second reference, but change the angle and height of her straight attacking leg and lean her torso farther back. She is facing screen right, throwing a forceful thrust kick towards the RIGHT at a crouched opponent with the white sneaker heel leading. The long extended leg slopes gently DOWNHILL from hip to heel by about 12 degrees, its knee straight, toes up, bottom of heel at the height of the lower THIGH of the standing leg. Her supporting leg is slightly bent with sneaker firmly planted on the floor. Torso leans BACK to screen left by about 30 degrees with her fierce face still looking RIGHT. One clenched fist beside chin, other by waist. This is the moment before she lifts off the floor into a backflip. Exact same slim athletic proportions, brown double hair buns and pink ribbons, high-neck rose pink tunic with gold piping, clasps and gold sash, charcoal short cap sleeves, black leggings, black wristbands with gold studs, ice white high-top sneakers. Thin dark outline and minimal cel shading match the supplied sprites. Isolated single character, all limbs visible, entire silhouette including complete shoes well inside the frame. True transparent background, no text, no ground, no shadows, no effect lines, no other poses."
+    },
+    "liftOff": {
+      "source": "exec-13c072de-5468-43b9-b2a1-69a7c3aa2baa.png",
+      "prompt": "Single transparent fighting game sprite of the exact original adult fighter Lorena in the attached project images. Image 1 is her character model. Image 2 shows two of her existing animation poses. Draw ONE new full-body in-between keyframe, halfway through the rotation from the first pose toward the second. She has just launched into a backflip kick, traveling screen RIGHT. Her head and shoulders are far to screen LEFT at belt height, head slightly LOWER than her hips, her back arched as she reclines almost horizontally in midair facing up. Her far attacking leg extends straight and fully horizontally toward screen RIGHT at hip level with a prominent white sneaker in profile, heel striking to the right and toes up. Her other leg bends down at the knee underneath her with its sneaker well clear of the floor, about to swing up. Arm nearest viewer sweeps down toward her bent knee, other fist near chest. Strong readable horizontal silhouette. Preserve her face, brown double buns and pink ribbons, gold clasp and sash, rose tunic with gold trim and split tails, charcoal cap sleeves, dark leggings, black gold-studded wristbands and white high-top sneakers. Precisely match the model's proportions, thin dark outlines, restrained flat cel shading, clean 2D game art. One figure only, whole head, both fists, both feet and ribbon tips inside canvas with ample padding. Transparent alpha, no shadows or effects, no text, no border, no ground, no panels."
+    },
+    "packing": "Zero-based source cells. Each row lists source, cell, x, y and scale in the 448 x 432 destination. Both generated contact poses discard alpha below 16/255 after scaling.",
+    "cells": [
+      ["walking.png", 0, 32, 32, 1],
+      ["jump-heavy-kick.png", 0, 3, -1, 1],
+      ["medium-kick.png", 1, -20, 0, 1],
+      ["thrust", 0, 14, 52, 0.298],
+      ["liftOff", 0, -48, 169, 0.267],
+      ["jump-heavy-kick.png", 2, -10, 10, 1],
+      ["jump-heavy-kick.png", 3, 4, 2, 1],
+      ["jump-heavy-kick.png", 4, -33, 21, 1],
+      ["forward-jump.png", 1, 0, 43, 1.04],
+      ["jump-land.png", 0, 0, 32, 1],
+      ["idle.png", 0, 0, 32, 1]
+    ]
+  },
+  "registration": "forward-medium-kick.png (11 cells, see flipKickRevision) and forward-heavy-kick.png (6 cells: [nbLaunch, flipTuck, flipDiag, flipVert, nbDive, nbLand]) use 448 x 432 cells at 2x (224 x 216 logical, pivot (96, 200) / 2x (192, 400)). The original five Flip Kick drawings remain in jump-heavy-kick.png cells 0, 1, 3, 4 and 5.",
   "inputs": {
     "forwardAttack2M": "Grounded Forward + M. Kick (D/A toward + I) triggers Flip Kick; neutral or Back + I retains Standing M. Kick (attack2M).",
     "forwardAttack2H": "Grounded Forward + H. Kick (D/A toward + O) triggers Neck Breaker Kick; neutral or Back + O retains Standing H. Kick (attack2H)."
   },
   "hitboxes": {
-    "forwardAttack2M": "{ x: 18, y: -165, w: 66, h: 98 } overhead hit level, forward advancing (velocityX: 3.2), beats crouch block.",
+    "forwardAttack2M": "{ x: 53, y: -86, w: 31, h: 13 } covers the forward ankle and heel in cells 3 and 4. One overhead hit, 80 damage, velocityX 3.2. Inversion and landing are recovery only.",
     "forwardAttack2H": "{ x: 10, y: -192, w: 96, h: 108 } mid hit level, forward advancing knockdown (velocityX: 4.0, knockdown: true)."
   },
   "timing": {
-    "forwardAttack2M": "At 60 Hz Flip Kick (12t startup, 6t active, 12t recovery = 30t total) holds 5 frames for [4, 4, 4, 6, 12] ticks.",
+    "forwardAttack2M": "At 60 Hz Flip Kick (12t startup, 6t active, 12t recovery = 30t total) holds 11 frames for [3, 4, 5, 3, 3, 2, 2, 1, 2, 3, 2] ticks, excluding hitstop.",
     "forwardAttack2H": "At 60 Hz Neck Breaker Kick (13t startup, 6t active, 16t recovery = 35t total) holds 6 frames for [4, 3, 3, 3, 6, 16] ticks."
   }
 }

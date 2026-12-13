@@ -6,6 +6,7 @@
   ],
   "prompt": "3-pose horizontal strip from chun_li_jump_3poses_white.png and lorena_idle_pose0_white.png (lorena_jump_clean_1796599340242.jpg): left coiled squat, middle extended upright brow-guard jump, right compact airborne apex tuck.",
   "source": "src/assets/images/lorena_jump_clean_1796599340242.jpg",
+  "cleanup": "Neutral jump cell 1 reuses the opaque sneaker interiors from stomp-kick.png cell 0 at the same coordinates. The gap below the fists is transparent with the white fringe removed. The original outer silhouette and cell 0 are unchanged.",
   "registration": "jump.png: two 384 x 400 cells at 2x (192 x 200 logical), pivot (192, 368), scaled by 0.77 with extended pose toe at y=381 and tucked apex crown at y=26. jump-land.png: one 384 x 400 cell at 2x with coiled landing squat grounded at y=374.",
   "timing": "At 60 Hz neutralJump switches between extended guard (frame 0) and apex tuck (frame 1) when |vy| crosses half of launch velocity (12, 22, 11 ticks across Lorena's jump arc), followed by 5 ticks of jumpLand on touchdown."
 }

@@ -1,11 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { animationFor } from '../sprites/spriteMetadata';
+import { readFileSync } from 'node:fs';
+import { CHARACTERS, CHARACTER_ORDER } from '../characters';
+import { animationFor, SPRITE_BAKE_SCALE } from '../sprites/spriteMetadata';
+import { getWorldBox } from './combatHelpers';
 import { createMatchState, stepMatch } from './simulation';
 import { createEmptyInput } from './inputs';
 
-function makeFightingFixture(facing: 1 | -1, distance: number) {
-  const state = createMatchState('lorena', 'damian', 'medium');
+function makeFightingFixture(facing: 1 | -1, distance: number, opponent: keyof typeof CHARACTERS = 'damian') {
+  const state = createMatchState('lorena', opponent, 'medium');
   state.phase = 'FIGHTING';
   state.fighters.forEach((f) => {
     f.state = 'IDLE';
@@ -18,9 +21,12 @@ function makeFightingFixture(facing: 1 | -1, distance: number) {
   return { state, lorena, opp };
 }
 
-test('Lorena forwardAttack2M (5 frames) and forwardAttack2H (6 frames) use 224x216 painted cells', () => {
+test('Lorena forwardAttack2M and forwardAttack2H use 224x216 painted cells', () => {
   const fk = animationFor('lorena', 'forwardAttack2M');
-  assert.equal(fk.frameCount, 5);
+  assert.equal(fk.frameCount, 11);
+  const png = readFileSync('public/assets/animations/lorena/forward-medium-kick.png');
+  assert.equal(png.readUInt32BE(16), fk.frameWidth * fk.frameCount * SPRITE_BAKE_SCALE);
+  assert.equal(png.readUInt32BE(20), fk.frameHeight * SPRITE_BAKE_SCALE);
   assert.equal(fk.frameWidth, 224);
   assert.equal(fk.frameHeight, 216);
   assert.equal(fk.footPivotX, 96);
@@ -34,22 +40,27 @@ test('Lorena forwardAttack2M (5 frames) and forwardAttack2H (6 frames) use 224x2
   assert.equal(nb.footPivotY, 200);
 });
 
-test('Forward + M. Kick triggers Flip Kick (forwardAttack2M) [4,4,4,6,12] while neutral/Back keeps attack2M', () => {
+test('Forward + M. Kick rotates, lands and returns to guard in 30 ticks while neutral/Back keeps attack2M', () => {
   const empty = createEmptyInput();
   for (const facing of [1, -1] as const) {
     const fwdInput = facing === 1 ? { ...empty, right: true, a2M: true } : { ...empty, left: true, a2M: true };
     const backInput = facing === 1 ? { ...empty, left: true, a2M: true } : { ...empty, right: true, a2M: true };
 
-    const { state, lorena } = makeFightingFixture(facing, 340);
+    // Last active tick reaches 54.4 travel + 98.28 heel + 41 Damian hurtbox.
+    const { state, lorena, opp } = makeFightingFixture(facing, 194);
+    const health = opp.health;
     stepMatch(state, empty, empty);
-    const counts = [0, 0, 0, 0, 0];
+    const frames: number[] = [];
     for (let t = 0; t < 30; t++) {
       stepMatch(state, t === 0 ? fwdInput : empty, empty);
       assert.equal(lorena.state, 'ATTACK');
       assert.equal(lorena.animId, 'forwardAttack2M');
-      counts[lorena.animFrame]++;
+      frames.push(lorena.animFrame);
     }
-    assert.deepEqual(counts, [4, 4, 4, 6, 12]);
+    const holds = [3, 4, 5, 3, 3, 2, 2, 1, 2, 3, 2];
+    assert.deepEqual(animationFor('lorena', 'forwardAttack2M').frameDurations, holds);
+    assert.deepEqual(frames, holds.flatMap((n, i) => Array(n).fill(i)));
+    assert.equal(opp.health, health);
     assert.ok((lorena.x - 500) * facing > 45, 'Flip Kick advances forward');
 
     stepMatch(state, empty, empty);
@@ -64,6 +75,69 @@ test('Forward + M. Kick triggers Flip Kick (forwardAttack2M) [4,4,4,6,12] while 
     stepMatch(back.state, empty, empty);
     stepMatch(back.state, backInput, empty);
     assert.equal(back.lorena.animId, 'attack2M');
+  }
+});
+
+test('Flip Kick can connect on each active tick with the spark on the forward sneaker through hitstop', () => {
+  const empty = createEmptyInput();
+  const meta = animationFor('lorena', 'forwardAttack2M');
+  const scale = SPRITE_BAKE_SCALE / CHARACTERS.lorena.spriteScale;
+  for (const facing of [1, -1] as const) {
+    const kick = { ...empty, right: facing === 1, left: facing === -1, a2M: true };
+    for (let tick = 12; tick < 18; tick++) {
+      const { state, lorena, opp } = makeFightingFixture(facing, tick === 17 ? 193 : 145);
+      const hp = opp.health;
+      if (tick > 12) opp.invulnFrames = tick + 1;
+      for (let t = 0; t <= tick; t++) {
+        assert.equal(opp.health, hp);
+        stepMatch(state, t === 0 ? kick : empty, empty);
+      }
+      const move = lorena.currentMove!;
+      assert.deepEqual([move.startup, move.active, move.recovery], [12, 6, 12]);
+      assert.equal(hp - opp.health, 80);
+      const frame = tick < 15 ? 3 : 4;
+      assert.equal(lorena.animFrame, frame);
+      const box = getWorldBox(lorena, move.hitbox);
+      const spark = state.hitsparks.find(p => p.kind === 'flare');
+      assert.ok(spark);
+      // Measured in the 448x432 cells. The torso ends well before the ankle.
+      const px = (x: number) => meta.footPivotX * SPRITE_BAKE_SCALE + (x - lorena.x) * facing * scale;
+      const py = (y: number) => meta.footPivotY * SPRITE_BAKE_SCALE + (y - lorena.y) * scale;
+      assert.ok(px(facing === 1 ? box.left : box.right) >= 290);
+      assert.ok(px(facing === 1 ? box.right : box.left) <= 354);
+      assert.ok(py(box.top) >= 230 && py(box.bottom) <= 264);
+      assert.ok(px(spark.x) >= 303 && px(spark.x) <= 353 && py(spark.y) >= 238 && py(spark.y) <= 257);
+      for (let i = 0; i < move.hitstop; i++) {
+        stepMatch(state, empty, empty);
+        assert.equal(lorena.stateFrame, tick);
+        assert.equal(lorena.animFrame, frame);
+      }
+      for (let t = tick + 1; t <= 30; t++) stepMatch(state, empty, empty);
+      assert.equal(lorena.animId, 'idle');
+      assert.equal(hp - opp.health, 80);
+    }
+  }
+});
+
+test('Both Flip Kick contact poses beat low guard and respect standing guard across the roster', () => {
+  const empty = createEmptyInput();
+  for (const facing of [1, -1] as const) {
+    const toward = { ...empty, right: facing === 1, left: facing === -1 };
+    for (const id of CHARACTER_ORDER) {
+      for (const tick of [12, 15]) {
+        for (const down of [true, false]) {
+          const { state, lorena, opp } = makeFightingFixture(facing, 95, id);
+          const hp = opp.health;
+          if (tick === 15) opp.invulnFrames = tick + 1;
+          for (let t = 0; t <= tick; t++) {
+            stepMatch(state, t === 0 ? { ...toward, a2M: true } : empty, { ...toward, down });
+          }
+          assert.equal(lorena.animFrame, tick === 12 ? 3 : 4);
+          assert.equal(opp.state, down ? 'HITSTUN' : 'BLOCK_STAND');
+          assert.equal(hp - opp.health, down ? 80 : 0);
+        }
+      }
+    }
   }
 });
 

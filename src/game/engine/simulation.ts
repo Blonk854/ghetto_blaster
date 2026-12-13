@@ -143,27 +143,27 @@ function finalizeRoundOutcome(state: MatchState, outcome: RoundOutcome): void {
 
   const [f1, f2] = state.fighters;
 
+  // Keep a finishing throw on screen until impact. The result and KO
+  // hitstop still take effect on the catch, just like other winning blows.
+  if (outcome.kind !== 'KO') {
+    f1.bodyToss = f2.bodyToss = undefined;
+  }
   if (outcome.kind === 'KO' || outcome.kind === 'TIME_OVER') {
-    if (outcome.winner === 0) {
-      state.p1Rounds += 1;
-      f1.state = 'VICTORY';
-      setAnim(f1, 'victory', true);
-      if (outcome.kind === 'KO') {
-        f2.state = 'KNOCKDOWN';
-        setAnim(f2, 'knockdown', true);
-      } else {
-        enterTimeOver(f2);
-      }
+    const winner = state.fighters[outcome.winner];
+    const loser = state.fighters[1 - outcome.winner];
+    // A projectile already in flight can KO the thrower during the lift.
+    winner.bodyToss = undefined;
+    if (outcome.winner === 0) state.p1Rounds += 1;
+    else state.p2Rounds += 1;
+    if (!loser.bodyToss) {
+      winner.state = 'VICTORY';
+      setAnim(winner, 'victory');
+    }
+    if (outcome.kind === 'KO') {
+      loser.state = 'KNOCKDOWN';
+      setAnim(loser, 'knockdown');
     } else {
-      state.p2Rounds += 1;
-      f2.state = 'VICTORY';
-      setAnim(f2, 'victory', true);
-      if (outcome.kind === 'KO') {
-        f1.state = 'KNOCKDOWN';
-        setAnim(f1, 'knockdown', true);
-      } else {
-        enterTimeOver(f1);
-      }
+      enterTimeOver(loser);
     }
   } else {
     // DOUBLE_KO or TIME_DRAW
@@ -301,9 +301,22 @@ export function stepMatch(state: MatchState, p1Input: InputState, p2Input: Input
 
   if (state.phase === 'ROUND_END') {
     state.phaseFrame += 1;
+    const tossed = state.fighters.find(f => f.bodyToss);
+    if (tossed) {
+      const winner = state.fighters[1 - tossed.slot];
+      const neutral = createEmptyInput();
+      stepFighterControl(state, winner, tossed, neutral);
+      stepFighterControl(state, tossed, winner, neutral);
+      resolvePushboxesAndBounds(state);
+      if (!tossed.bodyToss) {
+        winner.state = 'VICTORY';
+        winner.currentMove = null;
+        setAnim(winner, 'victory');
+      }
+    }
     // Let falling KO fighter land on ground and slide naturally
     for (const f of state.fighters) {
-      if (f.y < GROUND_Y) {
+      if (!tossed && f.y < GROUND_Y) {
         const cfg = CHARACTERS[f.charId];
         f.vy += cfg.gravity;
         f.x = Math.max(ARENA_LEFT, Math.min(ARENA_RIGHT, f.x + f.vx * 0.6));
@@ -312,7 +325,7 @@ export function stepMatch(state: MatchState, p1Input: InputState, p2Input: Input
           f.vy = 0;
           if (f.charId === 'soy' && f.state === 'DEFEAT') enterTimeOver(f);
         }
-      } else if (Math.abs(f.vx) > 0.1) {
+      } else if (!tossed && Math.abs(f.vx) > 0.1) {
         f.x = Math.max(ARENA_LEFT, Math.min(ARENA_RIGHT, f.x + f.vx * 0.6));
         f.vx *= 0.84;
       }

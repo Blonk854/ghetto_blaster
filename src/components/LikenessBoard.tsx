@@ -106,7 +106,7 @@ const ANIMATION_GROUPS: ReadonlyArray<{ label: string; ids: ReadonlyArray<Animat
   },
   {
     label: 'Specials & Defense',
-    ids: ['special1', 'special2', 'special3', 'shoulderThrow', 'hipThrow', 'blockStand', 'blockCrouch', 'hitstun', 'closeAbdomenHit', 'closeHeadHit', 'crouchingHit', 'knockdown', 'wakeup'],
+    ids: ['special1', 'special2', 'special3', 'shoulderThrow', 'airBodyToss', 'hipThrow', 'blockStand', 'blockCrouch', 'hitstun', 'closeAbdomenHit', 'closeHeadHit', 'crouchingHit', 'knockdown', 'wakeup'],
   },
   {
     label: 'Match Flow',
@@ -220,7 +220,7 @@ export function LikenessBoard({ onBackToGame }: { onBackToGame?: () => void }) {
   const isAnimVisible = (charId: CharacterId, id: AnimationId) => {
     if ((id.startsWith('ryu_') || id === 'turnaround') && charId !== 'soy') return false;
     if ((id === 'hipThrow' || id === 'closeAbdomenHit' || id === 'closeHeadHit' || id === 'crouchingHit') && charId !== 'soy') return false;
-    if (id === 'backwardJump' && charId !== 'lorena') return false;
+    if ((id === 'backwardJump' || id === 'airBodyToss') && charId !== 'lorena') return false;
     if (
       charId === 'soy' &&
       (id.startsWith('forwardAttack') ||

@@ -19,8 +19,16 @@
   ],
   "frames": [
     { "index": 0, "phase": "grab", "source": "generated:throw_0", "role": "Standing overhead collar-grab twist" },
-    { "index": 1, "phase": "load", "source": "generated:throw_1", "role": "Deep forward judo lunge pull" },
+    { "index": 1, "phase": "load", "source": "exec-0dafc78a-2a17-49ad-8832-e9b77d5a3424.png", "role": "Braced overhead lift. Scale 0.43 with (762,952) at (224,374)." },
     { "index": 2, "phase": "slam", "source": "generated:throw_2_alt", "role": "Ultra-low kneeling body-toss slam follow-through" },
-    { "index": 3, "phase": "recovery", "source": "generated:throw_1", "role": "Recovery lunge rise (matches reference reuse)" }
-  ]
+    { "index": 3, "phase": "recovery", "source": "generated:throw_1", "role": "Recovery lunge rise" }
+  ],
+  "ticks": [5, 6, 10, 7],
+  "airBodyToss": {
+    "output": "public/assets/animations/lorena/air-body-toss.png",
+    "source": "exec-341dacf1-9231-4c85-a50d-233099a0c79d.png",
+    "registration": "Same cells and pivot as ground. Four 627px square quadrants in reading order. Rows give source anchor, cell anchor and uniform scale. Preserve alpha, clearing below 58 and making values above 224 opaque.",
+    "cells": [[270,315,211,189,0.58], [941,306,221,190,0.575], [267,889,207,201,0.58], [879,931,211,188,0.58]],
+    "ticks": [5, 6, 6, 11]
+  }
 }

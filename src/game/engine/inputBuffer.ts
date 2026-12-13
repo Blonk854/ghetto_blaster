@@ -511,7 +511,8 @@ function resolveLorenaCommandNormal(
       blockstun: 14,
       hitLevel: 'overhead',
       velocityX: 3.2,
-      hitbox: { x: 18, y: -165, w: 66, h: 98 },
+      // Both contact drawings put the extended ankle and heel in the same band.
+      hitbox: { x: 53, y: -86, w: 31, h: 13 },
     };
   }
   if (button === 'a2H') {
@@ -624,7 +625,7 @@ export function consumeBufferedNormal(
       return {
         ...cfg.moves.airA1,
         name: 'Air Body Toss',
-        anim: 'shoulderThrow',
+        anim: 'airBodyToss',
         startup: 2,
         active: 4,
         recovery: 22,

@@ -1,4 +1,5 @@
 import { CHARACTERS } from '../characters';
+import { animationFor, frameTicks } from '../sprites/spriteMetadata';
 import { hurricaneHitbox, shoryukenHitbox, SOY_CLOSE_RANGE } from '../soyMoves';
 import { FighterRuntime, HitsparkTier, InputState, MatchState, MoveData } from '../types';
 import {
@@ -139,6 +140,15 @@ function applyStrikeHit(
     defender.stateFrame = 0;
     defender.stunFrames = 32;
     setAnim(defender, 'knockdown', true);
+    if (attacker.charId === 'lorena' && move.isCommandGrab) {
+      const meta = animationFor('lorena', move.anim);
+      // The third drawing releases. A late air catch has fewer ticks left to lift.
+      defender.bodyToss = {
+        dx: defender.x - attacker.x,
+        dy: defender.y - attacker.y,
+        releaseTick: frameTicks(meta, 0) + frameTicks(meta, 1) - attacker.stateFrame,
+      };
+    }
   } else {
     defender.state = 'HITSTUN';
     defender.stateFrame = 0;
@@ -229,6 +239,37 @@ function carrySoyThrow(soy: FighterRuntime, target: FighterRuntime): boolean {
   return true;
 }
 
+function carryBodyToss(lorena: FighterRuntime, target: FighterRuntime): boolean {
+  const toss = target.bodyToss;
+  if (!toss || target.stateFrame > toss.releaseTick) return false;
+  if (lorena.state !== 'ATTACK' || !lorena.currentMove?.isCommandGrab) {
+    // A projectile interrupted the grip. Let gravity take over immediately.
+    toss.releaseTick = target.stateFrame;
+    target.y = Math.min(target.y, GROUND_Y - 1);
+    target.vy = 0;
+    return false;
+  }
+  const direction = Math.sign(target.vx);
+  const air = lorena.animId === 'airBodyToss';
+  // Move from the actual catch point to the shoulder, then down past the
+  // outstretched hands. Use the moving thrower's pivot even during a jump.
+  const t = target.stateFrame / toss.releaseTick;
+  const pull = Math.max(0, 1 - 2 * t);
+  const swing = Math.max(0, 2 * t - 1);
+  const dx = toss.dx * pull + direction * swing * (air ? 90 : 112);
+  const lift = (air ? 80 : 110) * 4 * t * (1 - t) + (air ? 22 : 14) * t;
+  // Move the pair together if the intended exit side is against the wall.
+  target.x = Math.max(ARENA_LEFT, Math.min(ARENA_RIGHT, lorena.x + dx));
+  if (target.x !== lorena.x + dx) lorena.x = target.x - dx;
+  target.y = Math.min(GROUND_Y - 1, lorena.y + toss.dy * pull - lift);
+  if (t >= 0.5) {
+    lorena.facing = direction > 0 ? 1 : -1;
+    target.facing = direction > 0 ? -1 : 1;
+  }
+  target.vy = t === 1 ? (air ? 12 : 10) : 0;
+  return true;
+}
+
 export function resolvePushboxesAndBounds(state: MatchState): void {
   const [f1, f2] = state.fighters;
   const cfg1 = CHARACTERS[f1.charId];
@@ -238,6 +279,7 @@ export function resolvePushboxesAndBounds(state: MatchState): void {
   f1.x = Math.max(ARENA_LEFT, Math.min(ARENA_RIGHT, f1.x));
   f2.x = Math.max(ARENA_LEFT, Math.min(ARENA_RIGHT, f2.x));
 
+  if (carryBodyToss(f1, f2) || carryBodyToss(f2, f1)) return;
   if (carrySoyThrow(f1, f2) || carrySoyThrow(f2, f1)) return;
 
   // Only separate if vertical ranges overlap

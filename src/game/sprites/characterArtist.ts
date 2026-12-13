@@ -1255,7 +1255,10 @@ function renderCharacterPoseToCell(
   const ceilingY = -SPRITE_FOOT_Y + 4;
   const headroomExcess = Math.max(0, ceilingY - estHeadTopY);
   const lift = Math.max(0, rawLift - headroomExcess);
-  const airDrop = !pose.groundFeet ? Math.max(0, headroomExcess - rawLift) : 0;
+  // Painted joint coordinates already include the sheet's headroom. Dropping just
+  // the hips and extremities would detach them from the projected knees and elbows.
+  const airDrop = !pose.groundFeet && !(painted && pose.projectedJoints)
+    ? Math.max(0, headroomExcess - rawLift) : 0;
 
   const pelvis: Pt = { x: pose.pelvis.x, y: pose.pelvis.y + yShift - lift + airDrop };
   const frontFoot: Pt = { x: pose.frontFoot.x, y: pose.frontFoot.y + yShift + airDrop };

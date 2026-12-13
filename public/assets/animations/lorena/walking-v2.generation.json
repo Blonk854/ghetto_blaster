@@ -1,0 +1,22 @@
+{
+  "tool": "Built-in image_gen",
+  "references": [
+    "walking.png cells 0–4 for the five walking poses",
+    "idle.png cell 0 and docs/LORENA_MODEL.md for proportions and palette",
+    "Supplied Chun-Li Walking row in /assets/aistudio/chun_li_sprite_a70759d6.png for pose order and comparison"
+  ],
+  "prompt": "Edit the first image, a transparent five-pose animation strip of the original adult fighter Lorena. The second image is her APPROVED idle character model. Return the same five distinct walking poses in the same order as image 1, single horizontal row, identical clear spacing, full body each, same side-on camera and walking to screen right. Correct proportions only. The walking drawings are about 8 percent too thin and small. Match the second image's exact build and body volume especially the width of her twin buns, adult face, shoulders, waist, arms, fists, athletic thighs, calves and size of sneakers. Keep all five heads the same size. Keep the original knee bends, foot spacing, guard fists and forward lean for EACH individual drawing. Pose one has the far foot ahead, pose two feet drawing inward, pose three passing with feet next to each other, pose four near thigh crossing the pink front flap, pose five the near foot planted well forward, far foot trailing left on its toe. Retain the same linework, simple cel shading, rose tunic, black cap sleeves, pink ribbons, dark charcoal leggings, gold trim, gold sash, gold-studded dark cuffs, ice white high-top sneakers, color palette and face from the idle drawing. No text, labels, lines, shadows or other elements. Transparent background. All five figures fully visible, including every sole, with clear margins between each.",
+  "source": "exec-13f7ff6f-c940-4d21-993c-922e127acb4a.png",
+  "registration": {
+    "cell": [384, 400],
+    "pivot": [192, 368],
+    "scale": 2,
+    "sourceColumnEdges": [0, 434, 864, 1280, 1685, 2172],
+    "headCenterX": [198, 197, 197, 203, 201],
+    "height": [325, 335, 341, 337, 331],
+    "floorY": 374,
+    "notes": "Register each drawing independently by its silhouette at alpha >= 128. Target a 77 px bun span 35 source pixels below the top. Match skin, hair, tunic, leggings and shoes to idle before downsampling. Measured widths 18 px below the top in the packed sheet are 78, 78, 77, 77 and 76 px."
+  },
+  "sequence": [0, 1, 2, 3, 4, 3, 2, 1],
+  "timing": "4 ticks per frame at 60 Hz. Both walks use walking-v2.png. Walk backward reads the cells in reverse. The original walking.png remains the source for the existing Flip Kick entry."
+}

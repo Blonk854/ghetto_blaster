@@ -11,6 +11,7 @@ export type RyuNormalAnimation = `ryu_${RyuNormalContext}_${MoveButton}`;
 export type AnimationId =
   | RyuNormalAnimation
   | 'shoulderThrow'
+  | 'airBodyToss'
   | 'hipThrow'
   | 'special3'
   | 'idle'
@@ -256,6 +257,8 @@ export type FighterStateKind =
   | 'DEFEAT';
 
 export interface FighterRuntime {
+  /** Defender's offset at the catch, and the tick of release relative to that catch. */
+  bodyToss?: { dx: number; dy: number; releaseTick: number };
   opponentDistance?: number;
   opponentGrounded?: boolean;
   slot: 0 | 1;
