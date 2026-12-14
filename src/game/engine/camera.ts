@@ -27,9 +27,25 @@ function clamp01(v: number): number {
   return clamp(v, 0, 1);
 }
 
+export function isOverheadVictory(f: FighterRuntime): boolean {
+  return f.state === 'VICTORY' && (f.charId === 'soy' || f.charId === 'lorena');
+}
+
+function isWallFlip(f: FighterRuntime): boolean {
+  return f.charId === 'lorena' && f.wallJumpUsed && (f.animId === 'wallJump' || f.animId === 'forwardJump');
+}
+
 function fighterTop(f: FighterRuntime): number {
-  // Reserve the overhead reach through the wind-up so the camera settles before the raise.
-  if (f.charId === 'soy' && f.state === 'VICTORY') return f.y - 320 - 96;
+  // Reserve the overhead reach from the start so the camera settles before the raise.
+  if (isOverheadVictory(f)) return f.y - 320 - 96;
+  // A second ascent can carry the inverted sneakers above the stage. Start
+  // easing up during the cling and keep the floor in view through the flip.
+  if (isWallFlip(f)) {
+    const { wallJumpVy, gravity } = CHARACTERS.lorena;
+    const vy = f.state === 'WALL_JUMP' ? wallJumpVy : Math.min(f.vy, 0);
+    // Reserve the full sprite above the pivot and clearance for the HUD as we zoom out.
+    return f.y - vy ** 2 / (2 * gravity) - 184 * CHARACTERS.lorena.spriteScale - 106;
+  }
   if (f.charId !== 'soy' || f.animId !== 'special3' || !f.currentMove) return Math.max(0, f.y - 245);
   // Start pulling back during the wind-up. The camera eases over several
   // ticks, and the extended fist is about 300 world units above the pivot.
@@ -47,10 +63,9 @@ function computeCameraTargets(state: MatchState): {
 } {
   const [f1, f2] = state.fighters;
 
-  // Soy's fist reaches 320 units above the floor. Frame it below the HUD
-  // during both the final blow and the winner close-up.
+  // Keep Soy's fist and Lorena's jump below the HUD through the winner close-up.
   if ((state.phase === 'ROUND_END' || state.phase === 'MATCH_OVER') && state.isMatchWinningFinish) {
-    const winner = state.fighters.find(f => f.charId === 'soy' && f.state === 'VICTORY');
+    const winner = state.fighters.find(isOverheadVictory);
     if (winner) {
       const targetZoom = state.phase === 'MATCH_OVER' ? 1.24 : 1.18;
       const halfW = (STAGE_WIDTH * 0.5) / targetZoom;
@@ -118,17 +133,19 @@ function computeCameraTargets(state: MatchState): {
 
   // Ensure vertical jump arcs stay framed comfortably below the HUD and above the floor edge
   const topNeeded = Math.min(fighterTop(f1), fighterTop(f2));
-  const bottomNeeded = topNeeded < 0 ? GROUND_Y + 56 : Math.min(STAGE_HEIGHT, Math.max(f1.y, f2.y) + 56);
+  const wallFlip = isWallFlip(f1) || isWallFlip(f2);
+  const bottomNeeded = wallFlip ? GROUND_Y + 24 :
+    topNeeded < 0 ? GROUND_Y + 56 : Math.min(STAGE_HEIGHT, Math.max(f1.y, f2.y) + 56);
   const verticalSpan = Math.max(240, bottomNeeded - topNeeded);
   const vertZoom = STAGE_HEIGHT / verticalSpan;
 
-  const targetZoom = clamp(Math.min(horizZoom, vertZoom), CAMERA_MIN_ZOOM, CAMERA_MAX_ZOOM);
+  const targetZoom = clamp(Math.min(horizZoom, vertZoom), wallFlip ? 0.86 : CAMERA_MIN_ZOOM, CAMERA_MAX_ZOOM);
 
-  const halfW = (STAGE_WIDTH * 0.5) / targetZoom;
+  const halfW = (STAGE_WIDTH * 0.5) / Math.max(1, targetZoom);
   const halfH = (STAGE_HEIGHT * 0.5) / targetZoom;
 
   const rawX = (f1.x + f2.x) * 0.5;
-  // The highest Shoryuken needs extra sky above the stage to clear the timer.
+  // High launches need extra sky above the stage.
   const rawY = topNeeded < 0 ? topNeeded + halfH : (topNeeded + bottomNeeded) * 0.5;
   const minY = topNeeded < 0 ? GROUND_Y + 12 - halfH : halfH;
 
@@ -193,17 +210,20 @@ export function stepMatchCamera(camera: MatchCameraState, state: MatchState): vo
   // for other jumps or for an ordinary change in zoom.
   const aboveStage = camera.y < STAGE_HEIGHT * 0.5 / camera.zoom || targetY < STAGE_HEIGHT * 0.5 / targetZoom;
   const zoomRate = isCinematicFinish ? 0.068 : targetZoom < camera.zoom ? 0.11 : 0.075;
-  const panRate = isCinematicFinish ? 0.095 : 0.12;
+  const wall = state.fighters.find(f => f.charId === 'lorena' && f.animId === 'wallJump');
+  const panRate = isCinematicFinish ? 0.095 : wall ? 0.18 : 0.12;
   camera.zoom = clamp(
     camera.zoom + (targetZoom - camera.zoom) * zoomRate,
-    CAMERA_MIN_ZOOM,
+    Math.min(CAMERA_MIN_ZOOM, camera.zoom, targetZoom),
     maxAllowedZoom
   );
 
-  const halfW = (STAGE_WIDTH * 0.5) / camera.zoom;
+  const halfW = (STAGE_WIDTH * 0.5) / Math.max(1, camera.zoom);
   const halfH = (STAGE_HEIGHT * 0.5) / camera.zoom;
 
-  camera.x = clamp(camera.x + (targetX - camera.x) * panRate, halfW, STAGE_WIDTH - halfW);
+  // Follow the visible edge as zoom changes so the planted shoe stays on screen.
+  const panX = wall ? (wall.facing === 1 ? halfW : STAGE_WIDTH - halfW) : targetX;
+  camera.x = clamp(camera.x + (panX - camera.x) * panRate, halfW, STAGE_WIDTH - halfW);
   const minY = aboveStage ? Math.min(halfH, GROUND_Y + 12 - halfH) : halfH;
   camera.y = clamp(camera.y + (targetY - camera.y) * panRate, minY, STAGE_HEIGHT - halfH);
 }

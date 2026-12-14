@@ -175,7 +175,7 @@ test('Forward jump + U/I (with direction released) triggers forwardAirAttack2 sy
       stepMatch(state, empty, empty);
       assert.equal(lorena.state, 'JUMP');
       assert.equal(lorena.animId, 'forwardJump');
-      assert.equal(lorena.animFrame, 6);
+      assert.equal(lorena.animFrame, 18);
       assert.equal(lorena.vx, facing * expectedVx);
     }
   }
@@ -203,7 +203,7 @@ test('Forward jump + O (with direction released) triggers forwardAirAttack2H dou
     stepMatch(state, empty, empty);
     assert.equal(lorena.state, 'JUMP');
     assert.equal(lorena.animId, 'forwardJump');
-    assert.equal(lorena.animFrame, 6);
+    assert.equal(lorena.animFrame, 18);
     assert.equal(lorena.vx, facing * expectedVx);
   }
 });

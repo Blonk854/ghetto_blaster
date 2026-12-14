@@ -24,7 +24,7 @@ function makeFightingFixture(facing: 1 | -1, distance: number, opponent: keyof t
 test('Lorena forwardAttack2M and forwardAttack2H use 224x216 painted cells', () => {
   const fk = animationFor('lorena', 'forwardAttack2M');
   assert.equal(fk.frameCount, 11);
-  const png = readFileSync('public/assets/animations/lorena/forward-medium-kick.png');
+  const png = readFileSync('public/assets/animations/lorena/forward-medium-kick-v2.png');
   assert.equal(png.readUInt32BE(16), fk.frameWidth * fk.frameCount * SPRITE_BAKE_SCALE);
   assert.equal(png.readUInt32BE(20), fk.frameHeight * SPRITE_BAKE_SCALE);
   assert.equal(fk.frameWidth, 224);

@@ -1,0 +1,24 @@
+{
+  "references": [
+    "walking-v2.png for the forward guard, far sneaker and proportions",
+    "idle.png cell 0 and docs/LORENA_MODEL.md for build, palette and floor",
+    "Supplied walking row in /assets/aistudio/chun_li_sprite_a70759d6.png for the bent-knee crossing step"
+  ],
+  "artwork": {
+    "tool": "Built-in image_gen and articulated leg animation rendered with Canvas",
+    "source": "exec-a2897dbc-4d66-4b0f-92a5-f3c7207dd466.png",
+    "brief": "Four right-facing backward walk poses for Lorena. Shift her weight back, tuck her chin and raise both fists to guard her face. Preserve twin buns, ribbons, rose qipao, gold trim, charcoal leggings, studded cuffs and white high-tops.",
+    "registration": "The first generated pose supplies the retreat guard and the second supplies the near sneaker. Each leg bends independently between hip and shoe. The supporting shoe travels opposite the fighter at the configured speed divided by 0.61. The swinging shoe lifts, pitches and settles on the next contact.",
+    "sourceArt": "output/lorena-walk-cycle/guard.png",
+    "packer": "output/lorena-walk-cycle/pack.mjs"
+  },
+  "cell": [384, 400],
+  "pivot": [192, 368],
+  "floorY": 374,
+  "scale": 2,
+  "ticksPerCycle": 32,
+  "keyFrames": [0, 4, 8, 12, 16, 20, 24, 28],
+  "footsteps": [4, 20],
+  "walkForward": { "sheet": "walk-forward.png", "speed": 4.55, "supportOrder": ["far", "near"] },
+  "walkBackward": { "sheet": "walk-backward.png", "speed": 3.85, "supportOrder": ["near", "far"] }
+}

@@ -73,6 +73,7 @@ export const SPRITE_ANIMATIONS = {
   jumpApex: anim('jumpApex', 2, 6, true),
   jumpDescent: anim('jumpDescent', 2, 6, true),
   jumpLand: anim('jumpLand', 2, 3, false),
+  backwardJumpLand: anim('backwardJumpLand', 4, 1, false),
   wallJump: anim('wallJump', 3, 4, false),
   attack1L: anim('attack1L', 4, 3, false),
   forwardAttack1L: anim('forwardAttack1L', 3, 3, false),
@@ -202,19 +203,34 @@ const soyStances: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
 };
 
 const lorenaKickCell = { frameCount: 5, frameWidth: 224, frameHeight: 216, footPivotY: 200 };
+// Three ticks to push off, full inversion on ticks 22–24, then open into guard.
+const lorenaFlipTicks = [1, 1, 1, 2, 3, 2, 2, 2, 2, 2, 3, 3, 3, 2, 2, 2, 2, 2, 2, 3, 3];
+export const LORENA_FLIP_DIVE = 5;
+export const LORENA_FLIP_GUARD = 18;
+// Four poses at the wall, then four in flight before the shared dive.
+const lorenaWallTicks = [2, 2, 1, 1, 2, 1, 2, 2];
+// Add headroom above the grounded poses for the raised hands at the top of the jump.
+const lorenaVictoryJumpCell = { frameHeight: 272, footPivotY: 256 };
 
 const lorenaStances: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
-  idle: { ...SPRITE_ANIMATIONS.idle, frameCount: 4 },
-  walkForward: { ...SPRITE_ANIMATIONS.walkForward, frameCount: 8, frameDuration: 4 },
-  walkBackward: { ...SPRITE_ANIMATIONS.walkBackward, frameCount: 8, frameDuration: 4 },
-  crouchDown: { ...SPRITE_ANIMATIONS.crouchDown },
-  crouchIdle: { ...SPRITE_ANIMATIONS.crouchIdle, frameCount: 1 },
-  crouchUp: { ...SPRITE_ANIMATIONS.crouchUp },
-  neutralJump: { ...SPRITE_ANIMATIONS.neutralJump },
-  forwardJump: { ...SPRITE_ANIMATIONS.forwardJump, frameCount: 7, frameDuration: 6 },
-  backwardJump: { ...SPRITE_ANIMATIONS.backwardJump, frameCount: 7, frameDuration: 6 },
-  jumpLand: { ...SPRITE_ANIMATIONS.jumpLand, frameCount: 1 },
-  wallJump: { ...SPRITE_ANIMATIONS.wallJump, frameCount: 1, frameDuration: 6 },
+  // Five four-pose bounces. Only the last descent includes a blink.
+  idle: { ...SPRITE_ANIMATIONS.idle, frameCount: 20 },
+  // Eight keys with three in-betweens each keep the supporting shoe planted at 60 Hz.
+  walkForward: { ...SPRITE_ANIMATIONS.walkForward, frameCount: 32, frameDuration: 1 },
+  walkBackward: { ...SPRITE_ANIMATIONS.walkBackward, frameCount: 32, frameDuration: 1 },
+  crouchDown: anim('crouchDown', 6, 1, false),
+  crouchIdle: anim('crouchIdle', 12, 6, true),
+  crouchUp: anim('crouchUp', 6, 1, false),
+  neutralJump: {
+    ...SPRITE_ANIMATIONS.neutralJump, frameCount: 12,
+    // Dip and push off, lift the knees, tuck, then open for touchdown.
+    frameDurations: [1, 1, 1, 2, 5, 3, 2, 3, 10, 5, 6, 6],
+  },
+  forwardJump: { ...anim('forwardJump', lorenaFlipTicks.length, 2, false), frameDurations: lorenaFlipTicks },
+  backwardJump: { ...anim('backwardJump', lorenaFlipTicks.length, 2, false), frameDurations: lorenaFlipTicks },
+  jumpLand: anim('jumpLand', 5, 1, false),
+  backwardJumpLand: { ...SPRITE_ANIMATIONS.backwardJumpLand, frameDurations: [1, 2, 1, 1] },
+  wallJump: { ...anim('wallJump', lorenaWallTicks.length, 2, false), frameDurations: lorenaWallTicks },
   attack1L: { ...SPRITE_ANIMATIONS.attack1L, frameCount: 5, frameDurations: [2, 2, 3, 4, 3] },
   forwardAttack1L: { ...SPRITE_ANIMATIONS.forwardAttack1L, frameCount: 3 },
   attack1M: { ...SPRITE_ANIMATIONS.attack1M, frameCount: 3, frameWidth: 224 },
@@ -233,14 +249,19 @@ const lorenaStances: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
   crouchAttack2L: { ...SPRITE_ANIMATIONS.crouchAttack2L, frameCount: 3, frameWidth: 224 },
   crouchAttack2M: { ...SPRITE_ANIMATIONS.crouchAttack2M, frameCount: 3, frameWidth: 224 },
   crouchAttack2: { ...SPRITE_ANIMATIONS.crouchAttack2, frameCount: 3, frameWidth: 224 },
-  airAttack1: { ...SPRITE_ANIMATIONS.airAttack1, frameCount: 3, frameWidth: 224 },
-  forwardAirAttack1: { ...SPRITE_ANIMATIONS.forwardAirAttack1, frameCount: 3, frameWidth: 224 },
+  airAttack1: {
+    ...SPRITE_ANIMATIONS.airAttack1, frameCount: 3, frameWidth: 224, frameDurations: [5, 8, 9],
+  },
+  forwardAirAttack1: {
+    ...SPRITE_ANIMATIONS.forwardAirAttack1, frameCount: 3, frameWidth: 224, frameDurations: [5, 8, 9],
+  },
   airAttack2: { ...SPRITE_ANIMATIONS.airAttack2, ...lorenaKickCell, frameCount: 5 },
   airAttack2H: { ...SPRITE_ANIMATIONS.airAttack2H, ...lorenaKickCell, frameCount: 6 },
   forwardAirAttack2: { ...SPRITE_ANIMATIONS.forwardAirAttack2, frameCount: 3, frameWidth: 224 },
   forwardAirAttack2H: { ...SPRITE_ANIMATIONS.forwardAirAttack2H, ...lorenaKickCell, frameCount: 6 },
   stompKick: { ...SPRITE_ANIMATIONS.stompKick, frameCount: 3 },
-  special1: { ...SPRITE_ANIMATIONS.special1, frameCount: 4, frameWidth: 224, footPivotX: 112, frameDuration: 4 },
+  // Leave room for the overhead swing while keeping the soles on the idle baseline.
+  special1: { ...SPRITE_ANIMATIONS.special1, ...lorenaKickCell, frameCount: 4, footPivotX: 112 },
   special2: { ...SPRITE_ANIMATIONS.special2, ...lorenaKickCell, frameCount: 7, frameDuration: 3 },
   special3: {
     ...SPRITE_ANIMATIONS.special3,
@@ -272,8 +293,8 @@ const lorenaStances: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
   knockdown: { ...SPRITE_ANIMATIONS.knockdown, frameCount: 4, frameWidth: 224, footPivotX: 112, frameDuration: 6 },
   wakeup: { ...SPRITE_ANIMATIONS.wakeup, frameCount: 3, frameWidth: 224, footPivotX: 112, frameDuration: 5 },
   intro: { ...SPRITE_ANIMATIONS.intro, frameCount: 6, frameDuration: 8, loop: false },
-  victory: { ...SPRITE_ANIMATIONS.victory, frameCount: 8, frameDuration: 6, loop: false },
-  victoryIntro: { ...SPRITE_ANIMATIONS.victoryIntro, frameCount: 4, frameDuration: 9, loop: false },
+  victory: { ...SPRITE_ANIMATIONS.victory, ...lorenaVictoryJumpCell },
+  victoryIntro: { ...SPRITE_ANIMATIONS.victoryIntro, ...lorenaVictoryJumpCell, frameCount: 4, frameDuration: 9 },
   victoryAction: { ...SPRITE_ANIMATIONS.victoryAction, frameCount: 4, frameDuration: 9, loop: false },
   victoryHold: { ...SPRITE_ANIMATIONS.victoryHold, frameCount: 2, frameDuration: 12, loop: true },
   defeat: { ...SPRITE_ANIMATIONS.defeat, frameCount: 2, frameWidth: 224, footPivotX: 112, frameDuration: 12 },

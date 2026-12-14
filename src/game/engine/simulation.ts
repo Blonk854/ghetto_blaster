@@ -231,6 +231,22 @@ export function tickMatchSlowMo(state: MatchState): void {
   }
 }
 
+/** Returns true only when a sneaker lands. */
+function advanceLorenaWalk(f: FighterRuntime, previousX: number): boolean {
+  // Each drawing covers one tick of free travel. Pushboxes can shorten that distance.
+  const travel = f.vx === 0 ? 0 : (f.x - previousX) / f.vx;
+  if (travel <= 0) {
+    setAnim(f, 'idle');
+    return false;
+  }
+  f.animTick += Math.min(1, travel);
+  if (f.animTick < 1 - 1e-9) return false;
+  f.animTick = Math.max(0, f.animTick - 1);
+  f.animFrame = (f.animFrame + 1) % animationFor(f.charId, f.animId).frameCount;
+  // Both cycles start four ticks before the first landing.
+  return f.animFrame === 4 || f.animFrame === 20;
+}
+
 export function stepMatch(state: MatchState, p1Input: InputState, p2Input: InputState): void {
   state.frameCount += 1;
   state.audioEvents = [];
@@ -392,6 +408,8 @@ export function stepMatch(state: MatchState, p1Input: InputState, p2Input: Input
   updateChargeAndHistory(f1, p1Input);
   updateChargeAndHistory(f2, p2Input);
 
+  const startX1 = f1.x;
+  const startX2 = f2.x;
   stepFighterControl(state, f1, f2, p1Input);
   stepFighterControl(state, f2, f1, p2Input);
 
@@ -402,6 +420,10 @@ export function stepMatch(state: MatchState, p1Input: InputState, p2Input: Input
   resolveCombatCollisions(state, [p1Input, p2Input]);
 
   for (const f of [f1, f2]) {
+    if (f.charId === 'lorena' && (f.animId === 'walkForward' || f.animId === 'walkBackward')) {
+      if (advanceLorenaWalk(f, f === f1 ? startX1 : startX2)) state.audioEvents.push('step');
+      continue;
+    }
     const advanced = advanceAnimation(f);
     if (
       advanced &&

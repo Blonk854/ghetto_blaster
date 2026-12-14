@@ -1,0 +1,21 @@
+{
+  "tool": "Built-in image_gen",
+  "references": [
+    "heavy-kick.png cells 0–3 for pose order and the spinning back kick",
+    "idle.png frame 0 and docs/LORENA_MODEL.md for proportions and palette",
+    "Supplied Chun-Li standing H. Kick row in /assets/aistudio/chun_li_sprite_a70759d6.png for comparison"
+  ],
+  "passes": [
+    {
+      "source": "exec-c87faa16-b668-40b2-af4e-c4e39e8b9d01.png",
+      "prompt": "Edit image 1, the four original game sprites of adult fighter Lorena performing a spinning high back kick. Image 2 is her approved character model. Return four full-body figures in one wide horizontal row, same four poses in the same order, on transparent background. Redraw them faithfully with the EXACT proportions of image 2. Fix the shrinkage by keeping her head, face, torso, waist, shoulders, arms and legs equally substantial and athletic across all four figures. Make the head and buns about 20 percent larger relative to the body especially in the final two poses. The first figure has her back to us, waist folded over to the LEFT, one elbow lifted and other arm guarding her head, weight on one standing leg, other leg bent and coiled ready to kick. Show BOTH sneakers. The second is a very powerful straight high diagonal kick to the upper RIGHT with the back of her tunic facing viewer, torso leaning left, gaze over shoulder to right, kicking sneaker heel leading. Third figure retracts that leg, knee up and bent, lower leg hanging forward with shoe at waist height, still leaning back, turning into profile to screen right. Fourth is recovering upright in guard facing screen right still supported on ONE foot with her other leg folded back behind her calf. Preserve exact rose pink tunic color, gold clasps, trim and sash, black short cap sleeves, rose ribbons on dark brown twin buns, charcoal leggings, chunky white strapped high-top sneakers, black gold-studded wrist cuffs, warm skin, confident focused adult face, dark ink and simple cel shading of image 2. All bodies same scale, no overlapping. Shared floor level, enough room between separate poses. Generous transparent margins around all figures, no cropping any shoe or ribbon. No text or labels, no effects, no shadows or floor. Exactly FOUR poses."
+    },
+    {
+      "source": "exec-31a7e633-f41a-414b-b93c-c6e42716eaf1.png",
+      "prompt": "Edit this ONE transparent 2D sprite of our original adult fighter Lorena. Keep the same back-facing high spinning back kick toward the RIGHT. Make two small corrections. (1) Lower the extended kicking leg by about 10 degrees, so the HEEL of the kicking sneaker on screen RIGHT strikes at the level of her chin. Her kicking leg stays fully straight and extends diagonally up to the right. Foot flexed, toes pointing upward, outer side and a little of the white sole visible, heel leading at face level. Make the raised shoe the same white strapped lace-up high top as the standing shoe. (2) Bend the forward-reaching elbow a little to draw the closed fist back towards her own forehead so she is guarding. Keep her alert gaze over her shoulder to the right. Preserve her entire build, face, hair, mature proportions, head and bun size, pink ribbon ties, rose tunic, gold decoration and gold trim, gold sash, charcoal leggings, black gold-studded wrist cuffs, standing leg and pivot sneaker EXACTLY. Match dark outlines, simple cel shading and original color. A single full-body isolated sprite with padding around the entire silhouette. No cropping. No glow, text, effects, shadow or ground. Transparent background."
+    }
+  ],
+  "registration": "Four 448 × 432 cells at 2×, pivot (192,400), sole baseline y = 406. Use drawings 0, 2 and 3 from pass 1 and the revised contact drawing from pass 2. Center the supporting sole at x = 184 and match idle colors. See output/lorena-heavy-kick/bake.mjs.",
+  "timing": "11 ticks windup, 5 ticks contact, 10 ticks retraction and 10 ticks return to guard at 60 Hz.",
+  "hitbox": "Keep the original attack box and align the sneaker with its outer edge at x = 372. Grounded impact sparks follow the shin to the heel."
+}

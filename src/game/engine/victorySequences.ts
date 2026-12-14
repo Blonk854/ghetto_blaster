@@ -437,9 +437,9 @@ export function renderVictorySequence(
 
   // Whole-character sprite animated frame
   const scale = cfg.spriteScale * 1.13;
-  // Leave room for Soy's overhead fist without changing scale during the rise.
-  const poseScale = seq.charId === 'soy'
-    ? Math.min(scale, (groundY - 10) / animationFor('soy', 'victory').footPivotY)
+  // Fit the tallest pose once so the fighter stays at one scale through the salute.
+  const poseScale = seq.charId === 'soy' || seq.charId === 'lorena'
+    ? Math.min(scale, (groundY - 10) / animationFor(seq.charId, 'victory').footPivotY)
     : scale;
   spriteRegistry.drawSpriteFrame(
     ctx,

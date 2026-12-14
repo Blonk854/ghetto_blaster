@@ -372,7 +372,7 @@ export function resolveCombatCollisions(state: MatchState, inputs: [InputState, 
             }
           : m;
         const sparkJitterY = maxHits > 1 ? [-28, 6, 26, -14, 18, -4][hitIdx % 6] : 0;
-        const impactX = (Math.max(hb.left, hurt.left) + Math.min(hb.right, hurt.right)) * 0.5;
+        let impactX = (Math.max(hb.left, hurt.left) + Math.min(hb.right, hurt.right)) * 0.5;
         // Classify the actual overlap before adding cosmetic spark jitter.
         const contactY = (Math.max(hb.top, hurt.top) + Math.min(hb.bottom, hurt.bottom)) * 0.5;
         let reaction: StrikeReaction = 'hitstun';
@@ -386,10 +386,21 @@ export function resolveCombatCollisions(state: MatchState, inputs: [InputState, 
             reaction = 'closeAbdomenHit';
           }
         }
-        const impactY = Math.max(
+        let impactY = Math.max(
           hurt.top + 8,
           Math.min(hurt.bottom - 8, contactY + sparkJitterY)
         );
+        if (attacker.charId === 'lorena' && attacker.animId === 'attack2H' && defender.y === GROUND_Y) {
+          // The painted shin slopes up to the heel. Place only the effect along
+          // that line, from (242, 170) to (366, 119) in the 2× contact cell.
+          const scale = CHARACTERS.lorena.spriteScale;
+          const reach = Math.min(87, Math.abs(impactX - attacker.x) / scale);
+          impactX = attacker.x + attacker.facing * reach * scale;
+          impactY = attacker.y - (105 + 0.41 * reach) * scale;
+        } else if (attacker.charId === 'lorena' && attacker.animId === 'airAttack1') {
+          // Keep the spark on the horizontal arm (y = 134, pivot = 368 at 2×).
+          impactY = attacker.y - 117 * CHARACTERS.lorena.spriteScale;
+        }
         applyStrikeHit(state, attacker, defender, defInput, strikeMove, impactX, impactY, reaction);
         if (m.bounceVy !== undefined && attacker.y < GROUND_Y) {
           attacker.vy = m.bounceVy;

@@ -1,5 +1,6 @@
 import { CHARACTERS } from '../characters';
 import { shoryukenFlightTicks } from '../soyMoves';
+import { animationFor, LORENA_FLIP_GUARD, SPRITE_BAKE_SCALE } from '../sprites/spriteMetadata';
 import { CharacterConfig, FighterRuntime, InputState, MatchState } from '../types';
 import { setAnim, spawnEffect, triggerCombatShake } from './combatHelpers';
 import { beginMove, tryStartAttack, tryStartCancelMove } from './commandParser';
@@ -117,7 +118,7 @@ function stepAttackState(
       ) {
         f.vx = prevVx;
         setAnim(f, 'forwardJump', true);
-        f.animFrame = 6;
+        f.animFrame = LORENA_FLIP_GUARD;
       } else if (
         f.charId === 'lorena' &&
         (m.anim === 'airAttack1' ||
@@ -157,13 +158,21 @@ function stepAttackState(
 
 const LORENA_WALL_JUMP_CLING_TICKS = 6;
 
+function spawnWallDust(state: MatchState, f: FighterRuntime, cfg: CharacterConfig): void {
+  // Lower sole at (118, 310) in the 2× sheet, before launch velocity is applied.
+  const { footPivotX, footPivotY } = animationFor(f.charId, 'wallJump');
+  const x = f.x + f.facing * (118 / SPRITE_BAKE_SCALE - footPivotX) * cfg.spriteScale;
+  const y = f.y + (310 / SPRITE_BAKE_SCALE - footPivotY) * cfg.spriteScale;
+  spawnEffect(state, 'wallDust', x, y, cfg.accentColor, f.facing);
+}
+
 function stepAirborneState(
   state: MatchState,
   f: FighterRuntime,
   cfg: CharacterConfig,
   input: InputState
 ): void {
-  // Hold Lorena flush against the wall for a crisp cling pose before pushing off into forwardJump.
+  // Release control for air attacks while the wall clip finishes the leg extension.
   if (f.state === 'WALL_JUMP' && f.charId === 'lorena') {
     if (f.stateFrame < LORENA_WALL_JUMP_CLING_TICKS) {
       f.vx = 0;
@@ -174,8 +183,7 @@ function stepAirborneState(
     f.vy = cfg.wallJumpVy;
     f.state = 'JUMP';
     f.stateFrame = 0;
-    setAnim(f, 'forwardJump', true);
-    spawnEffect(state, 'dust', f.x, f.y - 50, cfg.accentColor, f.facing);
+    spawnWallDust(state, f, cfg);
   }
 
   const airMove = tryStartAttack(f, input, true);
@@ -202,12 +210,13 @@ function stepAirborneState(
       f.x = fromLeftWall ? ARENA_LEFT : ARENA_RIGHT;
       f.vx = 0;
       f.vy = 0;
+      spawnWallDust(state, f, cfg);
     } else {
       f.vx = fromLeftWall ? cfg.wallJumpVx : -cfg.wallJumpVx;
       f.vy = cfg.wallJumpVy;
+      spawnEffect(state, 'dust', f.x, f.y - 50, cfg.accentColor, f.facing);
     }
     setAnim(f, 'wallJump', true);
-    spawnEffect(state, 'dust', f.x, f.y - 50, cfg.accentColor, f.facing);
     state.audioEvents.push('wallJump');
     return;
   }
@@ -220,7 +229,8 @@ function stepAirborneState(
     f.state = 'JUMP';
   }
 
-  if (f.state !== 'WALL_JUMP' && f.animId !== 'neutralJump' && f.animId !== 'forwardJump' && f.animId !== 'backwardJump') {
+  const wallLaunch = f.charId === 'lorena' && f.animId === 'wallJump';
+  if (f.state !== 'WALL_JUMP' && !wallLaunch && f.animId !== 'neutralJump' && f.animId !== 'forwardJump' && f.animId !== 'backwardJump') {
     if (f.vy < -2.2) {
       setAnim(f, 'jumpAscent', false);
     } else if (f.vy <= 2.2) {
@@ -237,10 +247,22 @@ function stepAirborneState(
     f.wallJumpUsed = false;
     f.state = 'LAND';
     f.stateFrame = 0;
-    setAnim(f, 'jumpLand', true);
+    setAnim(f, f.charId === 'lorena' && f.animId === 'backwardJump' ? 'backwardJumpLand' : 'jumpLand', true);
     spawnEffect(state, 'dust', f.x, GROUND_Y, '#CBD5E1', f.facing);
     state.audioEvents.push('land');
   }
+}
+
+function startCrouchTransition(f: FighterRuntime, down: boolean): void {
+  const id = down ? 'crouchDown' : 'crouchUp';
+  // These fighters play the same sheet in reverse. Keep the visible cell on a direction change.
+  const reversing = (f.charId === 'soy' || f.charId === 'lorena' || f.charId === 'dylan') &&
+    f.animId === (down ? 'crouchUp' : 'crouchDown');
+  const frame = reversing ? animationFor(f.charId, id).frameCount - 1 - f.animFrame : 0;
+  f.state = down ? 'CROUCH_DOWN' : 'CROUCH_UP';
+  f.stateFrame = 0;
+  setAnim(f, id);
+  f.animFrame = frame;
 }
 
 function stepGroundedNeutral(
@@ -254,7 +276,8 @@ function stepGroundedNeutral(
   const desiredFacing: 1 | -1 = opp.x >= f.x ? 1 : -1;
   // Frame zero is a return from a locked action (e.g. the throw already
   // includes its own turn). Only insert a turn from an existing stance.
-  const turned = f.charId === 'soy' && f.stateFrame > 0 && f.facing !== desiredFacing;
+  const turned = (f.charId === 'soy' || f.charId === 'lorena') &&
+    f.stateFrame > 0 && f.facing !== desiredFacing;
   f.facing = desiredFacing;
 
   // Check attack start
@@ -291,12 +314,7 @@ function stepGroundedNeutral(
   if (input.down) {
     f.vx = 0;
     if (f.state !== 'CROUCH' && f.state !== 'CROUCH_DOWN') {
-      // Reversing two-drawing crouch transitions should continue from the visible pose.
-      const alreadyLow = (f.charId === 'soy' || f.charId === 'lorena' || f.charId === 'dylan') && f.animId === 'crouchUp' && f.animFrame === 0;
-      f.state = 'CROUCH_DOWN';
-      f.stateFrame = 0;
-      setAnim(f, 'crouchDown', true);
-      if (alreadyLow) f.animFrame = 1;
+      startCrouchTransition(f, true);
     } else if (f.state === 'CROUCH_DOWN' && f.stateFrame >= 6) {
       f.state = 'CROUCH';
       f.stateFrame = 0;
@@ -305,11 +323,7 @@ function stepGroundedNeutral(
     return;
   } else if (f.state === 'CROUCH' || f.state === 'CROUCH_DOWN') {
     f.vx = 0;
-    const stillUpright = (f.charId === 'soy' || f.charId === 'lorena' || f.charId === 'dylan') && f.animId === 'crouchDown' && f.animFrame === 0;
-    f.state = 'CROUCH_UP';
-    f.stateFrame = 0;
-    setAnim(f, 'crouchUp', true);
-    if (stillUpright) f.animFrame = 1;
+    startCrouchTransition(f, false);
     return;
   } else if (f.state === 'CROUCH_UP') {
     f.vx = 0;

@@ -1,5 +1,5 @@
 import { drawStandardSneakerShoe } from '../artistPrimitives';
-import { CharacterPalette, CharacterSpriteProfile, MotionPhaseContext, Pt, lerp } from '../artistTypes';
+import { CharacterPalette, CharacterPose, CharacterSpriteProfile, MotionPhaseContext, Pt, lerp } from '../artistTypes';
 import { headSheetRegistry } from '../headSheetRegistry';
 
 function drawLorenaQipaoFlap(
@@ -209,18 +209,77 @@ function drawLorenaQipaoFlap(
 // Joint centers in the 2x Flip Kick cells, in drawing order. Each row records
 // pelvis/chest/head, near then far shoulder/elbow/fist, near then far knee/shoe.
 const flipKickJoints = [
-  [169,247, 204,183, 225,139, 178,180, 157,212, 201,220, 222,182, 238,209, 273,183, 186,315, 121,381, 239,301, 244,380],
-  [165,212, 175,148, 178,102, 145,148, 162,177, 214,141, 200,148, 222,176, 269,161, 155,297, 155,386, 242,210, 229,301],
-  [144,198, 153,129, 157,86, 119,132, 104,166, 132,175, 171,132, 201,163, 195,101, 130,285, 129,385, 228,190, 202,282],
-  [147,228, 100,180, 81,129, 77,179, 61,216, 105,224, 122,167, 149,184, 120,151, 163,304, 129,385, 230,249, 333,253],
-  [164,264, 98,263, 53,252, 95,278, 133,304, 177,320, 108,252, 130,249, 106,233, 221,299, 178,366, 253,252, 331,245],
-  [181,204, 126,261, 85,313, 121,283, 160,296, 225,283, 128,262, 147,243, 175,237, 281,188, 321,277, 249,139, 321,75],
+  [169,232, 193,165, 207,120, 158,165, 150,206, 185,213, 215,164, 231,203, 259,183, 184,307, 122,383, 239,292, 247,385],
+  [211,222, 215,168, 221,107, 189,162, 207,197, 251,154, 241,164, 266,187, 304,173, 205,306, 201,388, 282,218, 269,301],
+  [188,207, 191,154, 192,94, 163,149, 143,178, 173,202, 210,152, 231,174, 233,132, 177,297, 177,388, 258,196, 226,282],
+  [170,238, 128,194, 103,139, 97,195, 75,223, 126,233, 148,183, 177,191, 156,163, 189,310, 158,386, 250,249, 334,253],
+  [173,265, 116,266, 54,234, 96,279, 133,308, 166,332, 117,249, 140,247, 121,224, 232,308, 173,371, 257,250, 333,242],
+  [174,209, 126,270, 90,311, 143,286, 177,291, 219,284, 107,258, 131,244, 157,239, 266,197, 307,277, 239,143, 297,91],
   [204,224, 204,301, 204,357, 241,305, 247,266, 195,259, 167,305, 160,266, 215,274, 187,123, 187,39, 221,123, 222,39],
-  [232,224, 276,286, 285,351, 259,283, 244,261, 249,242, 299,290, 302,262, 235,272, 138,190, 82,166, 182,139, 135,85],
-  [174,136, 229,112, 270,145, 228,101, 220,144, 250,185, 234,130, 214,165, 201,169, 136,242, 112,334, 174,240, 147,344],
-  [167,306, 191,239, 202,192, 164,235, 153,272, 195,277, 214,237, 227,268, 254,246, 185,355, 126,385, 239,301, 241,384],
+  [222,218, 266,280, 275,345, 249,277, 234,255, 239,236, 289,284, 292,256, 225,266, 128,184, 72,160, 172,133, 125,79],
+  [165,171, 235,153, 281,173, 240,131, 226,171, 255,219, 221,166, 198,185, 216,203, 144,260, 111,364, 184,270, 148,369],
+  [160,285, 187,233, 214,176, 173,225, 152,259, 192,278, 209,228, 226,257, 251,223, 164,344, 100,383, 233,298, 257,384],
   [156,236, 162,164, 181,122, 136,168, 124,208, 171,213, 190,168, 205,205, 239,180, 162,306, 121,384, 220,295, 239,383],
 ];
+
+type VictoryDrawing = 'stand' | 'clasp' | 'jump' | 'tuck' | 'salute';
+
+// Joint centers measured on the 2× artwork, with all clips aligned to the jump cell.
+function victoryPose(base: CharacterPose, drawing: VictoryDrawing): CharacterPose {
+  const airborne = drawing === 'jump' || drawing === 'tuck';
+  const tuck = drawing === 'tuck';
+  const clasp = drawing === 'clasp';
+  const salute = drawing === 'salute';
+  const joint = (x: number, y: number): Pt => ({ x: (x - 192) / 2, y: (y - 512) / 2 });
+  const pose: CharacterPose = {
+    ...base, groundFeet: !airborne, expression: 'happy',
+    torsoLean: clasp ? 0.23 : 0, chestTurn: clasp ? 0.28 : 0, headTilt: 0,
+    handOpenBack: !clasp && !salute, handOpenFront: !clasp,
+  };
+  if (clasp) {
+    return {
+      ...pose, pelvis: joint(159, 340),
+      backHand: joint(188, 287), frontHand: joint(206, 286),
+      backFoot: joint(124, 512), frontFoot: joint(254, 508),
+      projectedJoints: {
+        chest: joint(174, 277), head: joint(184, 236),
+        nearShoulder: joint(142, 279), nearElbow: joint(154, 327),
+        farShoulder: joint(198, 275), farElbow: joint(219, 324),
+        nearKnee: joint(165, 421), farKnee: joint(220, 404),
+      },
+    };
+  }
+  if (airborne) {
+    // Keep the arm span and torso fixed as the heels kick back.
+    const raised = (x: number, y: number) => joint(x, y - (tuck ? 38 : 0));
+    return {
+      ...pose, pelvis: raised(192, 254),
+      backHand: raised(110, 87), frontHand: raised(274, 87),
+      backFoot: tuck ? joint(115, 266) : joint(133, 464),
+      frontFoot: tuck ? joint(269, 266) : joint(251, 464),
+      projectedJoints: {
+        chest: raised(192, 184), head: raised(192, 140),
+        nearShoulder: raised(157, 177), nearElbow: raised(137, 139),
+        farShoulder: raised(227, 177), farElbow: raised(247, 139),
+        nearKnee: tuck ? joint(158, 312) : joint(161, 348),
+        farKnee: tuck ? joint(226, 312) : joint(223, 348),
+      },
+    };
+  }
+  return {
+    ...pose, pelvis: joint(192, salute ? 344 : 317),
+    backHand: salute ? joint(185, 297) : joint(137, 350),
+    frontHand: salute ? joint(201, 291) : joint(247, 350),
+    backFoot: joint(salute ? 144 : 150, 512), frontFoot: joint(salute ? 240 : 234, 512),
+    projectedJoints: {
+      chest: joint(192, salute ? 284 : 249), head: joint(192, salute ? 233 : 199),
+      nearShoulder: joint(161, salute ? 276 : 244), farShoulder: joint(223, salute ? 276 : 244),
+      nearElbow: salute ? joint(137, 302) : joint(144, 296),
+      farElbow: salute ? joint(247, 302) : joint(240, 296),
+      nearKnee: joint(161, salute ? 422 : 403), farKnee: joint(223, salute ? 422 : 403),
+    },
+  };
+}
 
 export const lorenaProfile: CharacterSpriteProfile = {
   id: 'lorena',
@@ -636,28 +695,52 @@ export const lorenaProfile: CharacterSpriteProfile = {
         smear: f === 2 ? { kind: 'kick', x: 63, y: -16, radius: 25, angle: 0.04, intensity: 0.98 } : undefined,
       };
     },
-    airAttack1({ base, f }) {
-      const ext = f >= 1 && f <= 2 ? 1 : 0.3;
+    forwardAirAttack1({ base, f }) {
+      // Centers in the painted 2× cell. Startup and recovery share the jump tuck.
+      const strike = f === 1;
+      const joint = (x: number, y: number): Pt => ({ x: x / 2 - 96, y: y / 2 - 184 });
+      const pelvis = strike ? joint(190, 213) : joint(174, 213);
+      const chest = strike ? joint(217, 166) : joint(201, 168);
       return {
-        ...base,
-        groundFeet: false,
-        pelvis: { x: 2 * ext, y: -70 },
-        torsoLean: 0.34 * ext,
-        headTilt: -0.08 * ext,
-        chestTurn: 0.72 * ext,
-        frontHand: { x: lerp(24, 67, ext), y: -79 },
-        backHand: { x: -14, y: -78 },
-        frontWristTilt: ext > 0.4 ? -0.18 : 0.08,
-        backWristTilt: 0.12,
-        handOpenFront: true,
-        handOpenBack: false,
-        openHandWorldAligned: false,
-        frontFoot: { x: 24, y: -34 },
-        backFoot: { x: -27, y: -22 },
-        frontFootTilt: 0.14,
-        backFootTilt: 0.18,
-        expression: 'shout',
-        smear: f === 1 || f === 2 ? { kind: 'punch', x: 60, y: -79, radius: 28, angle: 0.24, intensity: 0.96 } : undefined,
+        ...base, pelvis, groundFeet: false,
+        torsoLean: Math.atan2(chest.x - pelvis.x, pelvis.y - chest.y),
+        handOpenFront: false, handOpenBack: false,
+        backHand: strike ? joint(181, 198) : joint(198, 196),
+        frontHand: strike ? joint(343, 246) : joint(233, 196),
+        backFoot: strike ? joint(187, 275) : joint(157, 278),
+        frontFoot: strike ? joint(188, 336) : joint(194, 279),
+        projectedJoints: {
+          chest, head: strike ? joint(247, 136) : joint(232, 135),
+          nearShoulder: strike ? joint(196, 154) : joint(181, 160),
+          nearElbow: strike ? joint(164, 164) : joint(158, 184),
+          farShoulder: strike ? joint(260, 175) : joint(223, 169),
+          farElbow: strike ? joint(296, 207) : joint(214, 202),
+          nearKnee: strike ? joint(250, 228) : joint(202, 235),
+          farKnee: strike ? joint(242, 283) : joint(250, 245),
+        },
+      };
+    },
+    airAttack1({ base, f }) {
+      // The folded legs stay in place while the far arm snaps out of guard.
+      const strike = f === 1;
+      const joint = (x: number, y: number): Pt => ({ x: x / 2 - 96, y: y / 2 - 184 });
+      const pelvis = joint(176, 190);
+      const chest = joint(191, 144);
+      return {
+        ...base, pelvis, groundFeet: false,
+        torsoLean: Math.atan2(chest.x - pelvis.x, pelvis.y - chest.y),
+        handOpenFront: false, handOpenBack: false,
+        backHand: joint(157, 179),
+        frontHand: strike ? joint(335, 133) : joint(245, 118),
+        backFoot: joint(174, 258),
+        frontFoot: joint(172, 321),
+        projectedJoints: {
+          chest, head: joint(211, 92),
+          nearShoulder: joint(163, 129), nearElbow: joint(130, 149),
+          farShoulder: joint(219, 137),
+          farElbow: strike ? joint(271, 135) : joint(238, 169),
+          nearKnee: joint(232, 201), farKnee: joint(231, 260),
+        },
       };
     },
     airAttack2({ base, f }) {
@@ -871,147 +954,20 @@ export const lorenaProfile: CharacterSpriteProfile = {
     };
   },
 
-  buildVictoryIntroPose({ base, f, count }) {
-    // Lorena: agile spring into an upright martial pirouette ribbon twirl, landing firmly on rear foot into crane poise (strictly unarmed)
-    if (f === 0) {
-      return {
-        ...base,
-        pelvis: { x: 0, y: -43 },
-        torsoLean: 0.14,
-        headTilt: 0.02,
-        frontHand: { x: 26, y: -86 },
-        backHand: { x: -22, y: -82 },
-        frontWristTilt: -0.08,
-        backWristTilt: 0.08,
-        handOpenFront: true,
-        handOpenBack: true,
-        frontFoot: { x: 18, y: 0 },
-        backFoot: { x: -18, y: 0 },
-        expression: 'happy',
-      };
-    }
-    const spinT = (f - 1) / Math.max(1, count - 2);
-    const liftArc = Math.sin(spinT * Math.PI);
-    const twirlWave = Math.sin(spinT * Math.PI * 2);
-    const isLanding = f === count - 1;
-    return {
-      ...base,
-      groundFeet: isLanding,
-      pelvis: { x: 0, y: -48 - liftArc * 15 },
-      torsoLean: isLanding ? -0.04 : -0.05 + twirlWave * 0.09,
-      headTilt: isLanding ? -0.02 : -0.04 * liftArc,
-      chestTurn: isLanding ? 0.28 : twirlWave * 0.68,
-      bodySpin: isLanding ? 0 : twirlWave * 0.22,
-      frontHand: {
-        x: isLanding ? 32 : 34 * Math.cos(spinT * Math.PI * 2),
-        y: isLanding ? -106 : -106 - liftArc * 8,
-      },
-      backHand: {
-        x: isLanding ? -28 : -30 * Math.cos(spinT * Math.PI * 2),
-        y: isLanding ? -102 : -102 - liftArc * 8,
-      },
-      frontWristTilt: -0.08,
-      backWristTilt: 0.08,
-      handOpenFront: true,
-      handOpenBack: true,
-      frontFoot: { x: lerp(16, 20, spinT), y: isLanding ? -20 : -22 - liftArc * 10 },
-      frontFootTilt: isLanding ? 0.14 : 0.16 * liftArc,
-      backFoot: { x: lerp(-18, -13, spinT), y: isLanding ? 0 : lerp(-10, 0, spinT) - liftArc * 8 },
-      expression: 'happy',
-      smear:
-        !isLanding
-          ? {
-              kind: 'flurry',
-              x: 0,
-              y: -82 - liftArc * 10,
-              radius: 28,
-              angle: twirlWave * 0.45,
-              intensity: 0.85,
-            }
-          : undefined,
-    };
+  buildVictoryIntroPose({ base, f }) {
+    return victoryPose(base, (['clasp', 'jump', 'tuck', 'jump'] as const)[f]);
   },
 
-  buildVictoryActionPose({ base, f, count }) {
-    // Lorena: anchored one-leg crane poise (groundFeet: true, zero pelvis pop), then draws unarmed hands into traditional martial salute
-    if (f <= 2) {
-      const craneT = f / 2;
-      const smoothCrane = craneT * craneT * (3 - 2 * craneT);
-      return {
-        ...base,
-        groundFeet: true,
-        pelvis: { x: 0, y: -48 },
-        torsoLean: -0.04,
-        headTilt: -0.02,
-        frontHand: { x: lerp(32, 22, smoothCrane), y: lerp(-106, -98, smoothCrane) },
-        backHand: { x: lerp(-28, -10, smoothCrane), y: lerp(-102, -94, smoothCrane) },
-        frontWristTilt: -0.08,
-        backWristTilt: 0.08,
-        handOpenFront: true,
-        handOpenBack: true,
-        frontFoot: { x: lerp(20, 22, smoothCrane), y: lerp(-20, -16, smoothCrane) },
-        frontFootTilt: 0.14,
-        backFoot: { x: -13, y: 0 },
-        expression: 'happy',
-      };
-    }
-    const rawClose = (f - 3) / Math.max(1, count - 4);
-    const closeT = rawClose * rawClose * (3 - 2 * rawClose);
-    return {
-      ...base,
-      groundFeet: true,
-      pelvis: { x: 0, y: -48 },
-      torsoLean: lerp(-0.04, -0.02, closeT),
-      headTilt: lerp(-0.02, -0.03, closeT),
-      chestTurn: lerp(0.28, 0.22, closeT),
-      frontHand: { x: lerp(22, 12, closeT), y: lerp(-98, -88, closeT) },
-      backHand: { x: lerp(-10, 6, closeT), y: lerp(-94, -88, closeT) },
-      frontWristTilt: lerp(-0.08, -0.06, closeT),
-      backWristTilt: lerp(0.08, 0.06, closeT),
-      handOpenFront: true,
-      handOpenBack: false,
-      frontFoot: { x: lerp(22, 14, closeT), y: 0 },
-      backFoot: { x: lerp(-13, -14, closeT), y: 0 },
-      expression: 'happy',
-    };
+  buildVictoryActionPose({ base, f }) {
+    return victoryPose(base, (['clasp', 'stand', 'stand', 'salute'] as const)[f]);
   },
 
-  buildVictoryHoldPose({ base }, breath) {
-    return {
-      ...base,
-      pelvis: { x: 0, y: -48 + breath * 1.0 },
-      torsoLean: -0.02 + breath * 0.010,
-      headTilt: -0.03,
-      chestTurn: 0.22,
-      frontHand: { x: 12, y: -88 + breath * 0.9 },
-      backHand: { x: 6, y: -88 + breath * 0.9 },
-      frontWristTilt: -0.06,
-      backWristTilt: 0.06,
-      handOpenFront: true,
-      handOpenBack: false,
-      frontFoot: { x: 14, y: 0 },
-      backFoot: { x: -14, y: 0 },
-      expression: 'happy',
-    };
+  buildVictoryHoldPose({ base }) {
+    return victoryPose(base, 'salute');
   },
 
-  buildVictoryPose({ base, t }, lift) {
-    return {
-      ...base,
-      pelvis: { x: 0, y: lerp(base.pelvis.y, -48 - 3 * Math.sin(t * Math.PI), lift) },
-      torsoLean: lerp(base.torsoLean, -0.02, lift),
-      headTilt: lerp(base.headTilt, -0.03, lift),
-      chestTurn: lerp(base.chestTurn, 0.22, lift),
-      frontHand: { x: lerp(base.frontHand.x, 12, lift), y: lerp(base.frontHand.y, -88, lift) },
-      backHand: { x: lerp(base.backHand.x, 6, lift), y: lerp(base.backHand.y, -88, lift) },
-      frontWristTilt: lerp(base.frontWristTilt ?? -0.08, -0.06, lift),
-      backWristTilt: 0.06,
-      handOpenFront: true,
-      handOpenBack: false,
-      frontFoot: { x: lerp(base.frontFoot.x, 14, lift), y: 0 },
-      backFoot: { x: lerp(base.backFoot.x, -14, lift), y: 0 },
-      expression: 'happy',
-    };
+  buildVictoryPose({ base, f }) {
+    return victoryPose(base, (['stand', 'clasp', 'jump', 'tuck', 'jump', 'clasp', 'jump', 'tuck'] as const)[f]);
   },
 
   drawFootShoe(ctx, pal, isOutlinePass, pad, isNearSide) {

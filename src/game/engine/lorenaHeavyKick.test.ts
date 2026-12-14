@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CHARACTERS } from '../characters';
-import { animationFor } from '../sprites/spriteMetadata';
+import { animationFor, SPRITE_BAKE_SCALE } from '../sprites/spriteMetadata';
 import { createMatchState, stepMatch } from './simulation';
 import { createEmptyInput } from './inputs';
 
@@ -89,6 +89,37 @@ test('Lorena standing H. Kick connects on active frame 1 at mid and tip poke ran
       assert.equal(startHp - opp.health, move.damage);
       assert.equal(hitFrame, 1);
       assert.notEqual(opp.state, 'KNOCKDOWN');
+    }
+  }
+});
+
+test('Standing heavy kick places the spark on the painted shin or heel without extending reach', () => {
+  const empty = createEmptyInput();
+  const meta = animationFor('lorena', 'attack2H');
+  const scale = SPRITE_BAKE_SCALE / CHARACTERS.lorena.spriteScale;
+  for (const facing of [1, -1] as const) {
+    // Damian's hurtbox extends 41 units toward the 109.98-unit kick.
+    for (const distance of [80, 136, 150, 151]) {
+      const { state, lorena, opp } = makeFightingFixture(facing, distance);
+      const hp = opp.health;
+      for (let t = 0; t <= 11; t++) {
+        stepMatch(state, t === 0 ? { ...empty, a2H: true } : empty, empty);
+      }
+      const spark = state.hitsparks.find(p => p.kind === 'flare');
+      if (distance === 151) {
+        assert.equal(opp.health, hp);
+        assert.equal(spark, undefined);
+        continue;
+      }
+      assert.equal(hp - opp.health, 108);
+      assert.ok(spark);
+      const x = meta.footPivotX * SPRITE_BAKE_SCALE + (spark.x - lorena.x) * facing * scale;
+      const y = meta.footPivotY * SPRITE_BAKE_SCALE + (spark.y - lorena.y) * scale;
+      if (distance === 80) {
+        assert.ok(x >= 310 && x <= 318 && y >= 124 && y <= 145);
+      } else {
+        assert.ok(x >= 350 && x <= 367 && y >= 96 && y <= 128);
+      }
     }
   }
 });

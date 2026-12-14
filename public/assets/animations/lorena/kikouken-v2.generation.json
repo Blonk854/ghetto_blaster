@@ -1,0 +1,44 @@
+{
+  "character": "lorena",
+  "animationId": "special1",
+  "moveName": "Kikouken",
+  "output": "public/assets/animations/lorena/kikouken-v2.png",
+  "atlasWidth": 1792,
+  "atlasHeight": 432,
+  "bakeScale": 2,
+  "frameCount": 4,
+  "frameWidth": 224,
+  "frameHeight": 216,
+  "footPivotX": 112,
+  "footPivotY": 200,
+  "frameDuration": 4,
+  "shadowless": true,
+  "tool": "Built-in image_gen",
+  "references": [
+    "kikouken.png cells 0–3 for pose order and movement",
+    "idle.png cell 0 and docs/LORENA_MODEL.md for proportions and palette",
+    "Supplied Chun-Li Kikouken row in public/assets/aistudio/chun_li_sprite_a70759d6.png for pose comparison"
+  ],
+  "source": "exec-7dad417a-62af-4edb-9b4b-423045fb37ba.png",
+  "prompt": "Edit image 1, our original four 2D game sprites of adult fighter Lorena. Image 2 is the approved master for her build, proportions, face, palette, line weight and shading. Redraw all FOUR from image 1 as a transparent wide horizontal sprite strip. Keep the order, gestures, and direction. Correct the shrinkage in the overhead windup. Each figure should have the same substantial athletic arms, thighs, calves, torso, large head with twin buns, chunky sneakers and strong hands of image 2. Head from bun top to chin = almost one quarter the height in a bent-knee stance. No tiny heads. Keep the same scale of each body part across drawings so the third figure with overhead fists reaches much HIGHER than the others, while the fourth figure bends lower. Feet share a common floor.\nPose 1: facing screen right, a slight backward lean, straightening her knees, turning her shoulder to camera, sweeping both open hands close together downward across her front toward her right thigh, gaze right. Pose 2: dramatic deep backward arch to the left, face tipped up to sky, BOTH arms sweep all the way back beyond her head to the LEFT, one leg supporting on ball of foot and other leg lifted with raised bent knee to the RIGHT. Pose 3: tallest pose in profile facing screen right, BOTH arms swinging up in a narrow V overhead, fists above her head, powerful straight rear leg up on the ball of the foot, front foot a little off floor, front tunic flap kicks up. Pose 4: forceful double open palm thrust straight to the RIGHT, leaning her torso far forward at the hips, legs bent and braced apart with both soles down, straight arms parallel to the ground, palms vertical at her chin level with fingers up. Ribbons and skirt flare left.\nMatch image 2 exactly for warm tan skin, focused mature face, dark brown fringe and twin buns with rose ribbon ties, rose pink high collar tunic, side slits and flowing panels with thin gold piping, gold clasps and gold sash, black short cap sleeves, charcoal leggings, black cuffs with round gold studs, ice white lace-up strapped high-top sneakers. Crisp dark outlines and clean simple cel shading. Four isolated separated full bodies, no overlapping, generous transparent space between figures and around all edges. No clipping, no text, no background, no ground shadow, no energy effects.",
+  "registration": "Four 448 × 432 cells at 2×. Added 32 px above the original pivot for the overhead fists. Place the supporting sole at y = 406 with its center at x = 153 ± 1 measured at y = 396 and alpha ≥ 128. Match idle skin, costume, leggings and shoe colors.",
+  "frames": [
+    {
+      "phase": "gather",
+      "ticks": 4
+    },
+    {
+      "phase": "back arch",
+      "ticks": 4
+    },
+    {
+      "phase": "overhead",
+      "ticks": 4
+    },
+    {
+      "phase": "release and recovery",
+      "ticks": 23
+    }
+  ],
+  "release": "The palm reaches x = 365 at y = 197. The projectile starts at (365.93, 196.69) in cell coordinates before moving on its first tick."
+}

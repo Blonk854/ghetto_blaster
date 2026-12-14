@@ -1,0 +1,63 @@
+{
+  "character": "lorena",
+  "animationId": "forwardAttack2M",
+  "moveName": "Forward Medium Kick (Flip Kick)",
+  "output": "public/assets/animations/lorena/forward-medium-kick-v2.png",
+  "atlasWidth": 4928,
+  "atlasHeight": 432,
+  "bakeScale": 2,
+  "frameCount": 11,
+  "frameWidth": 224,
+  "frameHeight": 216,
+  "footPivotX": 96,
+  "footPivotY": 200,
+  "frameDuration": 4,
+  "frameDurations": [
+    3,
+    4,
+    5,
+    3,
+    3,
+    2,
+    2,
+    1,
+    2,
+    3,
+    2
+  ],
+  "shadowless": true,
+  "tool": "Built-in image_gen",
+  "references": [
+    "idle.png cell 0 and docs/LORENA_MODEL.md for build, proportions and color",
+    "forward-medium-kick.png for pose sequence, timing and heel position",
+    "Supplied Chun-Li Forward M. Kick row in public/assets/aistudio/chun_li_sprite_a70759d6.png for comparison"
+  ],
+  "redraws": [
+    {
+      "source": "exec-25a4c767-4b69-4b20-92a5-bc237da74ecd.png",
+      "cells": [
+        1,
+        2
+      ],
+      "prompt": "Edit image 1. Redraw these TWO full-body fighting game sprites of our original adult game character Lorena standing on one leg. Keep the two precise knee lift poses side by side, both facing RIGHT. Image 2 is the master model for her face, build and proportions. Match the head size from 2, slightly enlarge the head and twin buns in both drawings so the head from bun to chin is nearly one quarter of standing height. Match the thickness of the supporting thigh and calf, the substantial arms, fists and chunky sneakers of 2. \nLeft: balance on a slightly bent supporting leg, the planted sneaker points directly at viewer, far knee bent and raised toward screen right to hip height with toe pointing down, near fist in front of her chin and far fist extended slightly out in front toward screen RIGHT. Right: balance on the same now straight supporting leg, raised knee higher, above hips out toward RIGHT, the raised sneaker tucks in towards her supporting knee. Near fist pulled back at her hip, far fist tucked by chin, eyes focused right, rear tunic flap flowing behind to the left. \nClean cel shaded sprites, same palette and dark crisp outlines as model 2. Warm tan skin and focused face, dark brown fringe, twin buns with rose ribbon ties, rose pink high collar tunic, black short sleeves, flowing split panels with thin gold trim, diagonal gold clasps, gold pleated sash, black cuffs with round gold studs, charcoal leggings, ice white high top sneakers with white straps, laces and thick soles. Both fill the canvas height, equal body scale, feet on same baseline. Transparent background. Separate silhouettes, full bodies, generous gap. No ground shadow, text, effects or cropping."
+    },
+    {
+      "source": "exec-cedb60ef-4c23-4cc8-aa91-7ddaa036da64.png",
+      "cells": [
+        3,
+        4,
+        5,
+        8
+      ],
+      "prompt": "Edit image 1, a 2x2 grid of four animation drawings of our original adult game character Lorena. Keep all four poses and their exact directions, but correct the inconsistent body proportions to match the character model in image 2. Redraw as clean 2D cel-shaded fighting game sprites, especially the small thin top right figure and the blurry bottom right figure. Every head must be equally large and the same scale. Match image 2 for the volume of the thighs, calves, sturdy build, expressive eyes and jaw, arm thickness, large clenched fists, ice white strapped high-top sneakers with white laces, thick sneaker soles. Keep the warm tan skin, dark brown fringe with twin buns and rose ribbon ties, richly rose pink high collar tunic with black short sleeves, long flowing split panels, gold trim and diagonal gold clasps, gold pleated waist sash, charcoal leggings, black cuffs with round gold studs. Simple bold clean cel shading, dark thin ink outlines and exact palette of image 2.\nTop left: planted heel kick, leaning backwards, one sneaker flat on ground, other leg extended out straight and horizontal to the RIGHT, foot flexed, toes up. Top right: airborne lift-off with her whole body horizontal from head on the LEFT through hips to extended heel on the RIGHT, straight horizontal kicking leg, toes up, opposite knee bent beneath her, near fist moving down past her hip and far fist at her chest, chin tucked, gaze right. Make her substantial here. Bottom left: same diagonal backflip as the guide, perfectly upside down with head at bottom LEFT and one straight leg extended diagonally to upper RIGHT, opposite leg bent below it. Bottom right: airborne just before landing, in profile facing right, tipped diagonally forward, both legs close together reaching down and left with toes pointed down, torso folded forward at waist with head to RIGHT, both fists pulled in at her chest. \nExactly four separate full bodies, centered in their own quadrants. Fully transparent background, clear margins and generous gap between figures, no overlapping, no shadows, no effects, no lettering."
+    }
+  ],
+  "registration": "Use walking-v2.png cell 0 at (12, 32) for the step. Preserve the original inversion in cell 6 and shift the original follow-through 10 px left and 6 px up in cell 7. Land with crouch-down-v2.png cell 0 at (6, 32) and return to idle.png cell 0 at (0, 32). Both extended heels reach x = 353, and grounded cells end at y = 406 at alpha ≥ 128.",
+  "airborneSilhouettePixelsAtAlpha128": [
+    27385,
+    29693,
+    28191,
+    28618,
+    27384
+  ]
+}

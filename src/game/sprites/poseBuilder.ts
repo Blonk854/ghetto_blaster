@@ -268,6 +268,7 @@ export function buildPose(charId: CharacterId, animId: AnimationId, f: number, c
       };
     }
 
+    case 'backwardJumpLand':
     case 'jumpLand': {
       const squish = f === 0 ? 1 : 0.36;
       return {

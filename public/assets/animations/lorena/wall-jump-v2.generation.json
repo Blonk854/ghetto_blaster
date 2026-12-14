@@ -1,0 +1,45 @@
+{
+  "tool": "Built-in image_gen",
+  "references": [
+    "Supplied Chun-Li sheet in public/assets/aistudio/chun_li_sprite_a70759d6.png, Wall Jump and Forward Jump",
+    "Lorena wall-jump.png for first contact, jump.png for the character model, forward-jump-v2.png for the dive"
+  ],
+  "prompts": [
+    {
+      "sheet": "coil.png",
+      "prompt": "Use case: identity-preserve. A 2D fighting game sprite sheet in landscape format. Draw TWO new wall cling poses of Lorena the original adult athlete, each full body, side by side, separated with clear transparent space. Image 1 is the starting drawing and exact model. Image 2 is for costume and anatomy. Keep her identical face looking RIGHT, same head size and athletic body, brown buns, rose ribbons, gold studded black wrist cuffs, rose-pink high neck qipao with black cap sleeves, pleated gold sash, split pink panels with narrow gold hems, full length charcoal leggings, opaque ice white lace up high tops with white ankle straps. Thin dark line art and clean cel shading exactly matching the models. \nBoth poses are braced on an INVISIBLE vertical wall at the LEFT of each figure as in image 1. The flat palm, upper white sneaker with toe UP and lower white sneaker with toe DOWN are all lined up along a vertical straight line on the left side as in image 1. She looks to the RIGHT in three-quarter view, preparing to spring up and to screen right.\nLEFT pose: deeper compression after she hits the wall. Same pose as 1 but coil her body tighter. Sink hips closer to the wall and down, BOTH KNEES tightly bent up high to her chest. Duck her head down closer to the raised knee, hunched shoulders, chin down, both palms on the left. Ribbons lifting up.\nRIGHT pose: starting to uncoil, push away with the feet. Both shoe soles still on the same vertical line, knees still bent but opening out. Pull shoulder away from wall, lift head up and LEAN to the RIGHT. Both hands lifting off the wall into closed fists by her waist with elbows bent. Pink panels streaming down and left. \nMaintain consistent body proportions and shoe size. No visible wall, floor, shadow, lines, effects or text. Leave clear margins.",
+      "inputs": [
+        "wall-jump.png",
+        "jump.png"
+      ]
+    },
+    {
+      "sheet": "launch.png",
+      "prompt": "Use case: identity-preserve. A 2D fighting game sprite sheet, wide horizontal strip. Draw THREE new distinct airborne poses of Lorena side by side separated with ample transparent space. Image 1 is the starting pose on an invisible wall on the LEFT. Image 2 is the exact model sheet. Show her LEAPING UP AND TO THE RIGHT as she pushes off from the wall with her feet and starts to dive forward. Face looking toward screen RIGHT in three-quarter view. Keep her identical face, brown twin buns, rose ribbons, gold studded black wrist cuffs, rose pink high neck qipao with black cap sleeves, gold clasps, pleated gold sash, split pink skirt panels with narrow gold trim, full length charcoal leggings on BOTH legs, ice white lace up high tops with white ankle straps. Maintain the athletic adult build including thick legs, same head size. Match clean cel shading, fine dark outlines and colors of the model.\nLEFT pose: springing diagonally up-right off the wall, both arms bent, pulling both fists toward her chest as she pushes. Rear leg straightening diagonally down and behind towards the lower LEFT corner, sole of sneaker vertical with toe down pushing off wall on left. Other knee bent up in front at chest height, its heel lifted behind. \nCENTER pose: airborne, head leading to upper RIGHT, hips in center, one leg fully stretched diagonally down to left, toes pointing down-left, other knee in front starting to extend down, bent arms with both fists drawn into boxing guard. \nRIGHT pose: streamlined airborne dive at 30 degrees forward from upright, chin tucking down, both fists closed by her ribs and elbows back. Extending BOTH legs fully, close together, toes pointed diagonally down LEFT. \nRibbon tails and skirt panels flying behind toward bottom left across all three. Both fists closed, keep both feet visible and full body completely inside frame in every pose. No wall, floor, shadows, text, effects or symbols.",
+      "inputs": [
+        "wall-jump.png",
+        "jump.png"
+      ]
+    },
+    {
+      "sheet": "swing.png",
+      "prompt": "Use case: identity-preserve. Draw THREE new sprite animation inbetweens on a wide transparent horizontal strip. Image 1 is the starting wall cling on the LEFT wall. Image 2 is the next drawing after she leaps and then dives. Use image 2 as exact likeness and style guide. Full bodies, equal size, clearly separated. All face screen RIGHT three-quarter view with both fists closed, trailing pink ribbons behind. Same athletic adult Lorena, sharp line art and clean cel shading, brown twin buns, gold studded black cuffs, rose qipao with gold trim and black cap sleeves, pleated gold sash. Long split pink skirt panels with gold hems. Charcoal black full-length leggings and opaque white lace up high top sneakers with white ankle straps. Do not add effects, wall, floor, text, symbols, or shadows.\nLEFT: just leaving the pose in image 1. Crouching in the air, LOWER sneaker braced with toe DOWN on vertical invisible wall on LEFT, that leg still deeply bent in a zigzag with knee to right. UPPER knee drawing up against her chest, upper sneaker pulling AWAY from wall, dropping below her hip with toes pointing down. Both fists pulling in at her waist. Shoulders leaning forward to right, eyes up and right. Her back toward the left like image 1. \nMIDDLE: same as first drawing in image 2 but the back leg is still BENT with knee below hips, heel behind her, toes pointed down-left touching the wall at LEFT, other knee to the RIGHT above waist with that sneaker tucked UNDER her body. Both fists up. \nRIGHT: Interpolate between drawings two and three in image 2. Streaming up towards the right, back leg straight, other thigh coming down and BOTH knees now close together, one knee just slightly ahead of the other. Its foot pulled back toward the buttocks. Chin tucked, eyes looking to right, both fists close to her ribs with elbows pulled back. Panels flying out down and left. Never crop toes.",
+      "inputs": [
+        "wall-jump.png",
+        "output/lorena-wall-jump/launch.png"
+      ]
+    }
+  ],
+  "assembly": "output/lorena-wall-jump/pack.mjs registers the original wall-jump.png, both coil poses, the first and second swing poses, the middle launch pose, the third swing pose and the third launch pose in that order. All cells are 384 × 400 px with pivot (192, 368).",
+  "timing": "Six ticks on the wall and seven in flight. Continue with forward-jump-v2 cell 5, then jump-land-v2. Contact and release dust originate at the lower sneaker (118, 310) before applying launch velocity.",
+  "frameTicks": [
+    2,
+    2,
+    1,
+    1,
+    2,
+    1,
+    2,
+    2
+  ]
+}

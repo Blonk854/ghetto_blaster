@@ -1,0 +1,28 @@
+{
+  "character": "lorena",
+  "animationId": "airAttack1",
+  "moveName": "Jump Punch",
+  "output": "public/assets/animations/lorena/jump-punch-v2.png",
+  "atlasWidth": 1344,
+  "atlasHeight": 400,
+  "bakeScale": 2,
+  "frameCount": 3,
+  "frameWidth": 224,
+  "frameHeight": 200,
+  "footPivotX": 96,
+  "footPivotY": 184,
+  "frameDurations": [
+    5,
+    8,
+    9
+  ],
+  "shadowless": true,
+  "tool": "Built-in image_gen",
+  "references": [
+    "Image 1 shows jump.png cell 0, forward-jump-punch-v2.png cell 1 and idle.png cell 0. See docs/LORENA_MODEL.md for proportions and palette.",
+    "Image 2 is the supplied Jump L./M./H. Punch row at (801, 347), 256 × 103 in public/assets/aistudio/chun_li_sprite_a70759d6.png enlarged 6×. The folded legs follow this reference. The three poses preserve Lorena’s horizontal air-to-air attack."
+  ],
+  "source": "exec-cf98eff1-3177-400b-8fae-3c8a2a469d85.png",
+  "prompt": "Create exactly TWO side by side separate full-body animation cels of our original adult fighting-game character Lorena, on a wide transparent canvas. Image 1 is her approved model: edit the CENTER airborne Lorena. Use the left jump guard and right standing model for her face, scale and outfit. Image 2 is only a motion guide for the folded knees and loose fabric, ignore its arm angles and pixel style. Keep the exact proportions, line weight, two-tone cel shading, warm colors, ink outlines, delicate features and athletic build of image 1. No text or extra people.\nBoth poses in midair, front three-quarter view facing screen RIGHT, both knees tucked with the same leg arrangement as the CENTER drawing in image 1. Near thigh raised high across waist toward screen right, knee almost at sash height, shin folding back down-left, white sneaker tucked under seat. Far knee below, other white sneaker lower, toes down. Lift her torso more upright, slightly pitched forward at shoulders. Look straight to screen right with a focused determined expression, chin tucked. Near arm on left of picture drawn back, elbow behind, fist tight against gold sash. Maintain this same head, torso, near fist, hip, folded leg and sneaker placement in BOTH drawings.\nLEFT DRAWING: Guard before a midair jab. Far elbow bent, closed far fist raised just in front of her face, at eye level to screen right of cheek, wrist cuff clearly visible. RIGHT DRAWING: Snap the SAME far arm fully straight out toward screen RIGHT in a perfectly HORIZONTAL punch at shoulder height, elbow locked, fist clenched, knuckles leading, forearm parallel to the horizon. The fist reaches well beyond her tucked knees. Keep her near fist at the sash. No downward punch. Hair ribbons and split gold-edged fabric tails flutter back toward screen left. Her shoulders turn slightly into this punch.\nMatch the brown swept bangs, two round dark brown hair buns tied with pink ribbons, warm tan skin, rose pink high collar qipao, diagonal gold clasps, short black cap sleeves with gold edging, pleated gold sash, charcoal leggings, black wrist cuffs with gold studs, ice white high-top sneakers with laces, straps and thick soles. The two figures are the SAME SIZE and aligned side by side, with plenty of transparent space between the drawings, generous margins, complete hands, hair and feet. No floor, no effects, no shadows.",
+  "registration": "Split the 1774 × 887 transparent source at x = 800. At 2×, draw the guard at (10, 35) and the strike at (27.52, 35) using a uniform scale of 0.365. Sample at 4× resolution, average with alpha weighting, discard alpha below 24. Repeat the guard for recovery. All three bun spans measure 70 px at y = 72 and alpha ≥ 128. The knuckles reach x = 348 inside the original hitbox edge at x ≈ 349.3. Place the hit spark on the arm at y = 134."
+}

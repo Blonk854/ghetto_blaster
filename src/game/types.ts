@@ -28,6 +28,7 @@ export type AnimationId =
   | 'jumpApex'
   | 'jumpDescent'
   | 'jumpLand'
+  | 'backwardJumpLand'
   | 'wallJump'
   | 'attack1L'
   | 'forwardAttack1L'
@@ -320,7 +321,7 @@ export interface Projectile {
 
 export interface VisualEffect {
   id: number;
-  kind: 'hit' | 'heavyHit' | 'block' | 'dust' | 'special';
+  kind: 'hit' | 'heavyHit' | 'block' | 'dust' | 'wallDust' | 'special';
   x: number;
   y: number;
   frame: number;

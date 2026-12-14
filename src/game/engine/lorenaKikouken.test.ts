@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { CHARACTERS } from '../characters';
 import { animationFor, SPRITE_BAKE_SCALE } from '../sprites/spriteMetadata';
 import { MoveButton } from '../types';
 import { createEmptyInput } from './inputs';
@@ -51,14 +52,14 @@ test('Lorena Kikouken (special1) metadata matches the 4-frame 2x PNG atlas witho
   const meta = animationFor('lorena', 'special1');
   assert.equal(meta.frameCount, 4);
   assert.equal(meta.frameWidth, 224);
-  assert.equal(meta.frameHeight, 200);
+  assert.equal(meta.frameHeight, 216);
   assert.equal(meta.footPivotX, 112);
-  assert.equal(meta.footPivotY, 184);
+  assert.equal(meta.footPivotY, 200);
   assert.equal(meta.frameDuration, 4);
 
-  const png = readPngDims('public/assets/animations/lorena/kikouken.png');
-  assert.equal(png.width, 224 * SPRITE_BAKE_SCALE * 4);
-  assert.equal(png.height, 200 * SPRITE_BAKE_SCALE);
+  const png = readPngDims('public/assets/animations/lorena/kikouken-v2.png');
+  assert.equal(png.width, meta.frameWidth * SPRITE_BAKE_SCALE * meta.frameCount);
+  assert.equal(png.height, meta.frameHeight * SPRITE_BAKE_SCALE);
 
   // Soy has his own three-pose sheet. These fighters still use the default.
   for (const other of ['damian', 'dylan'] as const) {
@@ -85,25 +86,24 @@ test('QCF + J/K/L fires Kikouken, syncs all 4 frames with projectile spawn, scal
       assert.equal(lorena.animId, 'special1');
       assert.equal(lorena.currentMove?.name, 'Kikouken');
 
-      const seen = new Set<number>([lorena.animFrame]);
-      let spawnedTick = -1;
-      for (let t = 0; t < 45; t++) {
-        stepMatch(state, empty, empty);
-        if (String(lorena.animId) === 'special1') {
-          seen.add(lorena.animFrame);
-        }
-        if (spawnedTick === -1 && state.projectiles.length === 1) {
-          spawnedTick = t;
+      const meta = animationFor('lorena', 'special1');
+      const scale = SPRITE_BAKE_SCALE / CHARACTERS.lorena.spriteScale;
+      for (let t = 0; t < 35; t++) {
+        assert.equal(lorena.animId, 'special1');
+        assert.equal(lorena.animFrame, Math.min(3, Math.floor(t / 4)));
+        assert.equal(state.projectiles.length, t < 12 ? 0 : 1);
+        if (t === 12) {
           const orb = state.projectiles[0]!;
           assert.equal(orb.vx, v.speed * facing);
           assert.equal(orb.framesLeft, v.lifetime - 1);
-          assert.equal(lorena.animFrame, 3, 'palm thrust frame 3 must match exact projectile spawn tick');
+          // Undo the first tick of travel to compare the launch point with the painted palm.
+          const x = meta.footPivotX * SPRITE_BAKE_SCALE + (orb.x - orb.vx - lorena.x) * facing * scale;
+          const y = meta.footPivotY * SPRITE_BAKE_SCALE + (orb.y - lorena.y) * scale;
+          assert.ok(Math.abs(x - 365) <= 2 && Math.abs(y - 197) <= 2, `launch at (${x}, ${y})`);
         }
-        if (String(lorena.state) === 'IDLE') break;
+        stepMatch(state, empty, empty);
       }
 
-      assert.ok(spawnedTick >= 0, `expected ${v.btn} facing=${facing} to spawn a Kikouken projectile`);
-      assert.deepEqual([...seen].sort((a, b) => a - b), [0, 1, 2, 3]);
       assert.equal(String(lorena.state), 'IDLE');
       assert.equal(String(lorena.animId), 'idle');
     }

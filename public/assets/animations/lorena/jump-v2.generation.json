@@ -1,0 +1,63 @@
+{
+  "tool": "Built-in image_gen",
+  "references": [
+    "jump.png (repaired extended guard and apex tuck)",
+    "jump-land.png (guard and foot placement)",
+    "crouch-down-v3.png (approved grounded poses)",
+    "Supplied Jump row in public/assets/aistudio/chun_li_sprite_a70759d6.png"
+  ],
+  "prompts": [
+    {
+      "sheet": "source.png",
+      "inputs": [
+        "jump.png",
+        "jump-land.png"
+      ],
+      "prompt": "Use case: identity-preserve. Asset type: 2D fighting game sprite strip, transparent background. Draw THREE NEW airborne in-between cels of the same original adult fighter Lorena. Image 1 shows existing extended leap and tight tuck keyframes. Image 2 shows guard and foot placement at landing. Match the exact illustration, compact realistic athletic proportions, head and face, twin brown buns, swept fringe, rose ribbons, brown eyes, sleeveless rose pink qipao with black cap sleeves and thin gold piping, pleated gold waist sash, split long pink panels edged gold, black wrist cuffs with gold studs, plain charcoal FULL LENGTH leggings covering every inch down to the ankles, opaque ice white lace-up high top sneakers with ankle straps and flat white soles. Match thin dark brown ink lines and clean smooth cel shading like image 1.\nWide landscape strip, THREE equally spaced isolated complete full-body drawings arranged horizontally, same head size, same scale, heads aligned, blank margins. ALL face screen RIGHT in three-quarter view exactly like image 1. Suspended in air. Show two legs, two shoes, and two closed fists on each. \nLEFT: halfway folding up into tuck on ascent, strong upright spine, near elbow bent and fist in front of chin moving down from brow guard, other fist at waist. Far knee raised HIGH level with belt and shin hanging straight down, near knee bent and lower at half height with foot under hip toe pointing down. Ribbon tails and split skirt streaming DOWN behind.\nMIDDLE: starting to unfold the tuck on descent. Lean slightly forward, near thigh nearly horizontal, far knee partly lowered, BOTH knees still bent but both shins swing DOWN out of the tight tuck, feet separated, sneakers toes down. Both fists at chest level, elbows pulled back. Ribbons lifting up and left, panels flaring out behind.\nRIGHT: just before touchdown, tall torso with slight forward lean, fists at guard like image 2. BOTH legs extending DOWN to meet ground, knees softly bent, legs open to stance width, rear foot on screen left and front foot screen right nearly level with rear. Ribbons flutter UP and back, gold-trimmed skirt panels billow out slightly. \nKeep her exactly on model. No floor, shadows, glow, speedlines, lettering, ornaments, frames, or scenery."
+    },
+    {
+      "sheet": "launch.png",
+      "inputs": [
+        "jump.png"
+      ],
+      "prompt": "Use case: identity-preserve. Asset type: 2D fighting game sprite strip, transparent background. Draw TWO new airborne animation cels of the same original adult fighter Lorena from the reference. Match the illustration precisely, same compact muscular athletic build and proportions, head size and face, twin brown buns and swept fringe, rose ribbons, brown eyes, rose pink qipao with black cap sleeves, small gold collar clasps and thin gold piping, pleated gold waist sash, split knee-length pink panels edged gold, black wrist cuffs with gold studs, plain charcoal FULL LENGTH leggings covering every inch down to ankles, opaque ice white lace-up high top sneakers with ankle straps and flat white soles. Match thin dark brown ink lines and clean smooth cel shading like reference.\nHorizontal strip, TWO equally spaced isolated complete full-body drawings side by side, same scale, heads aligned, generous margins. BOTH face screen RIGHT in three-quarter view exactly like the reference. Two legs, two shoes, and two closed fists on each.\nLEFT: launching almost straight up just as she pushes off with toes. Almost fully extended as in first reference pose, her near forearm across chest, near fist at chin level about to rise to her forehead. Her other fist chambers by her hip. Legs extended DOWN, almost straight but still slightly bent at knees, feet apart in a narrow stance, rear sneaker points down and slightly right on screen left, front sneaker on screen right angles up more level. Her long split skirt panels and ribbon ends trailing STRAIGHT DOWN.\nRIGHT: halfway into the second pose's tight cannonball tuck, both knees drawn up, thighs parallel to ground, both shins folding back at a 45 degree angle, both heels still a little lower than her bottom. Closed fists pulled in toward her lower chest. Ribbons streaming slightly down and back, split skirt panels hanging down under her bottom.\nKeep her exactly on model. No floor, shadows, glow, lettering, ornaments, frames or scenery."
+    },
+    {
+      "sheet": "fold.png",
+      "inputs": [
+        "jump.png"
+      ],
+      "prompt": "Use case: identity-preserve. Two sprite cels on one transparent wide sheet. Draw two distinct in-between poses of Lorena, the same adult fighter from the reference, airborne. Match the original smooth drawn cel shading, crisp dark brown ink outlines, face, swept fringe and twin buns, medium athletic muscular build, brown eyes, rose ribbons and rose pink qipao, gold-edged split pink skirt panels and gold sash, black cap sleeves, black cuffs with round gold studs, full charcoal leggings down to the ankle, white opaque lace-up high tops with ankle straps. \nDraw TWO evenly spaced, fully visible figures side by side. Heads level, same scale, looking right. Both poses are between the upright leap at left and the extreme tuck at right of the example sheet. Both drawings have thighs raised horizontal and both shins angled down and back, toes DOWN and feet well below her seat. Three-quarter facing screen RIGHT. Keep the exact on-model arm and leg thickness and head size as in the original.\nLeft drawing: still rising, drawing both knees up to hip height with one knee slightly higher. Her near fist is up in front of her chest and other fist at her waist. Her two white high tops are at staggered heights, the nearer foot lower, with toes pointing down. Ribbons and skirt panels trail DOWN.\nRight drawing: beginning to unfold from the tuck, lean forward like the right pose in the example. Hands still down by her waist, knees beginning to open, both sneakers dangling below her bottom, slightly apart, toes pointing down. Shins angle diagonally down and left. Ribbons floating back horizontally and skirt panels spreading out behind to the left.\nPlease show exactly two figures. Leave clear space around all edges. No floor, shadow, lettering, decoration or effects."
+    }
+  ],
+  "assembly": "output/lorena-neutral-jump/pack.mjs. All cells are 384 × 400 at 2× with pivot (192, 368). Jump cells 0–2 use crouch-down-v3 cells 0, 1, 0 lowered 2, 23, 20 px respectively to register the dip against the launch arc. Cells 4 and 8 match jump.png 0 and 1 exactly. Remaining cells use the new airborne drawings.",
+  "jump": [
+    "bend",
+    "compress",
+    "push off",
+    "rise",
+    "high guard",
+    "knee lift",
+    "fold",
+    "gather",
+    "tuck",
+    "open",
+    "lower",
+    "reach"
+  ],
+  "ticks": [
+    1,
+    1,
+    1,
+    2,
+    5,
+    3,
+    2,
+    3,
+    10,
+    5,
+    6,
+    6
+  ],
+  "landing": "jump-land-v2.png uses crouch-down-v3 cells 0, 2, 3, 1, 0 for one tick each. This is Lorena’s shared jumpLand clip. The planted sole reaches y = 374 throughout."
+}

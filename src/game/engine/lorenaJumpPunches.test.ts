@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { CHARACTERS } from '../characters';
 import { animationFor, SPRITE_BAKE_SCALE } from '../sprites/spriteMetadata';
+import { getWorldBox } from './combatHelpers';
 import { GROUND_Y } from './constants';
 import { createEmptyInput } from './inputs';
 import { createMatchState, stepMatch } from './simulation';
@@ -33,8 +34,8 @@ function readPngDims(path: string): { width: number; height: number } {
 
 test('Lorena airAttack1 and forwardAirAttack1 metadata match 3 painted 224x200 2x PNG atlases without altering other fighters', () => {
   const specs = [
-    { id: 'airAttack1' as const, file: 'public/assets/animations/lorena/jump-punch.png' },
-    { id: 'forwardAirAttack1' as const, file: 'public/assets/animations/lorena/forward-jump-punch.png' },
+    { id: 'airAttack1' as const, file: 'public/assets/animations/lorena/jump-punch-v2.png' },
+    { id: 'forwardAirAttack1' as const, file: 'public/assets/animations/lorena/forward-jump-punch-v2.png' },
   ];
 
   for (const { id, file } of specs) {
@@ -67,50 +68,42 @@ test('Neutral and backward jump + J/K/L trigger airAttack1 synced [5, 8, 9], res
 
   for (const facing of [1, -1] as const) {
     for (const button of ['a1L', 'a1M', 'a1H'] as const) {
-      const { state, lorena } = makeFightingFixture(facing, 360);
-      // Launch neutral jump
-      stepMatch(state, { ...empty, up: true }, empty);
-      assert.equal(lorena.state, 'JUMP');
-      assert.equal(lorena.animId, 'neutralJump');
-      assert.equal(lorena.vx, 0);
+      for (const backward of [false, true]) {
+        const { state, lorena } = makeFightingFixture(facing, 360);
+        const vx = backward ? -facing * CHARACTERS.lorena.jumpVelocityX : 0;
+        stepMatch(state, { ...empty, up: true, left: vx < 0, right: vx > 0 }, empty);
+        assert.equal(lorena.state, 'JUMP');
+        assert.equal(lorena.animId, backward ? 'backwardJump' : 'neutralJump');
+        assert.equal(lorena.vx, vx);
 
-      // Tap punch on next tick (early enough to finish all 22 ticks before touching down)
-      const counts = [0, 0, 0];
-      for (let t = 0; t < total; t++) {
-        stepMatch(state, t === 0 ? { ...empty, [button]: true } : empty, empty);
-        assert.equal(lorena.state, 'ATTACK');
-        assert.equal(lorena.animId, 'airAttack1');
-        assert.equal(lorena.vx, 0);
-        const expected = lorena.stateFrame < 5 ? 0 : lorena.stateFrame < 13 ? 1 : 2;
-        assert.equal(lorena.animFrame, expected);
-        counts[lorena.animFrame]++;
-      }
-      assert.deepEqual(counts, [5, 8, 9]);
+        // Tap punch on next tick (early enough to finish all 22 ticks before touching down)
+        const counts = [0, 0, 0];
+        for (let t = 0; t < total; t++) {
+          stepMatch(state, t === 0 ? { ...empty, [button]: true } : empty, empty);
+          assert.equal(lorena.state, 'ATTACK');
+          assert.equal(lorena.animId, 'airAttack1');
+          assert.equal(lorena.vx, vx);
+          const expected = lorena.stateFrame < 5 ? 0 : lorena.stateFrame < 13 ? 1 : 2;
+          assert.equal(lorena.animFrame, expected);
+          counts[lorena.animFrame]++;
+        }
+        assert.deepEqual(counts, [5, 8, 9]);
+        assert.deepEqual(animationFor('lorena', 'airAttack1').frameDurations, counts);
 
-      // Mid-air recovery resumes painted neutralJump
-      stepMatch(state, empty, empty);
-      assert.equal(lorena.state, 'JUMP');
-      assert.equal(lorena.animId, 'neutralJump');
-
-      // Continue until touchdown -> jumpLand -> idle
-      for (let t = 0; t < 40 && lorena.y < GROUND_Y; t++) {
+        // Mid-air recovery resumes painted neutralJump
         stepMatch(state, empty, empty);
+        assert.equal(lorena.state, 'JUMP');
+        assert.equal(lorena.animId, 'neutralJump');
+        assert.equal(lorena.vx, vx);
+
+        // Continue until touchdown -> jumpLand -> idle
+        for (let t = 0; t < 40 && lorena.y < GROUND_Y; t++) {
+          stepMatch(state, empty, empty);
+        }
+        assert.equal(lorena.state, 'LAND');
+        assert.equal(lorena.animId, 'jumpLand');
       }
-      assert.equal(lorena.state, 'LAND');
-      assert.equal(lorena.animId, 'jumpLand');
     }
-
-    // Back jump also uses airAttack1 and preserves backward vx
-    const backFix = makeFightingFixture(facing, 320);
-    const backJump = facing === 1 ? { ...empty, up: true, left: true } : { ...empty, up: true, right: true };
-    stepMatch(backFix.state, backJump, empty);
-    const launchVx = backFix.lorena.vx;
-    assert.ok(launchVx * facing < 0);
-
-    stepMatch(backFix.state, { ...empty, a1M: true }, empty);
-    assert.equal(backFix.lorena.state, 'ATTACK');
-    assert.equal(backFix.lorena.animId, 'airAttack1');
-    assert.equal(backFix.lorena.vx, launchVx);
   }
 });
 
@@ -139,14 +132,51 @@ test('Forward jump + J/K/L (even with direction released) triggers forwardAirAtt
         counts[lorena.animFrame]++;
       }
       assert.deepEqual(counts, [5, 8, 9]);
+      assert.deepEqual(animationFor('lorena', 'forwardAirAttack1').frameDurations, counts);
 
-      // Mid-air recovery preserves forward momentum and opens into painted forwardJump high-guard frame 6
+      // Rejoin the high guard on the way down without replaying the somersault.
       stepMatch(state, empty, empty);
       assert.equal(lorena.state, 'JUMP');
       assert.equal(lorena.animId, 'forwardJump');
-      assert.equal(lorena.animFrame, 6);
+      assert.equal(lorena.animFrame, 18);
       assert.equal(lorena.vx, facing * expectedVx);
     }
+  }
+});
+
+test('Jump Punch keeps the horizontal fist and cuff inside the air-to-air box in both facings', () => {
+  const meta = animationFor('lorena', 'airAttack1');
+  const { spriteScale, moves } = CHARACTERS.lorena;
+  for (const facing of [1, -1] as const) {
+    const { lorena } = makeFightingFixture(facing, 360);
+    const box = getWorldBox(lorena, moves.airA1.hitbox);
+    // At x >= 300 the painted cuff and fist span y = 115–145 in the 2× strike cell.
+    const tip = lorena.x + facing * (348 / SPRITE_BAKE_SCALE - meta.footPivotX) * spriteScale;
+    const edge = facing === 1 ? box.right : box.left;
+    assert.ok((edge - tip) * facing >= 0 && Math.abs(edge - tip) < 1);
+    assert.ok(box.top <= lorena.y + (115 / SPRITE_BAKE_SCALE - meta.footPivotY) * spriteScale);
+    assert.ok(box.bottom >= lorena.y + (145 / SPRITE_BAKE_SCALE - meta.footPivotY) * spriteScale);
+  }
+});
+
+test('Forward Jump Punch keeps the painted fist inside the overhead box at full reach', () => {
+  const empty = createEmptyInput();
+  const meta = animationFor('lorena', 'forwardAirAttack1');
+  const scale = CHARACTERS.lorena.spriteScale;
+  for (const facing of [1, -1] as const) {
+    const { state, lorena } = makeFightingFixture(facing, 420);
+    stepMatch(state, { ...empty, up: true, right: facing === 1, left: facing === -1 }, empty);
+    stepMatch(state, { ...empty, a1L: true }, empty);
+    const move = lorena.currentMove!;
+    for (let i = 0; i < move.startup; i++) stepMatch(state, empty, empty);
+    assert.equal(lorena.animFrame, 1);
+    const box = getWorldBox(lorena, move.hitbox);
+    // The knuckles end at x = 356. The fist and cuff span y = 222–258 at x ≥ 326.
+    const tip = lorena.x + facing * (356 / SPRITE_BAKE_SCALE - meta.footPivotX) * scale;
+    const edge = facing === 1 ? box.right : box.left;
+    assert.ok((edge - tip) * facing >= 0 && Math.abs(edge - tip) < 1);
+    assert.ok(box.top <= lorena.y + (222 / SPRITE_BAKE_SCALE - meta.footPivotY) * scale);
+    assert.ok(box.bottom >= lorena.y + (258 / SPRITE_BAKE_SCALE - meta.footPivotY) * scale);
   }
 });
 
@@ -199,6 +229,12 @@ test('Jump Punch (airAttack1) connects air-to-air on active frame 1 in both faci
     assert.equal(startHp - opp.health, expectedDamage, `facing=${facing} air-to-air damage`);
     assert.equal(hitAnimFrame, 1, `facing=${facing} must connect on active frame 1`);
     assert.equal(opp.state, 'KNOCKDOWN');
+    const spark = state.hitsparks.find(p => p.kind === 'flare');
+    assert.ok(spark);
+    const scale = SPRITE_BAKE_SCALE / CHARACTERS.lorena.spriteScale;
+    const x = 192 + (spark.x - lorena.x) * facing * scale;
+    const y = 368 + (spark.y - lorena.y) * scale;
+    assert.ok(x >= 320 && x <= 348 && y >= 121 && y <= 143, 'spark on the painted fist');
   }
 });
 
@@ -258,31 +294,3 @@ test('Airborne QCF + Punch stays forwardAirAttack1 since Kikouken (special1) is 
   assert.equal(lorena.state, 'ATTACK');
   assert.equal(lorena.animId, 'forwardAirAttack1');
 });
-
-test('Backward jump uses painted 7-frame backwardJump without touching rigged jumpAscent/jumpApex/jumpDescent', () => {
-  const empty = createEmptyInput();
-  const meta = animationFor('lorena', 'backwardJump');
-  assert.equal(meta.frameCount, 7);
-  assert.equal(meta.frameDuration, 6);
-
-  for (const facing of [1, -1] as const) {
-    const { state, lorena } = makeFightingFixture(facing, 280);
-    const backInput = facing === 1 ? { ...empty, up: true, left: true } : { ...empty, up: true, right: true };
-    const seen = new Set<number>();
-
-    for (let t = 0; t < 60; t++) {
-      stepMatch(state, t === 0 ? backInput : empty, empty);
-      if (String(lorena.state) === 'LAND') {
-        assert.equal(String(lorena.animId), 'jumpLand');
-        break;
-      }
-      assert.equal(String(lorena.state), 'JUMP');
-      assert.equal(String(lorena.animId), 'backwardJump');
-      seen.add(lorena.animFrame);
-    }
-
-    assert.equal(String(lorena.state), 'LAND');
-    assert.deepEqual([...seen].sort((a, b) => a - b), [0, 1, 2, 3, 4, 5, 6]);
-  }
-});
-

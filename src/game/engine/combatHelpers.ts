@@ -1,6 +1,6 @@
 import { CHARACTERS } from '../characters';
 import { hurricaneFrame, shoryukenFrame } from '../soyMoves';
-import { animationFor, frameTicks } from '../sprites/spriteMetadata';
+import { animationFor, frameTicks, LORENA_FLIP_DIVE, type SpriteAnimationMeta } from '../sprites/spriteMetadata';
 import { AnimationId, Box, FighterRuntime, MatchState, MoveData } from '../types';
 import { GROUND_Y, VISUAL_HITBOX_SCALE } from './constants';
 import {
@@ -41,8 +41,23 @@ function crouchingHeavyPunchFrame(tick: number, move: MoveData): number {
   return tick < move.startup + move.active ? 2 : 3;
 }
 
+function frameAtTick(meta: SpriteAnimationMeta, tick: number): number {
+  let frame = 0;
+  while (frame < meta.frameCount - 1 && tick >= frameTicks(meta, frame)) {
+    tick -= frameTicks(meta, frame);
+    frame++;
+  }
+  return frame;
+}
+
 export function advanceAnimation(f: FighterRuntime): boolean {
   const meta = animationFor(f.charId, f.animId);
+  // The wall clip keeps running when launch resets stateFrame to zero.
+  if (f.charId === 'lorena' && f.state === 'WALL_JUMP' && f.stateFrame === 0) return false;
+  // Keep the entry pose for its full first tick, including air attack recoveries.
+  if (f.charId === 'lorena' && f.stateFrame === 0 &&
+      (f.animId === 'crouchDown' || f.animId === 'crouchUp' || f.animId === 'crouchIdle' ||
+       f.animId === 'forwardJump' || f.animId === 'backwardJump' || f.animId === 'backwardJumpLand')) return false;
   // A tossed fighter must stay in a falling drawing until the actual landing.
   if (f.bodyToss && f.animId === 'knockdown') {
     const frame = f.charId === 'soy' && f.stateFrame >= 3 ? 1 : 0;
@@ -94,6 +109,16 @@ export function advanceAnimation(f: FighterRuntime): boolean {
     f.animFrame = frame;
     return changed;
   }
+  if (f.charId === 'lorena' && (f.animId === 'neutralJump' || f.animId === 'jumpLand')) {
+    // An air attack resets stateFrame. Recover the flight tick from signed
+    // velocity so a returning attack joins the arc without replaying takeoff.
+    const { jumpVelocityY, gravity } = CHARACTERS.lorena;
+    const tick = f.animId === 'jumpLand' ? f.stateFrame : Math.round((f.vy - jumpVelocityY) / gravity);
+    const frame = frameAtTick(meta, tick);
+    const changed = f.animFrame !== frame;
+    f.animFrame = frame;
+    return changed;
+  }
   if (f.animId === 'neutralJump') {
     const ratio = Math.abs(f.vy) / Math.abs(CHARACTERS[f.charId].jumpVelocityY);
     const frame =
@@ -117,13 +142,7 @@ export function advanceAnimation(f: FighterRuntime): boolean {
     const activeFrame = f.stateFrame - m.startup;
     if (meta.frameDurations) {
       // Sample the attack clock so hitstop holds the same drawing as the hitbox.
-      let tick = f.stateFrame;
-      let frame = 0;
-      while (frame < meta.frameCount - 1 && tick >= meta.frameDurations[frame]) {
-        tick -= meta.frameDurations[frame];
-        frame++;
-      }
-      f.animFrame = frame;
+      f.animFrame = frameAtTick(meta, f.stateFrame);
       return true;
     }
     if (f.animId === 'shoulderThrow' || f.animId === 'hipThrow') {
@@ -245,13 +264,7 @@ export function advanceAnimation(f: FighterRuntime): boolean {
       return true;
     }
     if (f.animId === 'forwardAttack2M' || f.animId === 'shoulderThrow' || f.animId === 'airBodyToss') {
-      let tick = f.stateFrame;
-      let frame = 0;
-      while (frame < meta.frameCount - 1 && tick >= frameTicks(meta, frame)) {
-        tick -= frameTicks(meta, frame);
-        frame++;
-      }
-      f.animFrame = frame;
+      f.animFrame = frameAtTick(meta, f.stateFrame);
       return true;
     }
     if (
@@ -338,6 +351,10 @@ export function advanceAnimation(f: FighterRuntime): boolean {
     f.animTick = 0;
     if (f.animFrame < meta.frameCount - 1) {
       f.animFrame += 1;
+      return true;
+    } else if (f.charId === 'lorena' && f.animId === 'wallJump' && f.state === 'JUMP') {
+      setAnim(f, 'forwardJump');
+      f.animFrame = LORENA_FLIP_DIVE;
       return true;
     } else if (meta.loop) {
       f.animFrame = 0;

@@ -1,0 +1,28 @@
+{
+  "character": "lorena",
+  "animationId": "forwardAirAttack1",
+  "moveName": "Forward Jump Punch",
+  "output": "public/assets/animations/lorena/forward-jump-punch-v2.png",
+  "atlasWidth": 1344,
+  "atlasHeight": 400,
+  "bakeScale": 2,
+  "frameCount": 3,
+  "frameWidth": 224,
+  "frameHeight": 200,
+  "footPivotX": 96,
+  "footPivotY": 184,
+  "frameDurations": [
+    5,
+    8,
+    9
+  ],
+  "shadowless": true,
+  "tool": "Built-in image_gen",
+  "references": [
+    "Image 1 combines the cleaned jump.png cell 1 at left with idle.png cell 0 at right. See docs/LORENA_MODEL.md for the approved model.",
+    "Image 2 is the supplied For. Jump L./M./H. Punch row from public/assets/aistudio/chun_li_sprite_a70759d6.png at (1058,347), size 142 × 103, enlarged 5×."
+  ],
+  "source": "exec-15fcd792-3b31-41b3-b748-e53d0b1dd521.png",
+  "prompt": "Edit the LEFT airborne drawing in image 1 to create ONE new animation cel of Lorena, our original adult fighting-game character, at the moment of her forward jump punch. Image 1 left is the preceding frame. Keep her exact facial features, scale, slim athletic proportions, outfit, ink line weight, palette and restrained two-tone cel shading. Image 1 right is her standing model for costume detail only. Image 2 is a motion guide ONLY: match the exact pose of the MIDDLE tiny pixel figure with Lorena's own design and smooth line art. No pixelation.\nShe is airborne, viewed three quarters from the front, facing screen RIGHT with a focused determined gaze down and right. Tuck her chin, lift her chest slightly, lean into the strike. Drive the arm on the RIGHT of the image straight, diagonally DOWN and out to the RIGHT at 40 degrees below horizontal from shoulder to clenched fist. Fully extend, knuckles leading and well beyond the bent knees, fist level with lower edge of raised knee. Her other arm on the LEFT of the picture is drawn back, bent sharply with its fist at her gold waist sash, elbow behind. Show her front gold clasps. The near knee is raised HIGH and tight across her waist pointing RIGHT, thigh close to horizontal, shin bent back down-left with white sneaker tucked under seat. Far knee is lower beneath the first, also bent, its sneaker trailing down-left distinctly LOWER than near shoe. Both feet visible, staggered vertically, toes pointing down. Leave clear space between punching forearm and legs. Short rose ribbons streaming behind, long split tunic panels sweeping down and behind to left. Keep the upper body, face and legs as compact as the airborne figure in image 1.\nExactly one complete isolated sprite. Dark brown swept fringe, twin brown buns with pink ties, warm tan skin, expressive brown eyes, rose-pink high collar qipao with gold trim, diagonal gold clasps, short black sleeves, gold pleated sash, charcoal leggings, studded black wrist cuffs with gold studs, ice-white high-top sneakers with thick soles, straps and laces. Clean dark contours. Full silhouette, margins all around, transparent background including gaps between limbs. No effects, no text, no shadows on ground, no other figures.",
+  "registration": "Draw jump.png cell 1 unscaled at (9,73) in cells 0 and 2. For cell 1, draw the transparent strike at (86,69) scaled uniformly by 0.248. Sample at 4× resolution, average with alpha weighting and discard alpha below 24. At alpha ≥ 128 the tuck and strike crowns are at y = 99 and 98. The fist reaches x = 356 inside the unchanged hitbox edge at x ≈ 357. Landing can interrupt the 22 ticks."
+}

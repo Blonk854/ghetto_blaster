@@ -1,0 +1,50 @@
+{
+  "tool": "Built-in image_gen and Canvas sprite packing",
+  "references": [
+    "idle.png cell 0 for the opening guard, face, build and palette",
+    "crouch-down-v2.png for the low bend, planted sneaker and approved kneel",
+    "Supplied Chun-Li crouch pair in /assets/aistudio/chun_li_sprite_a70759d6.png (1306, 40, 107, 75) for leg motion and comparison"
+  ],
+  "source": "exec-e9aac1b3-3122-402a-803e-c04e0e4ba490.png",
+  "prompt": "Create ONE new in-between drawing for an original 2D fighting game sprite animation of Lorena. The source shows TWO consecutive key poses for proportion, style and motion. Draw the SINGLE missing pose halfway between them, alone centered on a transparent canvas. She is still standing on both feet in a low bent-kneed guard, starting to sink toward a kneel. Her pelvis and gold belt have dropped about one third of a head height from the first drawing. Her near knee (on viewer's left) is bent diagonally down-right in front of the hip and still almost a whole head height above the floor, shin tilted down-left, near sneaker facing camera with heel starting to rise. Her far thigh slopes slightly down toward the bent far knee, the far shin tilts slightly right toward its ankle. Keep the viewer-right foot planted flat pointing right. Sneakers still about 1.8 head widths apart at ankles. Torso leans a little forward, eyes looking right, fists in guard, one near the waist and one in front of chin. Same full size head, face, twin brown buns, loose pink ribbon ends, rose pink tunic with long gold-edged panels, black cap sleeves, gold sash, studded black cuffs, charcoal leggings and white high-top sneakers. Match the exact proportions, line quality and economical cel shading of the source. Same camera and three-quarter right facing angle as original. Full body from buns to soles, clear margin, transparent background. No lettering, other poses, shadow, floor or effects.",
+  "localFiles": {
+    "input": "output/lorena-crouch-cycle/keys.png",
+    "generated": "output/lorena-crouch-cycle/half.png",
+    "packer": "output/lorena-crouch-cycle/pack.mjs",
+    "review": "output/lorena-crouch-cycle/review.mjs"
+  },
+  "registration": {
+    "scale": 2,
+    "cell": [
+      384,
+      400
+    ],
+    "pivot": [
+      192,
+      368
+    ],
+    "floorY": 374,
+    "bunSpan": 77,
+    "measurement": "Measure the span 18 pixels below the top of the silhouette at alpha >= 128."
+  },
+  "transition": {
+    "sheet": "crouch-down-v3.png",
+    "heights": [
+      315,
+      299,
+      284,
+      270,
+      253,
+      235
+    ],
+    "ticksPerFrame": 1,
+    "construction": "The idle guard starts to lower. The generated bend supplies drawings two and three. The approved low bend and kneel supply drawings four through six. The rear foot lifts and shifts back while the front sneaker stays fixed. The final drawing matches crouch-v2.png.",
+    "playback": "Play in reverse for crouchUp. Direction changes mirror the visible cell. Each transition lasts six ticks, holding the last cell for any remaining time on partial reversals."
+  },
+  "hold": {
+    "sheet": "crouch-v3.png",
+    "frames": 12,
+    "ticksPerFrame": 6,
+    "construction": "Start with the approved kneel. Raise the head and shoulders up to three pixels, then settle one pixel below neutral. Rotate the forearms slightly and let the ribbons trail the breath. Keep the knee and feet still."
+  }
+}

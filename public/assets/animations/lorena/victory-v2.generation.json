@@ -1,0 +1,78 @@
+{
+  "character": "lorena",
+  "moveName": "Victory",
+  "bakeScale": 2,
+  "shadowless": true,
+  "frameWidth": 192,
+  "footPivotX": 96,
+  "animations": [
+    {
+      "animationId": "victory",
+      "output": "public/assets/animations/lorena/victory-v2.png",
+      "frameCount": 8,
+      "frameDuration": 6,
+      "loop": false,
+      "frameHeight": 272,
+      "footPivotY": 256,
+      "atlasWidth": 3072,
+      "atlasHeight": 544,
+      "frames": [
+        "stand",
+        "clasp",
+        "jump",
+        "tuck",
+        "jump",
+        "clasp",
+        "jump",
+        "tuck"
+      ]
+    },
+    {
+      "animationId": "victoryIntro",
+      "output": "public/assets/animations/lorena/victory-intro-v2.png",
+      "frameCount": 4,
+      "frameDuration": 9,
+      "loop": false,
+      "frameHeight": 272,
+      "footPivotY": 256,
+      "atlasWidth": 1536,
+      "atlasHeight": 544,
+      "frames": [
+        "clasp",
+        "jump",
+        "tuck",
+        "jump"
+      ]
+    },
+    {
+      "animationId": "victoryAction",
+      "output": "public/assets/animations/lorena/victory-action-v2.png",
+      "frameCount": 4,
+      "frameDuration": 9,
+      "loop": false,
+      "frameHeight": 200,
+      "footPivotY": 184,
+      "atlasWidth": 1536,
+      "atlasHeight": 400,
+      "frames": [
+        "clasp",
+        "stand",
+        "stand",
+        "salute"
+      ]
+    }
+  ],
+  "references": [
+    "Image 1 uses idle.png cell 0, victory-action.png cell 3 and victory.png cells 2 and 3. See docs/LORENA_MODEL.md for the approved build.",
+    "Image 2 shows the supplied Victory 2 poses from public/assets/aistudio/chun_li_sprite_a70759d6.png at (161, 954), 276 × 144, enlarged 4×."
+  ],
+  "tool": "Built-in image_gen",
+  "source": "exec-39e05fef-25df-4ecd-acb4-75c6e4b163de.png",
+  "prompt": "Draw a single transparent game sprite sheet with exactly TWO separate full-body cels of Lorena, our original adult martial artist, side by side. Edit the two airborne drawings at the right of image 1, correcting them to match the scale and build of the first two models in image 1. Image 2 is only a motion reference for the jumping leg poses of the third and fourth figures. Use only Lorena's pink outfit and clean inked art from image 1.\nBoth drawings face straight out of the screen, full front view, joyfully celebrating a win in midair, bright laughing smile with eyes shut, both arms extended up high in a tall V, both palms open towards viewer with five fingers spread. The two drawings must be identical from the waist up. Same height of hands and head, same width of arms, face, buns, shoulders, sash and waist. Change only her legs and the motion of the hanging front fabric.\nLEFT cel: taking off, legs stretched straight down, knees near each other with a small gap, ankles a little wider than hips, toes pointed down and outward. RIGHT cel: heels kicked up behind her at the top of the jump. Keep thighs pointing down, knees fairly close below her hips, lower legs folded BACK and white sneakers visible out to each side beside the knees. Shorten the silhouette naturally by folding her shins, keep the exact same size thighs and feet. Front panel of dress floats lightly in front between knees. \nReproduce the approved model's athletic proportions, expressive face, large head, brown side swept fringe, round twin buns with fluttering rose ribbons, warm tan skin, short charcoal cap sleeves, high collar rose pink qipao with diagonal gold clasps and long gold-edged split panel, pleated gold sash, black studded wrist cuffs, opaque charcoal leggings, ice white high top sneakers with ankle straps, laces and thick soles. Crisp dark clean ink contours, flat two-tone cel shading. Keep generous transparent margins around every hand and foot, clear space between figures. No extra poses, ground, shadow, lettering or effects.",
+  "registration": [
+    "At 2× use the 384 × 544 jump cell and pivot (192, 512). For victoryAction remove the top 144 px. Reuse the original victory-hold.png cell 0 for the salute.",
+    "Register victory.png cells 0 and 1 with (192, 374) at (192, 519), using 1.08× uniform Lanczos resampling. Both soles reach y = 518 at alpha ≥ 128.",
+    "Split the 1536 × 1024 generated pair at x = 768. Scale both cels uniformly by 0.45. Map source (481, 956) to (192, 481) for takeoff and (1057, 956) to (192, 443) for the tuck. Sample at 4×, average with alpha weighting, discard alpha below 24 and normalize opaque interiors.",
+    "Bun spans at 18 px below the crown measure 75, 77, 74 and 74 px for stand, clasp, takeoff and tuck. Both jumps reuse the same takeoff and tuck drawings."
+  ]
+}

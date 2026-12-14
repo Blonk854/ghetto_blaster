@@ -1,10 +1,16 @@
 import { CHARACTERS } from '../characters';
-import { applyCameraToContext, MatchCameraState } from '../engine/camera';
+import { applyCameraToContext, isOverheadVictory, MatchCameraState } from '../engine/camera';
 import { applyScreenShakeToContext, screenShake } from '../engine/screenShake';
 import { GROUND_Y, STAGE_HEIGHT, STAGE_WIDTH } from '../engine/simulation';
 import { spriteRegistry } from '../sprites/spriteRegistry';
 import { FighterRuntime, MatchState } from '../types';
 import { drawArenaBackground, drawArenaForeground } from './arenas';
+
+function fighterDrawX(f: FighterRuntime): number {
+  if (f.charId !== 'lorena' || f.state !== 'VICTORY') return f.x;
+  // The spread hands reach 65 world units from center, beyond the 54-unit corner inset.
+  return Math.max(68, Math.min(STAGE_WIDTH - 68, f.x));
+}
 
 function drawFighterShadow(ctx: CanvasRenderingContext2D, f: FighterRuntime) {
   const heightAboveGround = Math.max(0, GROUND_Y - f.y);
@@ -12,7 +18,7 @@ function drawFighterShadow(ctx: CanvasRenderingContext2D, f: FighterRuntime) {
   ctx.save();
   ctx.fillStyle = `rgba(0, 0, 0, ${(0.42 * scale).toFixed(2)})`;
   ctx.beginPath();
-  ctx.ellipse(f.x, GROUND_Y + 4, 40 * scale, 9.5 * scale, 0, 0, Math.PI * 2);
+  ctx.ellipse(fighterDrawX(f), GROUND_Y + 4, 40 * scale, 9.5 * scale, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 }
@@ -25,7 +31,17 @@ function drawEffects(ctx: CanvasRenderingContext2D, state: MatchState) {
     ctx.translate(fx.x, fx.y);
     ctx.globalAlpha = alpha;
 
-    if (fx.kind === 'dust') {
+    if (fx.kind === 'wallDust') {
+      // Fan up and down from the sole, drifting back into the arena.
+      ctx.scale(fx.facing, 1);
+      ctx.fillStyle = fx.color;
+      for (const dir of [-1, 1]) {
+        ctx.beginPath();
+        ctx.arc(2 + 7 * p, dir * (5 + 21 * p), 4 + p * 2, 0, Math.PI * 2);
+        ctx.arc(1 + 3 * p, dir * (9 + 30 * p), 2 + p, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (fx.kind === 'dust') {
       ctx.fillStyle = fx.color;
       const spread = 18 * p;
       ctx.beginPath();
@@ -572,6 +588,14 @@ export function renderMatchScene(
 
   // Stage belongs to CPU opponent (slot 1)
   const stageOwner = state.fighters[1].charId;
+  // At the top of a wall jump the view can be wider than the painted arena.
+  // Keep the backdrop at its native width, anchored to the ground plane.
+  ctx.save();
+  if (camera && camera.zoom < 1) {
+    ctx.translate(STAGE_WIDTH / 2, GROUND_Y);
+    ctx.scale(1 / camera.zoom, 1 / camera.zoom);
+    ctx.translate(-STAGE_WIDTH / 2, -GROUND_Y);
+  }
   drawArenaBackground(
     ctx,
     stageOwner,
@@ -580,6 +604,7 @@ export function renderMatchScene(
     state.timerSeconds,
     state.timerSubFrame
   );
+  ctx.restore();
 
   // Shadows on ground plane
   const [f1, f2] = state.fighters;
@@ -617,7 +642,7 @@ export function renderMatchScene(
         f.charId,
         f.animId,
         f.animFrame,
-        f.x + shakeX,
+        fighterDrawX(f) + shakeX,
         f.y,
         spriteFacing,
         cfg.spriteScale,
@@ -630,7 +655,7 @@ export function renderMatchScene(
         f.charId,
         f.animId,
         f.animFrame,
-        f.x + shakeX,
+        fighterDrawX(f) + shakeX,
         f.y,
         spriteFacing,
         cfg.spriteScale,
@@ -703,10 +728,10 @@ export function renderMatchScene(
     }
   } else if (state.phase === 'ROUND_END' && state.lastRoundOutcome) {
     const o = state.lastRoundOutcome;
-    // Keep the banner below Soy's guard at time over and his fist in victory.
-    const soyVictory = state.fighters.some(f => f.charId === 'soy' && f.state === 'VICTORY');
+    // Leave the raised hands and face visible above the banner.
+    const overheadVictory = state.fighters.some(isOverheadVictory);
     const soyTimeOver = state.fighters.some(f => f.charId === 'soy' && f.state === 'DEFEAT');
-    const yOffset = soyVictory || soyTimeOver ? 210 : 0;
+    const yOffset = overheadVictory || soyTimeOver ? 210 : 0;
     if (o.kind === 'KO') {
       const winName = CHARACTERS[state.fighters[o.winner].charId].name.toUpperCase();
       if (state.isMatchWinningFinish) {
@@ -716,7 +741,7 @@ export function renderMatchScene(
         drawBanner(ctx, 'K.O.!', `${winName} DELIVERS THE FINAL BLOW`, '#FACC15', {
           yOffset,
           alpha: Math.max(0.15, fadeOutT),
-          scale: soyVictory ? 0.9 + easePop * 0.1 : 1 + (1 - easePop) * 0.28,
+          scale: overheadVictory ? 0.9 + easePop * 0.1 : 1 + (1 - easePop) * 0.28,
           eyebrow: 'DECISIVE FINISH',
           glowColor: 'rgba(250, 204, 21, 0.6)',
         });
@@ -737,7 +762,9 @@ export function renderMatchScene(
     const alpha = Math.min(1, state.phaseFrame / 6);
 
     if (state.winnerSlot === 0 || state.winnerSlot === 1) {
-      const winnerCfg = CHARACTERS[state.fighters[state.winnerSlot].charId];
+      const winner = state.fighters[state.winnerSlot];
+      const winnerCfg = CHARACTERS[winner.charId];
+      const overheadVictory = isOverheadVictory(winner);
       const subText = state.isDemo
         ? 'CPU SHOWCASE VICTORY'
         : state.winnerSlot === 0
@@ -745,8 +772,8 @@ export function renderMatchScene(
           : 'CPU WINS THE MATCH';
       drawBanner(ctx, 'WINNER', subText, winnerCfg.accentColor, {
         alpha,
-        scale: winnerCfg.id === 'soy' ? 0.9 + easePop * 0.1 : 1 + (1 - easePop) * 0.28,
-        yOffset: winnerCfg.id === 'soy' ? 210 : 138,
+        scale: overheadVictory ? 0.9 + easePop * 0.1 : 1 + (1 - easePop) * 0.28,
+        yOffset: overheadVictory ? 210 : 138,
         eyebrow: `${winnerCfg.name.toUpperCase()} · ${winnerCfg.title.toUpperCase()}`,
         glowColor: 'rgba(250, 204, 21, 0.65)',
       });

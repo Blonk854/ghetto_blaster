@@ -33,14 +33,18 @@ function loadLorenaSheet(filename: string, ids: readonly AnimationId[]): Promise
 export async function loadLorenaSheets(): Promise<void> {
   if (typeof Image === 'undefined') return;
   loading ??= Promise.all([
-    loadLorenaSheet('idle.png', ['idle']),
-    loadLorenaSheet('walking-v2.png', ['walkForward', 'walkBackward']),
-    loadLorenaSheet('crouch-down-v2.png', ['crouchDown', 'crouchUp']),
-    loadLorenaSheet('crouch-v2.png', ['crouchIdle']),
-    loadLorenaSheet('jump.png', ['neutralJump']),
-    loadLorenaSheet('forward-jump.png', ['forwardJump', 'backwardJump']),
-    loadLorenaSheet('jump-land.png', ['jumpLand']),
-    loadLorenaSheet('wall-jump.png', ['wallJump']),
+    loadLorenaSheet('idle-v2.png', ['idle']),
+    loadLorenaSheet('turnaround.png', ['turnaround']),
+    loadLorenaSheet('walk-forward.png', ['walkForward']),
+    loadLorenaSheet('walk-backward.png', ['walkBackward']),
+    loadLorenaSheet('crouch-down-v3.png', ['crouchDown', 'crouchUp']),
+    loadLorenaSheet('crouch-v3.png', ['crouchIdle']),
+    loadLorenaSheet('jump-v2.png', ['neutralJump']),
+    loadLorenaSheet('forward-jump-v2.png', ['forwardJump']),
+    loadLorenaSheet('backward-jump.png', ['backwardJump']),
+    loadLorenaSheet('backward-jump-land.png', ['backwardJumpLand']),
+    loadLorenaSheet('jump-land-v2.png', ['jumpLand']),
+    loadLorenaSheet('wall-jump-v2.png', ['wallJump']),
     loadLorenaSheet('light-punch.png', ['attack1L']),
     loadLorenaSheet('forward-light-punch.png', ['forwardAttack1L']),
     loadLorenaSheet('medium-punch.png', ['attack1M']),
@@ -48,21 +52,21 @@ export async function loadLorenaSheets(): Promise<void> {
     loadLorenaSheet('forward-heavy-punch.png', ['forwardAttack1H']),
     loadLorenaSheet('light-kick.png', ['attack2L']),
     loadLorenaSheet('medium-kick.png', ['attack2M']),
-    loadLorenaSheet('forward-medium-kick.png', ['forwardAttack2M']),
-    loadLorenaSheet('heavy-kick.png', ['attack2H']),
+    loadLorenaSheet('forward-medium-kick-v2.png', ['forwardAttack2M']),
+    loadLorenaSheet('heavy-kick-v2.png', ['attack2H']),
     loadLorenaSheet('forward-heavy-kick.png', ['forwardAttack2H']),
     loadLorenaSheet('crouch-punch.png', ['crouchAttack1']),
     loadLorenaSheet('crouch-light-kick-v2.png', ['crouchAttack2L']),
     loadLorenaSheet('crouch-medium-kick.png', ['crouchAttack2M']),
     loadLorenaSheet('crouch-heavy-kick-v2.png', ['crouchAttack2']),
-    loadLorenaSheet('jump-punch.png', ['airAttack1']),
-    loadLorenaSheet('forward-jump-punch.png', ['forwardAirAttack1']),
+    loadLorenaSheet('jump-punch-v2.png', ['airAttack1']),
+    loadLorenaSheet('forward-jump-punch-v2.png', ['forwardAirAttack1']),
     loadLorenaSheet('jump-kick.png', ['airAttack2']),
     loadLorenaSheet('jump-heavy-kick.png', ['airAttack2H']),
     loadLorenaSheet('forward-jump-kick.png', ['forwardAirAttack2']),
     loadLorenaSheet('forward-jump-heavy-kick.png', ['forwardAirAttack2H']),
     loadLorenaSheet('stomp-kick.png', ['stompKick']),
-    loadLorenaSheet('kikouken.png', ['special1']),
+    loadLorenaSheet('kikouken-v2.png', ['special1']),
     loadLorenaSheet('hyaku-retsu-kyaku.png', ['special2']),
     loadLorenaSheet('spinning-bird-kick.png', ['special3']),
     loadLorenaSheet('body-toss.png', ['shoulderThrow']),
@@ -73,9 +77,9 @@ export async function loadLorenaSheets(): Promise<void> {
     loadLorenaSheet('knockdown.png', ['knockdown']),
     loadLorenaSheet('wakeup.png', ['wakeup']),
     loadLorenaSheet('intro.png', ['intro']),
-    loadLorenaSheet('victory.png', ['victory']),
-    loadLorenaSheet('victory-intro.png', ['victoryIntro']),
-    loadLorenaSheet('victory-action.png', ['victoryAction']),
+    loadLorenaSheet('victory-v2.png', ['victory']),
+    loadLorenaSheet('victory-intro-v2.png', ['victoryIntro']),
+    loadLorenaSheet('victory-action-v2.png', ['victoryAction']),
     loadLorenaSheet('victory-hold.png', ['victoryHold']),
     loadLorenaSheet('defeat.png', ['defeat']),
   ]);
@@ -92,10 +96,7 @@ export function drawLorenaFrame(
   const sheet = sheets[id];
   if (!sheet) return false;
   const { frameWidth, frameHeight, frameCount } = animationFor('lorena', id);
-  const atlasFrame =
-    id === 'walkBackward' || id === 'crouchUp' || id === 'backwardJump'
-      ? frameCount - 1 - frame
-      : frame;
+  const atlasFrame = id === 'crouchUp' ? frameCount - 1 - frame : frame;
   const w = frameWidth * SPRITE_BAKE_SCALE;
   const h = frameHeight * SPRITE_BAKE_SCALE;
   ctx.drawImage(sheet, atlasFrame * w, 0, w, h, x, y, frameWidth, frameHeight);

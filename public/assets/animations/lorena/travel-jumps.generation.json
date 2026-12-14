@@ -1,0 +1,89 @@
+{
+  "tool": "Built-in image_gen",
+  "references": [
+    "Supplied Forward Jump row in public/assets/aistudio/chun_li_sprite_a70759d6.png",
+    "jump.png, jump-v2.png and jump-land-v2.png for the guard, push-off and floor line",
+    "forward-jump.png for the diagonal split"
+  ],
+  "prompts": [
+    {
+      "sheet": "back.png",
+      "prompt": "Use case: identity-preserve. Transparent sprite sheet for a 2D fighting game. Image 1 is the model and drawing style of Lorena, the original adult athlete. Match her face, swept fringe, twin brown buns with rose ribbons, muscular athletic build, thick legs, rose pink qipao with black cap sleeves, small gold clasps, gold-edged split pink skirt panels, pleated gold sash, black cuffs with gold studs, plain charcoal FULL LENGTH leggings covering both legs down to ankles, opaque ice-white lace-up high-top sneakers with white ankle straps, thick soles. Match thin dark ink outlines and clean cel shading exactly. Keep both fists closed and both sneakers visible. Image 2 shows her normal landing and shoe placement. Draw THREE NEW separate full body poses evenly spaced left to right on a wide strip, all facing screen right, three-quarter view. She is springing BACKWARDS towards screen LEFT while looking at her opponent to the right.\nLEFT pose: airborne pushing off, body leaning back, chin up, both bent arms pulling fists up just above her forehead, chest lifted, sweeping up toward screen left. Rear leg bent and lifting, front leg extended down toward lower right with pointed toe. Skirt and ribbons sweep down to the right.\nCENTER pose: Coming down for a BACKWARD landing. Her back is rounded forwards, head leaned forward, fists pulled in front at chest level, knees bent, rear sneaker on screen LEFT reaching down and ahead of her backward travel, right sneaker just a little higher, both soles nearly level. Skirt and ribbon tails flaring to the right and up.\nRIGHT pose: GROUNDED backward landing. Going deep into a squat, legs wide, both soles solidly planted on the ground, rear foot on left facing viewer, front foot right facing right exactly as in image 2. Hips shifted BACK over left foot, shoulders leaned forward to balance, fists up in guard. Both knees bent like pose 3 in image 2. Ends of ribbons and skirt still swaying to right. Every pose must have identical body proportions and head size to the others. Leave clear space around each full body. No floor, scenery, shadow, text, border, glow or effects.",
+      "inputs": [
+        "jump.png",
+        "jump-land-v2.png"
+      ]
+    },
+    {
+      "sheet": "turn.png",
+      "prompt": "Use case: identity-preserve. Transparent sprite sheet for a 2D fighting game. Image 1 is the model and drawing style of Lorena, the original adult athlete. Match her face, swept fringe, twin brown buns with rose ribbons, muscular athletic build, thick legs, rose pink qipao with black cap sleeves, small gold clasps, gold-edged split pink skirt panels, pleated gold sash, black cuffs with gold studs, plain charcoal FULL LENGTH leggings covering both legs down to ankles, opaque ice-white lace-up high-top sneakers with white ankle straps, thick soles. Match thin dark ink outlines and clean cel shading exactly. Keep both fists closed and both sneakers visible. Draw THREE distinct complete airborne cels side by side, evenly spaced on a wide landscape strip. All in three-quarter view facing right. These three new poses will be registered at different angles during a forward somersault. Draw all three standing UP vertically in mid-air for this sheet with heads ABOVE feet. Change the arm and leg positions slightly in each frame. Keep her chest and clearly visible face turned toward viewer like the model. Knees slightly soft. Her TWO FISTS curl inward without covering her face. \nLEFT: pitch torso forward about 35 degrees from the waist like the start of a dive with legs elongated and feet together pointed down. Both fists at ribs. Chin tucked, eyes down. Skirt sweeps down and behind.\nMIDDLE: elbows bent, fists held tight together right below her chin, head bowed slightly forward. Spine nearly straight, legs in a narrow V with toes pointed down. Long skirt panels curling outward, front panel lifting to screen RIGHT like blowing in a breeze.\nRIGHT: straight body like a gymnast, legs together, toes pointed down, head up. Arms bent across the chest, two closed fists, elbows tucked in. Long skirt panels lifting in the breeze, gold hem floating out horizontally toward screen RIGHT. Make these extremely consistent with the reference. Every pose must have identical body proportions and head size to the others. Leave clear space around each full body. No floor, scenery, shadow, text, border, glow or effects.",
+      "inputs": [
+        "jump.png"
+      ]
+    },
+    {
+      "sheet": "arch.png",
+      "prompt": "Use case: identity-preserve. Transparent sprite sheet for a 2D fighting game. Image 1 is the model and drawing style of Lorena, the original adult athlete. Match her face, swept fringe, twin brown buns with rose ribbons, muscular athletic build, thick legs, rose pink qipao with black cap sleeves, small gold clasps, gold-edged split pink skirt panels, pleated gold sash, black cuffs with gold studs, plain charcoal FULL LENGTH leggings covering both legs down to ankles, opaque ice-white lace-up high-top sneakers with white ankle straps, thick soles. Match thin dark ink outlines and clean cel shading exactly. Keep both fists closed and both sneakers visible. Draw THREE different airborne gymnast poses side by side in one horizontal wide strip. Full body, equally spaced across. All three are for the middle of her aerial BACKFLIP. Draw her in UPRIGHT orientation with head above feet for later registration. All three face screen RIGHT in 3/4 view. Keep her head and limbs exactly as thick as in the left pose of the model, eyes open and face visible. Chin UP! Both long skirt panels billowing out strongly towards screen LEFT behind her. Her legs are long and athletic, both toes pointed downward.\nLEFT: arching backwards, upper torso and head tilted back, looking upward toward right, both fists raised high over her head with bent elbows, legs slightly apart and one knee slightly bent.\nMIDDLE: looking slightly upward toward right. Legs straight and slightly separated like a narrow V, toes pointed. Both fists raised to the level of her collar bone, elbows bent pulled in, arched spine. Ribbons and long pink skirt panels flying to screen LEFT like a scarf.\nRIGHT: straight like a diver, both feet together, both legs straight down, one fist at collar level and other pulled towards her waist, elbows pulled down against sides. Ribbons and pink panels flying strongly to LEFT. Every pose must have identical body proportions and head size to the others. Leave clear space around each full body. No floor, scenery, shadow, text, border, glow or effects.",
+      "inputs": [
+        "jump.png"
+      ]
+    },
+    {
+      "sheet": "open.png",
+      "prompt": "Use case: identity-preserve. Transparent sprite sheet for a 2D fighting game. Image 1 is the model and drawing style of Lorena, the original adult athlete. Match her face, swept fringe, twin brown buns with rose ribbons, muscular athletic build, thick legs, rose pink qipao with black cap sleeves, small gold clasps, gold-edged split pink skirt panels, pleated gold sash, black cuffs with gold studs, plain charcoal FULL LENGTH leggings covering both legs down to ankles, opaque ice-white lace-up high-top sneakers with white ankle straps, thick soles. Match thin dark ink outlines and clean cel shading exactly. Keep both fists closed and both sneakers visible. Three new full body poses side by side in a wide strip with even spacing. Right-facing 3/4 view, airborne, SAME size as the extended leap on the left of the model. These are three poses for the second half of a front somersault. Draw them upright for angular registration later. Chin lifting, both eyes visible, looking right. The pink gold-edged skirt front panel streams outward toward screen RIGHT, back panel billows out to left, clear view of charcoal leggings.\nLEFT: extended arched body in air, both straight legs in a narrow split V, with feet at least shoulder width apart, toes pointed downward. Arms bent at elbows and both fists near chin. Skirt panels floating out almost horizontally, long ribbon ends lifted.\nMIDDLE: lean slightly back, elbows bent. Her near fist is at her chest and her other arm is extending forward with closed fist. Both straight legs reached down together and forward at a slight angle from the hip with toes pointed. Front skirt panel blowing forward, both ribbons and back hem streaming UP.\nRIGHT: Ready to land on two feet, both knees slightly bent, front leg reaching down and forward to the right, rear foot reaching down and behind. Forearms in boxer's guard, fists at chest height. Ribbons and skirt panels lift UP and to left. Every pose must have identical body proportions and head size to the others. Leave clear space around each full body. No floor, scenery, shadow, text, border, glow or effects.",
+      "inputs": [
+        "jump.png"
+      ]
+    },
+    {
+      "sheet": "brake.png",
+      "prompt": "Use case: identity-preserve. Transparent sprite sheet for a 2D fighting game. Image 1 is the model and drawing style of Lorena, the original adult athlete. Match her face, swept fringe, twin brown buns with rose ribbons, muscular athletic build, thick legs, rose pink qipao with black cap sleeves, small gold clasps, gold-edged split pink skirt panels, pleated gold sash, black cuffs with gold studs, plain charcoal FULL LENGTH leggings covering both legs down to ankles, opaque ice-white lace-up high-top sneakers with white ankle straps, thick soles. Match thin dark ink outlines and clean cel shading exactly. Keep both fists closed and both sneakers visible. Image 2 is a reference for foot placement. Draw THREE NEW different poses, evenly spaced in a wide horizontal strip, three-quarter view facing SCREEN RIGHT. Show the end of a backward somersault, absorbing momentum from right to left. Her leftmost foot is under the hip and points at viewer, her rightmost is out front pointing to screen right as in image 2. Both fists in high guard by her chin. Keep her upper body, head and leg thickness IDENTICAL to image 2, athletic adult. \nLEFT: just airborne, both feet about to touch down, spread as wide as in image 2, knees slightly bent. Sitting back slightly, leaning forward, ribbon and panel tips flying upward. \nCENTER: grounded landing, bent both knees into a half squat. Put more of her weight over her back foot (screen left) with her front leg further extended out in front. Both feet flat, at EXACT SAME FOOT SPACING as third pose image 2. Arms held high in boxer's guard, ribbons and rear skirt hem floating behind.\nRIGHT: Grounded deep backward lunge landing with hips back over her heel on viewer's left. Front leg angled diagonally out towards right with knee bent, rear knee deeply bent, weight on the rear leg, her shoulders lean forward for balance. Both feet firmly planted, same width and position as other poses. Lifting fists high in guard near chin. Every pose must have identical body proportions and head size to the others. Leave clear space around each full body. No floor, scenery, shadow, text, border, glow or effects.",
+      "inputs": [
+        "jump.png",
+        "jump-land-v2.png"
+      ]
+    },
+    {
+      "sheet": "stream.png",
+      "prompt": "Use case: identity-preserve. Transparent sprite sheet for a 2D fighting game. Image 1 is the model and drawing style of Lorena, the original adult athlete. Match her face, swept fringe, twin brown buns with rose ribbons, muscular athletic build, thick legs, rose pink qipao with black cap sleeves, small gold clasps, gold-edged split pink skirt panels, pleated gold sash, black cuffs with gold studs, plain charcoal FULL LENGTH leggings covering both legs down to ankles, opaque ice-white lace-up high-top sneakers with white ankle straps, thick soles. Match thin dark ink outlines and clean cel shading exactly. Keep both fists closed and both sneakers visible. Draw THREE different full body airborne gymnast poses evenly spaced side by side on a transparent wide strip. Draw them upright for angular registration later. Faces turned to screen RIGHT in 3/4 view, exact same athletic proportions as image 1. Use the left figure in image 1 as your guide. These poses are the opening-out from a flip. Both fists in tight guard. Legs long and straight with toes pointed down like the model. \nLEFT: slender streamlined straight body tilted forward a little, eyes down, chin tucked toward chest, forearms pulled tightly into chest, elbows back. Both long legs in a narrow V split, both toes pointed DOWN. Both skirt panels sweep backwards to the LEFT. \nMIDDLE: ramrod straight, straight legs together, both toes pointed down, chin level, eyes looking to right and one fist toward her collarbone with elbow pulled back and another at ribs. Skirt panels and ribbon ends flaring outward at 45 degrees DOWN and to LEFT.\nRIGHT: body arches slightly back, knees softly bent and together, both legs stretched diagonally down to right, head tilted up a little, both fists at eye height and elbows drawn in. Skirt panels and ribbon ends billowing outward on both sides, front panel lifting toward screen right. Every pose must have identical body proportions and head size to the others. Leave clear space around each full body. No floor, scenery, shadow, text, border, glow or effects.",
+      "inputs": [
+        "jump.png"
+      ]
+    }
+  ],
+  "assembly": "output/lorena-travel-jumps/pack.mjs registers the separate drawings at the required angles around the hips and packs 384 × 400 cells at 2× with pivot (192, 368). Some adjacent cells use the same drawing at successive angles. The original forward-jump.png remains available for comparison.",
+  "sheets": {
+    "forward-jump-v2.png": "Dip from jump-v2, high guard, dive, diagonal split, inversion, unroll, high guard and reach. The approved jump-land-v2 follows.",
+    "backward-jump.png": "Dip with opposite travel, rising fists, arched extension, inversion, forward fold, high guard and brace.",
+    "backward-jump-land.png": "Catch and low stance from brake.png, then jump-land-v2 cells 3 and 4."
+  },
+  "flightTicks": [
+    1,
+    1,
+    1,
+    2,
+    3,
+    2,
+    2,
+    2,
+    2,
+    2,
+    3,
+    3,
+    3,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    3,
+    3
+  ],
+  "backwardLandingTicks": [
+    1,
+    2,
+    1,
+    1
+  ]
+}

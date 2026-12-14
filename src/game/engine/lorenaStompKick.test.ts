@@ -81,7 +81,7 @@ test('Airborne Down + M. Kick (S + I) triggers stompKick synced [5, 11, 8] in ne
       assert.equal(lorena.state, 'JUMP');
       if (dir === 'forward') {
         assert.equal(lorena.animId, 'forwardJump');
-        assert.equal(lorena.animFrame, 6);
+        assert.equal(lorena.animFrame, 18);
         assert.equal(lorena.vx, facing * expectedVx);
       } else {
         assert.equal(lorena.animId, 'neutralJump');

@@ -1,0 +1,30 @@
+{
+  "character": "lorena",
+  "moveName": "Idle",
+  "animationId": "idle",
+  "output": "public/assets/animations/lorena/idle-v2.png",
+  "frameWidth": 192,
+  "frameHeight": 200,
+  "footPivotX": 96,
+  "footPivotY": 184,
+  "bakeScale": 2,
+  "frameCount": 20,
+  "frameDuration": 7,
+  "loop": true,
+  "shadowless": true,
+  "atlasWidth": 7680,
+  "atlasHeight": 400,
+  "references": [
+    "Original idle.png, first cell preserved pixel for pixel. See docs/LORENA_MODEL.md.",
+    "Idle row of public/assets/aistudio/chun_li_sprite_a70759d6.png for the four beats and planted feet."
+  ],
+  "timing": "Five 28-tick bounces per loop at 60 Hz. Cell 19 closes the eyes for 7 ticks before returning to the original low guard.",
+  "tool": "Built-in image_gen for the eyelids. Local animation and packing in output/lorena-idle/pack.mjs.",
+  "source": "output/lorena-idle/blink.png",
+  "prompt": "Edit the supplied close-up of Lorena, an original fighting game sprite, for the shut phase of a natural blink. Close both eyes fully. Draw slim dark tapered upper lashes with a gentle downward curve at the lower eyelid and a very subtle skin-tone shadow on each closed lid. Keep her eyebrows, nose, expression and mouth exactly the same. Keep the entire crop, head position, ribbons, colors, costume, and background identical. No other changes, no text.",
+  "registration": [
+    "Each bounce uses idle.png cells 0 through 3 in order. Keep the head heights and sneakers of each source cell.",
+    "Hinge the forearms independently at the elbows. Let the ribbon tails swing outward on the rise and settle on the descent. Offset the loose hems while pinning the sash and near knee.",
+    "Use the closed eyelids from the enlarged 100 × 90 crop at (124, 36) of the middle pose. Register only the eye regions on the fifth descent."
+  ]
+}

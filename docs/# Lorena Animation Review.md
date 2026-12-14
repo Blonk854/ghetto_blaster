@@ -149,7 +149,7 @@ The model sheet covers her head, torso, arm thickness, leg thickness, hands, sne
 
 **Walking approved December 13, 2026** — [Before and after](../output/lorena-walk/before-after.gif) · [Pose comparison](../output/lorena-walk/comparison.png) · [Gameplay](../output/lorena-walk/gameplay.gif)
 
-The [revised walk](../public/assets/animations/lorena/walking-v2.png) measures 325–341 px tall, up from 303–319 px. At 18 px below each bun top, the span is now 76–78 px against 77 px in Idle 0. All eight cells reach y = 374 at alpha ≥ 128. The five drawings retain the original forward and reverse playback. The separate cycle and footstep changes proposed in section 3.2 remain open.
+The [revised walk](../public/assets/animations/lorena/walking-v2.png) measures 325–341 px tall, up from 303–319 px. At 18 px below each bun top, the span is now 76–78 px against 77 px in Idle 0. All eight cells reach y = 374 at alpha ≥ 128. The five drawings retain the original forward and reverse playback. See section 3.2 for the subsequent cycle and footstep changes.
 
 **Crouching approved December 13, 2026** — [Before and after](../output/lorena-crouch/before-after.gif) · [Pose comparison](../output/lorena-crouch/comparison.png) · [Gameplay](../output/lorena-crouch/gameplay.gif)
 
@@ -163,7 +163,41 @@ The [revised light kick](../public/assets/animations/lorena/crouch-light-kick-v2
 
 The [revised sweep](../public/assets/animations/lorena/crouch-heavy-kick-v2.png) measures 77, 76 and 77 px across the buns. The supporting elbow bends under the shoulder, and the hand reaches y = 374 in all three drawings. The attacking sneaker reaches x = 364 inside the existing low hitbox. Lorena recovers into a supported kneel instead of holding the airborne tuck. The move retains its 7 startup, 5 active and 18 recovery ticks, 88 damage and knockdown.
 
-**Paused after 4 of 10 approvals.** Standing Heavy Kick is next in section 2.2. Wait for the user to resume before starting it.
+**Standing heavy kick approved December 13, 2026** — [Before and after](../output/lorena-heavy-kick/before-after.gif) · [Pose and hitbox comparison](../output/lorena-heavy-kick/comparison.png) · [Gameplay](../output/lorena-heavy-kick/gameplay.gif)
+
+The [revised spinning back kick](../public/assets/animations/lorena/heavy-kick-v2.png) restores Lorena’s head and torso proportions as she returns to guard. The final pose measures 332 px tall, up from 312 px. The span across the buns increased from 58 to 77 px, matching idle at 18 px below the top of each drawing at alpha ≥ 128. The planted sole stays at y = 406 in all four poses. The attacking heel reaches x = 372 at the edge of the existing hitbox. Grounded hit sparks follow the shin or heel. The kick retains its 11 startup, 5 active and 20 recovery ticks and 108 damage.
+
+**Kikouken approved December 13, 2026** — [Before and after](../output/lorena-kikouken/before-after.gif) · [Pose and projectile comparison](../output/lorena-kikouken/comparison.png) · [Gameplay](../output/lorena-kikouken/gameplay.gif)
+
+The [four revised drawings](../public/assets/animations/lorena/kikouken-v2.png) keep Lorena’s build consistent through the back arch and overhead swing. At 2× the overhead pose measures 382 px from fist to sole, up from 309 px. The supporting calf measures 33 px across 80 px above the floor, up from 23 px. The supporting sneaker stays centered at x = 153 ± 1 at y = 396, and its sole reaches y = 406 in every drawing. The extra 32 px above the pivot leave room for the raised fists.
+
+The orb launches at the palm after 12 startup ticks. The move retains its single release tick, 22 recovery ticks and 78 damage. The energy buildup, recoil and gradual return to guard proposed in section 7.1 remain open.
+
+**Forward medium kick approved December 13, 2026** — [Before and after](../output/lorena-forward-medium-kick/before-after.gif) · [Pose and hitbox comparison](../output/lorena-forward-medium-kick/comparison.png) · [Gameplay](../output/lorena-forward-medium-kick/gameplay.gif)
+
+The [revised Flip Kick](../public/assets/animations/lorena/forward-medium-kick-v2.png) keeps Lorena’s build more consistent through the rotation. From lift-off to the rising kick, the visible silhouette grew by 63% in the previous sheet and by 8% in this revision. Across all five airborne drawings, the silhouette covers 27,384–29,693 pixels at alpha ≥ 128, compared with 27,997 in Idle 0. The vertical inversion drawing is unchanged.
+
+The two knee lifts measure 78 and 76 px across the buns, compared with 77 px in idle. Both contact drawings reach x = 353 at the heel. The landing uses the first approved crouch drawing, with the sole at y = 406. The overhead retains its 12 startup, 6 active and 12 recovery ticks, 80 damage and existing hitbox.
+
+**Forward jump punch approved December 13, 2026** — [Before and after](../output/lorena-forward-jump-punch/before-after.gif) · [Pose and hitbox comparison](../output/lorena-forward-jump-punch/comparison.png) · [Gameplay](../output/lorena-forward-jump-punch/gameplay.gif)
+
+The [revised punch](../public/assets/animations/lorena/forward-jump-punch-v2.png) opens and closes with the cleaned regular jump tuck at its original scale. Lorena keeps one knee high as she punches diagonally down and lets the other sneaker drop. The white sliver between the folded legs is gone. In the 2× artwork, her buns span 70 px in the tuck and 68 px during contact, measured 18 px below the top at alpha ≥ 128.
+
+The knuckles reach x = 356, just inside the existing hitbox at x ≈ 357. The inspector now matches the 5 startup, 8 active and 9 recovery ticks in gameplay. The overhead still deals 61 damage.
+
+**Jump punch approved December 13, 2026** — [Before and after](../output/lorena-jump-punch/before-after.gif) · [Pose and hitbox comparison](../output/lorena-jump-punch/comparison.png) · [Gameplay](../output/lorena-jump-punch/gameplay.gif)
+
+The [revised Jump Punch](../public/assets/animations/lorena/jump-punch-v2.png) keeps both knees tucked through the guard, punch and return on neutral and backward jumps. In the 2× artwork, the span across the buns dropped from 78–79 px to 70 px in all three frames, matching the regular jump tuck at 18 px below the crown and alpha ≥ 128.
+
+The supplied five-pose sweep guided the leg positions. Lorena keeps her horizontal air-to-air punch. The knuckles reach x = 348 inside the existing hitbox at x ≈ 349, and the hit spark follows the arm at y = 134. The inspector and gameplay use 5 startup, 8 active and 9 recovery ticks. Damage remains 61.
+
+**Victory approved December 13, 2026** — [Before and after](../output/lorena-victory/before-after.gif) · [Pose comparison](../output/lorena-victory/comparison.png) · [Gameplay](../output/lorena-victory/gameplay.gif) · [Results screen](../output/lorena-victory/results.gif)
+
+The [revised celebration](../public/assets/animations/lorena/victory-v2.png) keeps Lorena’s upper body the same size as she folds her heels behind her. At 2×, her buns span 74 px in both airborne drawings and her head rises 38 px from takeoff to the apex. Her visible silhouette shrinks by 4.7% as the legs fold, compared with a 34.7% increase in the original. Measurements use alpha ≥ 128.
+
+The round and results screen share the revised drawings. The camera and banners leave her face and hands visible. The original timing remains in place. The second landing, transition and animated salute in section 9.2 remain open.
+
+**10 of 10 moves approved.** Wait for the user to choose the next move.
 
 | Animation | Problem | Proposed correction |
 |---|---|---|
@@ -194,6 +228,12 @@ I would avoid applying a blanket resize to every animation. Correcting individua
 
 ## 3.1 Idle
 
+**Approved December 14, 2026** — [Before and after](../output/lorena-idle/before-after.gif) · [Pose and reference comparison](../output/lorena-idle/comparison.png) · [Gameplay](../output/lorena-idle/gameplay.gif)
+
+The [revised idle](../public/assets/animations/lorena/idle-v2.png) keeps the four beats of the supplied Chun-Li guard. Each pose lasts seven ticks. The ribbon tails and gold hems trail the bounce, and the fists shift independently. Lorena blinks on the fifth descent, once every 2.33 seconds of uninterrupted idle.
+
+Frame 0 matches the [approved master](../public/assets/animations/lorena/idle.png) pixel for pixel. All 20 frames preserve the original sneaker pixels and the 325–341 px height range. The lowest sole stays at y = 374 in the 2× artwork.
+
 **Priority — Low**
 
 The idle animation is one of Lorena's strongest animations.
@@ -211,6 +251,16 @@ Her feet remain planted, the artwork is clean, and the character maintains a rec
 I would retain this animation as her primary design reference.
 
 ## 3.2 Walking forward and backward
+
+**Approved December 14, 2026** — [Playback with optional sound](../output/lorena-walk-cycle/review.html) · [Before and after](../output/lorena-walk-cycle/before-after.gif) · [Pose and reference comparison](../output/lorena-walk-cycle/comparison.png) · [Gameplay](../output/lorena-walk-cycle/gameplay.gif)
+
+The [advance](../public/assets/animations/lorena/walk-forward.png) keeps the forward lean and crossing step from the supplied Chun-Li walk. The [retreat](../public/assets/animations/lorena/walk-backward.png) shifts Lorena’s weight back and raises both fists. Each direction has eight key poses with three in-between drawings per pose, preserving the 32-tick loop at full speed.
+
+The supporting leg changes on frames 4 and 20, with one footstep sound at each contact. The walk slows when Lorena pushes an opponent and returns to guard when she cannot move. Free movement remains 4.55 units per tick forward and 3.85 backward.
+
+Across both sheets, the bun span measures 76–78 px and the lowest sole stays at y = 374. Height ranges from 325–338 px forward and 327–336 px backward. Measured at the toe on row 373, each planted step varies by less than 0.6 game units at full speed before screen rounding.
+
+### Original assessment
 
 **Priority — High**
 
@@ -236,6 +286,16 @@ The current footstep triggers are separated by alternating intervals of 12 and 2
 
 ## 3.3 Crouching and standing up
 
+**Approved December 14, 2026** — [Frame-by-frame playback](../output/lorena-crouch-cycle/review.html) · [Before and after](../output/lorena-crouch-cycle/before-after.gif) · [Pose and reference comparison](../output/lorena-crouch-cycle/comparison.png) · [Gameplay](../output/lorena-crouch-cycle/gameplay.gif)
+
+The [six drawings](../public/assets/animations/lorena/crouch-down-v3.png) take one tick each in either direction. Lorena bends both knees and lowers her hips before her rear knee touches down. The first step from Idle 0 drops 10 px, down from 55 px. Her lead sneaker stays fixed and the span across her buns stays at 77 px in the 2× artwork.
+
+The [held crouch](../public/assets/animations/lorena/crouch-v3.png) starts on the approved kneel. Her head, guard and ribbons move slightly over a 1.2-second breath while her knee and sneakers stay still.
+
+Tapping Down or pressing it again as she rises reverses from the visible drawing. A partial reversal holds the final pose for the remaining ticks of the original six-tick transition. Hurtbox timing is unchanged.
+
+### Original assessment
+
 **Priority — Medium**
 
 The transition uses two kneeling drawings and reuses the jump landing pose.
@@ -251,6 +311,14 @@ The initial transition from standing to kneeling is abrupt.
 - Preserve smooth reversal when the player releases Down midway through crouching.
 
 ## 3.4 Neutral jump
+
+**Approved December 14, 2026** — [Frame-by-frame playback](../output/lorena-neutral-jump/review.html) · [Before and after](../output/lorena-neutral-jump/before-after.gif) · [Pose and reference comparison](../output/lorena-neutral-jump/comparison.png) · [Gameplay](../output/lorena-neutral-jump/gameplay.gif)
+
+The [12-pose jump](../public/assets/animations/lorena/jump-v2.png) opens with a quick dip and push-off. Lorena lifts her knees in stages and holds the repaired tuck for 10 ticks, down from 22. The high guard and tuck match the previous sheet pixel for pixel. Where the supplied Chun-Li sequence repeats the high guard, Lorena opens her legs and reaches for the floor as her ribbons and panels lift.
+
+The dip fits inside the original 45-tick arc, so air attacks remain available immediately. The [five-tick landing](../public/assets/animations/lorena/jump-land-v2.png) uses the approved knee bends from 3.3 to absorb the impact and rebound. The lead sole stays at y = 374 in the 2× artwork. Lorena also uses this landing after forward jumps and air attacks.
+
+### Original assessment
 
 **Priority — High**
 
@@ -269,6 +337,16 @@ The apex pose is held for roughly half the jump.
 
 ## 3.5 Forward and backward jumps
 
+**Approved December 14, 2026** — [Frame-by-frame playback](../output/lorena-travel-jumps/review.html) · [Before and after](../output/lorena-travel-jumps/before-after.gif) · [Pose and reference comparison](../output/lorena-travel-jumps/comparison.png) · [Gameplay](../output/lorena-travel-jumps/gameplay.gif)
+
+The [forward jump](../public/assets/animations/lorena/forward-jump-v2.png) keeps the high guard, dive, diagonal split and vertical inversion from the supplied Chun-Li sequence. Lorena brings her fists below her face as she turns. The [backward jump](../public/assets/animations/lorena/backward-jump.png) opens with a raised guard and an arched back. Her panels sweep behind her as she rotates, then she folds forward to meet the floor.
+
+Each sheet has 21 frames. Some adjacent frames share a drawing at different angles. Both jumps reach full inversion on ticks 22–24 and cover 225 game units over 45 ticks in open space. The [backward landing](../public/assets/animations/lorena/backward-jump-land.png) holds a wider stance for two ticks before returning to guard. Both landings take five ticks and keep the lead sole at y = 374 in the 2× artwork.
+
+In the player, **Switch jump** compares the same tick in each direction. Turn off **Travel** to center Lorena for a closer look at the rotation.
+
+### Original assessment
+
 **Priority — Medium**
 
 The seven-frame forward somersault generally follows the reference well.
@@ -286,6 +364,16 @@ The main weaknesses are changes in body volume, inconsistent rotational spacing,
 
 ## 3.6 Wall jump
 
+**Approved December 14, 2026** — [Frame-by-frame playback](../output/lorena-wall-jump/review.html) · [Before and after](../output/lorena-wall-jump/before-after.gif) · [Pose and reference comparison](../output/lorena-wall-jump/comparison.png) · [Gameplay on both walls](../output/lorena-wall-jump/gameplay.gif)
+
+The supplied Chun-Li sheet shows a single wall pose. The [eight-pose wall jump](../public/assets/animations/lorena/wall-jump-v2.png) keeps Lorena’s original first contact pixel for pixel. She compresses, lifts her palms and drives one knee forward. Her lower sole stays at x = 118 in the 2× artwork throughout the six contact ticks. Dust rises from that sneaker on contact and push-off.
+
+Lorena extends her legs over seven airborne ticks and joins the approved forward somersault at its dive. The camera pulls back on high wall jumps to keep her sneakers below the fighter names. Launch speed, air attack timing and the five-tick landing are unchanged.
+
+In the player, **Push-off loop** isolates the first 17 ticks. **Right wall** mirrors the comparison. The gameplay preview shows a low launch on the left and a high launch on the right.
+
+### Original assessment
+
 **Priority — Low**
 
 The existing wall-contact drawing is strong. The palm and shoes are well aligned to the contact edge.
@@ -298,6 +386,16 @@ The existing wall-contact drawing is strong. The palm and shoes are well aligned
 - Synchronize the dust effect with the visible contact point.
 
 ## 3.7 Turning around
+
+**Approved December 14, 2026** — [Frame-by-frame playback](../output/lorena-turnaround/review.html) · [Before and after](../output/lorena-turnaround/before-after.gif) · [Pose and reference comparison](../output/lorena-turnaround/comparison.png) · [Gameplay in both directions](../output/lorena-turnaround/gameplay.gif)
+
+The supplied Chun-Li sheet has no dedicated turn. Lorena’s [new drawing](../public/assets/animations/lorena/turnaround.png) uses her idle guard and the front view from her introduction. She looks toward the opponent as her hips and shoulders square up. Both sneakers sit on the same floor line as idle.
+
+The turn lasts three ticks (50 ms) while standing or walking. Facing and walking speed change immediately. A punch, jump or crouch can take over on any of the three ticks. The turn adds no recovery time. Crouching and airborne movement keep their existing poses.
+
+The player opens on the first tick of the turn. **Play** alternates directions at one-tenth speed by default. Choose **Game speed** to see the original timing. The gameplay clip shows the grounded fighter turning as a second Lorena jumps over her at one-third speed.
+
+### Original assessment
 
 **Priority — Medium**
 
