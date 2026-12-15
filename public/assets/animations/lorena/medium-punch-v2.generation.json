@@ -1,0 +1,71 @@
+{
+  "character": "lorena",
+  "moveName": "Standing medium punch",
+  "animationId": "attack1M",
+  "tool": "Built-in image_gen",
+  "references": [
+    "public/assets/aistudio/chun_li_sprite_a70759d6.png, M. Punch row for open guard, lunge and return. The sheet supplies poses only.",
+    "medium-punch.png for the original open guard and extended palm",
+    "idle.png cell 0 for the approved model, identical to idle-v2.png cell 0"
+  ],
+  "prompts": [
+    {
+      "cells": [
+        10,
+        5,
+        6
+      ],
+      "inputs": [
+        "medium-punch.png",
+        "idle.png cell 0"
+      ],
+      "prompt": "Use case: precise-object-edit. Make a wide horizontal sprite strip of THREE new in-between animation drawings for my original 2D game fighter Lorena facing screen RIGHT. Image 1 is the medium palm punch animation to fill in. Image 2 is her idle guard. Keep the exact model, facial features, colors, thin dark ink contours and crisp simple cel-shading, identical scale, just change poses as described. Three fully separate full-body figures in one row, equal head size, common baseline, enough transparent padding between each, transparent background, no ground, shadows, text or effects. Preserve twin brown hair buns with short rose ribbons, large brown eyes, warm medium tan skin, pink high collar tunic with little gold clasps, black cap sleeves, pleated gold sash, gold trim on split skirt, plain charcoal leggings, white high top sneakers, black wrist cuffs with gold spikes. TWO hands each. In all three poses her near arm on screen left is bent with closed fist tight at her gold waist sash. Only the far screen-right arm moves. \nLEFT: in-between from idle (image 2) to the first pose of image 1. Match the idle exactly with very slightly wider stance, lead sneaker stepping forward and her forward fist uncurling to half-open just below her face. Eyes focused to screen right.\nCENTER: halfway between left and center poses of image 1. Lunging forward, halfway down into the deep wide stance, leaning, front knee bending, driving her screen-right arm out at shoulder level with an open horizontal palm facing viewer fingers together pointing right. ELBOW STILL VISIBLY BENT, forearm slopes up, palm at shoulder height. Ribbons and skirt start to trail left. \nRIGHT: Early retraction from center pose of image 1. Same deep lunge and same wide legs as that pose, front shin vertical with sneaker flat, back knee almost straight. Pull the striking hand back a third of the way, elbow bending down, palm turning up with fingers pointing diagonally up-right. Rear fist stays at waist. Skirt and ribbons drift left. Make an exact match to the source design throughout."
+    },
+    {
+      "cells": [
+        0,
+        11,
+        3,
+        7
+      ],
+      "inputs": [
+        "idle.png cell 0",
+        "medium-punch.png"
+      ],
+      "prompt": "Use case: precise-object-edit. Two new in-between drawings for my game animation. Image 1 is the original idle stance of Lorena to edit, image 2 is her medium punch movement for reference. Make ONE ROW of TWO evenly spaced separate full body sprites on transparent, common floor line, identical scale. Both face screen right and keep the face, build, warm medium tan complexion, line weight, clean cel shaded colors, brown hair buns, small rose ribbons, collar, gold details, rose dress, black cap sleeves, wide black cuffs with gold spikes, charcoal leggings and white high-top sneakers exactly like image 1. Preserve near fist closed at gold waist sash. No ground, shadow, effects, or text.\nLEFT: Match image 1 idle stance almost exactly, just a very slightly wider step. Rear sneaker still underneath the hip. Her far hand just starting to open out of a fist below her chin, fingertips curling, expression focused and eyes looking screen right. \nRIGHT: Start with the FIRST drawing of image 2. Keep this moderately wide stance. Lower her hips slightly by bending the front knee a bit further and start to lean her upper body forward, face above her knee. Keep her rear leg visibly bent. Extend her far palm halfway, fingers together pointing diagonally forward and up at chin height, elbow bent 100 degrees. The tunic panels should swing very slightly left as she starts her lunge. This is the moment just BEFORE the full extension. Keep both sneakers completely visible."
+    },
+    {
+      "cells": [
+        2,
+        8
+      ],
+      "inputs": [
+        "medium-punch.png"
+      ],
+      "prompt": "Use case: precise-object-edit. Create a single transparent new animation inbetween sprite of my original fighting game character Lorena. The LEFT figure of the strip is the edit target and style guide. Copy that left drawing nearly exactly. ONLY CHANGE the following: Shift her upper body one third of a head width to the right and very slightly down as she starts to lean into her forward step. Her far hand now reaches a little further to screen right with straight fingers pointing up-right and elbow bent at 90 degrees. The near fist slides back to her side just in front of the waist. The front pink skirt panel flutters a little to the left. Keep the stance and feet of the left drawing: front knee bent diagonally over the ankle, rear knee bent and visibly projecting toward the viewer, front shoe just above the ground. Keep hips high. Keep her look identical including size of head, facial expression, rose costume, black cap sleeves, gold edges, spiked black cuffs, charcoal leggings and white sneakers. Thin ink lines and simple economical cel shading. One full body figure only, facing right. Transparent, no shadows, no ground and no text."
+    }
+  ],
+  "assembly": "Zero-based cells 1, 4 and 9 match the original three drawings. Cell 12 matches idle-v2.png cell 0. The rear sneaker starts at x = 66 in cells 1 through 9. The lowest sole pixel at alpha >= 128 is y = 374 except for the original contact drawing at y = 373.",
+  "frameWidth": 224,
+  "frameHeight": 200,
+  "footPivotX": 96,
+  "footPivotY": 184,
+  "bakeScale": 2,
+  "frameCount": 13,
+  "frameTicks": [
+    1,
+    2,
+    2,
+    1,
+    4,
+    1,
+    2,
+    1,
+    2,
+    2,
+    1,
+    1,
+    2
+  ],
+  "contact": "Standing K. Cell 4 stays extended on ticks 7–10 and during hitstop. The original hitbox, damage and cancel rules are unchanged."
+}

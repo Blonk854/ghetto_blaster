@@ -197,12 +197,6 @@ export function advanceAnimation(f: FighterRuntime): boolean {
       else f.animFrame = activeFrame - m.active < m.recovery / 2 ? 3 : 4;
       return true;
     }
-    if (f.animId === 'attack2H') {
-      if (activeFrame < 0) f.animFrame = 0;
-      else if (activeFrame < m.active) f.animFrame = 1;
-      else f.animFrame = activeFrame - m.active < m.recovery / 2 ? 2 : 3;
-      return true;
-    }
     if (f.animId === 'forwardAttack2H') {
       if (activeFrame < 0) {
         f.animFrame = Math.min(3, Math.floor((f.stateFrame * 4) / m.startup));
@@ -263,15 +257,20 @@ export function advanceAnimation(f: FighterRuntime): boolean {
       }
       return true;
     }
-    if (f.animId === 'forwardAttack2M' || f.animId === 'shoulderThrow' || f.animId === 'airBodyToss') {
-      f.animFrame = frameAtTick(meta, f.stateFrame);
-      return true;
-    }
     if (
       f.animId === 'forwardAttack1L' ||
       f.animId === 'attack1M' ||
       f.animId === 'attack1H' ||
       f.animId === 'forwardAttack1H' ||
+      f.animId === 'attack2H' ||
+      f.animId === 'forwardAttack2M' ||
+      f.animId === 'shoulderThrow' ||
+      f.animId === 'airBodyToss'
+    ) {
+      f.animFrame = frameAtTick(meta, f.stateFrame);
+      return true;
+    }
+    if (
       f.animId === 'crouchAttack1' ||
       f.animId === 'crouchAttack2L' ||
       f.animId === 'crouchAttack2M' ||

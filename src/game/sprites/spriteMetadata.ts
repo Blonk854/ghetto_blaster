@@ -232,10 +232,22 @@ const lorenaStances: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
   backwardJumpLand: { ...SPRITE_ANIMATIONS.backwardJumpLand, frameDurations: [1, 2, 1, 1] },
   wallJump: { ...anim('wallJump', lorenaWallTicks.length, 2, false), frameDurations: lorenaWallTicks },
   attack1L: { ...SPRITE_ANIMATIONS.attack1L, frameCount: 5, frameDurations: [2, 2, 3, 4, 3] },
-  forwardAttack1L: { ...SPRITE_ANIMATIONS.forwardAttack1L, frameCount: 3 },
-  attack1M: { ...SPRITE_ANIMATIONS.attack1M, frameCount: 3, frameWidth: 224 },
-  attack1H: { ...SPRITE_ANIMATIONS.attack1H, frameCount: 3, frameWidth: 224 },
-  forwardAttack1H: { ...SPRITE_ANIMATIONS.forwardAttack1H, frameCount: 3 },
+  forwardAttack1L: { ...anim('forwardAttack1L', 7, 2, false), frameDurations: [2, 2, 3, 2, 2, 2, 1] },
+  attack1M: {
+    ...anim('attack1M', 13, 2, false), frameWidth: 224,
+    // Step into the lunge, hold the original palm for all four active ticks, then recover.
+    frameDurations: [1, 2, 2, 1, 4, 1, 2, 1, 2, 2, 1, 1, 2],
+  },
+  attack1H: {
+    ...anim('attack1H', 14, 2, false), frameWidth: 224,
+    // Coil and turn for ten ticks, strike for five, then unwind into guard.
+    frameDurations: [2, 2, 3, 1, 1, 1, 5, 2, 3, 2, 3, 3, 2, 3],
+  },
+  forwardAttack1H: {
+    ...anim('forwardAttack1H', 14, 2, false),
+    // Load the rear leg, drive both palms out on ticks 11–15, then step back into guard.
+    frameDurations: [2, 2, 1, 3, 1, 1, 5, 2, 3, 2, 2, 3, 3, 3],
+  },
   attack2L: { ...SPRITE_ANIMATIONS.attack2L, ...lorenaKickCell },
   attack2M: { ...SPRITE_ANIMATIONS.attack2M, ...lorenaKickCell },
   forwardAttack2M: {
@@ -243,7 +255,11 @@ const lorenaStances: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
     // Step and chamber, one heel strike across two poses, then rotate, land and guard.
     frameDurations: [3, 4, 5, 3, 3, 2, 2, 1, 2, 3, 2],
   },
-  attack2H: { ...SPRITE_ANIMATIONS.attack2H, ...lorenaKickCell, frameCount: 4 },
+  attack2H: {
+    ...SPRITE_ANIMATIONS.attack2H, ...lorenaKickCell, frameCount: 16,
+    // Turn and chamber, hold the heel on ticks 12–16, then fold the knee and step down.
+    frameDurations: [1, 2, 2, 2, 2, 1, 1, 5, 2, 3, 2, 3, 2, 2, 3, 3],
+  },
   forwardAttack2H: { ...SPRITE_ANIMATIONS.forwardAttack2H, ...lorenaKickCell, frameCount: 6 },
   crouchAttack1: { ...SPRITE_ANIMATIONS.crouchAttack1, frameCount: 3, frameWidth: 224 },
   crouchAttack2L: { ...SPRITE_ANIMATIONS.crouchAttack2L, frameCount: 3, frameWidth: 224 },

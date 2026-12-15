@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { CHARACTERS } from '../characters';
-import { animationFor } from '../sprites/spriteMetadata';
+import { animationFor, SPRITE_BAKE_SCALE } from '../sprites/spriteMetadata';
 import { createMatchState, stepMatch } from './simulation';
 import { createEmptyInput } from './inputs';
 
@@ -19,9 +20,17 @@ function makeFightingFixture(facing: 1 | -1, distance: number) {
   return { state, lorena, opp };
 }
 
-test('Lorena forwardAttack1H sprite metadata uses 3 standard 192x200 frames', () => {
-  const meta = animationFor('lorena', 'forwardAttack1H');
-  assert.equal(meta.frameCount, 3);
+const meta = animationFor('lorena', 'forwardAttack1H');
+const holds = [2, 2, 1, 3, 1, 1, 5, 2, 3, 2, 2, 3, 3, 3];
+const frames = holds.flatMap((ticks, frame) => Array<number>(ticks).fill(frame));
+const strike = 6;
+
+test('Lorena forward heavy punch sheet matches its frame dimensions and timing', () => {
+  const png = readFileSync('public/assets/animations/lorena/forward-heavy-punch-v2.png');
+  assert.equal(png.readUInt32BE(16), meta.frameCount * meta.frameWidth * SPRITE_BAKE_SCALE);
+  assert.equal(png.readUInt32BE(20), meta.frameHeight * SPRITE_BAKE_SCALE);
+  assert.equal(meta.frameCount, holds.length);
+  assert.deepEqual(meta.frameDurations, holds);
   assert.equal(meta.frameWidth, 192);
   assert.equal(meta.frameHeight, 200);
   assert.equal(meta.footPivotX, 96);
@@ -31,6 +40,8 @@ test('Lorena forwardAttack1H sprite metadata uses 3 standard 192x200 frames', ()
 test('Forward + L triggers forwardAttack1H while neutral L and Back + L keep attack1H', () => {
   const move = CHARACTERS.lorena.moves.a1H;
   const totalTicks = move.startup + move.active + move.recovery;
+  assert.deepEqual([move.startup, move.active, move.recovery], [10, 5, 18]);
+  assert.equal(totalTicks, frames.length);
   const empty = createEmptyInput();
 
   for (const facing of [1, -1] as const) {
@@ -38,23 +49,18 @@ test('Forward + L triggers forwardAttack1H while neutral L and Back + L keep att
     const backInput = facing === 1 ? { ...empty, left: true, a1H: true } : { ...empty, right: true, a1H: true };
 
     // Forward + L -> forwardAttack1H with exact startup/active/recovery frame counts
-    const f1 = makeFightingFixture(facing, 320);
+    const f1 = makeFightingFixture(facing, 130);
     stepMatch(f1.state, empty, empty);
-    const counts = [0, 0, 0];
+    const hp = f1.opp.health;
     for (let t = 0; t < totalTicks; t++) {
       stepMatch(f1.state, t === 0 ? fwdInput : empty, empty);
       assert.equal(f1.lorena.state, 'ATTACK');
       assert.equal(f1.lorena.animId, 'forwardAttack1H');
-      const expectedFrame: number =
-        f1.lorena.stateFrame < move.startup
-          ? 0
-          : f1.lorena.stateFrame < move.startup + move.active
-            ? 1
-            : 2;
-      assert.equal(f1.lorena.animFrame, expectedFrame);
-      counts[f1.lorena.animFrame]++;
+      assert.equal(f1.lorena.stateFrame, t);
+      assert.equal(f1.lorena.animFrame, frames[t]);
+      assert.equal(f1.lorena.animFrame === strike, t >= move.startup && t < move.startup + move.active);
     }
-    assert.deepEqual(counts, [move.startup, move.active, move.recovery]);
+    assert.equal(f1.opp.health, hp);
     stepMatch(f1.state, empty, empty);
     assert.equal(f1.lorena.state, 'IDLE');
     assert.equal(f1.lorena.animId, 'idle');
@@ -73,28 +79,67 @@ test('Forward + L triggers forwardAttack1H while neutral L and Back + L keep att
   }
 });
 
-test('Forward H. Punch connects on active frame 1 at double-palm range in both directions', () => {
+test('Forward heavy punch connects on any active tick and holds the strike through hitstop', () => {
   const move = CHARACTERS.lorena.moves.a1H;
-  const totalTicks = move.startup + move.active + move.recovery;
+  const scale = CHARACTERS.lorena.spriteScale;
+  assert.equal(move.damage, 97);
   const empty = createEmptyInput();
 
   for (const facing of [1, -1] as const) {
-    for (const distance of [78, 108]) {
-      const { state, lorena, opp } = makeFightingFixture(facing, distance);
-      const startHp = opp.health;
-      const fwdPress = facing === 1 ? { ...empty, right: true, a1H: true } : { ...empty, left: true, a1H: true };
-      let hitFrame = -1;
-
-      for (let t = 0; t < totalTicks + 2; t++) {
-        stepMatch(state, t === 0 ? fwdPress : empty, empty);
-        if (opp.health < startHp) {
-          hitFrame = lorena.animFrame;
-          break;
+    for (const distance of [78, 108, 129]) {
+      for (let tick = move.startup; tick < move.startup + move.active; tick++) {
+        const { state, lorena, opp } = makeFightingFixture(facing, distance);
+        stepMatch(state, empty, empty);
+        const hp = opp.health;
+        if (tick > move.startup) opp.invulnFrames = tick + 1;
+        for (let t = 0; t <= tick; t++) {
+          assert.equal(opp.health, hp);
+          stepMatch(state, t === 0 ? { ...empty, right: facing === 1, left: facing === -1, a1H: true } : empty, empty);
+        }
+        assert.equal(hp - opp.health, move.damage);
+        assert.equal(state.hitstopFrames, move.hitstop);
+        assert.equal(lorena.animFrame, strike);
+        const flare = state.hitsparks.find(p => p.kind === 'flare');
+        assert.ok(flare);
+        const x = SPRITE_BAKE_SCALE * (meta.footPivotX + (flare.x - lorena.x) * facing / scale);
+        const y = SPRITE_BAKE_SCALE * (meta.footPivotY + (flare.y - lorena.y) / scale);
+        assert.ok(x >= 295 && x <= 338 && Math.abs(y - 150) < 0.01);
+        assert.deepEqual(lorena.currentMove?.hitbox, { x: 22, y: -138, w: 54, h: 38 });
+        assert.equal(lorena.currentMove?.hitLevel, 'mid');
+        for (let i = 0; i < move.hitstop; i++) {
+          stepMatch(state, empty, empty);
+          assert.equal(lorena.stateFrame, tick);
+          assert.equal(lorena.animFrame, strike);
         }
       }
-      assert.equal(startHp - opp.health, move.damage, `distance=${distance} facing=${facing}`);
-      assert.equal(hitFrame, 1, `distance=${distance} facing=${facing}`);
     }
+  }
+});
+
+test('A blocked forward heavy punch unwinds to guard in both directions', () => {
+  const empty = createEmptyInput();
+  const move = CHARACTERS.lorena.moves.a1H;
+  for (const facing of [1, -1] as const) {
+    const { state, lorena, opp } = makeFightingFixture(facing, 88);
+    stepMatch(state, empty, empty);
+    const hp = opp.health;
+    const away = { ...empty, right: facing === 1, left: facing === -1 };
+    for (const [tick, frame] of frames.entries()) {
+      stepMatch(state, tick === 0 ? { ...away, a1H: true } : empty, away);
+      assert.equal(lorena.animFrame, frame);
+      if (tick === move.startup) {
+        assert.equal(opp.state, 'BLOCK_STAND');
+        const freeze = state.hitstopFrames;
+        assert.ok(freeze > 0);
+        for (let i = 0; i < freeze; i++) {
+          stepMatch(state, empty, away);
+          assert.equal(lorena.animFrame, strike);
+        }
+      }
+    }
+    stepMatch(state, empty, empty);
+    assert.equal(lorena.animId, 'idle');
+    assert.equal(hp - opp.health, move.chipDamage);
   }
 });
 

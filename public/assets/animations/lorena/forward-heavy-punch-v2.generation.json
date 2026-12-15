@@ -1,0 +1,136 @@
+{
+  "character": "lorena",
+  "moveName": "Forward heavy punch (Double Palm)",
+  "animationId": "forwardAttack1H",
+  "tool": "Built-in image_gen",
+  "references": [
+    "public/assets/aistudio/chun_li_sprite_a70759d6.png, Forward H. Punch row. Chamber, double palm and return. The still provides no timing.",
+    "idle.png cell 0 for identity and proportions, also the final guard from idle-v2.png cell 0.",
+    "forward-heavy-punch.png for the original chamber and reach."
+  ],
+  "prompts": [
+    {
+      "source": "thrust.png",
+      "cells": [],
+      "inputs": [
+        "forward-heavy-punch.png",
+        "idle.png"
+      ],
+      "prompt": "Use case: precise-object-edit. Draw TWO complete full body attack sprites side by side for my existing game character Lorena. Image 1 is the double palm punch to edit, image 2 is her approved idle face and proportions. Make the MIDDLE pose of image 1 more powerful. Each sprite is an individual drawing of the same fighter facing screen RIGHT on a common floor line. Keep identical head size, build, warm tan complexion, dark brown twin buns, pink ribbons, high-collared rose tunic with gold trim, gold sash, black cap sleeves, plain charcoal leggings, ice white high tops, black wrist cuffs with gold spikes. Same fine dark ink, clean flat cel shading. Transparent, generous gap between them, padding all around, no text, shadows, effects, or ground.\nLEFT: Impact. Like MIDDLE drawing of image 1 but bend the front knee more deeply with front thigh ALMOST HORIZONTAL, rear leg STRAIGHT driving into ground toward screen left. Lean torso a little forward over front leg, shoulders engaged. Back ribbons and split hem flying left. Both arms thrust out straight toward the right just below shoulder height, BOTH OPEN PALMS held VERTICAL, fingers together pointing straight up. Heels of BOTH palms lined up to push on an invisible vertical wall level with her front toe. Stagger hands vertically for clarity: far hand a half-hand higher than the near hand so you can see BOTH sets of fingers, TWO gold spiked cuffs and TWO parallel forearms. Elbows locked.\nRIGHT: Beginning to recoil from LEFT drawing, legs and hips still EXACTLY the same deep lunge, head and chest start to draw back, both elbows bend down halfway towards ribs. Both open palms still vertical side by side just in front of her face at chest height halfway between the original first and middle drawings. Show her focused gaze towards the right throughout."
+    },
+    {
+      "source": "plant.png",
+      "cells": [
+        10
+      ],
+      "inputs": [
+        "forward-heavy-punch.png",
+        "thrust.png"
+      ],
+      "prompt": "Use case: precise-object-edit. Edit FIRST image (three drawings of my original game character Lorena). Produce only TWO sprites on a single wide strip on transparent, with very generous spacing and clear space around each. These are variations of the MIDDLE drawing of image 1. Use image 2 ONLY for the two hand positions and arm shape. Keep the exact stance width and proportions of image 1, all feet directly UNDER the hands or closer to her. Height from hair to sole should be GREATER THAN the width. Do NOT make a long wide split lunge.\nLEFT: Copy the MIDDLE drawing of image 1 including her legs, but bend her front knee a bit more, rear knee a bit less to drive her weight forward. Lower her shoulders slightly with ribbons flying back. Arms fully extended forward as in LEFT drawing of image 2. Show TWO separate vertical palms with fingers pointing up, FAR PALM half a hand higher, fingers joined, two straight forearms AT CHEST HEIGHT almost parallel, two black spiked cuffs. Front toe is directly under her fingertips.\nRIGHT: Start from the LEFT drawing you just created. Keep the exact same legs, drawing her elbows back and down like the right drawing of image 2, hands still vertical and side by side halfway back to her chest. Eyes fixed to right. \nMatch FIRST image exactly for build, size, warm tan skin, facial features, brown buns with pink ribbons, black cap sleeves, rose tunic with clasps, gold sash and gold edged split panels, plain charcoal leggings, ice white high tops. Fine dark ink contours, flat cel shading. Both facing screen right on common baseline. No text, effects, shadows or ground."
+    },
+    {
+      "source": "drive.png",
+      "cells": [],
+      "inputs": [
+        "plant.png",
+        "thrust.png"
+      ],
+      "prompt": "Use case: precise-object-edit. Produce two full-body sprite drawings side-by-side. Start from image 1. Keep BOTH UPPER BODIES exactly as they are, and widen their leg stance moderately towards the width shown in image 2. Make her step out with the front foot to the right and bend her front knee until her front thigh slopes down at 25 degrees. Rear leg straight, long diagonal to left, rear foot planted firmly behind. Keep the same leg pose on BOTH, midway between images 1 and 2. Keep head size identical. Keep a single rose panel with gold edge flying behind the rear thigh. Left pose two open palms pushing forward in unison, straight elbows, finger tips straight UP, one hand slightly higher. Right pose pulling back fists OPEN, palms together and vertical, elbows bent, hands about halfway back to her chest. Gaze right. Match image 1 thin ink and clean cel shading, colors, details, white sneakers, rose tunic, black spiked cuffs and dark leggings. Generous clear space around and between two complete drawings on transparent. No ground, shadows, effects or text."
+    },
+    {
+      "source": "coil.png",
+      "cells": [
+        0,
+        12
+      ],
+      "inputs": [
+        "idle.png",
+        "forward-heavy-punch.png"
+      ],
+      "prompt": "Use case: precise-object-edit. Create a sprite strip of THREE distinct drawings for an animation of my original game character Lorena. First image idle guard, second image double palm attack. Make three NEW in-between poses facing screen right with confident focused gaze. Three full bodies in ONE wide horizontal row with padding and clear gaps on transparent background, same head size and scale, both feet planted. Every drawing has matching face, twin brown buns, trailing rose ribbons, tan skin, black spiked cuffs with gold studs, rose pink qipao and gold clasps, gold sash and gold edged split panels, charcoal leggings, ice white high top sneakers. Match the exact thin dark contours and cel shading. No ground, shadows, effects or text.\nLEFT: Copy first image but open her raised fist into an open vertical palm, and lift her near hand slightly towards her chest while uncurling the fingers. Rear foot has moved one small step to the left. Both knees bent.\nMIDDLE: Copy left drawing of SECOND image but sit her hips back, knees more bent, elbows pulled further back. Two open hands held side by side just in front of the chest, fingertips pointing up. Head and chest over rear leg, front knee still bent but front shin angled down and forward. She is loading her weight onto the back leg, preparing to push to the right.\nRIGHT: Now start to drive into a moderate forward lunge, rear leg straightening, lead knee bending, both hands pushing forward HALFWAY, both palms vertical, far hand slightly higher. Both elbows still bent about 100 degrees, arms halfway extended, attack going to the right. Ribbons and rear flap kicking back."
+    },
+    {
+      "source": "transition.png",
+      "cells": [
+        3
+      ],
+      "inputs": [
+        "forward-heavy-punch.png",
+        "drive.png"
+      ],
+      "prompt": "Use case: precise-object-edit. Create a sprite strip of TWO new drawings of Lorena on a common baseline facing screen RIGHT, widely spaced apart, generous padding around each. Image 1 is my game fighter's double palm attack. Image 2 the new version of contact and return. Make two IN-BETWEENS. Exactly match the thin ink, warm tan skin, dark brown hair in twin buns with rose ribbons, black cap sleeves, rose qipao with gold edging and clasps, thick gold sash, charcoal leggings and white high tops. Both have a focused serious expression with gaze toward right. Two black wrist cuffs with gold studs. Keep palms open and fingers together pointed UP. Transparent, no shadows, effects, floor or text.\nLEFT: Start from first figure of image 1. Shift her weight BACK toward the leg at screen left. Drop into slightly lower stance, sit the hips back with the rear knee noticeably bent and front foot still outstretched. Torso upright. KEEP the same wide stance. Pull BOTH elbows BACK and hands close toward her ribs ready to strike. Both open hands right next to one another in front of her sternum.\nRIGHT: Begin pulling her palms back from the LEFT drawing of image 2, KEEP the entire lower body exactly the same including long lunge, front knee bent almost at 90 degrees, and the ribbons and skirt flying back. Bend BOTH elbows DOWN about 40 degrees. Upper arms angled forward and down, forearms horizontal. Both hands vertical just beyond her front KNEE, with far fingertips higher than near."
+    },
+    {
+      "source": "power.png",
+      "cells": [
+        6,
+        8
+      ],
+      "inputs": [
+        "drive.png",
+        "forward-heavy-punch.png"
+      ],
+      "prompt": "Use case: precise-object-edit. Image 1 is a sprite strip of my game fighter Lorena. Redraw the two poses identically down to exact position of fingers, feet, wrists, eyes, elbows, costume. Correct her build using image 2. Increase leg thickness to match the athletic thighs and calves in image 2, especially the extended rear leg and front shin. Bring her rear shoe ONE HALF SHOE LENGTH closer to her body, rightwards, and make each sneaker and the bun hairstyle about 6% larger. Keep her deep lunge with her weight fully on her bent front leg. Keep upper body height and torso width from image 1, same expression, exact same double palm extension with two open raised palms and two spiked cuffs in left drawing. On right bring her elbows down, hands near her chest as in image 1. Reproduce exact original animation style and colors from image 2. Thin ink outlines and simple flat cel shading. Two distinct full body characters looking to our right with generous space around and between them, same scale and common baseline. Transparent background without shadows, ground, effects or text."
+    },
+    {
+      "source": "bridge.png",
+      "cells": [
+        4,
+        9
+      ],
+      "inputs": [
+        "transition.png",
+        "power.png"
+      ],
+      "prompt": "Use case: precise-object-edit. Make a row of TWO in-between drawings connecting the first drawing of image 1 (coiling) and left drawing of image 2 (double palm thrust) of my original game character Lorena. Ensure an exact match to image 2 athletic leg thickness, head size, face and sneakers. Keep serious intent gaze to screen RIGHT. TWO separated complete full body drawings on transparent, generous padding, no words, shadows or ground. Same costume, rose qipao with gold trim, black cap sleeves, black spiked cuffs, gold sash, charcoal leggings, brown twin buns with rose ribbons, warm tan and fine ink lines with simple cel shading.\nLEFT: start from left figure in image 1. Move weight toward center of her wide stance with knees bent evenly on both sides, head and shoulders right over the middle of the stance. Torso leaning just a little forward, hips low. Hands together in front of chest fingers pointing vertically up as in left image 1. Ribbons and tunic flying back toward screen left.\nRIGHT: Copy left figure of image 2 as closely as possible! Keep legs, torso, hair and head EXACTLY the same. Only change the arms slightly. Bend the elbows downwards. Keep BOTH palms vertical with fingers pointing UP. Pull her palms 1/3 of the way back at CHEST LEVEL with the far palm higher, upper arms slanting diagonally down and to right and forearms angled up slightly, elbows visibly bent, both hands well in front of her, directly above her bent front knee."
+    },
+    {
+      "source": "release.png",
+      "cells": [
+        5,
+        7
+      ],
+      "inputs": [
+        "power.png"
+      ],
+      "prompt": "Use case: precise-object-edit. Edit the LEFT sprite of the supplied reference of my game character Lorena to make TWO new sprite frames for a fast double palm push. Side by side full body sprites on transparent. Preserve exact face, build, expression, bun size, drawing style, costume details, spiked cuffs, high tops and colors. Same scale with generous clear space around and between drawings. No ground, shadow, words or effects.\nLEFT: Copy the left figure exactly EXCEPT bend both her elbows slightly downward, arms at 75 percent extension, with fingertips still pointing straight UP just as shown in the left figure. Keep her hands staggered vertically with the far hand higher. Hands directly above her front ANKLE and at the same height as in the LEFT reference, just pulled back a little toward her face. Her weight is still low on her bent front leg, her gaze looking to screen right.\nRIGHT: Draw a transition from the RIGHT figure into standing guard. Still looking to screen right. Rising just a bit out of lunge, rear knee bent more and front foot coming a half shoe length back, a bit narrower stance. Chest is now upright with head above center of stance and both elbows now pulled back, hands open and together near the chest at sternum height, fingers pointing diagonally up-right. Her costume panels and ribbons should be settling and pointing diagonally down-left."
+    },
+    {
+      "source": "brace.png",
+      "cells": [
+        2
+      ],
+      "inputs": [
+        "forward-heavy-punch.png",
+        "transition.png",
+        "power.png"
+      ],
+      "prompt": "Use case: precise-object-edit. Draw a TWO sprite animation strip of my game fighter Lorena for a double palm attack. Image 1 supplies her normal attack stance in first pose. Image 2 first pose is a new deep weight-shift pose. Image 3 shows her leg and arm thickness. Same build as image 3, fine dark ink and flat cel shading. Twin brown buns with rose trailing ribbons, rose collared tunic with diagonal clasps, gold trim, pleated sash, black cap sleeves and gold spiked black cuffs, charcoal leggings, ice white high tops. Determined expression and eyes focused screen RIGHT. Hands OPEN, fingers together. Two full bodies evenly spaced on one baseline, ample padding, transparent, no ground, shadows, text, or effects.\nLEFT: In-between pose midway from upright FIRST drawing of image 1 to FIRST drawing of image 2. Same wide stance as first drawing of image 1. Lower hips just a little, sit back slightly with BOTH knees now a little more bent, both feet still planted. Palms side by side near her chest fingers diagonally up, elbows pulled back as she prepares to thrust. Her back knee should be bent. Ribbons hanging behind her head.\nRIGHT: Copy the LEFT drawing of image 2, staying in that EXACT low wide stance with bent rear leg and front foot extended farther to the right, hips back, loading weight over back thigh, hands tucked back by ribs. Correct this drawing by making the upper body, thighs, calves and shoes about 10% thicker to match image 3."
+    }
+  ],
+  "assembly": "Zero-based cells. Sources with empty cell lists guided subsequent drawings. Use the left figure of coil for 0 and 12, original chamber shifted 27 pixels left and one down for 1 and 11, left of brace for 2, left of transition for 3, left of bridge for 4 and 9, left of release for 5 and 7, both figures of power for 6 and 8, right of plant for 10, Idle 0 for 13. At alpha >= 128 the sole reaches y = 374 throughout. Rear shoe starts at x = 46–47 from chamber to chamber. Source strips and packing script are in output/lorena-forward-heavy-punch/.",
+  "frameWidth": 192,
+  "frameHeight": 200,
+  "footPivotX": 96,
+  "footPivotY": 184,
+  "bakeScale": 2,
+  "frameCount": 14,
+  "frameTicks": [
+    2,
+    2,
+    1,
+    3,
+    1,
+    1,
+    5,
+    2,
+    3,
+    2,
+    2,
+    3,
+    3,
+    3
+  ],
+  "contact": "Forward + L. Cell 6 is held on ticks 11–15 and through hitstop. The upper palm reaches higher than the lower one for a clearer silhouette. The leading fingertips reach x = 337 at y = 150 in the 2x cell, against x = 337.77 for the existing mid hitbox. The grounded spark is at this height. Original damage, hitbox and cancel window are unchanged."
+}

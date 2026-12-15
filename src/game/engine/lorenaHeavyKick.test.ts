@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { CHARACTERS } from '../characters';
 import { animationFor, SPRITE_BAKE_SCALE } from '../sprites/spriteMetadata';
 import { createMatchState, stepMatch } from './simulation';
@@ -19,16 +20,24 @@ function makeFightingFixture(facing: 1 | -1, distance: number) {
   return { state, lorena, opp };
 }
 
-test('Lorena attack2H sprite metadata uses 4 painted 224x216 frames', () => {
+const holds = [1, 2, 2, 2, 2, 1, 1, 5, 2, 3, 2, 3, 2, 2, 3, 3];
+const frames = holds.flatMap((ticks, frame) => Array<number>(ticks).fill(frame));
+const strike = 7;
+
+test('Lorena standing heavy kick sheet matches its frame dimensions and timing', () => {
+  const png = readFileSync('public/assets/animations/lorena/heavy-kick-v3.png');
   const meta = animationFor('lorena', 'attack2H');
-  assert.equal(meta.frameCount, 4);
+  assert.equal(png.readUInt32BE(16), meta.frameCount * meta.frameWidth * SPRITE_BAKE_SCALE);
+  assert.equal(png.readUInt32BE(20), meta.frameHeight * SPRITE_BAKE_SCALE);
+  assert.equal(meta.frameCount, holds.length);
+  assert.deepEqual(meta.frameDurations, holds);
   assert.equal(meta.frameWidth, 224);
   assert.equal(meta.frameHeight, 216);
   assert.equal(meta.footPivotX, 96);
   assert.equal(meta.footPivotY, 200);
 });
 
-test('Lorena standing H. Kick syncs 4 frames [11, 5, 10, 10] across startup/active/recovery in both facings', () => {
+test('Lorena standing H. Kick turns, strikes on ticks 12–16 and steps down into guard in both facings', () => {
   const move = CHARACTERS.lorena.moves.a2H;
   const totalTicks = move.startup + move.active + move.recovery;
   assert.equal(move.startup, 11);
@@ -42,24 +51,15 @@ test('Lorena standing H. Kick syncs 4 frames [11, 5, 10, 10] across startup/acti
     const empty = createEmptyInput();
     stepMatch(state, empty, empty);
 
-    const counts = [0, 0, 0, 0];
+    assert.equal(frames.length, totalTicks);
     for (let t = 0; t < totalTicks; t++) {
       stepMatch(state, t === 0 ? { ...empty, a2H: true } : empty, empty);
       assert.equal(lorena.state, 'ATTACK');
       assert.equal(lorena.animId, 'attack2H');
-      const sf = lorena.stateFrame;
-      const expected: number =
-        sf < move.startup
-          ? 0
-          : sf < move.startup + move.active
-            ? 1
-            : sf - (move.startup + move.active) < move.recovery / 2
-              ? 2
-              : 3;
-      assert.equal(lorena.animFrame, expected);
-      counts[lorena.animFrame]++;
+      assert.equal(lorena.stateFrame, t);
+      assert.equal(lorena.animFrame, frames[t]);
+      assert.equal(lorena.animFrame === strike, t >= move.startup && t < move.startup + move.active);
     }
-    assert.deepEqual(counts, [11, 5, 10, 10]);
 
     stepMatch(state, empty, empty);
     assert.equal(lorena.state, 'IDLE');
@@ -67,29 +67,59 @@ test('Lorena standing H. Kick syncs 4 frames [11, 5, 10, 10] across startup/acti
   }
 });
 
-test('Lorena standing H. Kick connects on active frame 1 at mid and tip poke range in both facings without knockdown', () => {
+test('Standing heavy kick connects on any active tick and holds through hitstop without knockdown', () => {
   const move = CHARACTERS.lorena.moves.a2H;
-  const totalTicks = move.startup + move.active + move.recovery;
-
+  const empty = createEmptyInput();
   for (const facing of [1, -1] as const) {
-    for (const distance of [100, 136]) {
-      const { state, lorena, opp } = makeFightingFixture(facing, distance);
-      const startHp = opp.health;
-      const empty = createEmptyInput();
-      let hitFrame = -1;
-
-      for (let t = 0; t < totalTicks + 2; t++) {
-        stepMatch(state, t === 0 ? { ...empty, a2H: true } : empty, empty);
-        if (opp.health < startHp && hitFrame < 0) {
-          hitFrame = lorena.animFrame;
-          break;
+    for (const distance of [100, 136, 150]) {
+      for (let tick = move.startup; tick < move.startup + move.active; tick++) {
+        const { state, lorena, opp } = makeFightingFixture(facing, distance);
+        const hp = opp.health;
+        opp.invulnFrames = tick + 1;
+        for (let t = 0; t <= tick; t++) {
+          assert.equal(opp.health, hp);
+          stepMatch(state, t === 0 ? { ...empty, a2H: true } : empty, empty);
+        }
+        assert.equal(hp - opp.health, move.damage);
+        assert.notEqual(opp.state, 'KNOCKDOWN');
+        assert.equal(lorena.animFrame, strike);
+        assert.equal(state.hitstopFrames, move.hitstop);
+        for (let i = 0; i < move.hitstop; i++) {
+          stepMatch(state, empty, empty);
+          assert.equal(lorena.stateFrame, tick);
+          assert.equal(lorena.animFrame, strike);
         }
       }
-      assert.equal(lorena.animId, 'attack2H');
-      assert.equal(startHp - opp.health, move.damage);
-      assert.equal(hitFrame, 1);
-      assert.notEqual(opp.state, 'KNOCKDOWN');
     }
+  }
+});
+
+test('Back + O recovers from a blocked standing kick in both directions', () => {
+  const empty = createEmptyInput();
+  const move = CHARACTERS.lorena.moves.a2H;
+  for (const facing of [1, -1] as const) {
+    const { state, lorena, opp } = makeFightingFixture(facing, 88);
+    stepMatch(state, empty, empty);
+    const hp = opp.health;
+    const block = { ...empty, right: facing === 1, left: facing === -1 };
+    const kick = { ...empty, left: facing === 1, right: facing === -1, a2H: true };
+    for (const [tick, frame] of frames.entries()) {
+      stepMatch(state, tick === 0 ? kick : empty, block);
+      assert.equal(lorena.animId, 'attack2H');
+      assert.equal(lorena.animFrame, frame);
+      if (tick === move.startup) {
+        assert.equal(opp.state, 'BLOCK_STAND');
+        const freeze = state.hitstopFrames;
+        assert.ok(freeze > 0);
+        for (let i = 0; i < freeze; i++) {
+          stepMatch(state, empty, block);
+          assert.equal(lorena.animFrame, strike);
+        }
+      }
+    }
+    stepMatch(state, empty, empty);
+    assert.equal(lorena.animId, 'idle');
+    assert.equal(hp - opp.health, move.chipDamage);
   }
 });
 

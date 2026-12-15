@@ -397,6 +397,21 @@ export function resolveCombatCollisions(state: MatchState, inputs: [InputState, 
           const reach = Math.min(87, Math.abs(impactX - attacker.x) / scale);
           impactX = attacker.x + attacker.facing * reach * scale;
           impactY = attacker.y - (105 + 0.41 * reach) * scale;
+        } else if (attacker.charId === 'lorena' && attacker.animId === 'forwardAttack1L') {
+          // Keep the flare on the bent elbow (x = 270–298, y = 124 in the 2× cell).
+          const scale = CHARACTERS.lorena.spriteScale;
+          const reach = Math.abs(impactX - attacker.x) / scale;
+          impactX = attacker.x + attacker.facing * Math.max(39, Math.min(53, reach)) * scale;
+          impactY = attacker.y - 122 * scale;
+        } else if (attacker.charId === 'lorena' && attacker.animId === 'attack1H' && defender.y === GROUND_Y) {
+          // Follow the rising forearm from (300, 153) to the knuckles at (374, 142) at 2×.
+          const scale = CHARACTERS.lorena.spriteScale;
+          const reach = Math.min(91, Math.abs(impactX - attacker.x) / scale);
+          impactX = attacker.x + attacker.facing * reach * scale;
+          impactY = attacker.y - (99.4 + 0.15 * reach) * scale;
+        } else if (attacker.charId === 'lorena' && attacker.animId === 'forwardAttack1H' && defender.y === GROUND_Y) {
+          // Both palms meet at y = 150 in the 2× cell, including the outermost fingertip at x = 337.
+          impactY = attacker.y - 109 * CHARACTERS.lorena.spriteScale;
         } else if (attacker.charId === 'lorena' && attacker.animId === 'airAttack1') {
           // Keep the spark on the horizontal arm (y = 134, pivot = 368 at 2×).
           impactY = attacker.y - 117 * CHARACTERS.lorena.spriteScale;

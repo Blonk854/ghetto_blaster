@@ -1,0 +1,120 @@
+{
+  "character": "lorena",
+  "moveName": "Standing heavy kick",
+  "animationId": "attack2H",
+  "tool": "Built-in image_gen",
+  "references": [
+    "heavy-kick-v2.png for the approved spinning kick, idle.png cell 0 and docs/LORENA_MODEL.md for character scale and appearance.",
+    "public/assets/aistudio/chun_li_sprite_a70759d6.png, H. Kick row for the fold, heel, retraction and step down. Timing comes from the existing game move."
+  ],
+  "prompts": [
+    {
+      "source": "pivot.png",
+      "cells": [
+        0,
+        2,
+        3
+      ],
+      "inputs": [
+        "public/assets/animations/lorena/heavy-kick-v2.png",
+        "output/lorena-forward-heavy-punch/idle.png"
+      ],
+      "prompt": "Use case: precise-object-edit. Make a horizontal sprite strip of THREE complete new full body game drawings of my original fighter Lorena on transparent, well separated, generous padding, same floor line. Image 1 is her spinning back kick. Image 2 is idle. Animate the windup from image 2 into FIRST folded drawing in image 1. Preserve exact body and head proportions, athletic build, brown twin buns with rose ribbon streamers, warm tan skin, rose qipao with gold edging, black cap sleeves, gold sash, black gold studded wrist cuffs, charcoal leggings, white lace up high tops with ankle straps. Fine dark ink lines and simple flat cel shades exactly as shown. \nLEFT: From image 2 turn the shoulders away from us, step right foot in under her hips toward center, bend knees. Head still looking to screen right in profile. Lead fist at cheek height, other arm bent by ribs. \nCENTER: Camera sees her BACK squarely as she spins, both fists up, elbows bent. Show the gold scroll on the back of her tunic like second drawing of image 1. Weight over the leg on screen right, its foot pivoted facing away, heel of other sneaker raised, arms starting to swing. Ribbons streaming toward screen right.\nRIGHT: Just before the folded pose: her back still facing us now bending at waist diagonally down to LEFT, upper torso at 45 degrees, one elbow high, other by her head just like first drawing of image 1 but less bent over. Balancing on ONE straight leg foot facing LEFT, other leg folded, knee just beginning to lift and sneaker off the ground. Flaring hem. No ground, no text, no shadows or effects."
+    },
+    {
+      "source": "twist.png",
+      "cells": [
+        1
+      ],
+      "inputs": [
+        "public/assets/animations/lorena/heavy-kick-v2.png",
+        "output/lorena-forward-heavy-punch/idle.png"
+      ],
+      "prompt": "Use case: precise-object-edit. A wide horizontal sprite strip of TWO separate full body drawings for my existing game character Lorena. Image 1 is the attack, image 2 her guard. Preserve original head and body proportions, same face, dark brown twin buns with long rose ribbon ties, warm tan skin, gold-trimmed rose tunic, gold sash, black cap sleeves, spiked wristbands, charcoal leggings, chunky strapped white lace up high tops. Exact scale and style, thin ink and flat cel shading. Wide space between, common baseline, transparent, no shadows, ground, effects or text.\nLEFT: Turn the fighter in image 2 away from the viewer by about 75 degrees, a THREE QUARTER BACK view facing screen right, so we see the BACK of her near shoulder and gold scrolls on back, but also her nose pointing right, profile looking right. Pivot her hips away from us on the ball of the front foot. Rear sneaker is stepping inward with heel off ground, front sneaker points away from us. Both elbows up bent, fists near face. \nRIGHT: In-between drawings TWO and THREE from image 1. Same as third drawing in image 1 but straighten out her kicking knee about HALFWAY. Her raised shin should be HORIZONTAL with sneaker pointing UP, on the right. Keep rear view of her shirt like second drawing of image 1, still leaning toward left, looking over shoulder at screen RIGHT. Forearm lifted diagonally, fist above bent knee. Standing foot facing away and to the RIGHT, heel visible."
+    },
+    {
+      "source": "arc.png",
+      "cells": [
+        6
+      ],
+      "inputs": [
+        "public/assets/animations/lorena/heavy-kick-v2.png",
+        "output/lorena-forward-heavy-punch/idle.png"
+      ],
+      "prompt": "Use case: precise-object-edit. A wide horizontal sprite strip of TWO new full body game drawings side by side for my original fighter Lorena. Edit the SECOND figure (diagonal high kick) in image 1, make two inbetweens on either side of it. Image 2 for face and colors. Both figures are SPINNING BACK KICKS to screen RIGHT with BACK facing viewer, gaze over shoulder to right, standing on ONE straight leg. Keep the head size, athletic thickness, twin brown buns with trailing rose ribbons, gold scrolls on back of rose gold trimmed qipao, black cap sleeves, gold sash, warm tan skin, studded black cuffs, dark leggings and chunky white high top sneakers. Same flat cel shading with fine dark outlines. Match exact scale and proportions to reference. Wide gap between two figures, generous clear space above, below and around, transparent. No ground, text, effects, or shadows.\nLEFT: In-between from folded FIRST drawing of image 1 into the second. Her torso is horizontal, leaning way down toward screen left, head level with her hips, looking over shoulder to right, elbow raised. Standing foot points LEFT. Lifting the other KNEE high at right, thigh horizontal, knee folded TIGHTLY, heel tucked back toward her hip, about to kick. \nRIGHT: Just AFTER the second drawing, follow through. Same as the second drawing of image 1 except her high kick is now LOWER, kicking leg pointing nearly horizontally to the right, knee bending a little, heel just below shoulder height, kicking shoe pointing up, her forearm starting to reach over toward her kicking leg for balance. Pivot foot turned so we see back of heel. Make sure both her high top sneakers are white with thick soles, white laces and ankle straps."
+    },
+    {
+      "source": "sweep.png",
+      "cells": [
+        5,
+        8
+      ],
+      "inputs": [
+        "public/assets/animations/lorena/heavy-kick-v2.png",
+        "output/lorena-standing-heavy-kick/arc.png"
+      ],
+      "prompt": "Use case: precise-object-edit. Make TWO separate full body drawings of my original fighting game character Lorena on the same baseline, transparent, lots of padding all around and between. A wide sprite strip. Image 1 is her approved spinning back kick; image 2 are my new in-betweens. Preserve the exact body, head and leg proportions, colors, outfit details, rose pink tunic with gold scroll on back, dark cap sleeves, charcoal leggings, white strapped high tops, twin brown buns and rose ribbons, spiked wristbands, flat cel shading, thin ink. No ground, effects, shadows, text.\nLEFT sprite is an earlier part of the turn. Halfway between first figure in image 1 and FIRST figure of image 2. Start from first drawing of image 1 and tilt her upper body up a little so her BACK is PARALLEL to ground and her head is at the SAME height as her hips, we see the back of her head and her ear. Torso bent sideways toward screen left. Keep her back facing us. Her near arm above her back with elbow bent high, wrist curled over her head. Standing leg extended straight down foot pointing LEFT. Kicking leg tightly bent with knee JUST emerging on screen RIGHT of hip, its heel already lifted behind her, we see the sole of that shoe.\nRIGHT sprite: Copy the RIGHT drawing of IMAGE 2 exactly except keep her near arm BENT with a CLOSED fist held up in front of her face, elbow bent to a right angle, so it's halfway between poses 2 and 3 of image 1. Keep the leg kicking out slightly above horizontal toward screen RIGHT, with a slight bend in knee, foot flexed, toes up heel leading, and supporting sneaker pivoting so we see the heel. Eyes looking right."
+    },
+    {
+      "source": "settle.png",
+      "cells": [
+        10
+      ],
+      "inputs": [
+        "public/assets/animations/lorena/heavy-kick-v2.png",
+        "output/lorena-forward-heavy-punch/idle.png"
+      ],
+      "prompt": "Use case: precise-object-edit. Draw THREE full body game sprites for the end of a spinning kick by my original fighter Lorena. Image 1 is the kick, image 2 the final idle. One wide strip with very generous blank gaps and margin around each, common baseline, transparent. Same scale, exact face and proportions, chunky white high top sneakers, brown twin buns, rose ribbon ties, black cuffs with gold spikes, black cap sleeves, warm tan complexion, rose pink high collar tunic with gold trim and fasteners, gold sash and plain charcoal leggings. Fine dark ink contours with flat cel shading. Eyes always looking to the RIGHT. No text or ground or shadows or effects.\nLEFT: In-between THIRD and FOURTH drawings of image 1. Standing on ONE leg, planted shoe pointing to screen RIGHT. Opposite knee still lifted up high towards chest on screen right but shin now hanging downward, toe directly below knee. Lean torso back slightly. Turning her chest towards camera a bit more, bent arms coming back to her chest in guard. Tunic panels and ribbons flying toward screen left.\nMIDDLE: Copy FOURTH drawing of image 1 but begin setting her raised leg down onto ground at screen LEFT. Supporting foot pointing to RIGHT. Recovering guard, her raised sneaker is pointed down-left just hovering over the ground behind her, starting to widen the stance, shoulders and arms very close to image 2. \nRIGHT: Match the guard in image 2 but both knees a little more bent while absorbing the landing, both feet on the ground slightly closer together, stance deeper, both fists up near chin. Ribbons and hem still flaring a little to left."
+    },
+    {
+      "source": "return.png",
+      "cells": [
+        11,
+        12
+      ],
+      "inputs": [
+        "public/assets/animations/lorena/heavy-kick-v2.png",
+        "output/lorena-forward-heavy-punch/idle.png"
+      ],
+      "prompt": "Use case: precise-object-edit. Two complete sprites of my existing game character Lorena finishing a spinning kick. Image 1 is the attack strip, image 2 her guard. Rework only the LAST drawing in image 1 into TWO adjacent full body poses in a horizontal strip. Preserve head and body proportions and scale, athletic build, same face, warm tan complexion, brown twin buns, trailing rose ribbons, gold-trimmed rose qipao, black cap sleeves, studded cuffs, gold sash, white strapped high tops and plain charcoal leggings. Thin dark ink and flat cel shading, transparent, plenty of margin and space between, no ground, effects, text or shadows.\nLEFT: Like the fourth drawing in image 1, upright in guard on one leg. But switch which leg is lifted. The leg CLOSEST TO VIEWER is curled up with the knee at hip height and the lower leg dangling diagonally back to screen left, sneaker pointed down well to left of supporting calf. Raised thigh crosses in FRONT of standing leg. Straight supporting leg in BACK visible on the right of her lifted knee, its sneaker facing RIGHT. Both fists up, she is facing right, three-quarter view just like image 2. \nRIGHT: Same as LEFT drawing except that near knee has started to drop down, foot to screen left hovering just off the ground with toe down, ready to set down. STILL balanced on one straight leg with foot pointing right directly under her. Her fists raised in front of her in guard, almost like image 2. Ribbons and tunic blowing back to screen LEFT."
+    },
+    {
+      "source": "plant.png",
+      "cells": [
+        13,
+        14
+      ],
+      "inputs": [
+        "output/lorena-standing-heavy-kick/return.png",
+        "output/lorena-forward-heavy-punch/idle.png"
+      ],
+      "prompt": "Use case: precise-object-edit. Make TWO adjacent sprites of Lorena, my existing game fighter, returning to guard. Image 1 is recovery, image 2 is her guard. Both new drawings must retain the EXACT appearance, athletic proportions, hairstyle, costume and expression of image 2. Warm tan, dark brown buns and rose ribbons, black cap sleeves, gold trim on rose pink collared tunic, spiked black wrist cuffs, gold pleated sash, charcoal leggings, chunky ice white lace up high tops. Thin ink and simple flat cel shading. Wide gap and margins, transparent, no ground or shadows or words. Eyes focused to screen right.\nLEFT: An in-between from RIGHT pose in image 1 to image 2, with weight transferred onto the foot at screen left. Pivot that foot so it is flat on ground, toe pointing towards viewer. Both knees starting to bend, arms and torso in guard halfway between the poses. Other foot pointing right just slightly raised as she takes a small step to the right. Ribbons and panels still blowing to left. Stance a little narrower than image 2.\nRIGHT: Copy image 2 exactly except she bends her knees just a little more to absorb her step. Keep the same wide stance as image 2. Both feet flat and planted, with toe at screen left pointing toward us and toe at right pointing right, same arm positions as in image 2. Ribbons and hem drifting back to the left."
+    }
+  ],
+  "assembly": "Zero-based indices. See output/lorena-standing-heavy-kick/pack.mjs for registration. Pivot supplies all three figures. Use the left figure from twist, arc and settle. Use both drawings of sweep, return and plant in order. Copy cells 0–2 of heavy-kick-v2.png into cells 4, 7 and 9. Finish on idle-v2.png cell 0 offset down 32 px. Sole baseline y = 406 at alpha >= 128. The supporting shoe pivots around x = 184 during the kick.",
+  "frameWidth": 224,
+  "frameHeight": 216,
+  "footPivotX": 96,
+  "footPivotY": 200,
+  "bakeScale": 2,
+  "frameCount": 16,
+  "frameTicks": [
+    1,
+    2,
+    2,
+    2,
+    2,
+    1,
+    1,
+    5,
+    2,
+    3,
+    2,
+    3,
+    2,
+    2,
+    3,
+    3
+  ],
+  "contact": "O or Back + O. Keep cell 7 for ticks 12–16 and through hitstop. The heel reaches x = 372 at the edge of the unchanged mid hitbox. The follow-through is recovery."
+}

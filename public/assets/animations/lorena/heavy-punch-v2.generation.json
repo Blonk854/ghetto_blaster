@@ -1,0 +1,97 @@
+{
+  "character": "lorena",
+  "moveName": "Standing heavy punch",
+  "animationId": "attack1H",
+  "tool": "Built-in image_gen",
+  "references": [
+    "public/assets/aistudio/chun_li_sprite_a70759d6.png, H. Punch row. Chamber, back-facing lunge and return. The still reference supplies poses only.",
+    "heavy-punch.png for the original three cells, including the upward strike",
+    "idle.png cell 0 for proportions and identity, identical to idle-v2.png cell 0"
+  ],
+  "prompts": [
+    {
+      "source": "coil.png",
+      "cells": [
+        4,
+        9
+      ],
+      "inputs": [
+        "idle.png cell 0",
+        "heavy-punch.png"
+      ],
+      "prompt": "Use case: precise-object-edit. Draw THREE new in-between sprites for the wind-up for a standing heavy punch of my original game fighter Lorena. Image 1 idle pose to start, Image 2 shows chamber and contact for reference. One wide horizontal row of THREE evenly spaced full body drawings on transparent with generous gap, same baseline, body and head scale constant, two clenched fists each, all facing screen RIGHT, looking at opponent to the right. Match her exact thin dark ink lines and simple cel shading. Identical warm tan skin, focused face, twin brown hair buns with rose ribbons, rose tunic with gold edging and diagonal clasps, short black cap sleeves, pleated gold sash, plain charcoal leggings, ice white high-top sneakers, black wrist cuffs with gold spikes. No shadows, ground, text, or effects.\nLEFT: Very close to image 1. Widen stance very slightly. Near fist at sash. Her raised far fist has lowered halfway to her waist, elbows coming in, eyes narrowing.\nCENTER: Anticipation. Start from the LEFT pose of image 2. Stay in this exact wide stance but bend knees a little deeper, dip forward slightly, turn the chest to face the camera more as she pulls her near elbow BACK to screen left, near fist pulled back to side of ribs ready to punch. Far fist tucked beside gold sash. Weight over rear leg, both knees still bent.\nRIGHT: Turn the torso SIDE ON, in exact profile facing right, midway between first two poses of image 2. Show her right side, one eye visible. Rear leg pushing off the ground with knee nearly straight and front leg sliding forward with knee bent, front thigh diagonally down-right, stance halfway down into lunge. Near shoulder is below her chin, upper arm straight down to bent elbow, forearm angled forward slightly up so the tight fist is at the chest, a little in front of her. Far arm hidden behind body. Skirt panels and ribbons flare left."
+    },
+    {
+      "source": "refine.png",
+      "cells": [
+        2
+      ],
+      "inputs": [
+        "heavy-punch.png",
+        "coil.png"
+      ],
+      "prompt": "Use case: precise-object-edit. Make a two-pose sprite strip of my original game character Lorena for a standing heavy punch. Use the FIRST figure of image 1 as edit target, image 2 is the action guide. Preserve the drawing of the first figure of image 1 as closely as possible, adjust only the following. \nLEFT: Wind up for punch. Keep same upright wide but bent-knee stance as the first figure of image 1. Feet EXACTLY as far apart as in that first drawing, knees both bent, but let the hips drop very slightly. Lean her chest a little to the left, weight on bent rear leg. Pull back her near elbow to the left behind her body like center pose in image 2, near fist tightly clenched by her ribs, other fist stays tucked in at her gold belt. Turn torso to face viewer a little more. Eyes still looking right with fierce expression.\nRIGHT: Return from lunge. Start again from FIRST drawing image 1, and just lean slightly more forward, knee bent a little deeper, extend front foot slightly more to right. Near fist and black cuff LIFTED to chest height toward her collar, elbow bent and pointing down, FAR FIST LOW against belt exactly as first drawing of image 1. \nBOTH: Exactly match image 1 face size and build, style, crisp thin ink lines, cel shading and colors. Same warm medium tan, same big dark eyes, twin brown buns with rose ribbons, high collared rose qipao with gold clasps and edging, black cap sleeves, pleated gold sash, black spiky cuffs with gold studs, dark charcoal leggings and white high top sneakers. Two separate complete full bodies facing screen right, identical scale on common floor line, generous space around each. Transparent background with no ground, shadows, text or effects."
+    },
+    {
+      "source": "step.png",
+      "cells": [
+        0,
+        3,
+        10,
+        12
+      ],
+      "inputs": [
+        "idle.png cell 0",
+        "refine.png"
+      ],
+      "prompt": "Use case: precise-object-edit. Create TWO new full body in-between drawings for my own game fighter Lorena in a wide horizontal row, transparent background, lots of separation, generous padding. Both looking to screen right. Use exactly the original proportions, facial features, twin dark brown buns with rose ribbons, warm tan skin, rose qipao with gold trim and collar clasps, black cap sleeves, gold pleated sash, white high top sneakers, charcoal leggings and black spiked cuffs with gold studs. Same crisp thin ink contours and simple cel shading. All hands closed clenched fists. No shadows, ground, effects or text.\nLEFT drawing: Copy image 1 idle figure EXACTLY, but lower the raised fist so it sits JUST ABOVE HER WAIST LEVEL in front of her and very slightly widen her stance. Keep elbow bent. Determined expression. Both eyes visible. Near fist stays tucked at her gold belt.\nRIGHT drawing: Copy RIGHT figure of image 2, keeping her face and stance and exact leg position. Turn her upper body to face a little more toward screen right, as she starts to twist away. Swing the near shoulder forward under her chin and bring the near fist forward in front of the ribs at lower chest height, just to the right of her body. The near upper arm should point vertically down and forearm across her ribs. Her far hand stays tightly tucked by the sash BEHIND the near arm. Shoulders leaning slightly right. Keep the thighs thick and the stance only moderately wide, with knees bent. Show both gold edged skirt panels trailing left."
+    },
+    {
+      "source": "rotate.png",
+      "cells": [
+        5,
+        7
+      ],
+      "inputs": [
+        "heavy-punch.png",
+        "idle.png cell 0"
+      ],
+      "prompt": "Use case: precise-object-edit. Two in-between sprites for the standing heavy punch of my original game fighter Lorena. Image 1 is the animation to edit, image 2 is her idle stance for design. Draw ONLY TWO separate new full-body poses in a wide horizontal row on transparent background, same scale and baseline, generous gap and padding all around each. Same face, head size, proportions, twin brown hair buns with pink trailing ribbons, warm tan skin, rose qipao with gold edging, black short sleeves, wide pleated gold sash, charcoal leggings, white high top sneakers, black cuffs with gold spikes. Match thin crisp ink outlines and simple flat cel-shading. Facing screen RIGHT. Closed fists throughout. No shadows, effects, text or ground.\nLEFT FIGURE: a new halfway pose between drawing one and drawing two of image 1. She has started to turn away from the camera. Right-facing PROFILE, show one eye, chin tucked toward right shoulder. Her right shoulder is swinging towards screen right, right upper arm points down and slightly forward, bent elbow, horizontal forearm with clenched fist in front of chest just ahead of her face at chest height, ready to drive out. Other hand tucked to waist. She is stepping into the lunge, rear leg almost straight stretching to screen left and front knee bent. Skirt flares back.\nRIGHT FIGURE: a recoil drawing. Duplicate the MIDDLE drawing of image 1 almost exactly, back toward us, exact same deep stance with front shin vertical, back of head visible gazing right, left hand at waist. Change ONLY the extended punching arm by bending it at elbow, bring her right fist halfway back at the SAME HIGH level, forearm angled up-right and elbow down. Keep fist well clear of head. This is the immediate retraction after the hit."
+    },
+    {
+      "source": "bridge.png",
+      "cells": [
+        8
+      ],
+      "inputs": [
+        "refine.png",
+        "rotate.png"
+      ],
+      "prompt": "Use case: precise-object-edit. Make two in-between poses for an animation of my original fighter Lorena punching towards screen-right. TWO new drawings in one horizontal row on transparent, complete separate bodies head to toe, centered with generous padding and even space. Keep images' exact proportions, costume and rendering style, fine ink contours and crisp cel shading, warm tan skin, rose ribbons on twin dark brown buns, black cap sleeves, rose split tunic with gold trim and gold sash, dark leggings and white high-tops, black gold spiked cuffs. \nLEFT: start from LEFT pose of image 1. Move her torso slightly forward and down. Pull the near fist, elbow and shoulder a little FORWARD as she begins to turn away. Keep a three-quarter front view where some of the diagonal gold clasps still show and see both eyes. She is midway between this pose and a side profile. Near elbow points down and fist near the front of her ribcage. Her far hand is at her waist. Both feet planted slightly further apart with knees bending deeper. \nRIGHT: start from RIGHT pose of image 2. Show the BACK still partially visible, maintain same low deep lunge. KEEP BACK STRAIGHT, SHOULDERS BEHIND HIPS, rotate so we now see just a little of her facial profile and one eye. Retract right arm, folding her elbow down and tucking her right fist in toward her chin very close to her chest. Far arm still at belt. The skirt swings a little to the left. Both feet still wide apart exactly as shown in image 2. \nFocused expression. Closed fists. No shadows, effects, ground or text."
+    }
+  ],
+  "assembly": "Zero-based cells 1, 6 and 11 reproduce the original chamber, impact and return. Cell 13 is idle-v2.png cell 0. New drawings use the step strip (left then right), refine (left), coil (rightmost), rotate (both) and bridge (right). The rear sneaker begins at x = 90 from cells 1 through 11 at alpha >= 128. Ground contact is y = 374 throughout.",
+  "frameWidth": 224,
+  "frameHeight": 200,
+  "footPivotX": 96,
+  "footPivotY": 184,
+  "bakeScale": 2,
+  "frameCount": 14,
+  "frameTicks": [
+    2,
+    2,
+    3,
+    1,
+    1,
+    1,
+    5,
+    2,
+    3,
+    2,
+    3,
+    3,
+    2,
+    3
+  ],
+  "contact": "Neutral L or Back + L. Cell 6 holds on ticks 11–15 and through hitstop. At 2× the fist reaches x = 376 against the existing hitbox edge at x = 376.13. Grounded sparks follow the arm. Original damage, hitbox and cancel rules are unchanged."
+}

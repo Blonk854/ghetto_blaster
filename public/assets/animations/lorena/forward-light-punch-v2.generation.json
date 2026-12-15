@@ -1,0 +1,54 @@
+{
+  "character": "lorena",
+  "moveName": "Forward light punch",
+  "animationId": "forwardAttack1L",
+  "tool": "Built-in image_gen",
+  "references": [
+    "public/assets/aistudio/chun_li_sprite_a70759d6.png, Forward L. Punch row. The raised step, supported elbow and repeated step establish the key poses. Timing is from the game.",
+    "forward-light-punch.png for the chamber and supported arm position",
+    "idle.png cell 0 for the model and guard, also preserved in idle-v2.png cell 0"
+  ],
+  "prompts": [
+    {
+      "cells": [
+        1,
+        2,
+        4
+      ],
+      "inputs": [
+        "Original forward elbow strip",
+        "Idle guard"
+      ],
+      "prompt": "Use case: stylized-concept. A 2D fighting game sprite strip for the supplied original character Lorena. Image 1 (rose costume forward elbow) is the source to revise. Image 2 (idle) is the exact face, clothing, sneaker and proportion guide. Create three evenly spaced full-body drawings in a single wide horizontal row, same height, clear generous gaps, feet on one baseline. Transparent. Match the source crisp thin dark burgundy ink contours, economical cel shading, warm medium tan skin, brown high twin buns and pink ribbons, small gold clasps and edging on rose pink high collar dress, black cap sleeves, pleated gold waist sash, black wrist cuffs with gold spikes, charcoal leggings and white high-top sneakers. All face screen RIGHT, eyes locked forward, focused expression, identical three-quarter side view. This is one short supported elbow move. In all three frames the leftmost foot is planted in the same position. No motion lines, effects, writing, shadows, scenery or ground.\nLEFT: halfway into her attack from guard. Match the first reference's left frame, raise the forward bent elbow halfway outward to chest height with its fist tucked near her chin, opposite open palm moving to brace that wrist, rear shoulder drawing back, lead foot just lifting.\nCENTER: powerful contact. Precisely follow the first reference's center arm arrangement, exaggerate the shoulder rotation and lean forward to drive the point of the rightmost elbow clearly out to the RIGHT horizontally well past her face at chin level. The striking arm is bent double, forearm folds back to her sternum, open opposite palm braces the wrist at chest center. Let the bent elbow project clearly in silhouette. Lead knee bent and both sneakers planted, loose ribbons and back skirt flying back to the left.\nRIGHT: new follow-through. Remain leaning forward over bent lead knee with both sneakers planted as in center. Elbow pulling downward at 45 degrees from its horizontal extension, fist returning just under chin, the other hand is closing and withdrawing toward the waist. Shoulders start to unwind back to the idle reference. Two hands only in each drawing. Keep face, hair and body proportions accurate and identical across the strip."
+    },
+    {
+      "cells": [
+        3,
+        5
+      ],
+      "inputs": [
+        "First generated strip",
+        "Idle guard"
+      ],
+      "prompt": "Use case: precise-object-edit. Create two additional animation inbetweens for my original 2D fighting game character Lorena. Image 1 is the source strip. Image 2 is her idle stance for reference. Output ONE ROW OF EXACTLY TWO full-body figures, both facing right, same scale on a common baseline, with a large gap between, on transparent. Preserve the exact face, eyes, hair buns, pink ribbons, rose and gold costume, spiked black cuffs with gold studs, white high tops, charcoal leggings, crisp economical cel shading and dark ink outlines of the first strip. \nLEFT: New pose between center and right of image 1. Copy the center figure with her body leaning toward screen right, legs and feet unchanged, head and hair unchanged. Change ONLY the arms. Her bent screen-right elbow is withdrawing downward diagonally, halfway from chin height to her waist, still sticking out to the right with fist under chin. Her near arm drawn back a little so the bracing hand is open in front of the collar. Clear space between the hands. The ribbons and rear skirt panels trail to the left. \nRIGHT: New pose halfway between rightmost of image 1 and image 2, weight moving back to idle guard, more upright, one fist in front of chest and other by waist. Unwind the hips and legs halfway toward image 2 idle pose. Feet on ground. Eyes focused. No floor, shadows, effects, or text."
+    }
+  ],
+  "assembly": "Cell 0 uses the original chamber. Cells 1–5 show the lifted elbow, contact, follow-through, retraction and return to stance. Cell 6 matches idle frame 0. The rear sole sits at y = 374 throughout.",
+  "frameWidth": 192,
+  "frameHeight": 200,
+  "footPivotX": 96,
+  "footPivotY": 184,
+  "bakeScale": 2,
+  "frameCount": 7,
+  "frameTicks": [
+    2,
+    2,
+    3,
+    2,
+    2,
+    2,
+    1
+  ],
+  "input": "Standing Forward + J. Neutral J and Back + J retain the palm strike.",
+  "contact": "Cell 2 holds for all three active ticks and pauses during hitstop. The elbow tip at (299, 124) in the 2× cell aligns with the existing forward hitbox edge at x ≈ 299.4. Keep the spark on the elbow between x = 270 and 298."
+}
