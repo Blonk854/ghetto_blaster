@@ -45,7 +45,10 @@ export async function loadDylanSheets(): Promise<void> {
     loadDylanSheet('heavy-punch.png', ['attack1H']),
     loadDylanSheet('light-kick.png', ['attack2L']),
     loadDylanSheet('medium-kick.png', ['attack2M']),
+    loadDylanSheet('heavy-kick.png', ['attack2H']),
     loadDylanSheet('forward-heavy-kick.png', ['forwardAttack2H']),
+    loadDylanSheet('crouch-light-punch.png', ['crouchAttack1']),
+    loadDylanSheet('crouch-light-kick.png', ['crouchAttack2L']),
     loadDylanSheet('block-stand.png', ['blockStand']),
     loadDylanSheet('block-crouch.png', ['blockCrouch']),
   ]);

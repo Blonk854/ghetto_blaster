@@ -528,6 +528,17 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
         a1H: { name: 'Spinning Backfist', hitbox: { x: 32, y: -138, w: 96, h: 48 } },
         a2L: { hitLevel: 'mid', hitbox: { x: 22, y: -88, w: 72, h: 46 } },
         a2M: { hitbox: { x: 24, y: -132, w: 104, h: 48 } },
+        a2H: {
+          name: 'Standing Roundhouse',
+          hitLevel: 'mid',
+          knockdown: false,
+          knockbackY: 0,
+          hitbox: { x: 22, y: -186, w: 88, h: 104 },
+        },
+        crouchA1: {
+          name: 'Crouch Poke',
+          hitbox: { x: 20, y: -86, w: 56, h: 30 },
+        },
       },
       {
         pDamage: 1.04,

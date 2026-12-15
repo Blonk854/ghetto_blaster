@@ -331,7 +331,10 @@ const dylanStances: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
   attack1H: { ...SPRITE_ANIMATIONS.attack1H, frameCount: 5, frameWidth: 224 },
   attack2L: { ...SPRITE_ANIMATIONS.attack2L, frameCount: 3, frameWidth: 208 },
   attack2M: { ...SPRITE_ANIMATIONS.attack2M, frameCount: 7, frameWidth: 224, frameHeight: 216, footPivotY: 200 },
+  attack2H: { ...SPRITE_ANIMATIONS.attack2H, frameCount: 7, frameWidth: 224, frameHeight: 232, footPivotY: 216 },
   forwardAttack2H: { ...SPRITE_ANIMATIONS.forwardAttack2H, frameCount: 8, frameWidth: 224, frameHeight: 216, footPivotY: 200 },
+  crouchAttack1: { ...SPRITE_ANIMATIONS.crouchAttack1, frameCount: 3, frameWidth: 208 },
+  crouchAttack2L: { ...SPRITE_ANIMATIONS.crouchAttack2L, frameCount: 3, frameWidth: 224 },
   blockStand: { ...SPRITE_ANIMATIONS.blockStand, frameCount: 1 },
   blockCrouch: { ...SPRITE_ANIMATIONS.blockCrouch, frameCount: 1 },
 };

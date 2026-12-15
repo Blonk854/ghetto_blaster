@@ -104,6 +104,26 @@ export function resolveNormalMove(
       hitbox: { x: 24, y: -34, w: 60, h: 35 },
     };
   }
+  if (cfg.id === 'dylan' && crouching && button === 'a2L') {
+    return {
+      ...cfg.moves.a2L,
+      name: 'Crouch Light Kick',
+      anim: 'crouchAttack2L',
+      startup: 4,
+      active: 4,
+      recovery: 8,
+      damage: 44,
+      hitstun: 14,
+      blockstun: 11,
+      hitstop: 4,
+      knockbackX: 4.5,
+      knockbackY: 0,
+      knockdown: false,
+      hitLevel: 'low',
+      cancelable: true,
+      hitbox: { x: 22, y: -68, w: 78, h: 36 },
+    };
+  }
   if (crouching) {
     return button.startsWith('a1') ? cfg.moves.crouchA1 : cfg.moves.crouchA2;
   }

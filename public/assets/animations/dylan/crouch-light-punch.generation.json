@@ -1,0 +1,57 @@
+{
+  "character": "dylan",
+  "move": "crouchAttack1",
+  "displayName": "Crouch Poke",
+  "input": "Crouch L./M. Punch (S + J/K/L)",
+  "references": {
+    "spriteSheet": "/public/assets/aistudio/Guile_fd9ae286.png",
+    "spriteRegion": "Crouch L./ M. Punch (Row 4, 3-frame box)",
+    "characterPortrait": "/public/assets/aistudio/portrait_4ae57e02.png",
+    "crouchReference": "/public/assets/animations/dylan/crouch.png"
+  },
+  "generatedPoses": [
+    {
+      "frame": 0,
+      "role": "crouch_guard_chamber",
+      "derivedFrom": "public/assets/animations/dylan/crouch.png (padded to 416x400 keeping footPivotX=96)"
+    },
+    {
+      "frame": 1,
+      "role": "horizontal_crouch_punch_active",
+      "source": "src/assets/images/dylan_crouch_lp_punch_1797276420767.jpg",
+      "targetHeight2x": 245
+    },
+    {
+      "frame": 2,
+      "role": "crouch_guard_retract",
+      "derivedFrom": "public/assets/animations/dylan/crouch.png (padded to 416x400 keeping footPivotX=96)"
+    }
+  ],
+  "atlas": {
+    "file": "public/assets/animations/dylan/crouch-light-punch.png",
+    "width": 1248,
+    "height": 400,
+    "frameCount": 3,
+    "cellWidth2x": 416,
+    "cellHeight2x": 400,
+    "logicalFrameWidth": 208,
+    "logicalFrameHeight": 200,
+    "footPivotX": 96,
+    "footPivotY": 184,
+    "groundContactY2x": 374
+  },
+  "postProcess": {
+    "backgroundRemoval": "exterior BFS floodfill white (min>=232, spread<=18) with 2-pass dark plum (#220C18) anti-aliased edge defringe",
+    "resampling": "Lanczos",
+    "script": "output/build_crouch_l.mjs"
+  },
+  "frameData": {
+    "startup": 4,
+    "active": 4,
+    "recovery": 9,
+    "ticksPerFrame": [4, 4, 9],
+    "damage": 44,
+    "hitLevel": "mid",
+    "hitbox": { "x": 20, "y": -86, "w": 56, "h": 30 }
+  }
+}

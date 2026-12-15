@@ -1,0 +1,92 @@
+{
+  "character": "dylan",
+  "move": "attack2H",
+  "displayName": "Standing Roundhouse",
+  "input": "H. Kick (O, standing)",
+  "references": {
+    "spriteSheet": "/public/assets/aistudio/Guile_fd9ae286.png",
+    "spriteRegion": "H. Kick (Row 3, Standing Roundhouse)",
+    "characterPortrait": "/public/assets/aistudio/portrait_4ae57e02.png",
+    "idleReference": "/public/assets/animations/dylan/idle.png",
+    "backReference": "/public/assets/animations/dylan/heavy-punch.png"
+  },
+  "generatedPoses": [
+    {
+      "frame": 0,
+      "role": "step_windup",
+      "gifFrame": 1,
+      "source": "src/assets/images/dylan_hk_p0_v2_1797250307127.jpg",
+      "targetHeight2x": 358
+    },
+    {
+      "frame": 1,
+      "role": "pivot_chamber",
+      "gifFrame": 2,
+      "source": "src/assets/images/dylan_hk_p1_1797250284365.jpg",
+      "targetHeight2x": 364
+    },
+    {
+      "frame": 2,
+      "role": "high_roundhouse_active",
+      "gifFrame": 3,
+      "source": "src/assets/images/dylan_hk_p2_1797250286529.jpg",
+      "targetHeight2x": 408
+    },
+    {
+      "frame": 3,
+      "role": "spin_sweep_follow",
+      "gifFrame": 5,
+      "source": "src/assets/images/dylan_hk_p3_1797250284768.jpg",
+      "targetHeight2x": 348
+    },
+    {
+      "frame": 4,
+      "role": "spin_retract_chamber",
+      "gifFrame": 6,
+      "source": "src/assets/images/dylan_hk_p4_1797250286662.jpg",
+      "transform": "horizontal flop to match spin direction",
+      "targetHeight2x": 354
+    },
+    {
+      "frame": 5,
+      "role": "step_recover",
+      "gifFrame": 8,
+      "source": "src/assets/images/dylan_hk_p5_v2_1797250308778.jpg",
+      "targetHeight2x": 347
+    },
+    {
+      "frame": 6,
+      "role": "idle_settle",
+      "gifFrame": 9,
+      "derivedFrom": "public/assets/animations/dylan/idle.png cell 0 (padded +64 top)"
+    }
+  ],
+  "atlas": {
+    "file": "public/assets/animations/dylan/heavy-kick.png",
+    "width": 3136,
+    "height": 464,
+    "frameCount": 7,
+    "cellWidth2x": 448,
+    "cellHeight2x": 464,
+    "logicalFrameWidth": 224,
+    "logicalFrameHeight": 232,
+    "footPivotX": 96,
+    "footPivotY": 216,
+    "groundContactY2x": 441
+  },
+  "postProcess": {
+    "backgroundRemoval": "exterior BFS floodfill white (min>=232, spread<=18) with 2-pass dark plum (#220C18) anti-aliased edge defringe",
+    "resampling": "Lanczos",
+    "script": "output/build_hkick.mjs"
+  },
+  "frameData": {
+    "startup": 13,
+    "active": 5,
+    "recovery": 20,
+    "ticksPerFrame": [6, 7, 5, 5, 5, 5, 5],
+    "damage": 118,
+    "hitLevel": "mid",
+    "knockdown": false,
+    "hitbox": { "x": 22, "y": -186, "w": 88, "h": 104 }
+  }
+}

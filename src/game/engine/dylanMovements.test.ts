@@ -33,6 +33,7 @@ test('Dylan painted sprite metadata matches 2x PNG atlases without altering othe
     { id: 'attack1H' as const, file: 'public/assets/animations/dylan/heavy-punch.png', fc: 5, fw: 224, fh: 200, py: 184, dur: 4, loop: false },
     { id: 'attack2L' as const, file: 'public/assets/animations/dylan/light-kick.png', fc: 3, fw: 208, fh: 200, py: 184, dur: 3, loop: false },
     { id: 'attack2M' as const, file: 'public/assets/animations/dylan/medium-kick.png', fc: 7, fw: 224, fh: 216, py: 200, dur: 4, loop: false },
+    { id: 'attack2H' as const, file: 'public/assets/animations/dylan/heavy-kick.png', fc: 7, fw: 224, fh: 232, py: 216, dur: 5, loop: false },
     { id: 'forwardAttack2H' as const, file: 'public/assets/animations/dylan/forward-heavy-kick.png', fc: 8, fw: 224, fh: 216, py: 200, dur: 4, loop: false },
     { id: 'blockStand' as const, file: 'public/assets/animations/dylan/block-stand.png', fc: 1, fw: 192, fh: 200, py: 184, dur: 6, loop: false },
     { id: 'blockCrouch' as const, file: 'public/assets/animations/dylan/block-crouch.png', fc: 1, fw: 192, fh: 200, py: 184, dur: 6, loop: false },
@@ -1369,6 +1370,125 @@ test('Dylan standing L. Kick (attack2L) Quick Snap Kick phase-syncs [6, 4, 8] fr
   }
   assert.equal(canceledToFhk, true);
 });
+
+test('Dylan standing H. Kick (attack2H) Standing Roundhouse phase-syncs [6, 7, 5, 5, 5, 5, 5] frames in both facings, connects heavy on active frame 2, and blocks mid', () => {
+  const empty = createEmptyInput();
+  const roundhouse = CHARACTERS.dylan.moves.a2H;
+  assert.equal(roundhouse.name, 'Standing Roundhouse');
+  assert.equal(roundhouse.anim, 'attack2H');
+  assert.equal(roundhouse.startup, 13);
+  assert.equal(roundhouse.active, 5);
+  assert.equal(roundhouse.recovery, 20);
+  assert.equal(roundhouse.hitLevel, 'mid');
+  assert.equal(roundhouse.knockdown, false);
+
+  for (const facing of [1, -1] as const) {
+    // 1. Whiff timing: exact [6, 7, 5, 5, 5, 5, 5] frames across 38 ticks, then IDLE
+    const whiffState = createMatchState('dylan', 'damian', 'medium');
+    whiffState.phase = 'FIGHTING';
+    const [dWhiff, oppWhiff] = whiffState.fighters;
+    dWhiff.state = 'IDLE';
+    dWhiff.animId = 'idle';
+    dWhiff.invulnFrames = 0;
+    dWhiff.x = 500;
+    dWhiff.facing = facing;
+    oppWhiff.state = 'IDLE';
+    oppWhiff.animId = 'idle';
+    oppWhiff.invulnFrames = 0;
+    oppWhiff.x = facing === 1 ? 820 : 180;
+    oppWhiff.facing = facing === 1 ? -1 : 1;
+
+    const frames: number[] = [];
+    stepMatch(whiffState, { ...empty, a2H: true }, empty);
+    assert.equal(String(dWhiff.state), 'ATTACK');
+    assert.equal(String(dWhiff.animId), 'attack2H');
+    frames.push(dWhiff.animFrame);
+
+    for (let t = 0; t < 44 && String(dWhiff.state) === 'ATTACK'; t++) {
+      stepMatch(whiffState, empty, empty);
+      if (String(dWhiff.state) === 'ATTACK') {
+        assert.equal(String(dWhiff.animId), 'attack2H');
+        frames.push(dWhiff.animFrame);
+      }
+    }
+
+    assert.deepEqual(frames, [
+      ...Array(6).fill(0),
+      ...Array(7).fill(1),
+      ...Array(5).fill(2),
+      ...Array(5).fill(3),
+      ...Array(5).fill(4),
+      ...Array(5).fill(5),
+      ...Array(5).fill(6),
+    ]);
+    assert.equal(String(dWhiff.state), 'IDLE');
+    assert.equal(String(dWhiff.animId), 'idle');
+
+    // 2. Contact timing at close (85px) and extended (145px) range on active frame 2
+    for (const distance of [85, 145]) {
+      const hitState = createMatchState('dylan', 'damian', 'medium');
+      hitState.phase = 'FIGHTING';
+      const [dHit, oppHit] = hitState.fighters;
+      dHit.state = 'IDLE';
+      dHit.animId = 'idle';
+      dHit.invulnFrames = 0;
+      dHit.x = 500;
+      dHit.facing = facing;
+      oppHit.state = 'IDLE';
+      oppHit.animId = 'idle';
+      oppHit.invulnFrames = 0;
+      oppHit.x = 500 + facing * distance;
+      oppHit.facing = facing === 1 ? -1 : 1;
+
+      let connectedTick = -1;
+      let frameAtHit = -1;
+      let sawSwingHeavy = false;
+      for (let t = 0; t < 24; t++) {
+        stepMatch(hitState, t === 0 ? { ...empty, a2H: true } : empty, empty);
+        if (t === 0) sawSwingHeavy = hitState.audioEvents.includes('swingHeavy');
+        if (oppHit.health < CHARACTERS.damian.maxHealth) {
+          connectedTick = t;
+          frameAtHit = dHit.animFrame;
+          break;
+        }
+      }
+
+      assert.equal(sawSwingHeavy, true);
+      assert.equal(connectedTick, roundhouse.startup, `expected hit on tick ${roundhouse.startup} at dist=${distance}, facing=${facing}`);
+      assert.equal(frameAtHit, 2);
+      assert.equal(oppHit.health, CHARACTERS.damian.maxHealth - roundhouse.damage);
+      assert.equal(String(oppHit.state), 'HITSTUN');
+      assert.ok(hitState.hitsparks.length > 0);
+      assert.equal(hitState.audioEvents.includes('hitHeavy'), true);
+    }
+  }
+
+  // 3. Standing and crouching guard both block standing mid Standing Roundhouse
+  for (const crouchGuard of [false, true]) {
+    const blkState = createMatchState('dylan', 'damian', 'medium');
+    blkState.phase = 'FIGHTING';
+    const [dAtk, oppDef] = blkState.fighters;
+    dAtk.state = 'IDLE';
+    dAtk.animId = 'idle';
+    dAtk.invulnFrames = 0;
+    dAtk.x = 400;
+    dAtk.facing = 1;
+    oppDef.state = crouchGuard ? 'CROUCH' : 'IDLE';
+    oppDef.animId = crouchGuard ? 'crouchIdle' : 'idle';
+    oppDef.invulnFrames = 0;
+    oppDef.x = 520;
+    oppDef.facing = -1;
+
+    const p2Guard = crouchGuard ? { ...empty, down: true, right: true } : { ...empty, right: true };
+    for (let t = 0; t < 20; t++) {
+      stepMatch(blkState, t === 0 ? { ...empty, a2H: true } : empty, p2Guard);
+      if (String(oppDef.state) === 'BLOCK_STAND' || String(oppDef.state) === 'BLOCK_CROUCH') break;
+    }
+    assert.equal(String(oppDef.state), crouchGuard ? 'BLOCK_CROUCH' : 'BLOCK_STAND');
+    assert.equal(oppDef.health, CHARACTERS.damian.maxHealth - roundhouse.chipDamage);
+  }
+});
+
 
 
 

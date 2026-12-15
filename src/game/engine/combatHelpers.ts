@@ -287,7 +287,12 @@ export function advanceAnimation(f: FighterRuntime): boolean {
   if (f.charId === 'dylan' && f.state === 'ATTACK' && f.currentMove) {
     const m = f.currentMove;
     const activeFrame = f.stateFrame - m.startup;
-    if (f.animId === 'attack1L' || f.animId === 'attack2L') {
+    if (
+      f.animId === 'attack1L' ||
+      f.animId === 'attack2L' ||
+      f.animId === 'crouchAttack1' ||
+      f.animId === 'crouchAttack2L'
+    ) {
       f.animFrame = activeFrame < 0 ? 0 : activeFrame < m.active ? 1 : 2;
       return true;
     }
@@ -323,6 +328,17 @@ export function advanceAnimation(f: FighterRuntime): boolean {
       } else {
         const recFrame = activeFrame - m.active;
         f.animFrame = recFrame < 4 ? 3 : recFrame < 7 ? 4 : recFrame < 10 ? 5 : 6;
+      }
+      return true;
+    }
+    if (f.animId === 'attack2H') {
+      if (activeFrame < 0) {
+        f.animFrame = f.stateFrame < 6 ? 0 : 1;
+      } else if (activeFrame < m.active) {
+        f.animFrame = 2;
+      } else {
+        const recFrame = activeFrame - m.active;
+        f.animFrame = recFrame < 5 ? 3 : recFrame < 10 ? 4 : recFrame < 15 ? 5 : 6;
       }
       return true;
     }
