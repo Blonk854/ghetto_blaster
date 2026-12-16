@@ -301,11 +301,23 @@ Lorena instantly mirrors when the opponent crosses to her opposite side.
 | Medium punch        | Low      | Preserve the strong extended palm. Add a smoother transition into the lunge and recovery. x |
 | Heavy punch         | Medium   | Add anticipation, clearer torso rotation, and a stronger recovery. x                        |
 | Forward heavy punch | Medium   | Improve the double-palm extension and create a more powerful weight transfer. x             |
-| Light kick          | Low      | Preserve the existing kick. Improve the transition from grounded stance into the knee lift. |
-| Medium kick         | Low      | Maintain the current extension and improve supporting-foot rotation.                        |
+| Light kick          | Low      | Preserve the kick and smooth the transition from guard into the knee lift. x                 |
+| Medium kick         | Low      | Maintain the current extension and improve supporting-foot rotation. x                      |
 | Heavy kick          | High     | Correct anatomical inconsistencies, supporting-foot orientation, and recovery size. x       |
-| Forward medium kick | Critical | Correct attack direction, contact timing, rotation, and landing.                            |
-| Forward heavy kick  | High     | Improve the landing, maintain body size, and smooth the transition back into guard.         |
+| Forward medium kick | Critical | Correct attack direction, contact timing, rotation, and landing. x                          |
+| Forward heavy kick  | High     | Improve the landing, maintain body size, and smooth the transition back into guard. x       |
+
+### Light kick
+
+**Approved - December 15, 2026.** Lorena shifts her weight onto her supporting leg and lifts her front knee over four ticks. The original horizontal snap stays active on ticks 5-8. She draws the knee back, lowers her sneaker and settles into her idle guard on tick 16.
+
+The move now uses 11 frames. Damage stays at 44, with the same reach, hitbox and chain into Medium kick. [Step through both versions with the supplied reference](../output/lorena-light-kick/review.html), [compare the knee lifts at quarter speed](../output/lorena-light-kick/before-after.gif) or [watch a miss and hits in both directions](../output/lorena-light-kick/gameplay.gif).
+
+### Medium kick
+
+**Approved - December 15, 2026.** Lorena starts with the same lift as Light kick. Her supporting heel turns outward as her knee rises, with the ball of the foot on the floor. She reaches the original high diagonal extension on ticks 8-11, then turns back through the bent-knee pose and settles into guard on tick 24.
+
+The new sequence uses 13 frames. The strike drawing, 75 damage, hitbox and chain into Heavy kick are unchanged. [Compare both versions with the supplied reference](../output/lorena-medium-kick/review.html), [watch the supporting foot at quarter speed](../output/lorena-medium-kick/before-after.gif) or [see a miss and hits in both directions](../output/lorena-medium-kick/gameplay.gif).
 
 ### Standing heavy kick
 
@@ -315,7 +327,15 @@ The startup drawing shows Lorena folded over, followed immediately by a fully ex
 
 I would add a distinct turning pose and a stronger follow-through, preserving the spinning-back-kick concept.
 
+### Forward medium kick
+
+**Approved - December 15, 2026.** Lorena now takes a short step, raises her knee and drives her heel forward. The two existing contact poses stay active on ticks 13-18. After the strike, she brings her feet together overhead, opens into the split from the reference, then folds forward. She lands on tick 27, bends her knees and returns to her idle guard on tick 30.
+
+The move uses 19 drawings and retains its 80 damage, forward travel and overhead behavior. [Compare the 11- and 19-pose versions with the supplied reference](../output/lorena-forward-medium-kick/review.html) or [watch a miss and both contact poses at quarter speed](../output/lorena-forward-medium-kick/flip-kick.gif).
+
 ### Forward heavy kick
+
+**Approved - December 15, 2026.** The game now uses 16 drawings over the original 35 ticks. The dive stays active on ticks 14-19. Lorena lands on tick 25, absorbs the impact, and turns back into her idle guard. [Compare both versions](../output/lorena-forward-heavy-kick/review.html) or [watch at quarter speed](../output/lorena-forward-heavy-kick/before-after.gif).
 
 The extended attacking pose is visually impressive and aligns reasonably well with its attack area.
 
@@ -343,6 +363,10 @@ This is one of her better attacks. The lower body remains stable, and the extend
 - Improve hand retraction.
 - Preserve the existing knee and sneaker positioning.
 
+**Ready for review - December 15, 2026.** Lorena draws her near shoulder back, turns into the punch and holds the original extension on ticks 5-8. Her elbow then bends and the fist returns to her sash. She reaches the original guard on tick 15. Her knees and sneakers stay planted throughout the punch. The regular crouch has a wider stance, so the rear sneaker still shifts when entering and leaving the move.
+
+All three punch buttons use the same 11 frames over 16 ticks. Damage stays at 41, with the same hitbox and chain into crouching medium kick. [Step through both versions with the supplied reference](../output/lorena-crouch-punch/review.html), [compare the retraction at quarter speed](../output/lorena-crouch-punch/before-after.gif) or [watch a miss and hits in both directions](../output/lorena-crouch-punch/gameplay.gif).
+
 ## 5.2 Crouching light kick
 
 **Priority — High**
@@ -358,6 +382,10 @@ Her hands appear unusually small, and the transition into the supported low kick
 - Improve the supporting-arm anatomy.
 - Show her transferring weight onto her hands before extending the leg.
 - Add a clearer leg retraction.
+
+**Ready for review - December 15, 2026.** Lorena lowers both fists and plants them on tick 3 while her knee is still bent. She settles over her hands, extends the low kick on ticks 5–8 and draws the sneaker back under her knee by tick 11. She pushes up on tick 12 and reaches her regular crouching guard on tick 15.
+
+The 12 frames keep the approved proportions from the earlier size correction. Her buns measure 75–79 pixels across, compared with 77 in idle. The original contact pose, low hitbox, 42 damage and 4/4/8 timing are unchanged. [Step through both versions with the supplied reference and hitbox](../output/lorena-crouch-light-kick/5.2/review.html), [compare at quarter speed](../output/lorena-crouch-light-kick/5.2/before-after.gif) or [watch a miss and hits in both directions](../output/lorena-crouch-light-kick/5.2/gameplay.gif).
 
 ## 5.3 Crouching medium kick
 
@@ -375,6 +403,10 @@ The recovery drawing still has her attacking leg extended.
 - Retract the leg before returning to crouch.
 - Maintain consistent sneaker orientation throughout the sweep.
 
+**Ready for review - December 15, 2026.** Lorena keeps her eyes on her opponent as she turns through profile. She plants her left palm on tick 3 and pivots on her folded left leg. Her right sneaker sweeps low on ticks 7-10 with the toe pointing toward the opponent. She bends the knee and draws the foot back under it by tick 16, lifts her hand on tick 18 and reaches her usual crouching guard on tick 21.
+
+The new sheet has 16 frames over the same 22 ticks. The low hitbox, 68 damage, 6/4/12 timing and kick chain are unchanged. [Step through both versions with the supplied reference and hitbox](../output/lorena-crouch-medium-kick/5.3/review.html), [compare at quarter speed](../output/lorena-crouch-medium-kick/5.3/before-after.gif) or [watch a miss and hits in both directions](../output/lorena-crouch-medium-kick/5.3/gameplay.gif).
+
 ## 5.4 Crouching heavy kick
 
 **Priority — High**
@@ -391,6 +423,10 @@ The reference uses a pronounced horizontal, hand-supported kick, which should be
 - Improve the visual connection between the planted palm and floor.
 - Add an appropriate recovery pose instead of holding the starting pose throughout the 18-tick recovery.
 
+**Ready for review - December 15, 2026.** Lorena plants her right palm on tick 3. Her elbow bends as she shifts her shoulder over the hand and kicks horizontally on ticks 8-12. The sneaker reaches the lower and outer edges of the low hitbox. She folds the leg, lands in a kneel on tick 20, lifts her hand on tick 24 and returns to her usual crouching guard on tick 28.
+
+The 18 frames keep her buns 77 pixels across at 2x, matching idle. The sweep retains its 7/5/18 timing, low hitbox, 88 damage and knockdown. [Step through both versions with the supplied reference and hitbox](../output/lorena-crouch-heavy-kick/5.4/review.html), [compare at quarter speed](../output/lorena-crouch-heavy-kick/5.4/before-after.gif) or [watch a miss and knockdowns in both directions](../output/lorena-crouch-heavy-kick/5.4/gameplay.gif).
+
 ---
 
 # 6. Air attacks
@@ -405,25 +441,61 @@ The reference uses a pronounced horizontal, hand-supported kick, which should be
 | Forward jump heavy kick | High     | Give the second kick a distinct extension, recoil, and directional progression.           |
 | Stomp kick              | Medium   | Improve the downward extension, impact compression, and rebound.                          |
 
+### Jump punch
+
+**Ready for review - December 15, 2026.** Lorena starts in the same tuck as neutral jump frame 8, raises her fist, then turns her shoulder into a straight punch. The folded knees follow the supplied jump-punch row. Her fist stays level with the existing air-to-air hit spark. She draws the arm back on ticks 14-19. During the last three ticks she returns to the tuck or unfolds for landing, depending on how far she has descended.
+
+The new sheet has 13 frames over the same 22 ticks. Neutral and backward jumps retain their 5/8/9 timing, 61 damage and overhead hitbox. [Step through both versions with the reference and hitbox](../output/lorena-jump-punch/6/review.html), [compare at quarter speed](../output/lorena-jump-punch/6/before-after.gif) or [watch a miss and air-to-air hits in both directions](../output/lorena-jump-punch/6/gameplay.gif).
+
+### Forward jump punch
+
+**Ready for review - December 15, 2026.** Lorena turns her shoulder into a downward punch while drawing one knee up and letting the other foot trail. The head and torso use the same proportions as Jump Punch. The darker rear leg sits behind the raised shin, with a transparent gap between the folded legs. The hit spark follows the knuckles in both directions.
+
+The new sheet has 15 frames over 22 ticks. Lorena extends on ticks 1-5, holds full reach on 6-13, draws back on 14-18 and tucks on 19-20. She opens into the forward jump’s high guard over the last two ticks. Landing can interrupt the move. Forward momentum, 61 damage and the overhead hitbox are unchanged.
+
+[Step through both versions with the hitbox](../output/lorena-forward-jump-punch/6/review.html), [compare the poses with the supplied reference](../output/lorena-forward-jump-punch/6/comparison.png), [watch at quarter speed](../output/lorena-forward-jump-punch/6/before-after.gif) or [see a miss and two hits in the arena](../output/lorena-forward-jump-punch/6/gameplay.gif).
+
+### Jump kick
+
+**Approved - December 15, 2026.** Lorena starts in neutral jump frame 8. She lifts her knee, swings her heel above her brow and keeps the other leg bent, following the supplied light/medium jump kick row. The gap behind the bent knee is transparent. The hit spark now lands on the raised sneaker in both directions.
+
+The new sheet has 16 frames over the same 24 ticks. Lorena extends on ticks 1-6, holds the kick on 7-14 and folds her leg back on 15-21. On ticks 22-24 she returns to the tuck or opens for landing if she is already descending. Neutral and backward jumps keep their momentum, 74 damage and overhead hitbox.
+
+[Step through both versions with the hitbox](../output/lorena-jump-kick/6/review.html), [compare the poses with the supplied reference](../output/lorena-jump-kick/6/comparison.png), [watch at quarter speed](../output/lorena-jump-kick/6/before-after.gif) or [see a miss and two hits in the arena](../output/lorena-jump-kick/6/gameplay.gif).
+
 ### Jump heavy kick
 
-Five of its six drawings reuse artwork from the grounded Forward Medium Kick.
+**Approved - December 16, 2026.** Lorena opens from her usual airborne tuck with both feet free. She extends one leg, leans back into the diagonal kick and draws her feet together overhead. The backward roll follows the supplied Jump H. Kick row and uses six drawings from her backward jump.
 
-The opening drawings show Lorena balancing on a supporting sneaker even though she is already airborne.
+The full move uses 21 drawings over 28 ticks. The heel sweeps upward on ticks 7-16 and the spark follows the sneaker. Lorena rolls through the inversion and folds her knees on ticks 17-26. She returns to the tuck or opens for landing on ticks 27-28. Neutral and backward jumps keep the same momentum, overhead hitbox and 98 damage.
 
-I would create dedicated airborne preparation and recovery drawings with both feet visibly free from the ground.
+For late kicks, the recovery now fits the remaining airtime. With 8-11 recovery ticks available, Lorena shortens the roll and reaches down with both feet. With 1-7 ticks, she draws the kicking leg back instead of starting an inversion. Touchdown still interrupts the attack immediately, even during the strike. [Compare the landings at the apex and on descent](../output/lorena-jump-heavy-kick/6/landings.gif).
+
+[Step through both versions with the hitbox](../output/lorena-jump-heavy-kick/6/review.html), [compare the poses with the supplied reference](../output/lorena-jump-heavy-kick/6/comparison.png), [watch at quarter speed](../output/lorena-jump-heavy-kick/6/before-after.gif) or [see a miss and two hits in the arena](../output/lorena-jump-heavy-kick/6/gameplay.gif).
+
+### Forward jump kick
+
+**Approved - December 16, 2026.** Lorena raises her guard and extends one sneaker forward and down. The gold-trimmed front panel hangs from the sash, behind the folded right shin. The right toe points slightly down. The three strike poses use the original painted lower body from Forward Jump Kick. The windup and recoil have redrawn leg contours and separate ankle poses. On ticks 6-17 the spark follows the lead sneaker. She pulls the knee back on tick 18, returns to the tuck on tick 23 and opens into forward jump guard.
+
+The 15 drawings preserve the 5 startup, 12 active and 10 recovery ticks, forward momentum, overhead hitbox and 78 damage. Landing still ends a late attack immediately.
+
+[Step through both versions with the hitbox](../output/lorena-forward-jump-kick/6/review.html), [compare the poses with the supplied reference](../output/lorena-forward-jump-kick/6/comparison.png), [watch at quarter speed](../output/lorena-forward-jump-kick/6/before-after.gif) or [see a miss and two hits in the arena](../output/lorena-forward-jump-kick/6/gameplay.gif).
 
 ### Forward jump heavy kick
 
-This animation visually performs two kicks, but the combat configuration currently allows one hit.
+**Approved - December 16, 2026.** Lorena lifts her heel above her head on ticks 7-10. She draws that leg back and switches legs on ticks 11-13, following the supplied Forward Jump H. Kick row. The other sneaker reaches farther forward on a lower diagonal on ticks 14-18. She pulls both knees in on ticks 19-22, tucks and opens into forward jump guard.
 
-I recommend making the animation communicate that behavior more clearly, either by emphasizing one primary strike with a follow-through or deliberately designing a two-hit version after a separate gameplay balance review.
+The 21 frames keep the original 6 startup, 12 active and 8 recovery ticks, forward momentum and overhead hitbox. Either leg can land the single 96-damage hit. The spark follows the leading sneaker and freezes with the pose on contact. Touchdown still ends a late kick.
+
+[Step through both versions with the hitbox](../output/lorena-forward-jump-heavy-kick/6/review.html), [compare the poses with the supplied reference](../output/lorena-forward-jump-heavy-kick/6/comparison.png), [watch at quarter speed](../output/lorena-forward-jump-heavy-kick/6/before-after.gif) or [see a miss and one hit with each leg on separate jumps](../output/lorena-forward-jump-heavy-kick/6/gameplay.gif).
 
 ### Stomp kick
 
-The stomp is recognizable, and its attack area follows the descending foot well.
+**Approved - December 16, 2026.** Lorena unfolds from the tuck and drives her heel down with the toe raised. On a hit or standing block, she bends over the planted heel. The spark stays on the sneaker during the impact pause. As she rebounds, she draws the knee up and tucks both feet beneath her. On a miss, she holds the extension through tick 16 and retracts without bouncing.
 
-I would improve the impact by showing Lorena compressing against the opponent and immediately drawing her knee upward as she rebounds.
+The 17 drawings keep the original 5 startup, 11 active and 8 recovery ticks, overhead hitbox and 56 damage. A standing block still takes no damage. Lorena can chain another stomp after the bounce. Landing still interrupts a late kick.
+
+[Step through a hit, a block or a miss with the hitbox](../output/lorena-stomp-kick/6/review.html), [compare the poses with the supplied reference](../output/lorena-stomp-kick/6/comparison.png), [watch the impact at quarter speed](../output/lorena-stomp-kick/6/before-after.gif) or [see all three outcomes in the arena](../output/lorena-stomp-kick/6/gameplay.gif).
 
 ---
 
@@ -450,6 +522,12 @@ The largest movement problem is that Lorena maintains the fully extended release
 - Add recoil through the shoulders and elbows.
 - Return gradually to guard after releasing the projectile.
 - Keep the pink lighting consistent with the energy buildup.
+
+**Approved - December 16, 2026.** Lorena gathers pink energy between her hands, lifts her knee and arches back. She swings both arms overhead, sets her foot down and drives both palms forward. The orb leaves her hands on tick 13 at the original launch point. Her elbows bend on tick 16, her hands close on tick 21 and she settles into the first idle drawing on tick 33.
+
+The 19 drawings keep the original 12 startup, 1 active and 22 recovery ticks. All three punch strengths keep their speed and range, 78 damage on hit and 14 on block. The supporting sole stays within 1.5 pixels of its target in the 2x sheet. Checked the inspector and both facing directions in the arena.
+
+[Step through the move and toggle the orb](../output/lorena-kikouken/7.1/review.html), [compare the four key poses with the supplied reference](../output/lorena-kikouken/7.1/comparison.png), [watch the old and new versions at quarter speed](../output/lorena-kikouken/7.1/before-after.gif) or [see all three strengths in the arena](../output/lorena-kikouken/7.1/gameplay.gif).
 
 ## 7.2 Hyaku Retsu Kyaku — Lightning Kicks
 

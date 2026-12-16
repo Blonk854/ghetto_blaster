@@ -1,0 +1,39 @@
+{
+  "character": "lorena",
+  "animationId": "attack2M",
+  "moveName": "Standing Medium Kick",
+  "output": "public/assets/animations/lorena/medium-kick-v2.png",
+  "atlasWidth": 5824,
+  "atlasHeight": 432,
+  "bakeScale": 2,
+  "frameWidth": 224,
+  "frameHeight": 216,
+  "footPivotX": 96,
+  "footPivotY": 200,
+  "frameCount": 13,
+  "frameDurations": [
+    1,
+    1,
+    2,
+    2,
+    1,
+    4,
+    2,
+    3,
+    2,
+    2,
+    2,
+    1,
+    1
+  ],
+  "references": [
+    "docs/LORENA_MODEL.md",
+    "public/assets/aistudio/chun_li_sprite_a70759d6.png, M. Kick row",
+    "public/assets/animations/lorena/medium-kick.png",
+    "public/assets/animations/lorena/light-kick-v2.png"
+  ],
+  "tool": "image_gen for the bent-knee turn",
+  "source": "output/lorena-medium-kick/turn.png",
+  "prompt": "Create a transparent sprite cel for an in-between drawing of my original adult game character Lorena. Use the attached strip as the model. I need ONE new whole figure, entirely visible with room around, the single pose halfway in motion between the SECOND and THIRD figures in the strip. She is facing screen right. She is doing a high kick, STARTING to straighten the raised leg, with thigh pointing diagonally UP toward screen RIGHT, knee as high as her collarbone, lower leg still bent at the knee so the shin points down and to screen RIGHT, lifted sneaker at about belly button height well out in front of her, toes up. (The final extended kick is already drawn in reference pic so DON'T draw full extension.) Her torso tilts back slightly into the pose, supporting leg nearly vertical under her. Very important, her planted ice white high top is turning OUT to the LEFT in a three-quarter view, toe toward screen LEFT and toward camera. Like the third figure, one clenched fist raised beside her head to screen left, the other drawn back near her waist. Clear strong silhouette. Keep exactly the same athletic proportions, facial features and head size, dark brown hair in two buns, pink ribbons, focused expression, pink rose qipao with gold piping, clasps and pleated belt, black short cap sleeves, black gold-studded wrist cuffs, charcoal tights, white lace-up high-top sneakers with ankle straps, ice blue-gray shadows. Faithful match to the crisp dark thin ink contours, two-tone flat cel shading and colors in the reference, for a seamless animation. Transparent background. No lettering, no floor, no shadow, no effects, no motion lines. Just the ONE figure.",
+  "packing": "Run output/lorena-medium-kick/pack.ps1 from the project root. Zero-based frames 0-1 and 9-12 share the light kick lift and recovery. Frames 2-3 and 7-8 register the original chambers 25 and 8 pixels left, mirroring only the supporting sneaker in the high chamber. Frames 4 and 6 use the new turn. Frame 5 copies original frame 2 without any changes. The supporting sole covers (133,404) throughout."
+}

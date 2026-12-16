@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { CHARACTERS } from '../characters';
+import { buildPose } from '../sprites/poseBuilder';
 import { animationFor, SPRITE_BAKE_SCALE } from '../sprites/spriteMetadata';
 import { MoveButton } from '../types';
 import { createEmptyInput } from './inputs';
@@ -48,18 +49,34 @@ function inputQcfPunch(
   stepMatch(state, { ...empty, ...fwd, [btn]: true }, p2Input);
 }
 
-test('Lorena Kikouken (special1) metadata matches the 4-frame 2x PNG atlas without altering other fighters', () => {
+test('Kikouken fits its 2x sheet and keeps a planted foot through the arch, release and recoil', () => {
   const meta = animationFor('lorena', 'special1');
-  assert.equal(meta.frameCount, 4);
+  assert.equal(meta.frameCount, 19);
   assert.equal(meta.frameWidth, 224);
   assert.equal(meta.frameHeight, 216);
   assert.equal(meta.footPivotX, 112);
   assert.equal(meta.footPivotY, 200);
-  assert.equal(meta.frameDuration, 4);
+  assert.equal(meta.frameDurations?.length, meta.frameCount);
+  assert.equal(meta.frameDurations?.reduce((sum, ticks) => sum + ticks, 0), 35);
 
-  const png = readPngDims('public/assets/animations/lorena/kikouken-v2.png');
+  const png = readPngDims('public/assets/animations/lorena/kikouken-v3.png');
   assert.equal(png.width, meta.frameWidth * SPRITE_BAKE_SCALE * meta.frameCount);
   assert.equal(png.height, meta.frameHeight * SPRITE_BAKE_SCALE);
+
+  const poses = Array.from({ length: meta.frameCount }, (_, i) => buildPose('lorena', 'special1', i, meta.frameCount));
+  for (const pose of poses) {
+    assert.ok(pose.groundFeet);
+    assert.deepEqual(pose.backFoot, poses[0].backFoot);
+    assert.equal(pose.backFoot.y, 0);
+    assert.equal(pose.smear?.kind, undefined);
+  }
+  assert.ok(poses[5].torsoLean < 0 && poses[5].frontFoot.y < -50);
+  assert.ok(poses[8].backHand.y < poses[8].projectedJoints!.head.y);
+  assert.ok(poses.slice(8).every(p => p.frontFoot.y === 0));
+  assert.ok(poses[11].handOpenFront && poses[11].handOpenBack);
+  assert.ok(poses[13].projectedJoints!.nearElbow.y > poses[11].projectedJoints!.nearElbow.y);
+  assert.ok(poses[15].backHand.x < poses[11].backHand.x - 35);
+  assert.ok(!poses[18].handOpenFront && poses[18].torsoLean < poses[11].torsoLean);
 
   // Soy has his own three-pose sheet. These fighters still use the default.
   for (const other of ['damian', 'dylan'] as const) {
@@ -70,8 +87,13 @@ test('Lorena Kikouken (special1) metadata matches the 4-frame 2x PNG atlas witho
   }
 });
 
-test('QCF + J/K/L fires Kikouken, syncs all 4 frames with projectile spawn, scales speed/lifetime, and returns to IDLE', () => {
+test('QCF + J/K/L launches on tick 13, recoils and returns to IDLE on both sides', () => {
   const empty = createEmptyInput();
+  const timeline = [
+    0, 1, 2, 3, 4, 5, 5, 6, 7, 8, 9, 10,
+    11, 11, 11, 12, 12, 13, 13, 13, 14, 14, 14, 15, 15, 15,
+    16, 16, 16, 17, 17, 17, 18, 18, 18,
+  ];
   const variants = [
     { btn: 'a1L' as const, speed: 5.4, lifetime: 58 },
     { btn: 'a1M' as const, speed: 7.2, lifetime: 76 },
@@ -90,7 +112,7 @@ test('QCF + J/K/L fires Kikouken, syncs all 4 frames with projectile spawn, scal
       const scale = SPRITE_BAKE_SCALE / CHARACTERS.lorena.spriteScale;
       for (let t = 0; t < 35; t++) {
         assert.equal(lorena.animId, 'special1');
-        assert.equal(lorena.animFrame, Math.min(3, Math.floor(t / 4)));
+        assert.equal(lorena.animFrame, timeline[t], `tick ${t + 1}`);
         assert.equal(state.projectiles.length, t < 12 ? 0 : 1);
         if (t === 12) {
           const orb = state.projectiles[0]!;

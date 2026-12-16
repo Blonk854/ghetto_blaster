@@ -1,0 +1,28 @@
+{
+  "character": "lorena",
+  "animationId": "crouchAttack2",
+  "moveName": "Crouching Heavy Kick",
+  "output": "public/assets/animations/lorena/crouch-heavy-kick-v3.png",
+  "atlasWidth": 8064,
+  "atlasHeight": 400,
+  "bakeScale": 2,
+  "frameWidth": 224,
+  "frameHeight": 200,
+  "footPivotX": 96,
+  "footPivotY": 184,
+  "floorY": 374,
+  "frameCount": 18,
+  "frameDurations": [1, 1, 1, 1, 1, 1, 1, 5, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3],
+  "references": [
+    "docs/LORENA_MODEL.md",
+    "output/lorena-crouch-heavy-kick/5.4/reference.png"
+  ],
+  "sources": [
+    "public/assets/animations/lorena/crouch-v3.png",
+    "public/assets/animations/lorena/crouch-heavy-kick-v2.png"
+  ],
+  "tool": "Canvas skeletal animation with joint coordinates and shaded vector shapes in output/lorena-crouch-heavy-kick/5.4/pack.js",
+  "direction": "Place the right palm beneath the shoulder. Fold the right knee under the hip and extend the left leg horizontally. Keep the hand on the floor until both shoes settle. The final frame uses crouch idle cell 0.",
+  "timing": "Plant on tick 3. Strike on ticks 8-12. Fold the knee over ticks 13-19, land on tick 20, release the hand on tick 24 and return to guard on tick 28.",
+  "packing": "Run python output/lorena-crouch-heavy-kick/5.4/pack.py from the project root with Playwright and Chrome. Copy atlas.png from that directory to the output path. Run review.ps1 there with TypeScript and FFmpeg for the gameplay and comparison previews."
+}

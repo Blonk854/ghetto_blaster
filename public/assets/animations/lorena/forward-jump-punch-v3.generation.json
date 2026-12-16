@@ -1,0 +1,45 @@
+{
+  "character": "lorena",
+  "animationId": "forwardAirAttack1",
+  "moveName": "Forward Jump Punch",
+  "output": "public/assets/animations/lorena/forward-jump-punch-v3.png",
+  "atlasWidth": 6720,
+  "atlasHeight": 400,
+  "bakeScale": 2,
+  "frameWidth": 224,
+  "frameHeight": 200,
+  "footPivotX": 96,
+  "footPivotY": 184,
+  "frameCount": 15,
+  "frameDurations": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    2,
+    3,
+    3,
+    1,
+    1,
+    1,
+    2,
+    2,
+    1,
+    1
+  ],
+  "references": [
+    "docs/LORENA_MODEL.md",
+    "output/lorena-forward-jump-punch/6/reference.png",
+    "public/assets/animations/lorena/jump-punch-v3.png",
+    "public/assets/animations/lorena/forward-jump-v2.png"
+  ],
+  "sources": [
+    "public/assets/animations/lorena/jump-v2.png",
+    "public/assets/animations/lorena/jump-punch-v2.png"
+  ],
+  "tool": "Canvas skeletal animation with shaded vector legs and articulated arm and panel motion in output/lorena-forward-jump-punch/6/pack.js",
+  "direction": "Place the neutral jump tuck (frame 8) at (+9,+35) in cells 0 and 12. Keep the same 96% upper-body scale as Jump Punch. Separate the knees, stagger the shoes and follow through with both panels. Across strike cells 5-7 the knuckles reach x = 356 and the fist centers near (343,234) in 2x pixels.",
+  "timing": "Five ticks of startup, eight active, nine recovery. Retract through tick 18, tuck for two ticks and extend both legs toward forward jump frame 18 over the last two ticks.",
+  "packing": "From the project root run python output/lorena-forward-jump-punch/6/pack.py with Playwright and Chrome. Copy atlas.png to the output path. The 2x joints in joints.json correspond to forwardJumpPunchJoints in lorenaProfile.ts. Run review.ps1 in the same folder with Node 24 and FFmpeg to rebuild the comparison."
+}

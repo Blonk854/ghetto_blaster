@@ -1,9 +1,11 @@
 import { CHARACTERS } from '../characters';
-import { animationFor, frameTicks } from '../sprites/spriteMetadata';
+import { animationFor, frameTicks, SPRITE_BAKE_SCALE } from '../sprites/spriteMetadata';
+import { forwardJumpHeavyKickContact } from '../sprites/lorenaForwardJumpHeavyKick';
 import { hurricaneHitbox, shoryukenHitbox, SOY_CLOSE_RANGE } from '../soyMoves';
 import { FighterRuntime, HitsparkTier, InputState, MatchState, MoveData } from '../types';
 import {
   boxesOverlap,
+  frameAtTick,
   getFighterHurtbox,
   getWorldBox,
   hasCrouchingHurtbox,
@@ -412,9 +414,47 @@ export function resolveCombatCollisions(state: MatchState, inputs: [InputState, 
         } else if (attacker.charId === 'lorena' && attacker.animId === 'forwardAttack1H' && defender.y === GROUND_Y) {
           // Both palms meet at y = 150 in the 2× cell, including the outermost fingertip at x = 337.
           impactY = attacker.y - 109 * CHARACTERS.lorena.spriteScale;
+        } else if (attacker.charId === 'lorena' && attacker.animId === 'stompKick') {
+          // The compressed contact cell holds the sneaker at (203,357) at 2x.
+          const offset = 5.5 * CHARACTERS.lorena.spriteScale;
+          impactX = attacker.x + attacker.facing * offset;
+          impactY = attacker.y - offset;
+        } else if (attacker.charId === 'lorena' && attacker.animId === 'forwardAirAttack2H') {
+          // Read the attack clock here because the displayed frame advances after collision.
+          const meta = animationFor('lorena', attacker.animId);
+          const shoe = forwardJumpHeavyKickContact(frameAtTick(meta, attacker.stateFrame));
+          const scale = CHARACTERS.lorena.spriteScale;
+          impactX = attacker.x + attacker.facing * (shoe.x / SPRITE_BAKE_SCALE - meta.footPivotX) * scale;
+          impactY = attacker.y + (shoe.y / SPRITE_BAKE_SCALE - meta.footPivotY) * scale;
+        } else if (attacker.charId === 'lorena' && attacker.animId === 'forwardAirAttack2') {
+          // Track the laces as the kick settles across the three active drawings.
+          const frame = frameAtTick(animationFor('lorena', 'forwardAirAttack2'), attacker.stateFrame);
+          const scale = CHARACTERS.lorena.spriteScale;
+          impactX = attacker.x + attacker.facing * 81.5 * scale;
+          impactY = attacker.y + (-50 + (frame - 5) * 2.5) * scale;
+        } else if (attacker.charId === 'lorena' && attacker.animId === 'airAttack2H') {
+          // Collision runs before animation advances. Sample this tick's sneaker center.
+          const frame = frameAtTick(animationFor('lorena', 'airAttack2H'), attacker.stateFrame);
+          const [x, y] = [[75, -145], [72, -153], [70.5, -155], [65.5, -158.5]][frame - 6];
+          const scale = CHARACTERS.lorena.spriteScale;
+          impactX = attacker.x + attacker.facing * x * scale;
+          impactY = attacker.y + y * scale;
+        } else if (attacker.charId === 'lorena' && attacker.animId === 'airAttack2') {
+          // The vertical kick's box spans the whole leg. Keep the flare on
+          // the raised sneaker, from the laces to the heel at 2x (312-330, 78).
+          const scale = CHARACTERS.lorena.spriteScale;
+          const reach = Math.abs(impactX - attacker.x) / scale;
+          impactX = attacker.x + attacker.facing * Math.max(60, Math.min(69, reach)) * scale;
+          impactY = attacker.y - 161 * scale;
         } else if (attacker.charId === 'lorena' && attacker.animId === 'airAttack1') {
           // Keep the spark on the horizontal arm (y = 134, pivot = 368 at 2×).
           impactY = attacker.y - 117 * CHARACTERS.lorena.spriteScale;
+        } else if (attacker.charId === 'lorena' && attacker.animId === 'forwardAirAttack1') {
+          // Keep the spark on the diagonal fist, centered at (343, 234) in the 2x cell.
+          const scale = CHARACTERS.lorena.spriteScale;
+          const reach = Math.max(71, Math.min(79, Math.abs(impactX - attacker.x) / scale));
+          impactX = attacker.x + attacker.facing * reach * scale;
+          impactY = attacker.y + (-67 + 0.8 * (reach - 75.5)) * scale;
         }
         applyStrikeHit(state, attacker, defender, defInput, strikeMove, impactX, impactY, reaction);
         if (m.bounceVy !== undefined && attacker.y < GROUND_Y) {

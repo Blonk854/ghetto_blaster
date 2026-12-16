@@ -1,0 +1,36 @@
+{
+  "character": "lorena",
+  "animationId": "crouchAttack1",
+  "moveName": "Crouching Punch",
+  "output": "public/assets/animations/lorena/crouch-punch-v2.png",
+  "atlasWidth": 4928,
+  "atlasHeight": 400,
+  "bakeScale": 2,
+  "frameWidth": 224,
+  "frameHeight": 200,
+  "footPivotX": 96,
+  "footPivotY": 184,
+  "frameCount": 11,
+  "frameDurations": [
+    1,
+    1,
+    1,
+    1,
+    4,
+    1,
+    1,
+    1,
+    2,
+    1,
+    2
+  ],
+  "references": [
+    "docs/LORENA_MODEL.md",
+    "public/assets/aistudio/chun_li_sprite_a70759d6.png, fourth row, Crouch L./M./H. Punch",
+    "public/assets/animations/lorena/crouch-punch.png"
+  ],
+  "tool": "image_gen for the bent-arm study, Canvas for the shoulder, elbow and wrist animation",
+  "source": "output/lorena-crouch-punch/return.png",
+  "prompt": "Draw a single new in-between animation cel for my original game character Lorena using the attached strip as reference. Make one single full body figure, facing right, in the same kneeling stance EXACTLY as the first and second, seen from the same side view. Draw the pose 60% of the way back from the middle extended fist pose to the first kneeling guard, pulling the punching hand back. The NEAR-side arm is bent at the elbow, with elbow pointing down just over her waist belt, and the punching forearm horizontal in front of the lower part of her chest, at bottom rib height, with her clenched knuckles pointing toward screen RIGHT just slightly past the raised kneecap. The other far-side arm bends up and that fist comes up under her chin. Shoulders turning toward viewer. Keep the legs and shoes in exactly the same pose as in the sample strip. Maintain her exact face, determined eyes, black-brown hair with two buns, pink ribbons, rose pink qipao with narrow gold trim, short black cap sleeves, gold sash and black studded cuffs, charcoal leggings, white lace-up high-top sneakers. Thin sharp dark ink contour lines, flat cel shading and matching colors like the source. Keep whole figure entirely visible with margins on all sides. Transparent background, no shadow, no text, no effects, no additional figures.",
+  "packing": "Run output/lorena-crouch-punch/pack.ps1 from the project root with Python, Playwright and Chrome. Original guard and strike pixels are copied into frames 0, 10 and 4. The intermediate drawings retain the legs and shoes from the extended pose. The cuff and fist from the study turn inward in frames 2, 7 and 8."
+}

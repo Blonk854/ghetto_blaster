@@ -1,0 +1,27 @@
+{
+  "character": "lorena",
+  "animationId": "airAttack1",
+  "moveName": "Jump Punch",
+  "output": "public/assets/animations/lorena/jump-punch-v3.png",
+  "atlasWidth": 5824,
+  "atlasHeight": 400,
+  "bakeScale": 2,
+  "frameWidth": 224,
+  "frameHeight": 200,
+  "footPivotX": 96,
+  "footPivotY": 184,
+  "frameCount": 13,
+  "frameDurations": [1, 1, 1, 1, 1, 2, 3, 3, 1, 1, 2, 2, 3],
+  "references": [
+    "docs/LORENA_MODEL.md",
+    "output/lorena-jump-punch/6/reference.png"
+  ],
+  "sources": [
+    "public/assets/animations/lorena/jump-v2.png",
+    "public/assets/animations/lorena/jump-punch-v2.png"
+  ],
+  "tool": "Canvas skeletal animation with joint coordinates and shaded vector shapes in output/lorena-jump-punch/6/pack.js",
+  "direction": "Use neutral jump cell 8 at both ends. Register the upper body at 96% of the previous punch size. Turn into the punch, keep both knees folded and let the two gold-edged panels trail behind the hip. Keep the fist at (335,133) and the outer knuckles at x = 348 at 2x.",
+  "timing": "Wind up over ticks 1-5. Cells 5-7 carry the strike on ticks 6-13. Retract on ticks 14-19. For ticks 20-22 use the tuck, or step into neutral jump cells 9-11 if the descent has begun.",
+  "packing": "From the project root run python output/lorena-jump-punch/6/pack.py using Playwright with Chrome. Copy the resulting atlas.png to the output path. Use review.ps1 in that directory with Node 24 and FFmpeg to rebuild the previews."
+}

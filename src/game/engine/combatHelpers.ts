@@ -41,13 +41,58 @@ function crouchingHeavyPunchFrame(tick: number, move: MoveData): number {
   return tick < move.startup + move.active ? 2 : 3;
 }
 
-function frameAtTick(meta: SpriteAnimationMeta, tick: number): number {
+export function frameAtTick(meta: SpriteAnimationMeta, tick: number): number {
   let frame = 0;
   while (frame < meta.frameCount - 1 && tick >= frameTicks(meta, frame)) {
     tick -= frameTicks(meta, frame);
     frame++;
   }
   return frame;
+}
+
+// An air attack resets stateFrame. Signed velocity still tracks the jump arc.
+function lorenaJumpFrame(vy: number): number {
+  const { jumpVelocityY, gravity } = CHARACTERS.lorena;
+  return frameAtTick(animationFor('lorena', 'neutralJump'), Math.round((vy - jumpVelocityY) / gravity));
+}
+
+// Number of airborne recovery ticks -> kick cells before the feet come down.
+// Keep the inversion (12) and fold (18) when there is room for a roll.
+// Closer to the floor, unwind the kick instead of landing upside down.
+const lateHeavyKickFrames: Record<number, number[]> = {
+  11: [10, 11, 12, 13, 14, 15, 16, 17, 18],
+  10: [10, 11, 12, 13, 15, 16, 17, 18],
+  9: [10, 12, 13, 15, 16, 17, 18],
+  8: [10, 12, 14, 16, 17, 18],
+  7: [7, 5, 4, 3, 2],
+  6: [6, 5, 4, 3],
+  5: [5, 4, 3],
+  4: [5, 3],
+  3: [5, 3],
+  2: [4],
+  1: [4],
+};
+
+function fitLorenaHeavyKickRecovery(f: FighterRuntime, elapsed: number, recovery: number): void {
+  // Predict only as far as the end of recovery, using the attack's gravity step.
+  // Hitstop freezes both the arc and the attack clock.
+  let { y, vy } = f;
+  let ticks = elapsed;
+  while (ticks < recovery && y < GROUND_Y) {
+    ticks++;
+    vy += CHARACTERS.lorena.gravity;
+    y += vy;
+  }
+  const frames = lateHeavyKickFrames[ticks];
+  if (ticks === recovery || !frames) return;
+  const frame = frames[elapsed];
+  if (frame !== undefined) {
+    f.animFrame = frame;
+  } else {
+    // One or two ticks remain. Open the legs, then reach for the floor.
+    setAnim(f, 'neutralJump');
+    f.animFrame = ticks - elapsed === 2 ? 10 : 11;
+  }
 }
 
 export function advanceAnimation(f: FighterRuntime): boolean {
@@ -110,11 +155,12 @@ export function advanceAnimation(f: FighterRuntime): boolean {
     return changed;
   }
   if (f.charId === 'lorena' && (f.animId === 'neutralJump' || f.animId === 'jumpLand')) {
-    // An air attack resets stateFrame. Recover the flight tick from signed
-    // velocity so a returning attack joins the arc without replaying takeoff.
-    const { jumpVelocityY, gravity } = CHARACTERS.lorena;
-    const tick = f.animId === 'jumpLand' ? f.stateFrame : Math.round((f.vy - jumpVelocityY) / gravity);
-    const frame = frameAtTick(meta, tick);
+    let frame = f.animId === 'jumpLand' ? frameAtTick(meta, f.stateFrame) : lorenaJumpFrame(f.vy);
+    if (f.state === 'ATTACK' && (f.currentMove?.anim === 'airAttack1' ||
+          f.currentMove?.anim === 'airAttack2' || f.currentMove?.anim === 'airAttack2H' ||
+          f.currentMove?.anim === 'stompKick')) {
+      frame = Math.min(frame, f.animFrame + 1);
+    }
     const changed = f.animFrame !== frame;
     f.animFrame = frame;
     return changed;
@@ -191,48 +237,10 @@ export function advanceAnimation(f: FighterRuntime): boolean {
   if (f.charId === 'lorena' && f.state === 'ATTACK' && f.currentMove) {
     const m = f.currentMove;
     const activeFrame = f.stateFrame - m.startup;
-    if (f.animId === 'attack1L' || f.animId === 'attack2L' || f.animId === 'attack2M' || f.animId === 'airAttack2') {
+    if (f.animId === 'attack1L') {
       if (activeFrame < 0) f.animFrame = f.stateFrame < m.startup / 2 ? 0 : 1;
       else if (activeFrame < m.active) f.animFrame = 2;
       else f.animFrame = activeFrame - m.active < m.recovery / 2 ? 3 : 4;
-      return true;
-    }
-    if (f.animId === 'forwardAttack2H') {
-      if (activeFrame < 0) {
-        f.animFrame = Math.min(3, Math.floor((f.stateFrame * 4) / m.startup));
-      } else if (activeFrame < m.active) {
-        f.animFrame = 4;
-      } else {
-        f.animFrame = 5;
-      }
-      return true;
-    }
-    if (f.animId === 'airAttack2H') {
-      if (activeFrame < 0) {
-        f.animFrame = f.stateFrame < m.startup / 2 ? 0 : 1;
-      } else if (activeFrame < m.active) {
-        f.animFrame = 2;
-      } else {
-        f.animFrame = 3 + Math.min(2, Math.floor(((activeFrame - m.active) * 3) / m.recovery));
-      }
-      return true;
-    }
-    if (f.animId === 'forwardAirAttack2H') {
-      if (activeFrame < 0) {
-        f.animFrame = f.stateFrame < m.startup / 2 ? 0 : 1;
-      } else if (activeFrame < m.active) {
-        f.animFrame = activeFrame < 5 ? 2 : activeFrame < 7 ? 3 : 4;
-      } else {
-        f.animFrame = 5;
-      }
-      return true;
-    }
-    if (f.animId === 'special1') {
-      if (activeFrame < 0) {
-        f.animFrame = Math.min(2, Math.floor((f.stateFrame * 3) / m.startup));
-      } else {
-        f.animFrame = 3;
-      }
       return true;
     }
     if (f.animId === 'special2') {
@@ -258,29 +266,64 @@ export function advanceAnimation(f: FighterRuntime): boolean {
       return true;
     }
     if (
+      f.animId === 'special1' ||
       f.animId === 'forwardAttack1L' ||
       f.animId === 'attack1M' ||
       f.animId === 'attack1H' ||
       f.animId === 'forwardAttack1H' ||
+      f.animId === 'attack2L' ||
+      f.animId === 'attack2M' ||
       f.animId === 'attack2H' ||
       f.animId === 'forwardAttack2M' ||
-      f.animId === 'shoulderThrow' ||
-      f.animId === 'airBodyToss'
-    ) {
-      f.animFrame = frameAtTick(meta, f.stateFrame);
-      return true;
-    }
-    if (
+      f.animId === 'forwardAttack2H' ||
       f.animId === 'crouchAttack1' ||
       f.animId === 'crouchAttack2L' ||
       f.animId === 'crouchAttack2M' ||
       f.animId === 'crouchAttack2' ||
       f.animId === 'airAttack1' ||
+      f.animId === 'airAttack2' ||
+      f.animId === 'airAttack2H' ||
       f.animId === 'forwardAirAttack1' ||
       f.animId === 'forwardAirAttack2' ||
-      f.animId === 'stompKick'
+      f.animId === 'forwardAirAttack2H' ||
+      f.animId === 'shoulderThrow' ||
+      f.animId === 'airBodyToss'
     ) {
-      f.animFrame = activeFrame < 0 ? 0 : activeFrame < m.active ? 1 : 2;
+      f.animFrame = frameAtTick(meta, f.stateFrame);
+      if (f.animId === 'airAttack2H' && activeFrame >= m.active) {
+        fitLorenaHeavyKickRecovery(f, activeFrame - m.active, m.recovery);
+      }
+      // The final drawing shares the apex tuck. If already falling, unfold
+      // through the descent drawings while the attack still owns recovery.
+      if ((f.animId === 'airAttack1' || f.animId === 'airAttack2' || f.animId === 'airAttack2H') &&
+          f.animFrame === meta.frameCount - 1 && lorenaJumpFrame(f.vy) > 8) {
+        setAnim(f, 'neutralJump');
+        f.animFrame = 9;
+      }
+      return true;
+    }
+    if (f.animId === 'stompKick') {
+      const recovery = activeFrame - m.active;
+      if (f.moveHasHit) {
+        // Contact can happen on any active tick. Hold the planted heel during
+        // hitstop, then fold the knee as soon as the bounce starts.
+        f.animFrame = Math.min(14, 8 + f.animTick++);
+      } else if (recovery < 0) {
+        f.animFrame = frameAtTick(meta, f.stateFrame);
+      } else {
+        // On a miss, retract without playing the two compression drawings.
+        f.animFrame = Math.min(14, 10 + recovery);
+      }
+      // Open out of the shared tuck into forward guard or the falling pose.
+      const remaining = m.recovery - recovery;
+      if (remaining <= 2) {
+        if (f.vx * f.facing > 0.1) {
+          f.animFrame = meta.frameCount - remaining;
+        } else if (lorenaJumpFrame(f.vy) > 8) {
+          setAnim(f, 'neutralJump');
+          f.animFrame = 9;
+        }
+      }
       return true;
     }
   }

@@ -248,36 +248,91 @@ const lorenaStances: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
     // Load the rear leg, drive both palms out on ticks 11–15, then step back into guard.
     frameDurations: [2, 2, 1, 3, 1, 1, 5, 2, 3, 2, 2, 3, 3, 3],
   },
-  attack2L: { ...SPRITE_ANIMATIONS.attack2L, ...lorenaKickCell },
-  attack2M: { ...SPRITE_ANIMATIONS.attack2M, ...lorenaKickCell },
+  attack2L: {
+    ...SPRITE_ANIMATIONS.attack2L, ...lorenaKickCell, frameCount: 11,
+    // Transfer weight and lift, snap on ticks 5-8, then lower the knee into guard.
+    frameDurations: [1, 1, 1, 1, 4, 2, 2, 1, 1, 1, 1],
+  },
+  attack2M: {
+    ...SPRITE_ANIMATIONS.attack2M, ...lorenaKickCell, frameCount: 13,
+    // Turn out through the chamber, extend on ticks 8-11, then unwind to guard.
+    frameDurations: [1, 1, 2, 2, 1, 4, 2, 3, 2, 2, 2, 1, 1],
+  },
   forwardAttack2M: {
-    ...SPRITE_ANIMATIONS.forwardAttack2M, ...lorenaKickCell, frameCount: 11,
-    // Step and chamber, one heel strike across two poses, then rotate, land and guard.
-    frameDurations: [3, 4, 5, 3, 3, 2, 2, 1, 2, 3, 2],
+    ...SPRITE_ANIMATIONS.forwardAttack2M, ...lorenaKickCell, frameCount: 19,
+    // Step and chamber, strike on ticks 13-18, roll through the flip and land on tick 27.
+    frameDurations: [2, 2, 2, 3, 3, 3, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
   },
   attack2H: {
     ...SPRITE_ANIMATIONS.attack2H, ...lorenaKickCell, frameCount: 16,
     // Turn and chamber, hold the heel on ticks 12–16, then fold the knee and step down.
     frameDurations: [1, 2, 2, 2, 2, 1, 1, 5, 2, 3, 2, 3, 2, 2, 3, 3],
   },
-  forwardAttack2H: { ...SPRITE_ANIMATIONS.forwardAttack2H, ...lorenaKickCell, frameCount: 6 },
-  crouchAttack1: { ...SPRITE_ANIMATIONS.crouchAttack1, frameCount: 3, frameWidth: 224 },
-  crouchAttack2L: { ...SPRITE_ANIMATIONS.crouchAttack2L, frameCount: 3, frameWidth: 224 },
-  crouchAttack2M: { ...SPRITE_ANIMATIONS.crouchAttack2M, frameCount: 3, frameWidth: 224 },
-  crouchAttack2: { ...SPRITE_ANIMATIONS.crouchAttack2, frameCount: 3, frameWidth: 224 },
+  forwardAttack2H: {
+    ...SPRITE_ANIMATIONS.forwardAttack2H, ...lorenaKickCell, frameCount: 16,
+    // Hold the dive on ticks 14-19, push off the hands, land on tick 25 and turn into guard.
+    frameDurations: [4, 3, 3, 3, 6, 2, 1, 2, 1, 2, 1, 2, 1, 1, 1, 2],
+  },
+  crouchAttack1: {
+    ...SPRITE_ANIMATIONS.crouchAttack1, frameCount: 11, frameWidth: 224,
+    // Turn the shoulder, hold the original fist on ticks 5-8, fold back into guard.
+    frameDurations: [1, 1, 1, 1, 4, 1, 1, 1, 2, 1, 2],
+  },
+  crouchAttack2L: {
+    ...SPRITE_ANIMATIONS.crouchAttack2L, frameCount: 12, frameWidth: 224,
+    // Plant both fists on tick 3, hit on 5-8, tuck the leg before pushing up to guard.
+    frameDurations: [1, 1, 1, 1, 4, 1, 1, 1, 1, 1, 1, 2],
+  },
+  crouchAttack2M: {
+    ...SPRITE_ANIMATIONS.crouchAttack2M, frameCount: 16, frameWidth: 224,
+    // Turn into the palm plant, sweep on ticks 7-10, then fold and return to guard.
+    frameDurations: [1, 1, 1, 1, 1, 1, 4, 1, 1, 1, 1, 1, 2, 1, 2, 2],
+  },
+  crouchAttack2: {
+    ...SPRITE_ANIMATIONS.crouchAttack2, frameCount: 18, frameWidth: 224,
+    // Plant on tick 3, strike on 8-12, land on 20 and release the palm on 24.
+    frameDurations: [1, 1, 1, 1, 1, 1, 1, 5, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3],
+  },
   airAttack1: {
-    ...SPRITE_ANIMATIONS.airAttack1, frameCount: 3, frameWidth: 224, frameDurations: [5, 8, 9],
+    ...SPRITE_ANIMATIONS.airAttack1, frameCount: 13, frameWidth: 224,
+    // Five ticks to extend, eight at full reach, nine to return to the tuck.
+    frameDurations: [1, 1, 1, 1, 1, 2, 3, 3, 1, 1, 2, 2, 3],
   },
   forwardAirAttack1: {
-    ...SPRITE_ANIMATIONS.forwardAirAttack1, frameCount: 3, frameWidth: 224, frameDurations: [5, 8, 9],
+    ...SPRITE_ANIMATIONS.forwardAirAttack1, frameCount: 15, frameWidth: 224,
+    // Cells 5-7 hold the diagonal strike. Unfold into forward jump guard on ticks 21-22.
+    frameDurations: [1, 1, 1, 1, 1, 2, 3, 3, 1, 1, 1, 2, 2, 1, 1],
   },
-  airAttack2: { ...SPRITE_ANIMATIONS.airAttack2, ...lorenaKickCell, frameCount: 5 },
-  airAttack2H: { ...SPRITE_ANIMATIONS.airAttack2H, ...lorenaKickCell, frameCount: 6 },
-  forwardAirAttack2: { ...SPRITE_ANIMATIONS.forwardAirAttack2, frameCount: 3, frameWidth: 224 },
-  forwardAirAttack2H: { ...SPRITE_ANIMATIONS.forwardAirAttack2H, ...lorenaKickCell, frameCount: 6 },
-  stompKick: { ...SPRITE_ANIMATIONS.stompKick, frameCount: 3 },
-  // Leave room for the overhead swing while keeping the soles on the idle baseline.
-  special1: { ...SPRITE_ANIMATIONS.special1, ...lorenaKickCell, frameCount: 4, footPivotX: 112 },
+  airAttack2: {
+    ...SPRITE_ANIMATIONS.airAttack2, ...lorenaKickCell, frameCount: 16,
+    // Lift the knee, hold the vertical kick on ticks 7-14, then fold into the tuck.
+    frameDurations: [1, 1, 1, 1, 1, 1, 2, 3, 3, 1, 1, 1, 1, 1, 2, 3],
+  },
+  airAttack2H: {
+    ...SPRITE_ANIMATIONS.airAttack2H, ...lorenaKickCell, frameCount: 21,
+    // Cells 6-9 sweep through the active diagonal. Close the legs and roll back into the tuck.
+    frameDurations: [1, 1, 1, 1, 1, 1, 2, 3, 3, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2],
+  },
+  forwardAirAttack2: {
+    ...SPRITE_ANIMATIONS.forwardAirAttack2, frameCount: 15, frameWidth: 224,
+    // Extend on ticks 6-17, then fold back into the tuck and open for landing.
+    frameDurations: [1, 1, 1, 1, 1, 3, 5, 4, 1, 1, 1, 2, 2, 2, 1],
+  },
+  forwardAirAttack2H: {
+    ...SPRITE_ANIMATIONS.forwardAirAttack2H, ...lorenaKickCell, frameCount: 21,
+    // One hit window across the high kick (6-9) and opposite-leg follow-through (10-13).
+    frameDurations: [1, 1, 1, 1, 1, 1, 2, 2, 1, 1, 1, 1, 2, 2, 1, 1, 1, 1, 2, 1, 1],
+  },
+  stompKick: {
+    ...anim('stompKick', 17, 1, false),
+    // Cells 5-7 cover the full hit window. Only contact plays 8-9.
+    frameDurations: [1, 1, 1, 1, 1, 3, 5, 3, 1, 1, 1, 1, 1, 1, 2, 1, 1],
+  },
+  special1: {
+    ...SPRITE_ANIMATIONS.special1, ...lorenaKickCell, frameCount: 19, footPivotX: 112, frameDuration: 1,
+    // Gather for 12 ticks. Cell 11 launches the orb on tick 13, then the elbows fold and guard settles.
+    frameDurations: [1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 3, 2, 3, 3, 3, 3, 3, 3],
+  },
   special2: { ...SPRITE_ANIMATIONS.special2, ...lorenaKickCell, frameCount: 7, frameDuration: 3 },
   special3: {
     ...SPRITE_ANIMATIONS.special3,

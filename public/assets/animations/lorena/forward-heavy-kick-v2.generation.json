@@ -1,0 +1,24 @@
+{
+  "character": "lorena",
+  "moveName": "Forward heavy kick (Neck Breaker Kick)",
+  "animationId": "forwardAttack2H",
+  "references": [
+    "public/assets/aistudio/chun_li_sprite_a70759d6.png, Forward H. Kick row",
+    "docs/LORENA_MODEL.md",
+    "forward-heavy-kick.png",
+    "idle-v2.png"
+  ],
+  "packing": "Existing draft from output/lorena-forward-heavy-kick/pack.mjs. Zero-based cells, 448 x 432 at 2x scale. The final guard is idle-v2 cell 0 offset down by 32 pixels to account for the kick pivot.",
+  "cells": {
+    "0": "Original launch with two background remnants cleared",
+    "1-4": "Original flip and active dive, unchanged",
+    "5-6": "rebound.png, hand plant and tuck",
+    "7": "Original cell 5 repositioned for descent",
+    "8": "steps.png, touchdown",
+    "9-12": "Alternating land.png and pivot.png, absorbing the impact and turning",
+    "13": "steps.png, step into guard",
+    "14": "rise.png, settle",
+    "15": "idle-v2.png, cell 0"
+  },
+  "ground": "The hands in cell 5 and soles in cells 8-15 reach y=406 at alpha >=128."
+}

@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { CHARACTERS } from '../characters';
 import { animationFor, SPRITE_BAKE_SCALE } from '../sprites/spriteMetadata';
+import { buildPose } from '../sprites/poseBuilder';
+import { getWorldBox } from './combatHelpers';
 import { GROUND_Y } from './constants';
 import { createEmptyInput } from './inputs';
 import { createMatchState, stepMatch } from './simulation';
@@ -31,17 +33,28 @@ function readPngDims(path: string): { width: number; height: number } {
   };
 }
 
-test('Lorena stompKick metadata matches the painted 2x PNG atlas (1152x400, 3 frames)', () => {
+test('Stomp Kick keeps the heel planted through compression and folds into the jump tuck', () => {
   const meta = animationFor('lorena', 'stompKick');
-  assert.equal(meta.frameCount, 3);
+  assert.equal(meta.frameCount, 17);
   assert.equal(meta.frameWidth, 192);
   assert.equal(meta.frameHeight, 200);
   assert.equal(meta.footPivotX, 96);
   assert.equal(meta.footPivotY, 184);
 
-  const png = readPngDims('public/assets/animations/lorena/stomp-kick.png');
-  assert.equal(png.width, 192 * SPRITE_BAKE_SCALE * 3);
+  const png = readPngDims('public/assets/animations/lorena/stomp-kick-v2.png');
+  assert.equal(png.width, 192 * SPRITE_BAKE_SCALE * meta.frameCount);
   assert.equal(png.height, 200 * SPRITE_BAKE_SCALE);
+  const poses = Array.from({ length: meta.frameCount }, (_, i) => buildPose('lorena', 'stompKick', i, meta.frameCount));
+  assert.ok(poses.every(p => !p.groundFeet));
+  assert.deepEqual(poses[0], poses[14]);
+  for (let i = 1; i <= 5; i++) assert.ok(poses[i].frontFoot.y > poses[i - 1].frontFoot.y);
+  for (let i = 5; i <= 7; i++) assert.deepEqual(poses[i].frontFoot, poses[8].frontFoot);
+  assert.ok(poses[8].pelvis.y > poses[7].pelvis.y + 7);
+  assert.ok(poses[9].pelvis.y > poses[8].pelvis.y);
+  for (let i = 10; i <= 13; i++) {
+    assert.ok(poses[i].projectedJoints!.farKnee.y < poses[i - 1].projectedJoints!.farKnee.y);
+    assert.ok(poses[i].frontFoot.y < poses[i - 1].frontFoot.y);
+  }
 });
 
 test('Airborne Down + M. Kick (S + I) triggers stompKick synced [5, 11, 8] in neutral, back, and forward jumps', () => {
@@ -64,7 +77,8 @@ test('Airborne Down + M. Kick (S + I) triggers stompKick synced [5, 11, 8] in ne
       stepMatch(state, { ...empty, up: true, ...jumpDir }, empty);
       for (let t = 0; t < 4; t++) stepMatch(state, empty, empty);
 
-      const counts = [0, 0, 0];
+      const sequence = [0, 1, 2, 3, 4, 5, 5, 5, 6, 6, 6, 6, 6, 7, 7, 7, 10, 11, 12, 13, 14, 14,
+        ...(dir === 'forward' ? [15, 16] : [14, 14])];
       for (let t = 0; t < 24; t++) {
         stepMatch(
           state,
@@ -73,9 +87,12 @@ test('Airborne Down + M. Kick (S + I) triggers stompKick synced [5, 11, 8] in ne
         );
         assert.equal(lorena.state, 'ATTACK');
         assert.equal(lorena.animId, 'stompKick');
-        counts[lorena.animFrame] += 1;
+        assert.equal(lorena.animFrame, sequence[t]);
       }
-      assert.deepEqual(counts, [5, 11, 8]);
+      const move = lorena.currentMove!;
+      assert.deepEqual([move.startup, move.active, move.recovery], [5, 11, 8]);
+      assert.deepEqual(move.hitbox, { x: -26, y: -76, w: 54, h: 82 });
+      assert.equal(lorena.moveHasHit, false);
 
       stepMatch(state, empty, empty);
       assert.equal(lorena.state, 'JUMP');
@@ -87,6 +104,45 @@ test('Airborne Down + M. Kick (S + I) triggers stompKick synced [5, 11, 8] in ne
         assert.equal(lorena.animId, 'neutralJump');
         assert.equal(lorena.vx, dir === 'back' ? -facing * expectedVx : 0);
       }
+    }
+  }
+});
+
+test('Every active tick can start a single stomp, freeze on the sneaker and rebound immediately', () => {
+  const empty = createEmptyInput();
+  const scale = CHARACTERS.lorena.spriteScale;
+  for (const facing of [1, -1] as const) {
+    for (let contact = 5; contact < 16; contact++) {
+      const { state, lorena, opp } = makeFightingFixture(facing, 140);
+      const hp = opp.health;
+      stepMatch(state, { ...empty, up: true, left: facing < 0, right: facing > 0 }, empty);
+      for (let i = 1; i < 16; i++) stepMatch(state, empty, empty);
+      for (let t = 0; t <= contact; t++) {
+        opp.invulnFrames = t < contact ? 2 : 0;
+        stepMatch(state, t ? empty : { ...empty, down: true, a2M: true }, empty);
+      }
+      assert.equal(hp - opp.health, 56, `contact on tick ${contact + 1}`);
+      assert.equal(lorena.animFrame, 8);
+      assert.equal(lorena.vy, -10.8);
+      const foot = buildPose('lorena', 'stompKick', lorena.animFrame, 17).frontFoot;
+      const spark = state.hitsparks.find(p => p.kind === 'flare')!;
+      const box = getWorldBox(lorena, lorena.currentMove!.hitbox);
+      assert.ok(spark.x >= box.left && spark.x <= box.right && spark.y >= box.top && spark.y <= box.bottom);
+      assert.ok(Math.abs(spark.x - lorena.x - facing * foot.x * scale) < 1);
+      assert.ok(Math.abs(spark.y - lorena.y - foot.y * scale) < 1);
+      const y = lorena.y;
+      assert.equal(state.hitstopFrames, 6);
+      for (let i = 0; i < 6; i++) {
+        stepMatch(state, empty, empty);
+        assert.equal(lorena.animFrame, 8);
+        assert.equal(lorena.y, y);
+      }
+      for (let frame = 9; frame <= 14; frame++) {
+        stepMatch(state, empty, empty);
+        assert.equal(lorena.animFrame, frame);
+        assert.ok(lorena.y < y);
+      }
+      assert.equal(hp - opp.health, 56);
     }
   }
 });
@@ -108,6 +164,26 @@ test('Airborne Down + L. Kick or H. Kick still trigger regular jump kicks instea
     stepMatch(state, { ...empty, down: true, [c.btn]: true }, empty);
     assert.equal(lorena.state, 'ATTACK');
     assert.equal(lorena.animId, c.expected);
+  }
+});
+
+test('A falling neutral or backward miss opens the tuck without ending recovery early', () => {
+  const empty = createEmptyInput();
+  for (const left of [false, true]) {
+    const { state, lorena } = makeFightingFixture(1, 420);
+    stepMatch(state, { ...empty, up: true, left }, empty);
+    for (let t = 1; t < 12; t++) stepMatch(state, empty, empty);
+    stepMatch(state, { ...empty, down: true, a2M: true }, empty);
+    for (let t = 1; t < 22; t++) stepMatch(state, empty, empty);
+    assert.equal(lorena.animFrame, 14);
+    for (const frame of [9, 10]) {
+      stepMatch(state, empty, empty);
+      assert.equal(lorena.state, 'ATTACK');
+      assert.equal(lorena.animId, 'neutralJump');
+      assert.equal(lorena.animFrame, frame);
+    }
+    stepMatch(state, empty, empty);
+    assert.equal(lorena.state, 'JUMP');
   }
 });
 
@@ -180,6 +256,10 @@ test('Stomp Kick hits overhead beating crouch block and rebounds upward on both 
         }
       }
       assert.equal(opp.health, startHp);
+      assert.equal(lorena.animFrame, 8);
+      assert.equal(state.hitstopFrames, 4);
+      for (let i = 0; i < 5; i++) stepMatch(state, empty, empty);
+      assert.equal(lorena.animFrame, 9);
       assert.ok(blockVy !== null && blockVy === -10.8, `Expected bounceVy -10.8 on block, got ${blockVy}`);
     }
   }

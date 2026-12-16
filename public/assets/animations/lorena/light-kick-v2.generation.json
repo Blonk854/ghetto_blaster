@@ -1,0 +1,37 @@
+{
+  "character": "lorena",
+  "animationId": "attack2L",
+  "moveName": "Standing Light Kick (Quick Snap Kick)",
+  "output": "public/assets/animations/lorena/light-kick-v2.png",
+  "atlasWidth": 4928,
+  "atlasHeight": 432,
+  "bakeScale": 2,
+  "frameWidth": 224,
+  "frameHeight": 216,
+  "footPivotX": 96,
+  "footPivotY": 200,
+  "frameCount": 11,
+  "frameDurations": [
+    1,
+    1,
+    1,
+    1,
+    4,
+    2,
+    2,
+    1,
+    1,
+    1,
+    1
+  ],
+  "references": [
+    "docs/LORENA_MODEL.md",
+    "public/assets/aistudio/chun_li_sprite_a70759d6.png, L. Kick row",
+    "public/assets/animations/lorena/light-kick.png",
+    "output/lorena-forward-heavy-punch/idle.png"
+  ],
+  "tool": "image_gen for the three transition drawings",
+  "prompt": "Produce a clean animation sprite strip with THREE separate full-length drawings side by side of Lorena, my original game character. This is for the short weight shift BETWEEN the first image (idle) and the FIRST figure in the second image (knee lifted). Follow the exact appearance, athletic build, head size, youthful adult face, outfit, color palette, crisp thin dark ink and very simple flat two-tone cel shading of the first image. Match her detailed ice-white lace-up high tops with thick soles, ankle straps. Preserve dark brown buns, pink ribbon streamers, tan skin, gold bordered rose qipao, gold sash, black cap sleeves, black gold-studded wrist cuffs, charcoal tights. Full figures, all facing RIGHT, 3/4 front view, same height, common baseline, generously spaced apart on transparent background. No shadow, no floor, no words, no effects.\nLEFT: almost exactly first image, her weight shifting back over the screen LEFT supporting leg with foot FLAT pointing toward viewer. Both feet still touch the floor. The heel of the screen RIGHT shoe starting to lift with toe still down, the front knee bending a little. Keep guard, near fist raising from waist a little.\nCENTER: Next pose just before the knee lift in second image. Left supporting leg nearly straight, left shoe flat pointing toward viewer. Front (screen right) knee is HALFWAY up, still below the hips, right sneaker toes pointed down hovering just a few inches above the ground at supporting shin height. Bring near fist up to chest, far fist forward in guard. Focused gaze right.\nRIGHT: A return drawing. Coming back down out of that first raised knee in image two. Supporting leg on left soft and bending, sneaker flat. Front knee lowered to just below hips, toe pointed down close to the ground, fists drawing into guard. Ribbons drifting a little upward. No extended kicks in any pose.",
+  "source": "output/lorena-light-kick/poses.png",
+  "packing": "Run output/lorena-light-kick/pack.ps1 from the project root. Frame numbers start at zero. Frames 0 and 1 use the left and right transition drawings. Frames 2 through 6 use the five original cells shifted left by 30, 28, 0, 28 and 30 baked pixels to plant the supporting shoe. Frame 4 keeps the original strike pixel for pixel. Frames 7 through 9 use the center, right and left transition drawings. Frame 10 uses idle-v2.png cell 0 with a 32 px vertical offset to match the kick pivot."
+}

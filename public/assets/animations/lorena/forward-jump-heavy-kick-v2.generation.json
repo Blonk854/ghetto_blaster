@@ -1,0 +1,25 @@
+{
+  "character": "lorena",
+  "animationId": "forwardAirAttack2H",
+  "moveName": "Forward Jump Heavy Kick",
+  "output": "public/assets/animations/lorena/forward-jump-heavy-kick-v2.png",
+  "atlasWidth": 9408,
+  "atlasHeight": 432,
+  "bakeScale": 2,
+  "frameWidth": 224,
+  "frameHeight": 216,
+  "footPivotX": 96,
+  "footPivotY": 200,
+  "frameCount": 21,
+  "frameDurations": [1, 1, 1, 1, 1, 1, 2, 2, 1, 1, 1, 1, 2, 2, 1, 1, 1, 1, 2, 1, 1],
+  "reference": "public/assets/aistudio/chun_li_sprite_a70759d6.png, Forward Jump H. Kick row",
+  "sources": ["forward-jump-kick-v2.png", "jump-kick.png"],
+  "packing": "From the project root, run python output/lorena-forward-jump-heavy-kick/6/pack.py for atlas.png, proof.png and joints.json.",
+  "cells": {
+    "0,18-20": "Use the approved forward jump kick tuck and guard with the kick pivot offset.",
+    "1-5": "Lift the near knee, keeping the gold-edged panels behind it.",
+    "6-9": "Extend the near heel high and fold it back as the far knee rises.",
+    "10-13": "Raise the near arm and finish with the far sneaker reaching forward. The leg switch shares a single hit window.",
+    "14-17": "Lower the far shin and draw both feet into the tuck."
+  }
+}

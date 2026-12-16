@@ -1,0 +1,24 @@
+{
+  "character": "lorena",
+  "animationId": "forwardAirAttack2",
+  "moveName": "Forward Jump Kick",
+  "output": "public/assets/animations/lorena/forward-jump-kick-v2.png",
+  "atlasWidth": 6720,
+  "atlasHeight": 400,
+  "bakeScale": 2,
+  "frameWidth": 224,
+  "frameHeight": 200,
+  "footPivotX": 96,
+  "footPivotY": 184,
+  "frameCount": 15,
+  "frameDurations": [1, 1, 1, 1, 1, 3, 5, 4, 1, 1, 1, 2, 2, 2, 1],
+  "reference": "public/assets/aistudio/chun_li_sprite_a70759d6.png, Forward Jump L./M. Kick row",
+  "sources": ["jump-v2.png", "jump-punch-v2.png", "forward-jump-kick.png", "forward-jump-v2.png"],
+  "packing": "Run python output/lorena-forward-jump-kick/6/pack.py from the project root for atlas.png, proof.png and joints.json.",
+  "cells": {
+    "0,12": "Jump tuck from jump-v2.png, cell 8.",
+    "1-4,8-11": "Draw the gold-edged front panel over the thigh and under the folded shin. Pose the ankle independently so the toe settles pointing down.",
+    "5-7": "Keep the painted legs, shoes and split dress from forward-jump-kick.png cell 1 together. Raise the fist in guard.",
+    "13-14": "Unfold into forward jump guard."
+  }
+}

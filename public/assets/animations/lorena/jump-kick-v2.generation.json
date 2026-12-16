@@ -1,0 +1,28 @@
+{
+  "character": "lorena",
+  "animationId": "airAttack2",
+  "moveName": "Jump Kick",
+  "output": "public/assets/animations/lorena/jump-kick-v2.png",
+  "atlasWidth": 7168,
+  "atlasHeight": 432,
+  "bakeScale": 2,
+  "frameWidth": 224,
+  "frameHeight": 216,
+  "footPivotX": 96,
+  "footPivotY": 200,
+  "frameCount": 16,
+  "frameDurations": [1, 1, 1, 1, 1, 1, 2, 3, 3, 1, 1, 1, 1, 1, 2, 3],
+  "references": [
+    "docs/LORENA_MODEL.md",
+    "output/lorena-jump-kick/6/reference.png"
+  ],
+  "sources": [
+    "public/assets/animations/lorena/jump-v2.png",
+    "public/assets/animations/lorena/jump-kick.png"
+  ],
+  "tool": "Canvas animation rig in output/lorena-jump-kick/6/pack.js. Run pack.py from the project root to export atlas.png, proof.png and joints.json.",
+  "direction": "Match neutral jump cell 8 at both ends, offset 32 pixels for the taller kick cell. Use the painted head, torso, fists and shoes from Jump Kick cell 1. Articulate the arms, legs and costume panels around the sash. Raise the near knee and lead with the heel, leaving the rear knee bent.",
+  "timing": "Ticks 1-6 lift and extend. Ticks 7-14 hold the vertical strike across cells 6-8. Ticks 15-21 fold the kick back in. Ticks 22-24 hold the tuck or progress through neutral jump descent if already falling. Touchdown interrupts the move.",
+  "contact": "Keep the original 74 damage and overhead box. Place the effect on the raised shoe at y = 78 and x = 312-330 in the 2x cell.",
+  "review": "output/lorena-jump-kick/6/review.html"
+}

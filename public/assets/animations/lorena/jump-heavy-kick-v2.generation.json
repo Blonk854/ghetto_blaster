@@ -1,0 +1,25 @@
+{
+  "character": "lorena",
+  "animationId": "airAttack2H",
+  "moveName": "Jump Heavy Kick",
+  "output": "public/assets/animations/lorena/jump-heavy-kick-v2.png",
+  "atlasWidth": 9408,
+  "atlasHeight": 432,
+  "bakeScale": 2,
+  "frameWidth": 224,
+  "frameHeight": 216,
+  "footPivotX": 96,
+  "footPivotY": 200,
+  "frameCount": 21,
+  "frameDurations": [1, 1, 1, 1, 1, 1, 2, 3, 3, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2],
+  "reference": "public/assets/aistudio/chun_li_sprite_a70759d6.png, Jump H. Kick row, x 238-577",
+  "sources": ["jump-v2.png", "jump-kick.png", "backward-jump.png"],
+  "packing": "Run python output/lorena-jump-heavy-kick/6/pack.py from the project root. The canvas exporter writes atlas.png, proof.png and joints.json in that folder.",
+  "cells": {
+    "0,20": "Neutral jump cell 8 with a 32 px vertical pivot adjustment.",
+    "1-11,18-19": "Airborne articulated poses with painted torso, cuffs and shoes from jump-kick.png cell 1. The trailing leg stays bent until the feet meet above the head.",
+    "12-17": "Backward jump cells 11-16 registered on the roll."
+  },
+  "contact": "Ticks 7-16 use cells 6-9. The effect follows the raised shoe while the original overhead box, 98 damage and jump velocity stay unchanged.",
+  "recovery": "On descent the neutral jump can replace the last two ticks, starting at cell 9. For interrupted recovery, fitLorenaHeavyKickRecovery in combatHelpers.ts shortens the roll with 8-11 airborne ticks or retracts the leg with 1-7. Ground contact still interrupts the attack."
+}

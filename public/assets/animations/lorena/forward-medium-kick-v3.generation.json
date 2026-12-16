@@ -1,0 +1,42 @@
+{
+  "character": "lorena",
+  "animationId": "forwardAttack2M",
+  "moveName": "Forward Medium Kick (Flip Kick)",
+  "output": "public/assets/animations/lorena/forward-medium-kick-v3.png",
+  "atlasWidth": 8512,
+  "atlasHeight": 432,
+  "bakeScale": 2,
+  "frameWidth": 224,
+  "frameHeight": 216,
+  "footPivotX": 96,
+  "footPivotY": 200,
+  "frameCount": 19,
+  "frameDurations": [2, 2, 2, 3, 3, 3, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+  "references": [
+    "docs/LORENA_MODEL.md",
+    "public/assets/aistudio/chun_li_sprite_a70759d6.png, Forward M. Kick row"
+  ],
+  "packing": "Existing Lorena artwork. Each entry gives the source sheet, zero-based index, x and y offsets in baked pixels and uniform scale. Scale the source cell before offsetting and clip to 448 x 432.",
+  "cells": [
+    ["walk-forward.png", 7, 0, 32, 1],
+    ["walk-forward.png", 10, 11, 32, 1],
+    ["walk-forward.png", 13, 23, 32, 1],
+    ["forward-medium-kick-v2.png", 1, 1, 0, 1],
+    ["forward-medium-kick-v2.png", 2, 9, 0, 1],
+    ["forward-medium-kick-v2.png", 3, 0, 0, 1],
+    ["forward-medium-kick-v2.png", 4, 0, 0, 1],
+    ["forward-medium-kick-v2.png", 5, -11, -3, 1],
+    ["backward-jump.png", 10, -14, -12, 1.05],
+    ["forward-medium-kick-v2.png", 6, -9, 0, 1],
+    ["forward-medium-kick-v2.png", 7, -2, -12, 1],
+    ["backward-jump.png", 14, -6, 12, 1.075],
+    ["backward-jump.png", 15, -1, 17, 1.075],
+    ["forward-medium-kick-v2.png", 8, 9, -17, 1],
+    ["backward-jump.png", 18, -18, 42, 1.055],
+    ["backward-jump-land.png", 0, 0, 32, 1],
+    ["backward-jump-land.png", 1, 0, 32, 1],
+    ["backward-jump-land.png", 2, 0, 32, 1],
+    ["idle-v2.png", 0, 0, 32, 1]
+  ],
+  "registration": "Cells 5 and 6 retain the v2 heel position. Cells 0-5 and 15-18 reach y=406 at alpha >= 128. The guard matches idle-v2 cell 0 after pivot alignment."
+}
