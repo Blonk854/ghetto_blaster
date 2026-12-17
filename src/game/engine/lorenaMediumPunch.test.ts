@@ -26,7 +26,7 @@ const palm = 4;
 
 test('Lorena attack1M sheet matches the wide cells and inspector timing', () => {
   const meta = animationFor('lorena', 'attack1M');
-  const png = readFileSync('public/assets/animations/lorena/medium-punch-v2.png');
+  const png = readFileSync('public/assets/animations/lorena/medium-punch-v3.png');
   assert.equal(png.readUInt32BE(16), meta.frameCount * meta.frameWidth * SPRITE_BAKE_SCALE);
   assert.equal(png.readUInt32BE(20), meta.frameHeight * SPRITE_BAKE_SCALE);
   assert.equal(meta.frameCount, holds.length);

@@ -209,8 +209,15 @@ export const LORENA_FLIP_DIVE = 5;
 export const LORENA_FLIP_GUARD = 18;
 // Four poses at the wall, then four in flight before the shared dive.
 const lorenaWallTicks = [2, 2, 1, 1, 2, 1, 2, 2];
-// Add headroom above the grounded poses for the raised hands at the top of the jump.
-const lorenaVictoryJumpCell = { frameHeight: 272, footPivotY: 256 };
+// The results replay splits the same two jumps at the first landing (tick 36).
+const lorenaFirstJump = [6, 6, 3, 4, 7, 4, 2, 4];
+const lorenaSecondJump = [4, 2, 4, 7, 4, 2, 4, 4, 3, 2];
+function lorenaVictoryClip(id: AnimationId, ticks: number[], sheetOffset = 0): SpriteAnimationMeta {
+  return {
+    ...anim(id, ticks.length, ticks[0], false),
+    frameHeight: 272, footPivotY: 256, sheetOffset, frameDurations: ticks,
+  };
+}
 
 const lorenaStances: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
   // Five four-pose bounces. Only the last descent includes a blink.
@@ -376,11 +383,16 @@ const lorenaStances: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
     ...anim('wakeup', 6, 3, false), frameWidth: 224, footPivotX: 112,
     frameDurations: [3, 2, 2, 3, 3, 2],
   },
-  intro: { ...SPRITE_ANIMATIONS.intro, frameCount: 6, frameDuration: 8, loop: false },
-  victory: { ...SPRITE_ANIMATIONS.victory, ...lorenaVictoryJumpCell },
-  victoryIntro: { ...SPRITE_ANIMATIONS.victoryIntro, ...lorenaVictoryJumpCell, frameCount: 4, frameDuration: 9 },
-  victoryAction: { ...SPRITE_ANIMATIONS.victoryAction, frameCount: 4, frameDuration: 9, loop: false },
-  victoryHold: { ...SPRITE_ANIMATIONS.victoryHold, frameCount: 2, frameDuration: 12, loop: true },
+  // Plant on the fight cue at tick 58, then leave one full idle bounce before play.
+  intro: { ...anim('intro', 8, 5, false), frameDurations: [24, 5, 6, 10, 7, 6, 5, 5] },
+  victory: lorenaVictoryClip('victory', [...lorenaFirstJump, ...lorenaSecondJump]),
+  victoryIntro: lorenaVictoryClip('victoryIntro', lorenaFirstJump),
+  victoryAction: lorenaVictoryClip('victoryAction', lorenaSecondJump, lorenaFirstJump.length),
+  victoryHold: {
+    ...anim('victoryHold', 9, 15, true),
+    // Two-second breath with a five-tick blink on the exhale.
+    frameDurations: [15, 15, 15, 15, 15, 15, 10, 5, 15],
+  },
   defeat: {
     ...anim('defeat', 4, 5, false), frameWidth: 224, footPivotX: 112,
     frameDurations: [5, 8, 7, 12],

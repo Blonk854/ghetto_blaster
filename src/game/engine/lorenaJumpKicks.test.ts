@@ -50,7 +50,7 @@ test('Lorena jump kick metadata match all four painted 2x PNG atlases without al
     },
     {
       id: 'airAttack2H' as const,
-      file: 'public/assets/animations/lorena/jump-heavy-kick-v2.png',
+      file: 'public/assets/animations/lorena/jump-heavy-kick-v3.png',
       frameCount: heavyHolds.length,
       frameWidth: 224,
       frameHeight: 216,
@@ -58,7 +58,7 @@ test('Lorena jump kick metadata match all four painted 2x PNG atlases without al
     },
     {
       id: 'forwardAirAttack2' as const,
-      file: 'public/assets/animations/lorena/forward-jump-kick-v2.png',
+      file: 'public/assets/animations/lorena/forward-jump-kick-v3.png',
       frameCount: forwardHolds.length,
       frameWidth: 224,
       frameHeight: 200,
@@ -66,7 +66,7 @@ test('Lorena jump kick metadata match all four painted 2x PNG atlases without al
     },
     {
       id: 'forwardAirAttack2H' as const,
-      file: 'public/assets/animations/lorena/forward-jump-heavy-kick-v2.png',
+      file: 'public/assets/animations/lorena/forward-jump-heavy-kick-v3.png',
       frameCount: forwardHeavyHolds.length,
       frameWidth: 224,
       frameHeight: 216,

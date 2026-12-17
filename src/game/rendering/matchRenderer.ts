@@ -14,8 +14,9 @@ function fighterDrawX(f: FighterRuntime): number {
     return Math.max(reach, Math.min(STAGE_WIDTH - reach, f.x));
   }
   if (f.state !== 'VICTORY') return f.x;
-  // The spread hands reach 65 world units from center, beyond the 54-unit corner inset.
-  return Math.max(68, Math.min(STAGE_WIDTH - 68, f.x));
+  // The open hands on landing reach 140 atlas pixels from center.
+  const reach = Math.ceil(70 * CHARACTERS.lorena.spriteScale) + 3;
+  return Math.max(reach, Math.min(STAGE_WIDTH - reach, f.x));
 }
 
 function drawFighterShadow(ctx: CanvasRenderingContext2D, f: FighterRuntime) {
@@ -472,6 +473,7 @@ interface BannerOptions {
   insetY?: number;
   eyebrow?: string;
   glowColor?: string;
+  beside?: FighterRuntime;
 }
 
 function drawBanner(
@@ -484,44 +486,48 @@ function drawBanner(
   const { alpha = 1, scale = 1, yOffset = 0, eyebrow, glowColor } = options;
   if (alpha <= 0.01) return;
 
-  const cy = STAGE_HEIGHT * 0.43 + yOffset;
+  // Keep both the overhead reach and the planted feet visible on Lorena's wins.
+  const side = options.beside?.charId === 'lorena' ? options.beside : undefined;
+  const width = side ? 350 : STAGE_WIDTH;
+  const cy = side ? 202 : STAGE_HEIGHT * 0.43 + yOffset;
   const inset = options.insetY ?? 0;
   const top = cy - (eyebrow ? 54 : 48) + inset;
   const height = (subText ? (eyebrow ? 116 : 106) : 86) - inset * 2;
 
   ctx.save();
+  if (side) ctx.translate(side.x < STAGE_WIDTH / 2 ? STAGE_WIDTH - width : 0, 0);
   ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
 
   // Tapered arcade banner backdrop
-  const bgGrad = ctx.createLinearGradient(0, 0, STAGE_WIDTH, 0);
+  const bgGrad = ctx.createLinearGradient(0, 0, width, 0);
   bgGrad.addColorStop(0, 'rgba(11, 13, 18, 0.25)');
   bgGrad.addColorStop(0.18, 'rgba(11, 13, 18, 0.86)');
   bgGrad.addColorStop(0.82, 'rgba(11, 13, 18, 0.86)');
   bgGrad.addColorStop(1, 'rgba(11, 13, 18, 0.25)');
   ctx.fillStyle = bgGrad;
-  ctx.fillRect(0, top, STAGE_WIDTH, height);
+  ctx.fillRect(0, top, width, height);
 
   // Glowing top and bottom accent rails
-  const railGrad = ctx.createLinearGradient(0, 0, STAGE_WIDTH, 0);
+  const railGrad = ctx.createLinearGradient(0, 0, width, 0);
   railGrad.addColorStop(0, 'rgba(255, 255, 255, 0)');
   railGrad.addColorStop(0.2, accent);
   railGrad.addColorStop(0.8, accent);
   railGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
   ctx.fillStyle = railGrad;
-  ctx.fillRect(0, top, STAGE_WIDTH, 3);
-  ctx.fillRect(0, top + height - 3, STAGE_WIDTH, 3);
+  ctx.fillRect(0, top, width, 3);
+  ctx.fillRect(0, top + height - 3, width, 3);
 
   ctx.textAlign = 'center';
 
   if (eyebrow) {
     ctx.font = '800 13px "Barlow Condensed", sans-serif';
     ctx.fillStyle = accent;
-    ctx.fillText(eyebrow, STAGE_WIDTH * 0.5, cy - 30);
+    ctx.fillText(eyebrow, width * 0.5, cy - 30, width - 24);
   }
 
   // Scaled headline with arcade drop-shadow & optional glow
   ctx.save();
-  ctx.translate(STAGE_WIDTH * 0.5, cy + (eyebrow ? 14 : 12));
+  ctx.translate(width * 0.5, cy + (eyebrow ? 14 : 12));
   ctx.scale(scale, scale);
   if (glowColor) {
     ctx.shadowColor = glowColor;
@@ -538,7 +544,7 @@ function drawBanner(
   if (subText) {
     ctx.font = '700 17px "Plus Jakarta Sans", sans-serif';
     ctx.fillStyle = accent;
-    ctx.fillText(subText, STAGE_WIDTH * 0.5, cy + 43);
+    ctx.fillText(subText, width * 0.5, cy + 43, width - 24);
   }
 
   ctx.restore();
@@ -693,8 +699,8 @@ export function renderMatchScene(
 
   // Phase banners
   if (state.phase === 'INTRO') {
-    // Leave room for Soy's upright salute below the round and fight banners.
-    const soyIntro = state.fighters.some(f => f.charId === 'soy');
+    // Keep the banners above the fighters' faces during their salutes.
+    const saluteIntro = state.fighters.some(f => f.charId === 'soy' || f.charId === 'lorena');
     if (state.phaseFrame < 58) {
       const isFinalRound = state.roundNumber >= 3;
       const title = isFinalRound ? 'FINAL ROUND' : `ROUND ${state.roundNumber}`;
@@ -703,7 +709,7 @@ export function renderMatchScene(
       const fadeOutT = Math.min(1, Math.max(0, (58 - state.phaseFrame) / 10));
       const alpha = easeOut * fadeOutT;
       const scale = 1 + (1 - easeOut) * 0.14;
-      const yOffset = soyIntro ? -96 : (1 - easeOut) * -6;
+      const yOffset = saluteIntro ? -96 : (1 - easeOut) * -6;
 
       drawBanner(
         ctx,
@@ -714,7 +720,7 @@ export function renderMatchScene(
           alpha,
           scale,
           yOffset,
-          insetY: soyIntro ? 7 : 0,
+          insetY: saluteIntro ? 7 : 0,
           eyebrow: isFinalRound ? 'DECIDING BOUT · MATCH POINT' : 'GET READY',
           glowColor: isFinalRound
             ? 'rgba(251, 113, 133, 0.55)'
@@ -729,7 +735,7 @@ export function renderMatchScene(
       drawBanner(ctx, 'FIGHT!', undefined, '#34D399', {
         alpha: easePop * fadeOutT,
         scale: 1 + (1 - easePop) * 0.22,
-        yOffset: soyIntro ? -96 : 0,
+        yOffset: saluteIntro ? -96 : 0,
         glowColor: 'rgba(52, 211, 153, 0.55)',
       });
     }
@@ -745,7 +751,7 @@ export function renderMatchScene(
       const loser = state.fighters[1 - o.winner];
       const winName = CHARACTERS[winner.charId].name.toUpperCase();
       ctx.save();
-      if (overheadVictory && loser.charId === 'lorena') {
+      if (overheadVictory && loser.charId === 'lorena' && winner.charId !== 'lorena') {
         // Keep the low banner under the raised fist, clear of Lorena's back impact.
         const center = STAGE_WIDTH * (winner.x > loser.x ? 0.73 : 0.27);
         ctx.translate(center, STAGE_HEIGHT * 0.81);
@@ -757,21 +763,21 @@ export function renderMatchScene(
         const easePop = 1 - Math.pow(1 - popT, 3);
         const fadeOutT = Math.min(1, Math.max(0, (54 - state.phaseFrame) / 8));
         drawBanner(ctx, 'K.O.!', `${winName} DELIVERS THE FINAL BLOW`, '#FACC15', {
-          yOffset,
+          yOffset, beside: winner,
           alpha: Math.max(0.15, fadeOutT),
           scale: overheadVictory ? 0.9 + easePop * 0.1 : 1 + (1 - easePop) * 0.28,
           eyebrow: 'DECISIVE FINISH',
           glowColor: 'rgba(250, 204, 21, 0.6)',
         });
       } else {
-        drawBanner(ctx, 'K.O.!', `${winName} TAKES THE ROUND`, '#F59E0B', { yOffset });
+        drawBanner(ctx, 'K.O.!', `${winName} TAKES THE ROUND`, '#F59E0B', { yOffset, beside: winner });
       }
       ctx.restore();
     } else if (o.kind === 'DOUBLE_KO') {
       drawBanner(ctx, 'DOUBLE K.O.!', 'SIMULTANEOUS KNOCKOUT — DRAW ROUND', '#38BDF8');
     } else if (o.kind === 'TIME_OVER') {
       const winName = CHARACTERS[state.fighters[o.winner].charId].name.toUpperCase();
-      drawBanner(ctx, 'TIME OVER', `${winName} WINS BY HEALTH ADVANTAGE`, '#F59E0B', { yOffset });
+      drawBanner(ctx, 'TIME OVER', `${winName} WINS BY HEALTH ADVANTAGE`, '#F59E0B', { yOffset, beside: state.fighters[o.winner] });
     } else {
       drawBanner(ctx, 'TIME OVER · DRAW', 'EQUAL REMAINING HEALTH', '#38BDF8', { yOffset });
     }
@@ -790,7 +796,7 @@ export function renderMatchScene(
           ? 'PLAYER 1 WINS THE MATCH'
           : 'CPU WINS THE MATCH';
       drawBanner(ctx, 'WINNER', subText, winnerCfg.accentColor, {
-        alpha,
+        alpha, beside: winner,
         scale: overheadVictory ? 0.9 + easePop * 0.1 : 1 + (1 - easePop) * 0.28,
         yOffset: overheadVictory ? 210 : 138,
         eyebrow: `${winnerCfg.name.toUpperCase()} · ${winnerCfg.title.toUpperCase()}`,

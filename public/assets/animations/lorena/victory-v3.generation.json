@@ -1,0 +1,104 @@
+{
+  "character": "lorena",
+  "section": "9.2",
+  "moveName": "Victory",
+  "bakeScale": 2,
+  "shadowless": true,
+  "frameWidth": 192,
+  "footPivotX": 96,
+  "animations": [
+    {
+      "animationId": "victory",
+      "output": "public/assets/animations/lorena/victory-v3.png",
+      "frameCount": 18,
+      "frameHeight": 272,
+      "footPivotY": 256,
+      "frameDurations": [
+        6,
+        6,
+        3,
+        4,
+        7,
+        4,
+        2,
+        4,
+        4,
+        2,
+        4,
+        7,
+        4,
+        2,
+        4,
+        4,
+        3,
+        2
+      ],
+      "loop": false,
+      "frames": [
+        "stand",
+        "gather",
+        "push",
+        "rise",
+        "tuck",
+        "descend",
+        "touch",
+        "absorb",
+        "gather",
+        "push",
+        "rise",
+        "tuck",
+        "descend",
+        "touch",
+        "absorb",
+        "stand",
+        "raise hands",
+        "salute"
+      ],
+      "resultsClips": [
+        {
+          "animationId": "victoryIntro",
+          "sheetOffset": 0,
+          "frameCount": 8
+        },
+        {
+          "animationId": "victoryAction",
+          "sheetOffset": 8,
+          "frameCount": 10
+        }
+      ]
+    },
+    {
+      "animationId": "victoryHold",
+      "output": "public/assets/animations/lorena/victory-hold-v2.png",
+      "frameCount": 9,
+      "frameHeight": 200,
+      "footPivotY": 184,
+      "frameDurations": [
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        10,
+        5,
+        15
+      ],
+      "loop": true
+    }
+  ],
+  "references": [
+    "Image 1 is the Lorena model comparison board from section 2.1, including the airborne drawings from victory-v2.png and the salute from victory-hold.png.",
+    "Image 2 is the supplied Victory 2 row in public/assets/aistudio/chun_li_sprite_a70759d6.png, cropped at (161,954) to 276 by 144. The final stance uses the Victory 1 salute from Lorena's intro.",
+    "Lorena's idle and approved measurements in docs/LORENA_MODEL.md set the scale. The supplied still sheet has no timing."
+  ],
+  "tool": "Built-in image_gen",
+  "source": "exec-7cc137ad-0357-4fd3-a36b-c4a4ec05cc3d.png",
+  "prompt": "Create a single transparent game sprite sheet with exactly THREE separate full body cels in one horizontal row, landscape. Image 1 is the sprite model sheet for our original adult fighter Lorena; use the front-facing last figure as the model for identity, build, limb thickness, costume and proportions, and figures 4 and 5 for her joyful expression. Image 2 is only a motion guide, especially its second pose. Draw ONLY Lorena in the clean inked style of image 1, without any background or ground line. These are the missing grounded in-betweens of a celebratory jump. ALL THREE face directly out of the screen squarely to camera, balanced symmetrical, both white high tops fully on the same floor line, toes turned out slightly and heels a shoulder width apart. Keep the SAME SIZE head, buns, hands, chest, legs and feet, and same viewpoint in each, flexing knees changes height. \nLEFT: excited prep, like the second motion pose. She draws her two small closed fists together under her chin with both elbows tucked down near the ribs. Knees are flexed gently out, slight dip ready to jump. Happy open mouth laugh, eyes curved closed. Twin ribbon tails hang down.\nMIDDLE: just pushing off the floor, body tall, legs extended, elbows bent outwards at shoulder level, BOTH open hands spread just above her ears as her arms start to go up into a V. Joyful laughing face eyes closed. Ribbons trailing down.\nRIGHT: absorbing landing, heels on ground, DEEPER athletic half squat, knees bent out to sides and hips lowered distinctly, torso tipped slightly forward. Arms sweeping down and out to sides with elbows bent and hands open wide at waist height, pink ribbon tails flicking up and outward, delighted closed eye smile. \nHonor the reference's athletic adult build, brown swept fringe, twin buns, rose ribbon tails, warm tan skin, short black cap sleeves, high collar rose pink qipao with diagonal gold clasps and long gold-edged front panel between knees, pleated gold sash, black studded wrist cuffs, opaque charcoal leggings, white high top sneakers with straps and laces. Crisp dark contours, clean flat two-tone cel shading. Leave ample clear padding around every figure and space between. Transparent background, no lettering or shadows or effects.",
+  "registration": [
+    "In the 2x 384 by 544 cell, register the three new drawings by mapping source x = 386, 978 and 1571 at y = 772 to (192,519). Scale the three cels by (0.526,0.465), (0.550,0.477) and (0.520,0.466). Match the calves to the intro sneakers at y = 459. The bottom opaque sole pixel stays at y = 518.",
+    "Reuse victory-v2 cells 2 and 3 in each jump. Raise cell 2 by five pixels on descent. Give the buns a two to three pixel follow-through and flare the ribbon tails at touchdown before opening the arms at the bottom of the landing.",
+    "Use intro-v2 cell 3 with the front-facing head, followed by intro-v2 cells 1 and 0 for the hands rising into salute. Remove 144 px of headroom in the hold. The first hold cell equals intro-v2 cell 0 and the last victory pose in world space.",
+    "For the breathing cycle lift the upper body by 0, 1, 2, 3, 4, 3, 2, 2 and 1 pixels at the sash. Stagger hair and ribbon movement, keeping the legs and shoes fixed. Use the closed eyes of intro-v2 cell 1 for the five-tick blink on cell 7."
+  ]
+}

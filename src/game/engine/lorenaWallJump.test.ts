@@ -49,7 +49,7 @@ const wallFrames = [0, 0, 1, 1, 2, 3, 4, 4, 5, 6, 6, 7, 7];
 
 test('Lorena wallJump sheet matches the inspector and leaves other fighters unchanged', () => {
   const meta = animationFor('lorena', 'wallJump');
-  const png = readFileSync('public/assets/animations/lorena/wall-jump-v2.png');
+  const png = readFileSync('public/assets/animations/lorena/wall-jump-v3.png');
   assert.deepEqual([meta.frameWidth, meta.frameHeight, meta.footPivotX, meta.footPivotY, meta.loop],
     [192, 200, 96, 184, false]);
   assert.equal(png.readUInt32BE(16), meta.frameWidth * SPRITE_BAKE_SCALE * meta.frameCount);

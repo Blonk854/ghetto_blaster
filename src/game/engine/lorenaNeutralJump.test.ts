@@ -25,7 +25,7 @@ function setup(facing: number) {
 test('Lorena jump and landing sheets match inspector timing and keep the idle pivot', () => {
   for (const id of ['neutralJump', 'jumpLand'] as const) {
     const meta = animationFor('lorena', id);
-    const file = id === 'neutralJump' ? 'jump-v2' : 'jump-land-v2';
+    const file = id === 'neutralJump' ? 'jump-v3' : 'jump-land-v2';
     const png = readFileSync(`public/assets/animations/lorena/${file}.png`);
     assert.deepEqual([meta.footPivotX, meta.footPivotY, meta.loop], [96, 184, false]);
     assert.deepEqual(Array.from({ length: meta.frameCount }, (_, i) => frameTicks(meta, i)),

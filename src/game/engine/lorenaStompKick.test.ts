@@ -41,7 +41,7 @@ test('Stomp Kick keeps the heel planted through compression and folds into the j
   assert.equal(meta.footPivotX, 96);
   assert.equal(meta.footPivotY, 184);
 
-  const png = readPngDims('public/assets/animations/lorena/stomp-kick-v2.png');
+  const png = readPngDims('public/assets/animations/lorena/stomp-kick-v3.png');
   assert.equal(png.width, 192 * SPRITE_BAKE_SCALE * meta.frameCount);
   assert.equal(png.height, 200 * SPRITE_BAKE_SCALE);
   const poses = Array.from({ length: meta.frameCount }, (_, i) => buildPose('lorena', 'stompKick', i, meta.frameCount));

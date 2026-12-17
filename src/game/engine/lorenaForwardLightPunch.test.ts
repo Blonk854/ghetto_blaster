@@ -25,7 +25,7 @@ const meta = animationFor('lorena', 'forwardAttack1L');
 const frames = [0, 0, 1, 1, 2, 2, 2, 3, 3, 4, 4, 5, 5, 6];
 
 test('Lorena forward elbow sheet dimensions and frame durations match all seven drawings', () => {
-  const png = readFileSync('public/assets/animations/lorena/forward-light-punch-v2.png');
+  const png = readFileSync('public/assets/animations/lorena/forward-light-punch-v3.png');
   assert.equal(png.readUInt32BE(16), meta.frameWidth * meta.frameCount * SPRITE_BAKE_SCALE);
   assert.equal(png.readUInt32BE(20), meta.frameHeight * SPRITE_BAKE_SCALE);
   assert.equal(meta.frameCount, 7);

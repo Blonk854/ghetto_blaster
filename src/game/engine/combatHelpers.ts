@@ -203,10 +203,10 @@ export function advanceAnimation(f: FighterRuntime): boolean {
     return changed;
   }
   if (f.charId === 'lorena' && (f.animId === 'neutralJump' || f.animId === 'jumpLand')) {
-    // Fighter control stops at time over. Play the landing through before dropping guard.
-    if (f.animId === 'jumpLand' && f.state === 'DEFEAT') {
+    // Fighter control stops at round end. Finish landing before either grounded pose.
+    if (f.animId === 'jumpLand' && (f.state === 'DEFEAT' || f.state === 'VICTORY')) {
       if (f.stateFrame >= meta.frameCount * meta.frameDuration) {
-        setAnim(f, 'defeat');
+        setAnim(f, f.state === 'VICTORY' ? 'victory' : 'defeat');
         return true;
       }
       f.animFrame = frameAtTick(meta, f.stateFrame++);
@@ -470,6 +470,14 @@ export function advanceAnimation(f: FighterRuntime): boolean {
     f.animTick = 0;
     if (f.animFrame < meta.frameCount - 1) {
       f.animFrame += 1;
+      return true;
+    } else if (f.charId === 'lorena' && f.animId === 'victory') {
+      // A round win and a match win both finish in the breathing salute.
+      setAnim(f, 'victoryHold');
+      return true;
+    } else if (f.charId === 'lorena' && f.animId === 'intro' && f.state === 'INTRO') {
+      // Start breathing in guard while the countdown still locks fighter control.
+      setAnim(f, 'idle');
       return true;
     } else if (f.charId === 'lorena' && f.animId === 'wallJump' && f.state === 'JUMP') {
       setAnim(f, 'forwardJump');

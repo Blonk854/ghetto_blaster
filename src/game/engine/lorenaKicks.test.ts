@@ -37,7 +37,7 @@ test('Lorena standing light and medium kicks use matching painted cell dimension
     assert.equal(meta.frameHeight, 216);
     assert.equal(meta.footPivotX, 96);
     assert.equal(meta.footPivotY, 200);
-    const file = animId === 'attack2L' ? 'light-kick-v2.png' : 'medium-kick-v2.png';
+    const file = animId === 'attack2L' ? 'light-kick-v3.png' : 'medium-kick-v3.png';
     const png = readFileSync('public/assets/animations/lorena/' + file);
     assert.equal(png.readUInt32BE(16), meta.frameWidth * meta.frameCount * SPRITE_BAKE_SCALE);
     assert.equal(png.readUInt32BE(20), meta.frameHeight * SPRITE_BAKE_SCALE);

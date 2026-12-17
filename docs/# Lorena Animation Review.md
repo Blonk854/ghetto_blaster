@@ -716,6 +716,12 @@ The change from standing upright into a deep kneeling position is abrupt.
 - Add subtle ribbon movement and blinking.
 - Allow the idle animation to begin once she reaches her guard.
 
+**Ready for review — December 17, 2026.** Lorena holds her original salute, blinks as she lowers her hands, then looks toward her opponent before turning her shoulders and stepping out. Her ribbons trail the turn. She plants her lead foot on the “Fight!” cue at tick 58 and raises her fists. The banners sit above her face throughout the introduction.
+
+The eight drawings lead into the regular idle animation at tick 68. She completes one bounce before controls unlock at tick 96. The supplied Chun-Li sheet shows the salute and standing poses under Victory 1 and the guard under Idle. The transition and timing are specific to Lorena.
+
+[Step through the introduction](../output/lorena-intro/9.1/review.html), [compare the supplied poses](../output/lorena-intro/9.1/comparison.png), [watch both versions at half speed](../output/lorena-intro/9.1/before-after.gif) or [see the arena at game speed](../output/lorena-intro/9.1/gameplay.gif).
+
 ## 9.2 Victory
 
 **Priority — High**
@@ -735,6 +741,14 @@ Her separate victory hold also contains two identical drawings.
 - Give the final salute a subtle breathing cycle.
 - Add occasional blinking or a small confident smile.
 - Ensure both the regular round victory and final match victory have visually complete endings.
+
+**Ready for review — December 17, 2026.** Lorena now lands both jumps, bends her knees to absorb the impact, then stands and brings her hands together. Her ribbons lift on landing. Her shoes stay planted while she breathes and blinks in the salute. The victory banners sit beside her so both landings remain visible.
+
+Round wins, match wins and the results replay share the same 18 drawings. Counting from the start of the celebration after hitstop, her feet touch down at ticks 30 and 57. She salutes at tick 70 and begins a two-second breathing cycle at tick 72. If she wins in midair, she finishes her current jump first. A late landing can delay the next round until the first 15 ticks of the hold have played.
+
+The supplied Chun-Li sheet shows the jump under Victory 2 and the salute under Victory 1. The landing, transition and timing were designed for Lorena. All 45 frames across the four clips matched the inspector and both gameplay facings.
+
+[Step through the victory](../output/lorena-victory/9.2/review.html), [compare the supplied poses](../output/lorena-victory/9.2/comparison.png) or [watch both versions at half speed](../output/lorena-victory/9.2/before-after.gif). Game-speed previews cover the [round win](../output/lorena-victory/9.2/gameplay.gif), [match win](../output/lorena-victory/9.2/match.gif) and [results replay](../output/lorena-victory/9.2/results.gif).
 
 ---
 
@@ -769,6 +783,14 @@ I identified small white background remnants in several enclosed areas.
 - Certain reused airborne kick drawings.
 
 These are relatively small defects, but they become more noticeable against dark arena backgrounds.
+
+**Ready for review — December 17, 2026.** I checked all 620 cells in the 49 sheets Lorena uses in the game. The current jump apex, folded legs, bent knee and forward kick already have clear gaps where the earlier sheets showed white patches. The sneakers stay opaque in the shared tuck.
+
+The new artwork closes a gap in the gold sash during Crouching Medium Kick (frames 2, 3, 11 and 12) and a narrow break in the leggings beside the front panel during Forward Heavy Kick (frame 0). The smaller opening between the two legs stays clear.
+
+Across 30 sheets, 302 cells received color or detail corrections. I used [Idle 0](LORENA_MODEL.md) to match the rose fabric, skin, charcoal leggings and white high-tops. The shared Light Punch and Heavy Punch windup needed a separate skin adjustment. Kikouken retains its pink light. The poses, proportions, timing and collision areas are unchanged. All 647 frames, including reversed and shared clips, matched the inspector and both gameplay facings without clipping.
+
+[Compare all 49 sheets](../output/lorena-artwork/10/review.html), [inspect the seams and palette](../output/lorena-artwork/10/comparison.png) or [watch the before-and-after loop](../output/lorena-artwork/10/before-after.gif). The viewer opens on frame 11 of Crouching Medium Kick. Click either pose to switch between the detail and the full drawing.
 
 ---
 

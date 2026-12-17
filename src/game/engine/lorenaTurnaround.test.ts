@@ -27,7 +27,7 @@ function match(facing: 1 | -1, distance: number) {
 test('Lorena turns in one cell registered to the idle stance', () => {
   const turn = animationFor('lorena', 'turnaround');
   const idle = animationFor('lorena', 'idle');
-  const png = readFileSync('public/assets/animations/lorena/turnaround.png');
+  const png = readFileSync('public/assets/animations/lorena/turnaround-v2.png');
   assert.deepEqual([turn.frameCount, turn.frameDuration, turn.loop], [1, 3, false]);
   assert.deepEqual([turn.footPivotX, turn.footPivotY], [idle.footPivotX, idle.footPivotY]);
   assert.equal(png.readUInt32BE(16), turn.frameWidth * SPRITE_BAKE_SCALE);

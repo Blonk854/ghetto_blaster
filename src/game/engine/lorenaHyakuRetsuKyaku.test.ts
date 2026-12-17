@@ -52,7 +52,7 @@ test('Lorena Hyaku Retsu Kyaku (special2) metadata matches the 16-frame 2x PNG a
   assert.equal(meta.footPivotX, 96);
   assert.equal(meta.footPivotY, 200);
 
-  const png = readPngDims('public/assets/animations/lorena/hyaku-retsu-kyaku-v2.png');
+  const png = readPngDims('public/assets/animations/lorena/hyaku-retsu-kyaku-v3.png');
   assert.equal(png.width, 224 * SPRITE_BAKE_SCALE * 16);
   assert.equal(png.height, 216 * SPRITE_BAKE_SCALE);
 

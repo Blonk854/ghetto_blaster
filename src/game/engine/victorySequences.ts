@@ -114,18 +114,18 @@ export const VICTORY_SEQUENCES: Record<CharacterId, VictorySequenceStep[]> = {
   ],
   lorena: [
     {
-      stateId: 'AERIAL_TWIRL',
+      stateId: 'FIRST_JUMP',
       animId: 'victoryIntro',
       durationFrames: 36,
-      audioTriggers: [{ atFrame: 6, cue: 'wallJump' }],
-      bursts: [{ atFrame: 12, kind: 'petals' }],
+      audioTriggers: [{ atFrame: 12, cue: 'wallJump' }],
+      bursts: [{ atFrame: 19, kind: 'petals' }],
     },
     {
-      stateId: 'ONE_LEG_CRANE',
+      stateId: 'SECOND_JUMP',
       animId: 'victoryAction',
       durationFrames: 36,
-      audioTriggers: [{ atFrame: 18, cue: 'special' }],
-      bursts: [{ atFrame: 22, kind: 'petals' }],
+      audioTriggers: [{ atFrame: 4, cue: 'special' }],
+      bursts: [{ atFrame: 10, kind: 'petals' }],
     },
     {
       stateId: 'MARTIAL_SALUTE',

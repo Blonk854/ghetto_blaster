@@ -19,7 +19,7 @@ function match() {
 
 test('Lorena has separate full-rate walk sheets registered to the idle pivot', () => {
   const idle = animationFor('lorena', 'idle');
-  for (const [id, file] of [['walkForward', 'walk-forward'], ['walkBackward', 'walk-backward']] as const) {
+  for (const [id, file] of [['walkForward', 'walk-forward'], ['walkBackward', 'walk-backward-v2']] as const) {
     const meta = animationFor('lorena', id);
     const png = readFileSync(`public/assets/animations/lorena/${file}.png`);
     assert.deepEqual([meta.frameCount, meta.frameDuration, meta.loop], [32, 1, true]);

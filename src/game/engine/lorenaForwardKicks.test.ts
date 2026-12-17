@@ -31,7 +31,7 @@ test('Lorena forwardAttack2M and forwardAttack2H use 224x216 painted cells', () 
   const fk = animationFor('lorena', 'forwardAttack2M');
   assert.equal(fk.frameCount, flipHolds.length);
   assert.deepEqual(fk.frameDurations, flipHolds);
-  const png = readFileSync('public/assets/animations/lorena/forward-medium-kick-v3.png');
+  const png = readFileSync('public/assets/animations/lorena/forward-medium-kick-v4.png');
   assert.equal(png.readUInt32BE(16), fk.frameWidth * fk.frameCount * SPRITE_BAKE_SCALE);
   assert.equal(png.readUInt32BE(20), fk.frameHeight * SPRITE_BAKE_SCALE);
   assert.equal(fk.frameWidth, 224);
@@ -40,7 +40,7 @@ test('Lorena forwardAttack2M and forwardAttack2H use 224x216 painted cells', () 
   assert.equal(fk.footPivotY, 200);
 
   const nb = animationFor('lorena', 'forwardAttack2H');
-  const heavyPng = readFileSync('public/assets/animations/lorena/forward-heavy-kick-v2.png');
+  const heavyPng = readFileSync('public/assets/animations/lorena/forward-heavy-kick-v3.png');
   assert.equal(heavyPng.readUInt32BE(16), nb.frameWidth * nb.frameCount * SPRITE_BAKE_SCALE);
   assert.equal(heavyPng.readUInt32BE(20), nb.frameHeight * SPRITE_BAKE_SCALE);
   assert.equal(nb.frameCount, heavyHolds.length);

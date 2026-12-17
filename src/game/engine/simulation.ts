@@ -137,6 +137,20 @@ function enterTimeOver(f: FighterRuntime): void {
   setAnim(f, 'defeat');
 }
 
+function enterVictory(f: FighterRuntime): void {
+  f.state = 'VICTORY';
+  if (f.charId === 'lorena') {
+    // Her celebration has its own two jumps drawn relative to the floor.
+    if (f.y < GROUND_Y) {
+      setAnim(f, 'neutralJump');
+      advanceAnimation(f);
+      return;
+    }
+    f.vx = f.vy = 0;
+  }
+  setAnim(f, 'victory');
+}
+
 function enterKnockout(f: FighterRuntime): void {
   f.state = 'KNOCKDOWN';
   setAnim(f, 'knockdown');
@@ -169,10 +183,7 @@ function finalizeRoundOutcome(state: MatchState, outcome: RoundOutcome): void {
     winner.bodyToss = undefined;
     if (outcome.winner === 0) state.p1Rounds += 1;
     else state.p2Rounds += 1;
-    if (!loser.bodyToss) {
-      winner.state = 'VICTORY';
-      setAnim(winner, 'victory');
-    }
+    if (!loser.bodyToss) enterVictory(winner);
     if (outcome.kind === 'KO') {
       enterKnockout(loser);
     } else {
@@ -336,9 +347,8 @@ export function stepMatch(state: MatchState, p1Input: InputState, p2Input: Input
       stepFighterControl(state, tossed, winner, neutral);
       resolvePushboxesAndBounds(state);
       if (!tossed.bodyToss) {
-        winner.state = 'VICTORY';
         winner.currentMove = null;
-        setAnim(winner, 'victory');
+        enterVictory(winner);
       }
     }
     // Let falling KO fighter land on ground and slide naturally
@@ -352,7 +362,7 @@ export function stepMatch(state: MatchState, p1Input: InputState, p2Input: Input
           f.vy = 0;
           if (f.charId === 'lorena' && f.state === 'KNOCKDOWN') playKnockdownImpact(state, f);
           if (f.charId === 'soy' && f.state === 'DEFEAT') enterTimeOver(f);
-          if (f.state === 'DEFEAT' && f.charId === 'lorena') {
+          if ((f.state === 'DEFEAT' || f.state === 'VICTORY') && f.charId === 'lorena') {
             f.vx = 0;
             f.stateFrame = 0;
             setAnim(f, 'jumpLand');
@@ -375,8 +385,13 @@ export function stepMatch(state: MatchState, p1Input: InputState, p2Input: Input
 
     // MATCH_OVER advances drawings without physics. Finish even a high aerial KO or timeout first.
     const stillFalling = state.fighters.some(f =>
-      f.charId === 'lorena' && (f.state === 'KNOCKDOWN' || f.state === 'DEFEAT') && f.y < GROUND_Y);
-    if (state.phaseFrame >= targetRoundEndFrames && !stillFalling) {
+      f.charId === 'lorena' && (f.state === 'KNOCKDOWN' || f.state === 'DEFEAT' || f.state === 'VICTORY') && f.y < GROUND_Y);
+    // An airborne win can spend the first part of ROUND_END finishing a jump.
+    // MATCH_OVER keeps animating, but a round reset would cut off the salute.
+    const finishingSalute = !state.isMatchWinningFinish && state.fighters.some(f =>
+      f.charId === 'lorena' && f.state === 'VICTORY' &&
+      (f.animId === 'jumpLand' || f.animId === 'victory' || (f.animId === 'victoryHold' && f.animFrame === 0)));
+    if (state.phaseFrame >= targetRoundEndFrames && !stillFalling && !finishingSalute) {
       // Best of 3 (first to 2), cap at 4 rounds if repeated draws
       if (state.p1Rounds >= 2) {
         state.phase = 'MATCH_OVER';
@@ -414,7 +429,7 @@ export function stepMatch(state: MatchState, p1Input: InputState, p2Input: Input
     if (state.winnerSlot === 0 || state.winnerSlot === 1) {
       const winner = state.fighters[state.winnerSlot];
       // Soy's last drawing is also his hold, so switching mid-frame is seamless.
-      if (winner.animId === 'victory' &&
+      if (winner.charId !== 'lorena' && winner.animId === 'victory' &&
           winner.animFrame === animationFor(winner.charId, 'victory').frameCount - 1 &&
           (winner.animTick === 0 || winner.charId === 'soy')) {
         setAnim(winner, 'victoryHold', true);

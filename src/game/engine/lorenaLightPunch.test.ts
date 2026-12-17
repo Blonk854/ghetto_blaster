@@ -28,7 +28,7 @@ function setup(facing: 1 | -1, distance: number) {
 }
 
 test('Lorena standing light punch plays the five painted cells in 14 ticks and misses beyond reach', () => {
-  const png = readFileSync('public/assets/animations/lorena/light-punch.png');
+  const png = readFileSync('public/assets/animations/lorena/light-punch-v2.png');
   assert.equal(png.readUInt32BE(16), meta.frameWidth * SPRITE_BAKE_SCALE * meta.frameCount);
   assert.equal(png.readUInt32BE(20), meta.frameHeight * SPRITE_BAKE_SCALE);
   assert.deepEqual([move.startup, move.active, move.recovery], [4, 3, 7]);

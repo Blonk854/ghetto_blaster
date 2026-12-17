@@ -38,9 +38,9 @@ test('Lorena Hitstun, Knockdown, Wakeup, and Defeat metadata match 2x PNG atlase
       id, file: `public/assets/animations/lorena/hit-${id === 'closeHeadHit' ? 'head' : id === 'crouchingHit' ? 'crouch' : 'body'}.png`,
       fc: 3, fw: 192, fh: 200, px: 96, py: 184, dur: 4,
     })),
-    { id: 'knockdown' as const, file: 'public/assets/animations/lorena/knockdown-v2.png', fc: 7, fw: 224, fh: 224, px: 112, py: 184, dur: 6 },
-    { id: 'wakeup' as const, file: 'public/assets/animations/lorena/wakeup-v2.png', fc: 6, fw: 224, fh: 200, px: 112, py: 184, dur: 3 },
-    { id: 'defeat' as const, file: 'public/assets/animations/lorena/time-over.png', fc: 4, fw: 224, fh: 200, px: 112, py: 184, dur: 5 },
+    { id: 'knockdown' as const, file: 'public/assets/animations/lorena/knockdown-v3.png', fc: 7, fw: 224, fh: 224, px: 112, py: 184, dur: 6 },
+    { id: 'wakeup' as const, file: 'public/assets/animations/lorena/wakeup-v3.png', fc: 6, fw: 224, fh: 200, px: 112, py: 184, dur: 3 },
+    { id: 'defeat' as const, file: 'public/assets/animations/lorena/time-over-v2.png', fc: 4, fw: 224, fh: 200, px: 112, py: 184, dur: 5 },
   ];
 
   for (const s of specs) {

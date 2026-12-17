@@ -25,7 +25,7 @@ const frames = holds.flatMap((ticks, frame) => Array<number>(ticks).fill(frame))
 const strike = 7;
 
 test('Lorena standing heavy kick sheet matches its frame dimensions and timing', () => {
-  const png = readFileSync('public/assets/animations/lorena/heavy-kick-v3.png');
+  const png = readFileSync('public/assets/animations/lorena/heavy-kick-v4.png');
   const meta = animationFor('lorena', 'attack2H');
   assert.equal(png.readUInt32BE(16), meta.frameCount * meta.frameWidth * SPRITE_BAKE_SCALE);
   assert.equal(png.readUInt32BE(20), meta.frameHeight * SPRITE_BAKE_SCALE);

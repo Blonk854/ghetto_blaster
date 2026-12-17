@@ -12,9 +12,9 @@ const flight = holds.flatMap((duration, frame) => Array(duration).fill(frame));
 
 test('Lorena traveling jump sheets match the inspector pivot, dimensions and timing', () => {
   for (const [id, name, ticks] of [
-    ['forwardJump', 'forward-jump-v2', holds],
-    ['backwardJump', 'backward-jump', holds],
-    ['backwardJumpLand', 'backward-jump-land', [1, 2, 1, 1]],
+    ['forwardJump', 'forward-jump-v3', holds],
+    ['backwardJump', 'backward-jump-v2', holds],
+    ['backwardJumpLand', 'backward-jump-land-v2', [1, 2, 1, 1]],
   ] as const) {
     const meta = animationFor('lorena', id);
     const png = readFileSync(`public/assets/animations/lorena/${name}.png`);

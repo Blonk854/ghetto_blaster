@@ -67,7 +67,7 @@ test('Lorena Spinning Bird Kick (special3) metadata matches the 33-frame 2x PNG 
   assert.equal(meta.footPivotY, 200);
   assert.equal(meta.frameDuration, 2);
 
-  const png = readPngDims('public/assets/animations/lorena/spinning-bird-kick-v2.png');
+  const png = readPngDims('public/assets/animations/lorena/spinning-bird-kick-v3.png');
   assert.equal(png.width, meta.frameWidth * SPRITE_BAKE_SCALE * meta.frameCount);
   assert.equal(png.height, 216 * SPRITE_BAKE_SCALE);
 

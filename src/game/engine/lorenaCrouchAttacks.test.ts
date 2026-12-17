@@ -43,7 +43,7 @@ test('Lorena crouch attacks share the 224x200 cell and foot pivot', () => {
 test('Crouch Punch rotates the shoulder and retracts the fist without moving the knees or shoes', () => {
   const meta = animationFor('lorena', 'crouchAttack1');
   assert.deepEqual(meta.frameDurations, punchHolds);
-  const atlas = readFileSync('public/assets/animations/lorena/crouch-punch-v2.png');
+  const atlas = readFileSync('public/assets/animations/lorena/crouch-punch-v3.png');
   assert.equal(atlas.readUInt32BE(16), meta.frameCount * meta.frameWidth * SPRITE_BAKE_SCALE);
   assert.equal(atlas.readUInt32BE(20), meta.frameHeight * SPRITE_BAKE_SCALE);
   const poses = punchHolds.map((_, f) => buildPose('lorena', 'crouchAttack1', f, meta.frameCount));
@@ -122,7 +122,7 @@ test('Crouch Punch hits on extension, holds through hitstop and chains into crou
 test('Crouch Light Kick loads both hands before extension and folds the knee before lift-off', () => {
   const meta = animationFor('lorena', 'crouchAttack2L');
   assert.deepEqual(meta.frameDurations, lightKickHolds);
-  const sheet = readFileSync('public/assets/animations/lorena/crouch-light-kick-v3.png');
+  const sheet = readFileSync('public/assets/animations/lorena/crouch-light-kick-v4.png');
   assert.equal(sheet.readUInt32BE(16), meta.frameCount * meta.frameWidth * SPRITE_BAKE_SCALE);
   assert.equal(sheet.readUInt32BE(20), meta.frameHeight * SPRITE_BAKE_SCALE);
   const poses = lightKickHolds.map((_, f) => buildPose('lorena', 'crouchAttack2L', f, meta.frameCount));
@@ -183,7 +183,7 @@ test('Crouch Light Kick holds the low strike on ticks 5-8 and throughout hitstop
 test('Crouch Medium Kick turns on the planted palm and folds the leg before pushing up', () => {
   const meta = animationFor('lorena', 'crouchAttack2M');
   assert.deepEqual(meta.frameDurations, mediumKickHolds);
-  const sheet = readFileSync('public/assets/animations/lorena/crouch-medium-kick-v2.png');
+  const sheet = readFileSync('public/assets/animations/lorena/crouch-medium-kick-v3.png');
   assert.equal(sheet.readUInt32BE(16), meta.frameCount * meta.frameWidth * SPRITE_BAKE_SCALE);
   assert.equal(sheet.readUInt32BE(20), meta.frameHeight * SPRITE_BAKE_SCALE);
   const poses = mediumKickHolds.map((_, f) => buildPose('lorena', 'crouchAttack2M', f, meta.frameCount));
@@ -199,7 +199,7 @@ test('Crouch Medium Kick turns on the planted palm and folds the leg before push
     const dx = p.frontFoot.x - prev.frontFoot.x;
     const dy = p.projectedJoints!.farKnee.y - prev.projectedJoints!.farKnee.y;
     assert.ok(i <= 6 ? dx > 0 && dy > 0 : dx < 0 && dy < 0);
-    assert.ok(p.frontFootTilt >= -0.23 && p.frontFootTilt <= 0);
+    assert.ok(p.frontFootTilt !== undefined && p.frontFootTilt >= -0.23 && p.frontFootTilt <= 0);
   }
   assert.ok(poses[13].backHand.y < plant.backHand.y);
   assert.equal(poses[15].handOpenBack, false);
