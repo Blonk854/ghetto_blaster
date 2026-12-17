@@ -549,6 +549,10 @@ The final recovery also returns to an extended kicking drawing.
 - Add a distinct knee retraction and return to stance.
 - Consider coordinating the blue motion accents more closely with Lorena's established pink-and-gold effects palette.
 
+**Ready for review — December 16, 2026.** The revised 16 drawings keep the full shin and sneaker visible. Pink and gold trails follow each extension. Lorena plants her supporting shoe through the flurry, folds her knee and steps back into idle. The light, medium and heavy versions retain their 4, 5 and 6 hits and their original durations of 47, 50 and 52 ticks before hit pauses.
+
+[Step through all three strengths alongside the original and the supplied Chun-Li reference](../output/lorena-lightning-kicks/7.2/review.html), [watch the quarter-speed comparison](../output/lorena-lightning-kicks/7.2/before-after.gif) or [see the arena playback](../output/lorena-lightning-kicks/7.2/gameplay.gif).
+
 ## 7.3 Spinning Bird Kick
 
 **Priority — High**
@@ -572,6 +576,12 @@ The current horizontal split extends considerably beyond the configured attack a
 
 I would review the artwork and collision alignment together before making any gameplay range changes.
 
+**Ready for review — December 16, 2026.** Lorena opens her legs into a V as she pushes off her hands. Eight views carry the spin through both full splits. She closes her legs, catches herself on her palms, flips upright and bends her knees before settling into idle.
+
+The spin sits lower so the legs can meet a crouching guard. The attack now reaches about 123 game units on either side, up from 84 ahead and 56 behind. Only the full splits can hit. After the last hit Lorena slows the final half-turn. Light, medium and heavy retain 3, 4 and 5 hits over 49, 65 and 73 ticks before impact pauses. Damage, chip, glide speed and final knockdown are unchanged.
+
+[Step through all three strengths and toggle the range overlay](../output/lorena-spinning-bird-kick/7.3/review.html), [compare the rotation and reach with the supplied reference](../output/lorena-spinning-bird-kick/7.3/comparison.png), [watch both versions at quarter speed](../output/lorena-spinning-bird-kick/7.3/before-after.gif) or [see all three strengths in the arena](../output/lorena-spinning-bird-kick/7.3/gameplay.gif).
+
 ---
 
 # 8. Blocking, taking damage, and recovering
@@ -592,6 +602,12 @@ They are currently completely static during blockstun.
 - Return to the original blocking pose during sustained pressure.
 - Preserve the current defensive silhouette.
 
+**Ready for review — December 16, 2026.** On each blocked hit, Lorena tucks her chin, raises her shoulders and draws her elbows in. Her ribbons trail as she eases back into the original guard. Both stances keep the original lower body and planted shoes throughout.
+
+The recoil holds through the impact pause and the first tick afterward. Two ticks of release lead back to the original guard, which stays in place until the next hit or the end of blockstun. Guard rules, hurtboxes, chip damage and recovery timing are unchanged.
+
+[Step through the standing block, crouching block and five consecutive kicks](../output/lorena-block/8.1/review.html), [compare both guards with the supplied Chun-Li poses](../output/lorena-block/8.1/comparison.png), [watch the recoil at quarter speed](../output/lorena-block/8.1/before-after.gif) or [see all three exchanges in the arena](../output/lorena-block/8.1/gameplay.gif).
+
 ## 8.2 Hit reactions
 
 **Priority — High**
@@ -611,6 +627,12 @@ The supplied reference contains separate reactions for head hits, body hits, and
 - Scale the recovery animation to the available hitstun duration.
 - Prevent a crouching Lorena from instantly standing when struck.
 
+**Ready for review — December 17, 2026.** Lorena now rocks back on head hits, folds forward on body hits and stays on one knee through crouching hits. The nine drawings keep the feet planted. Light hits skip the deepest recoil. Heavy hits use all three drawings. The return to guard follows the remaining hitstun.
+
+For standing hits, the center of the overlap between the attack and Lorena’s hurtbox determines the reaction. The top 15% counts as a head hit. Crouching takes priority, including during interrupted crouching attacks and consecutive strikes. Holding Down keeps her low after recovery. Releasing it lets her rise while movement and guard are available.
+
+[Step through all six exchanges](../output/lorena-hit-reactions/8.2/review.html), [compare the drawings with the supplied Chun-Li poses](../output/lorena-hit-reactions/8.2/comparison.png), [watch the before-and-after loop](../output/lorena-hit-reactions/8.2/before-after.gif) or [see the hits in the arena](../output/lorena-hit-reactions/8.2/gameplay.gif).
+
 ## 8.3 Knockdown
 
 **Priority — High**
@@ -626,6 +648,14 @@ The current knockdown progresses through its drawings on a fixed timer. This can
 - Ensure the final resting pose consistently contacts the floor.
 - Differentiate ordinary knockdowns from knockout impacts.
 
+**Ready for review — December 17, 2026.** Lorena stays tucked during an ordinary fall. A knockout sends her back with both legs extended. She opens into the descent for up to four ticks before touchdown. Her back hits the floor on the same tick as the dust, shake and landing sound.
+
+Impact, rebound and settling take 3, 2 and 3 ticks. A KO adds two ticks to each pose and a second puff of dust at the shoulders. The final pose keeps her hips and heel on the floor. The reference repeats the extended KO pose after impact. Lorena keeps the rebound low as her legs come down.
+
+Grounded knockdowns now use the attack’s launch velocity. This changes travel and delays wakeup by the flight time on hits that previously kept Lorena in place. The 32 grounded ticks and the wakeup sequence are unchanged.
+
+[Step through the midair hit, sweep and KO](../output/lorena-knockdown/8.3/review.html), [compare the supplied Chun-Li poses](../output/lorena-knockdown/8.3/comparison.png), [watch the before-and-after loop](../output/lorena-knockdown/8.3/before-after.gif) or [see the landings in the arena](../output/lorena-knockdown/8.3/gameplay.gif).
+
 ## 8.4 Wakeup
 
 **Priority — Medium**
@@ -638,6 +668,12 @@ The existing seated recovery transitions directly into a guarded kneeling pose.
 - Show the supporting hand pushing against the ground.
 - Preserve body proportions while standing.
 - Finish in a pose that transitions naturally into either idle or crouching.
+
+**Ready for review — December 17, 2026.** Lorena braces on her arm, sits up, draws her foot in and folds her shin underneath her. She presses her palm into the floor to lift her hips, then brings her hand back to guard. The six drawings last 3, 2, 2, 3, 3 and 2 ticks. Wakeup still lasts 15 ticks, with 14 ticks of invulnerability.
+
+The final drawing matches both exits. Holding Down keeps Lorena on one knee. With neutral input she rises through the six existing crouch poses. Movement, guard and attacks are available as soon as the rise begins.
+
+[Step through both exits](../output/lorena-wakeup/8.4/review.html), [compare the supplied Chun-Li poses](../output/lorena-wakeup/8.4/comparison.png), [watch the before-and-after loop](../output/lorena-wakeup/8.4/before-after.gif) or [see both recoveries in the arena](../output/lorena-wakeup/8.4/gameplay.gif).
 
 ## 8.5 Defeat and time over
 
@@ -653,6 +689,12 @@ The supplied reference uses a separate disappointed standing pose for time-over 
 - Have Lorena lower her head and shoulders.
 - Reserve the flat knockdown pose for physical defeat.
 - Add a visibly exhausted or disappointed expression.
+
+**Ready for review — December 17, 2026.** Lorena releases her guard, exhales, lowers her gaze and closes her eyes as her head tips to one side. The supplied Chun-Li sheet shows a single standing time-over pose. Lorena takes 5, 8 and 7 ticks to settle into her own version of it, then holds it through the result.
+
+Time losses and draws use this reaction. If time runs out in the air, she finishes her jump and plays the five landing drawings first. The result banner sits low enough to see her face. Physical knockouts still end with her on the floor.
+
+[Step through the reaction](../output/lorena-time-over/8.5/review.html), [compare the supplied Chun-Li pose](../output/lorena-time-over/8.5/comparison.png), [watch the before-and-after loop](../output/lorena-time-over/8.5/before-after.gif) or [see both timeouts in the arena](../output/lorena-time-over/8.5/gameplay.gif).
 
 ---
 

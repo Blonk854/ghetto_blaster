@@ -16,7 +16,7 @@ import {
   STAGE_HEIGHT,
   STAGE_WIDTH,
 } from './constants';
-import { stepFighterControl } from './fighterControl';
+import { playKnockdownImpact, stepFighterControl } from './fighterControl';
 import { stepHitsparks } from './hitsparks';
 import { createEmptyInputBuffer } from './inputBuffer';
 import { createEmptyInput } from './inputs';
@@ -124,15 +124,29 @@ function resetForNextRound(state: MatchState): void {
 
 function enterTimeOver(f: FighterRuntime): void {
   f.state = 'DEFEAT';
-  if (f.charId === 'soy') {
+  if (f.charId === 'soy' || f.charId === 'lorena') {
     // Finish the arc before planting both shoes in the standing pose.
     if (f.y < GROUND_Y) {
       setAnim(f, 'neutralJump');
+      if (f.charId === 'lorena') advanceAnimation(f);
       return;
     }
     f.vx = 0;
+    f.vy = 0;
   }
   setAnim(f, 'defeat');
+}
+
+function enterKnockout(f: FighterRuntime): void {
+  f.state = 'KNOCKDOWN';
+  setAnim(f, 'knockdown');
+  if (f.charId !== 'lorena' || f.bodyToss) return;
+  // A lethal jab or chip hit may have no launch of its own.
+  if (f.y >= GROUND_Y) {
+    f.y = GROUND_Y - 1;
+    if (f.vy >= 0) f.vy = -5.4;
+  }
+  f.animFrame = 1;
 }
 
 function finalizeRoundOutcome(state: MatchState, outcome: RoundOutcome): void {
@@ -160,18 +174,15 @@ function finalizeRoundOutcome(state: MatchState, outcome: RoundOutcome): void {
       setAnim(winner, 'victory');
     }
     if (outcome.kind === 'KO') {
-      loser.state = 'KNOCKDOWN';
-      setAnim(loser, 'knockdown');
+      enterKnockout(loser);
     } else {
       enterTimeOver(loser);
     }
   } else {
     // DOUBLE_KO or TIME_DRAW
     if (outcome.kind === 'DOUBLE_KO') {
-      f1.state = 'KNOCKDOWN';
-      f2.state = 'KNOCKDOWN';
-      setAnim(f1, 'knockdown', true);
-      setAnim(f2, 'knockdown', true);
+      enterKnockout(f1);
+      enterKnockout(f2);
     } else {
       enterTimeOver(f1);
       enterTimeOver(f2);
@@ -339,7 +350,13 @@ export function stepMatch(state: MatchState, p1Input: InputState, p2Input: Input
         f.y = Math.min(GROUND_Y, f.y + f.vy);
         if (f.y === GROUND_Y) {
           f.vy = 0;
+          if (f.charId === 'lorena' && f.state === 'KNOCKDOWN') playKnockdownImpact(state, f);
           if (f.charId === 'soy' && f.state === 'DEFEAT') enterTimeOver(f);
+          if (f.state === 'DEFEAT' && f.charId === 'lorena') {
+            f.vx = 0;
+            f.stateFrame = 0;
+            setAnim(f, 'jumpLand');
+          }
         }
       } else if (!tossed && Math.abs(f.vx) > 0.1) {
         f.x = Math.max(ARENA_LEFT, Math.min(ARENA_RIGHT, f.x + f.vx * 0.6));
@@ -356,7 +373,10 @@ export function stepMatch(state: MatchState, p1Input: InputState, p2Input: Input
         ? MATCH_WIN_ROUND_END_FRAMES
         : ROUND_END_FRAMES;
 
-    if (state.phaseFrame >= targetRoundEndFrames) {
+    // MATCH_OVER advances drawings without physics. Finish even a high aerial KO or timeout first.
+    const stillFalling = state.fighters.some(f =>
+      f.charId === 'lorena' && (f.state === 'KNOCKDOWN' || f.state === 'DEFEAT') && f.y < GROUND_Y);
+    if (state.phaseFrame >= targetRoundEndFrames && !stillFalling) {
       // Best of 3 (first to 2), cap at 4 rounds if repeated draws
       if (state.p1Rounds >= 2) {
         state.phase = 'MATCH_OVER';

@@ -253,6 +253,13 @@ function stepAirborneState(
   }
 }
 
+function recoverToStance(f: FighterRuntime, down: boolean): void {
+  const kneeling = f.charId === 'lorena' && (f.animId === 'crouchingHit' || f.animId === 'wakeup');
+  f.state = down ? 'CROUCH' : 'IDLE';
+  f.stateFrame = 0;
+  setAnim(f, down ? 'crouchIdle' : kneeling ? 'crouchUp' : 'idle');
+}
+
 function startCrouchTransition(f: FighterRuntime, down: boolean): void {
   const id = down ? 'crouchDown' : 'crouchUp';
   // These fighters play the same sheet in reverse. Keep the visible cell on a direction change.
@@ -349,11 +356,24 @@ function stepGroundedNeutral(
 
   // Idle
   f.vx = 0;
+  // Rise from a crouching hit or wakeup without delaying movement or guard.
+  if (f.charId === 'lorena' && f.state === 'IDLE' && f.animId === 'crouchUp' &&
+      f.stateFrame < 6 && !turning) return;
   if (f.state !== 'IDLE') {
     f.state = 'IDLE';
     f.stateFrame = 0;
   }
   setAnim(f, turning ? 'turnaround' : 'idle', turned);
+}
+
+export function playKnockdownImpact(state: MatchState, f: FighterRuntime): void {
+  triggerCombatShake(state, 'groundSlam', f.facing);
+  spawnEffect(state, 'dust', f.x, GROUND_Y, '#CBD5E1', f.facing);
+  if (f.charId === 'lorena' && f.health <= 0) {
+    // The heavier landing kicks up a second plume at her shoulders.
+    spawnEffect(state, 'dust', f.x - 42 * f.facing, GROUND_Y, '#E2E8F0', f.facing);
+  }
+  state.audioEvents.push('land');
 }
 
 export function stepFighterControl(
@@ -405,9 +425,7 @@ export function stepFighterControl(
     if (f.stunFrames > 0) {
       return;
     }
-    f.state = input.down ? 'CROUCH' : 'IDLE';
-    f.stateFrame = 0;
-    setAnim(f, input.down ? 'crouchIdle' : 'idle', true);
+    recoverToStance(f, input.down);
   }
 
   if (f.state === 'KNOCKDOWN') {
@@ -423,12 +441,12 @@ export function stepFighterControl(
         f.vx *= 0.45;
         if (f.bodyToss) {
           f.bodyToss = undefined;
-          f.animFrame = f.charId === 'soy' ? 2 : 1;
-          f.animTick = 0;
+          if (f.charId !== 'lorena') {
+            f.animFrame = f.charId === 'soy' ? 2 : 1;
+            f.animTick = 0;
+          }
         }
-        triggerCombatShake(state, 'groundSlam', f.facing);
-        spawnEffect(state, 'dust', f.x, GROUND_Y, '#CBD5E1', f.facing);
-        state.audioEvents.push('land');
+        playKnockdownImpact(state, f);
       }
     } else {
       f.vx *= 0.8;
@@ -448,9 +466,7 @@ export function stepFighterControl(
     if (f.stateFrame < 15) {
       return;
     }
-    f.state = input.down ? 'CROUCH' : 'IDLE';
-    f.stateFrame = 0;
-    setAnim(f, input.down ? 'crouchIdle' : 'idle', true);
+    recoverToStance(f, input.down);
   }
 
   if (f.state === 'LAND') {

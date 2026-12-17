@@ -11,6 +11,25 @@ import {
   triggerScreenShakePreset,
 } from './screenShake';
 
+const LIGHTNING_KICKS = [5, 6, 7, 6, 5, 7] as const; // high, middle, low
+
+// Collision runs before animation advancement. Sample the same half-turn on both paths.
+export function spinningBirdKickFrame(f: FighterRuntime, move: MoveData): number {
+  const active = f.stateFrame - move.startup;
+  if (active < 0) return Math.floor(f.stateFrame * 12 / move.startup);
+  if (active >= move.active) {
+    return 20 + Math.min(12, Math.floor((active - move.active) * 13 / move.recovery));
+  }
+  // Ease out after the finisher. A late first hit can still use the last split.
+  const interval = move.hitInterval ?? 8;
+  const finished = f.moveHitCount === move.maxHits;
+  const turnTick = finished ? f.nextHitFrame - interval - move.startup : active;
+  const turn = Math.floor(turnTick / interval);
+  const start = turn * interval;
+  const duration = finished ? move.active - start : interval;
+  return 12 + (turn % 2) * 4 + Math.floor((active - start) * 4 / duration);
+}
+
 export function triggerCombatShake(state: MatchState, preset: ShakePreset, dirX = 1): void {
   triggerScreenShakePreset(state.shake, preset, dirX);
   screenShake.triggerPreset(preset, dirX);
@@ -95,14 +114,40 @@ function fitLorenaHeavyKickRecovery(f: FighterRuntime, elapsed: number, recovery
   }
 }
 
+function advanceLorenaKnockdown(f: FighterRuntime, meta: SpriteAnimationMeta): boolean {
+  const previous = f.animFrame;
+  const ko = f.health <= 0;
+  if (f.y < GROUND_Y || f.bodyToss) {
+    // Open the tuck only when the next four gravity steps will reach the floor.
+    // A throw can hold her near ground level before releasing her.
+    const ticks = frameTicks(meta, 2);
+    const drop = ticks * f.vy + CHARACTERS.lorena.gravity * ticks * (ticks + 1) / 2;
+    const approaching = f.vy > 0 && f.y + drop >= GROUND_Y;
+    f.animFrame = approaching ? 2 : ko && !f.bodyToss ? 1 : 0;
+    f.animTick = 0;
+  } else if (previous < 3) {
+    // Tick zero of back impact is the physics contact, regardless of time in flight.
+    f.animFrame = 3;
+    f.animTick = 0;
+  } else if (previous < meta.frameCount - 1) {
+    const duration = frameTicks(meta, previous) + (ko ? 2 : 0);
+    if (++f.animTick >= duration) {
+      f.animFrame++;
+      f.animTick = 0;
+    }
+  }
+  return previous !== f.animFrame;
+}
+
 export function advanceAnimation(f: FighterRuntime): boolean {
   const meta = animationFor(f.charId, f.animId);
   // The wall clip keeps running when launch resets stateFrame to zero.
   if (f.charId === 'lorena' && f.state === 'WALL_JUMP' && f.stateFrame === 0) return false;
   // Keep the entry pose for its full first tick, including air attack recoveries.
   if (f.charId === 'lorena' && f.stateFrame === 0 &&
-      (f.animId === 'crouchDown' || f.animId === 'crouchUp' || f.animId === 'crouchIdle' ||
+      (f.animId === 'wakeup' || f.animId === 'crouchDown' || f.animId === 'crouchUp' || f.animId === 'crouchIdle' ||
        f.animId === 'forwardJump' || f.animId === 'backwardJump' || f.animId === 'backwardJumpLand')) return false;
+  if (f.charId === 'lorena' && f.animId === 'knockdown') return advanceLorenaKnockdown(f, meta);
   // A tossed fighter must stay in a falling drawing until the actual landing.
   if (f.bodyToss && f.animId === 'knockdown') {
     const frame = f.charId === 'soy' && f.stateFrame >= 3 ? 1 : 0;
@@ -127,7 +172,10 @@ export function advanceAnimation(f: FighterRuntime): boolean {
     // Fit one complete reaction to the attacker's stun duration after hitstop.
     const progress = f.stateFrame / (f.stateFrame + f.stunFrames);
     let frame: number;
-    if (f.animId === 'hitstun') {
+    if (f.charId === 'lorena') {
+      // Light hits enter at frame 1. Never rewind them into the heavy recoil.
+      frame = Math.max(f.animFrame, progress < 0.25 ? 0 : progress < 0.6 ? 1 : 2);
+    } else if (f.animId === 'hitstun') {
       frame = progress < 1 / 2 ? 0 : 1;
     } else if (f.animId === 'crouchingHit') {
       frame = progress < 1 / 3 ? 0 : 1;
@@ -155,6 +203,15 @@ export function advanceAnimation(f: FighterRuntime): boolean {
     return changed;
   }
   if (f.charId === 'lorena' && (f.animId === 'neutralJump' || f.animId === 'jumpLand')) {
+    // Fighter control stops at time over. Play the landing through before dropping guard.
+    if (f.animId === 'jumpLand' && f.state === 'DEFEAT') {
+      if (f.stateFrame >= meta.frameCount * meta.frameDuration) {
+        setAnim(f, 'defeat');
+        return true;
+      }
+      f.animFrame = frameAtTick(meta, f.stateFrame++);
+      return true;
+    }
     let frame = f.animId === 'jumpLand' ? frameAtTick(meta, f.stateFrame) : lorenaJumpFrame(f.vy);
     if (f.state === 'ATTACK' && (f.currentMove?.anim === 'airAttack1' ||
           f.currentMove?.anim === 'airAttack2' || f.currentMove?.anim === 'airAttack2H' ||
@@ -244,25 +301,29 @@ export function advanceAnimation(f: FighterRuntime): boolean {
       return true;
     }
     if (f.animId === 'special2') {
-      const step = m.animTicksPerFrame ?? 2;
       if (activeFrame < 0) {
-        f.animFrame = 0;
-      } else if (activeFrame < m.active) {
-        f.animFrame = Math.floor(activeFrame / step) % meta.frameCount;
+        f.animFrame = Math.floor(f.stateFrame * 5 / m.startup);
+      } else if (activeFrame >= m.active) {
+        // Unwind the chamber, lower the sneaker and finish on idle 0.
+        f.animFrame = 9 + Math.min(6, Math.floor((activeFrame - m.active) * 7 / m.recovery));
       } else {
-        f.animFrame = activeFrame - m.active < m.recovery / 2 ? 6 : 2;
+        // Follow the collision clock after a late first hit. On whiff use the same cadence.
+        const interval = m.hitInterval ?? 6;
+        const elapsed = f.moveHitCount ? f.stateFrame - f.nextHitFrame + interval : activeFrame;
+        const beat = Math.floor(elapsed / interval) + Math.max(0, f.moveHitCount - 1);
+        const phase = elapsed % interval;
+        const strike = LIGHTNING_KICKS[beat];
+        const next = beat + 1 < (m.maxHits ?? 5) ? LIGHTNING_KICKS[beat + 1] : undefined;
+        const hold = Math.ceil(m.animTicksPerFrame ?? 2);
+        if (phase < hold) f.animFrame = strike;
+        else if (phase === hold) f.animFrame = strike === 5 ? 4 : 8;
+        else if (next && phase === interval - 1) f.animFrame = next === 5 ? 4 : 8;
+        else f.animFrame = next === 5 || (strike === 5 && phase === hold + 1) ? 3 : 9;
       }
       return true;
     }
     if (f.animId === 'special3') {
-      const step = m.animTicksPerFrame ?? 3;
-      if (activeFrame < 0) {
-        f.animFrame = Math.min(6, Math.floor((f.stateFrame * 7) / m.startup));
-      } else if (activeFrame < m.active) {
-        f.animFrame = 7 + (Math.floor(activeFrame / step) % 4);
-      } else {
-        f.animFrame = 11 + Math.min(4, Math.floor(((activeFrame - m.active) * 5) / m.recovery));
-      }
+      f.animFrame = spinningBirdKickFrame(f, m);
       return true;
     }
     if (

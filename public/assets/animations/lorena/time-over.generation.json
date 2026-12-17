@@ -1,0 +1,35 @@
+{
+  "character": "lorena",
+  "animationId": "defeat",
+  "section": "8.5",
+  "output": "public/assets/animations/lorena/time-over.png",
+  "frameWidth": 224,
+  "frameHeight": 200,
+  "footPivotX": 112,
+  "footPivotY": 184,
+  "bakeScale": 2,
+  "frameCount": 4,
+  "shadowless": true,
+  "frameDurations": [
+    5,
+    8,
+    7,
+    12
+  ],
+  "loop": false,
+  "reference": "public/assets/aistudio/chun_li_sprite_a70759d6.png, Time Over at (1109, 848), 53 × 90. The reference supplies a single standing pose. The transition and timing are original to Lorena.",
+  "generator": "Built-in image_gen with transparent background and Canvas atlas packing",
+  "sources": [
+    {
+      "file": "output/lorena-time-over/8.5/raw.png",
+      "inputs": [
+        "intro.png cell 2",
+        "idle.png cell 0",
+        "Supplied Time Over pose"
+      ],
+      "prompt": "Create one transparent game sprite atlas of exactly FOUR full-body drawings in one wide horizontal row, 4 equal cells, generous padding. The supplied pink fighter is Lorena. The FIRST two pictures are binding artwork references for the exact same character, proportions, style and outfit. The last blue pixel reference is ONLY a guide to the body language of the last drawing. Draw ONLY the original pink character Lorena. This is the moment after losing a round on time. She turns from her guard, lets both arms drop, exhales and hangs her head in disappointment. Strong readable emotion, restrained motion. Faithfully trace the proportions of the FIRST front sprite, matching its compact stocky athletic legs, large head, twin round brown hair buns, swept bangs, pink ribbon tails, warm tan face and round jaw, black cap sleeves, rosy magenta tunic with diagonal gold clasps, wide pleated golden sash, straight thigh-length gold-edged pink panel, charcoal leggings, chunky white high-top sneakers with straps and laces, black gold-studded cuffs. Dark clean ink contours, crisp flat cel shading identical to the sprites. \nLeft to right in time:\n1. Releasing the guard from reference 2, knees still a little bent, turning her chest toward the viewer, face still a little to screen right, stunned unhappy eyes, both elbows bent with fists starting to open and sink in front of waist, feet apart.\n2. Full front stance like reference 1, same size, feet apart toes angled out, straightened up, arms lowering just clear of hips, hands loosening. She looks slightly down, brows pinched upward in the center, lips part in a sigh.\n3. Identical front view from waist down as drawing 2. Both arms now hanging down naturally at sides, shoulders dropping and rounding, head tilts down and a bit to screen right. Half-closed sad eyes, small downturned mouth.\n4. Same front facing from waist down. Exhausted slumped pose guided by last reference. Shoulders visibly sag, arms hang limply, fingers relaxed. Chin tucked toward her chest and head tilted further sideways toward screen right, sad CLOSED eyelids, a small disappointed frown. Show her face clearly even with head lowered. \nFour fully isolated figures with all feet on one shared baseline. Identical scale throughout. Keep both sneakers fully visible. No text, grid lines, marks, effects, shadows or floor. Transparent background."
+    }
+  ],
+  "packing": "At half scale, center source columns 329, 831, 1316 and 1802 on x=224. Position each lowest sole at y=374. The final three drawings share the same lower legs below y=270. See output/lorena-time-over/8.5/pack.mjs.",
+  "timing": "Release, exhale, lower gaze, then hold the closed-eye pose from tick 20. An airborne timeout lands first. Physical KOs continue to use knockdown-v2.png."
+}

@@ -1,0 +1,75 @@
+{
+  "character": "lorena",
+  "animationId": "wakeup",
+  "section": "8.4",
+  "output": "public/assets/animations/lorena/wakeup-v2.png",
+  "frameWidth": 224,
+  "frameHeight": 200,
+  "footPivotX": 112,
+  "footPivotY": 184,
+  "bakeScale": 2,
+  "frameCount": 6,
+  "shadowless": true,
+  "reference": "public/assets/aistudio/chun_li_sprite_a70759d6.png, final three poses of Knockdown/Recover. The reference supplies the rest, seated and kneeling keys. The timing and intermediate movements are Lorena’s.",
+  "generator": "Built-in image_gen with transparent background and Canvas atlas packing",
+  "sources": [
+    {
+      "file": "output/lorena-wakeup/8.4/raw.png",
+      "inputs": [
+        "knockdown-v2.png cell 6",
+        "wakeup.png cell 0",
+        "crouch-down-v3.png cell 5"
+      ],
+      "prompt": "Make one wide horizontal sprite strip of THREE distinct NEW in-between drawings of the supplied original game fighter Lorena recovering from a knockdown. Transparent background. 3 evenly spaced isolated full figures in one row with plenty of clear separation. Images 1, 2 and 3 show the existing rest, seated and kneeling drawings respectively. Match image 3 especially for her exact athletic build, head size, facial features, outfit, thick dark inks and simplified cel shading. Draw the 3 missing poses of the SAME adult woman in three-quarter side view facing right. All have their head on the LEFT of their lead foot. Same size head in all three. \nLEFT drawing halfway between image 1 and image 2: she is still lying back at a low angle, raising head and shoulders, supporting her back with the near elbow on the floor, forearm extending to left with palm down. Torso reclines 30 degrees above horizontal, chin tucked, eyes looking right. Near leg still almost extended flat to right with knee slightly raised and far knee bent up high, two shoes touching the floor.\nMIDDLE drawing just after image 2: she sits very low and pivots forward to draw her near leg under her. Her near palm presses flat into the ground well to the LEFT of her hip, near elbow straight. Her NEAR knee folds down to the floor pointing right, with shin folded sideways across the ground and sneaker pulled under her hip. FAR knee raised high on the right with far foot flat pointing right. She leans her chest forward toward that knee, far fist just lifting into guard. \nRIGHT drawing just before image 3: she pushes her hips up off the floor, near palm still pressing down hard against ground left of her knee with fingers splayed, leaning well forward, head low over front knee. Weight shifted onto feet. Near knee now under body touching ground, shin folded back to the LEFT behind her as in image 3, far foot planted on right exactly as image 3, far fist raised in front of chin. This should look like a three point start low kneeling lunge. \nAll three must have complete visible white high-top sneakers, charcoal full-length leggings, rose-pink gold trimmed split tunic, gold sash, black cap sleeves, black cuffs with gold studs, large brown twin hair buns and tied pink ribbons. Focused expression. Crisp compact fighting game sprite drawings. No other poses, no ground, no shadows, no text, no motion lines or effects."
+    },
+    {
+      "file": "output/lorena-wakeup/8.4/fold.png",
+      "inputs": [
+        "Seated and tucked keys side by side in output/lorena-wakeup/8.4/keys.png"
+      ],
+      "prompt": "Draw ONE new in-between pose for the original adult game fighter Lorena. Reference sheet shows two consecutive keys for this same motion, left is seated with both feet in front of her, right is seated with her near foot pulled back under her. Make ONE missing full body sprite halfway between the two drawings. She sits on the floor facing screen right. Keep her near arm straight pressing her open palm down on the floor at the left of the image just like the reference. Keep the far leg exactly like the right drawing with far knee up and white high-top foot flat at the far RIGHT, and her far fist just over the knee. Torso now vertical, head slightly forward, determined eyes facing right. IMPORTANT: The near knee has just flopped down OUT toward the viewer in a bent sitting butterfly stretch. The near thigh points out of the picture straight at camera, foreshortened. Her knee is at the very front, facing viewer. Near sneaker has swept BACK halfway so it's on the ground directly IN FRONT OF HER HIPS in the middle of the picture, seen from SIDE pointing right, toe just below the far knee, at least ONE FULL SHOE LENGTH OF SPACE between the two shoes. Clearly distinguish both legs and feet. Her hip is still sitting on the floor, not lifted. Keep the SAME proportions, face and costume as the reference, twin brown buns, pink ribbon ties, studded black cuffs, rose pink gold-trimmed tunic, black cap sleeves, gold sash, full charcoal leggings, white high-top sneakers. Exact same cartoon cel shading, strong dark outlines, restrained highlights. Transparent background. ONE figure only with generous clear margins, both sneakers and entire hand visible. No effects, shadow, ground, lettering or other poses."
+    }
+  ],
+  "packer": "output/lorena-wakeup/8.4/pack.mjs",
+  "frames": [
+    {
+      "index": 0,
+      "phase": "Brace on the near arm",
+      "source": "raw.png left",
+      "ticks": 3
+    },
+    {
+      "index": 1,
+      "phase": "Sit up",
+      "source": "wakeup.png cell 0",
+      "ticks": 2
+    },
+    {
+      "index": 2,
+      "phase": "Draw foot in",
+      "source": "fold.png",
+      "ticks": 2
+    },
+    {
+      "index": 3,
+      "phase": "Tuck shin",
+      "source": "raw.png middle",
+      "ticks": 3
+    },
+    {
+      "index": 4,
+      "phase": "Push off",
+      "source": "raw.png right",
+      "ticks": 3
+    },
+    {
+      "index": 5,
+      "phase": "Kneeling guard",
+      "source": "crouch-down-v3.png cell 5",
+      "ticks": 2
+    }
+  ],
+  "registration": "2x pivot (224, 368). Allow foreground fingers below the shoes. Match the front sneaker to the approved kneel for the tuck and push. Place the final 384 px kneel at x=32 for identical world pixels at either exit.",
+  "timing": "15 ticks, with 14 ticks of invulnerability. Holding Down continues into crouchIdle. With neutral input the six crouchUp frames play in IDLE and can be interrupted immediately.",
+  "review": "output/lorena-wakeup/8.4/review.html"
+}

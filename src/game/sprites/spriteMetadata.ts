@@ -333,15 +333,15 @@ const lorenaStances: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
     // Gather for 12 ticks. Cell 11 launches the orb on tick 13, then the elbows fold and guard settles.
     frameDurations: [1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 3, 2, 3, 3, 3, 3, 3, 3],
   },
-  special2: { ...SPRITE_ANIMATIONS.special2, ...lorenaKickCell, frameCount: 7, frameDuration: 3 },
+  special2: { ...SPRITE_ANIMATIONS.special2, ...lorenaKickCell, frameCount: 16, frameDuration: 2 },
   special3: {
     ...SPRITE_ANIMATIONS.special3,
-    frameCount: 16,
+    frameCount: 33,
     frameWidth: 224,
     frameHeight: 216,
     footPivotX: 112,
     footPivotY: 200,
-    frameDuration: 3,
+    frameDuration: 2,
   },
   shoulderThrow: {
     ...SPRITE_ANIMATIONS.shoulderThrow,
@@ -358,17 +358,33 @@ const lorenaStances: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
     frameWidth: 224, footPivotX: 112,
     frameDurations: [5, 6, 6, 11],
   },
-  blockStand: { ...SPRITE_ANIMATIONS.blockStand, frameCount: 1 },
-  blockCrouch: { ...SPRITE_ANIMATIONS.blockCrouch, frameCount: 1 },
-  hitstun: { ...SPRITE_ANIMATIONS.hitstun, frameCount: 2, frameDuration: 6 },
-  knockdown: { ...SPRITE_ANIMATIONS.knockdown, frameCount: 4, frameWidth: 224, footPivotX: 112, frameDuration: 6 },
-  wakeup: { ...SPRITE_ANIMATIONS.wakeup, frameCount: 3, frameWidth: 224, footPivotX: 112, frameDuration: 5 },
+  // Contact advances the clock once before hitstop. Recoil, ease out, then hold the original guard.
+  blockStand: { ...anim('blockStand', 3, 6, false), frameDurations: [3, 2, 6] },
+  blockCrouch: { ...anim('blockCrouch', 3, 6, false), frameDurations: [3, 2, 6] },
+  // Nominal preview timing. In combat the attacker's hitstun sets the duration.
+  hitstun: anim('hitstun', 3, 4, false),
+  closeHeadHit: anim('closeHeadHit', 3, 4, false),
+  closeAbdomenHit: anim('closeAbdomenHit', 3, 4, false),
+  crouchingHit: anim('crouchingHit', 3, 4, false),
+  // Tuck and KO launch are alternative entries. Leave room below the pivot for the near hand.
+  knockdown: {
+    ...anim('knockdown', 7, 6, false), frameWidth: 224, frameHeight: 224, footPivotX: 112,
+    frameDurations: [6, 6, 4, 3, 2, 3, 16],
+  },
+  // End on the same kneel that opens crouchIdle and crouchUp.
+  wakeup: {
+    ...anim('wakeup', 6, 3, false), frameWidth: 224, footPivotX: 112,
+    frameDurations: [3, 2, 2, 3, 3, 2],
+  },
   intro: { ...SPRITE_ANIMATIONS.intro, frameCount: 6, frameDuration: 8, loop: false },
   victory: { ...SPRITE_ANIMATIONS.victory, ...lorenaVictoryJumpCell },
   victoryIntro: { ...SPRITE_ANIMATIONS.victoryIntro, ...lorenaVictoryJumpCell, frameCount: 4, frameDuration: 9 },
   victoryAction: { ...SPRITE_ANIMATIONS.victoryAction, frameCount: 4, frameDuration: 9, loop: false },
   victoryHold: { ...SPRITE_ANIMATIONS.victoryHold, frameCount: 2, frameDuration: 12, loop: true },
-  defeat: { ...SPRITE_ANIMATIONS.defeat, frameCount: 2, frameWidth: 224, footPivotX: 112, frameDuration: 12 },
+  defeat: {
+    ...anim('defeat', 4, 5, false), frameWidth: 224, footPivotX: 112,
+    frameDurations: [5, 8, 7, 12],
+  },
 };
 
 const dylanStances: Partial<Record<AnimationId, SpriteAnimationMeta>> = {

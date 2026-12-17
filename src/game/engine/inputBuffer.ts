@@ -382,7 +382,6 @@ export function consumeBufferedSpecial(f: FighterRuntime, airborne: boolean): Mo
         maxHits: 3,
         hitInterval: 8,
         velocityX: 3.8,
-        animTicksPerFrame: 3,
       };
     }
     if (sp.button === 'a2H') {
@@ -395,7 +394,6 @@ export function consumeBufferedSpecial(f: FighterRuntime, airborne: boolean): Mo
         maxHits: 5,
         hitInterval: 7,
         velocityX: 5.2,
-        animTicksPerFrame: 2.5,
       };
     }
   }

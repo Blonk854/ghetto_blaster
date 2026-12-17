@@ -1,0 +1,62 @@
+{
+  "character": "lorena",
+  "animationId": "knockdown",
+  "section": "8.3",
+  "output": "public/assets/animations/lorena/knockdown-v2.png",
+  "frameWidth": 224,
+  "frameHeight": 224,
+  "footPivotX": 112,
+  "footPivotY": 184,
+  "bakeScale": 2,
+  "frameCount": 7,
+  "shadowless": true,
+  "reference": "public/assets/aistudio/chun_li_sprite_a70759d6.png, Knockdown/Recover and K.O. rows",
+  "inputs": [
+    "public/assets/animations/lorena/knockdown.png",
+    "public/assets/animations/lorena/hit-head.png"
+  ],
+  "generator": "Built-in image_gen with transparent background",
+  "prompt": "Create a wide horizontal 3-cell sprite atlas of exactly THREE complete isolated new poses for the supplied original game fighter Lorena, side view, transparent background. Image 1 shows existing knockdown keyframes to interpolate between, image 2 is her exact face, costume, build, colors and bold cel-ink rendering style. Reproduce that same adult woman with brown twin hair buns and pink ribbon tails, black cap sleeves, dark rose pink gold-edged tunic with split panels, gold sash, full dark charcoal leggings, black cuffs with gold studs and white basketball high-tops. Consistent scale, head sizes, chunky athletic leg volume and crisp black outlines in all three sprites. All three are falling BACKWARD with head on LEFT and feet RIGHT. One row with three equal width square cells, generous clear separation, blank margins. No standing poses.\nLEFT: Airborne knockout blow. Long straight diagonal from head at upper left through hips to two trailing white shoes at lower right. Back arched, head thrown back, eyes shut tight, arms folded up defensively by collarbone like the first pose in image 2. Feet BOTH off the ground, knees only very slightly bent. \nMIDDLE: Airborne descent just before the existing back impact. She has rolled backwards, head LEFT and hips lower than shoulders, crouched sitting in midair, torso leaning back 50 degrees, chin tucked, face looking up/right, arms falling open down beside her, palms open, knees bend up toward her chest, BOTH shoes swinging up to the RIGHT level with her forehead. This is halfway from first to second sprite of image 1.\nRIGHT: Settling after impact. Lying on her back on the ground head LEFT, torso flat, eyes closed, near arm splayed out toward viewer just like the final sprite of image 1. The near leg is still extended diagonally UP to the right 25 degrees above horizontal, heel above the floor, while the far knee remains bent, foot almost down. Halfway from third to fourth sprite of image 1. \nAll 3 figures must have two visible complete shoes, anatomically clear limbs, same costume, same game art as the references. No extra drawings, text, props, ground, shadow, motion lines, borders or backgrounds.",
+  "source": "output/lorena-knockdown/8.3/raw.png",
+  "packer": "output/lorena-knockdown/8.3/pack.mjs",
+  "registration": "The original floor pivot is at y=368 in the 2x atlas. Extra rows below it leave room for the near hand. The hip and heel of the resting pose reach the floor.",
+  "frames": [
+    {
+      "index": 0,
+      "phase": "tuck",
+      "source": "knockdown.png cell 0"
+    },
+    {
+      "index": 1,
+      "phase": "KO launch",
+      "source": "raw.png left"
+    },
+    {
+      "index": 2,
+      "phase": "descent",
+      "source": "raw.png middle"
+    },
+    {
+      "index": 3,
+      "phase": "back impact",
+      "source": "knockdown.png cell 1"
+    },
+    {
+      "index": 4,
+      "phase": "rebound",
+      "source": "knockdown.png cell 2"
+    },
+    {
+      "index": 5,
+      "phase": "settle",
+      "source": "raw.png right"
+    },
+    {
+      "index": 6,
+      "phase": "rest",
+      "source": "knockdown.png cell 3"
+    }
+  ],
+  "timing": "The first two cells are alternatives. A held Body Toss uses the tuck. Open into descent in the last four falling ticks. Contact begins the grounded sequence of 3/2/3 ticks or 5/4/5 on KO, then hold the last drawing. The inspector uses nominal holds for the two launches and rest.",
+  "review": "output/lorena-knockdown/8.3/review.html"
+}

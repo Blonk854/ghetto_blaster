@@ -1,0 +1,38 @@
+{
+  "character": "lorena",
+  "animationId": "special3",
+  "moveName": "Spinning Bird Kick",
+  "output": "public/assets/animations/lorena/spinning-bird-kick-v2.png",
+  "atlasWidth": 14784,
+  "atlasHeight": 432,
+  "bakeScale": 2,
+  "frameCount": 33,
+  "frameWidth": 224,
+  "frameHeight": 216,
+  "footPivotX": 112,
+  "footPivotY": 200,
+  "tool": "Built-in image_gen and Canvas atlas packing",
+  "references": [
+    "public/assets/aistudio/chun_li_sprite_a70759d6.png, Spinning Bird Kick row (motion reference)",
+    "spinning-bird-kick.png cells 4–9 arranged in three columns (input model for both prompts)",
+    "docs/LORENA_MODEL.md (identity and palette)"
+  ],
+  "prompts": [
+    {
+      "sheet": "source.png",
+      "prompt": "Use case: identity-preserve. Make a transparent 2x2 sprite atlas of four NEW complete drawings for the same adult arcade fighter Lorena as image 1, to fill in missing angular positions during her upside-down aerial spin. Match image 1 exactly in face, body proportions, solid charcoal leggings with thick athletic thighs, white ice-blue lace-up high-top sneakers, rose mandarin collar tunic, flared pink panels with gold edges, gold belt, black cap sleeves, spiked cuffs, dark brown twin buns and pink ribbons. Same crisp thin ink outlines, limited flat cel shading, warm skin. All four drawings hang vertically INVERTED in air with her head at bottom center of each cell, hips straight above head, both arms bent with clenched fists guarding like bottom center example. No ground, no effects, no text. Every drawing completely separate, whole body and both shoes inside a square quadrant with transparent padding. Exactly two legs, two arms, two shoes each. Keep the same size head and torso across all four.\nTop left: opening the legs out of a vertical handstand into a symmetrical high wide V, each leg pointed diagonally UP and OUT 45 degrees, knees straight. Three-quarter view of face with chin toward screen left, fists tucked close.\nTop right: in-between from bottom center to bottom right of reference. She is executing a horizontal full split rotated 45 degrees into screen depth. Inverted face visible turned slightly toward left. Near straight leg projects LEFT and TOWARD camera ending in a three-quarter white sneaker showing some tread. Far straight leg recedes to right and away. Feet roughly level with hips. Span three quarters of full split. \nBottom left: in-between from bottom center to bottom left of reference. Same horizontal full split turned 45 degrees in depth, this time see three quarter BACK, back of head and side of cheek, one sneaker projecting LEFT and toward viewer with tread, opposite extended leg receding right. Both legs straight.\nBottom right: redraw the bottom RIGHT reference view, face looking directly at us upside down, legs in a split pointing almost directly toward and away from viewer, strong foreshortening, one sneaker sole clearly visible with blue gray tread, heel and toe grooves, realistic perspective, shoe sole only 1.2 times length of head. Other sneaker mostly hidden behind hip. Do not obscure face. Maintain all costume detail. Transparent background."
+    },
+    {
+      "sheet": "end.png",
+      "prompt": "Use case: identity-preserve. Production sprite sheet with just TWO full body drawings side-by-side, transparent background. Same original adult arcade athlete Lorena from image one, follow its bottom left and bottom right drawings as edit targets. She is upside down in midair, head at bottom center and arms folded defensively exactly as in each of those two poses. Correct the perspective of her legs for a TRUE END-ON VIEW: the near leg projects directly out of the screen toward us with VERY strong foreshortening; the other leg extends straight back in depth almost completely OCCLUDED behind it. The foreshortened sneaker should be directly ABOVE THE HEAD, aligned with the centerline of the torso, slightly offset to one side by just half a shoe width. Draw the visible sneaker sole in full, including a light ice blue rubber sole, grey-blue tread grooves with a diamond pattern, heel and toe sections, and white laced high top. Sole length should be only 1.25x the height of her head. Draw the knee behind the shoe, near thigh thick, charcoal leggings. Keep the foot up above the gold sash so torso and arms read clearly. The far sneaker is tiny behind her hips. Don't bend the legs off to the side. Legs pointing into and out of screen. Full figure height about three head lengths. \nLEFT CELL: directly from behind like bottom LEFT in reference, see the back of her hair and pink tunic with gold edging, twin brown buns and rose ribbons, elbows out. Sole facing viewer centered slightly LEFT. \nRIGHT CELL: directly from front like bottom RIGHT in reference, her focused face visible upside down, gold clasps across rose tunic, both elbows bent, black cap sleeves, spiked cuffs, clenched fists guarding. Sole facing viewer centered slightly RIGHT.\nFollow proportions of the provided examples, same thin dark outlines, crisp flat cel shading, warm skin, flaring gold edged pink cloth side panels, dark charcoal opaque leggings. No lettering or ground, no extra items or effect lines. Full isolated sprites with generous padding on all sides."
+    }
+  ],
+  "registration": [
+    "All cell indices are zero-based. The review folder is output/lorena-spinning-bird-kick/7.3.",
+    "0–11: crouch-v3[0], forward-jump-v2[2,4–10], original pike and handstand, new V opening.",
+    "12–19: original split, near-left quarter view, front, near-right quarter view, opposite split, rear quarter, back, opposite rear quarter. End-on views use end.png. The V and three-quarter views use source.png. Head baseline y=389 ± 2 at 2x. The original splits move down 53 pixels for crouching contact.",
+    "20–32: mirrored V, mirrored handstand, forward-jump-v2[11,12,13,14,16,17,18,20], jump-land-v2[2,3], idle-v2[0]. Palms and soles land near y=406."
+  ],
+  "timing": "12 startup, 8 spin and 13 recovery cells. Four views per half-turn over 8/8/7 ticks for light/medium/heavy. Contact only on 12 and 16. After the last successful hit, finish that half-turn over the remaining active time. Total move lengths 49/65/73 ticks excluding hitstop.",
+  "range": "The 2x split spans x≈21–426 around x=224. At 1.22 scale, 202 px per side is about 123 game units or 105 before the 1.17 hitbox scale."
+}

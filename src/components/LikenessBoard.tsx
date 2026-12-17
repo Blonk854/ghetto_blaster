@@ -221,7 +221,10 @@ export function LikenessBoard({ onBackToGame }: { onBackToGame?: () => void }) {
   const isAnimVisible = (charId: CharacterId, id: AnimationId) => {
     if (id.startsWith('ryu_') && charId !== 'soy') return false;
     if (id === 'turnaround' && charId !== 'soy' && charId !== 'lorena') return false;
-    if ((id === 'hipThrow' || id === 'closeAbdomenHit' || id === 'closeHeadHit' || id === 'crouchingHit') && charId !== 'soy') return false;
+    if (id === 'hipThrow' && charId !== 'soy') return false;
+    if (id === 'hitstun' && charId === 'lorena') return false;
+    if ((id === 'closeAbdomenHit' || id === 'closeHeadHit' || id === 'crouchingHit') &&
+        charId !== 'soy' && charId !== 'lorena') return false;
     if ((id === 'backwardJump' || id === 'backwardJumpLand' || id === 'airBodyToss') && charId !== 'lorena') return false;
     if (
       charId === 'soy' &&

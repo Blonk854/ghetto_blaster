@@ -815,8 +815,8 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
         finalHitstop: 8,
         finalHitstun: 24,
         finalBlockstun: 15,
-        animTicksPerFrame: 3,
-        hitbox: { x: -48, y: -152, w: 120, h: 102 },
+        // Both sneakers reach 202 px from center at 2x, or 123 world units.
+        hitbox: { x: -105, y: -121, w: 210, h: 38 },
       },
     },
   },

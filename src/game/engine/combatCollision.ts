@@ -11,6 +11,7 @@ import {
   hasCrouchingHurtbox,
   setAnim,
   spawnEffect,
+  spinningBirdKickFrame,
   triggerCombatDamageShake,
 } from './combatHelpers';
 import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y, STAGE_WIDTH } from './constants';
@@ -53,6 +54,10 @@ function isBlockingMove(
 
 type StrikeReaction = 'hitstun' | 'closeAbdomenHit' | 'closeHeadHit' | 'crouchingHit';
 
+function overlapCenterY(a: { top: number; bottom: number }, b: { top: number; bottom: number }): number {
+  return (Math.max(a.top, b.top) + Math.min(a.bottom, b.bottom)) * 0.5;
+}
+
 function applyStrikeHit(
   state: MatchState,
   attacker: FighterRuntime,
@@ -61,6 +66,7 @@ function applyStrikeHit(
   move: MoveData,
   impactX: number,
   impactY: number,
+  contactY: number,
   reaction: StrikeReaction = 'hitstun'
 ): void {
   // Check armor on defender
@@ -113,8 +119,21 @@ function applyStrikeHit(
 
   // Clean Hit!
   // Read the stance before clearing an interrupted crouching move.
-  if (defender.charId === 'soy' && hasCrouchingHurtbox(defender)) {
+  if ((defender.charId === 'soy' || defender.charId === 'lorena') && hasCrouchingHurtbox(defender)) {
     reaction = 'crouchingHit';
+  } else if (defender.charId === 'lorena') {
+    // Use the same top 15% head zone as Soy, at any range and regardless of guard level.
+    reaction = defender.y - contactY >= CHARACTERS.lorena.pushHeight * 0.85
+      ? 'closeHeadHit' : 'closeAbdomenHit';
+    // Soy's standing fists extend above Lorena's hurtbox. Keep the flash on the
+    // painted knuckles (372,89 or 400,97 at 2×) as her head snaps away.
+    if (reaction === 'closeHeadHit' && attacker.charId === 'soy' &&
+        (move.anim === 'attack1L' || move.anim === 'attack1M' || move.anim === 'attack1H')) {
+      const jab = move.anim === 'attack1L';
+      const scale = CHARACTERS.soy.spriteScale;
+      impactX = attacker.x + attacker.facing * (jab ? 90 : 104) * scale;
+      impactY = attacker.y - (jab ? 139.5 : 143.5) * scale;
+    }
   }
   defender.health = Math.max(0, defender.health - move.damage);
   const isKO = defender.health <= 0;
@@ -134,15 +153,17 @@ function applyStrikeHit(
 
   if (airborneKnockdown) {
     defender.vy = move.knockbackY < 0 ? move.knockbackY : -6.2;
+    const bodyToss = attacker.charId === 'lorena' && move.isCommandGrab;
     // Start the lift off the floor so grounded knockdown friction doesn't cancel it.
-    if (attacker.charId === 'soy' && (move.anim === 'shoulderThrow' || move.anim === 'hipThrow')) {
+    if ((defender.charId === 'lorena' && defender.y >= GROUND_Y && !bodyToss) ||
+        (attacker.charId === 'soy' && (move.anim === 'shoulderThrow' || move.anim === 'hipThrow'))) {
       defender.y = GROUND_Y - 1;
     }
     defender.state = 'KNOCKDOWN';
     defender.stateFrame = 0;
     defender.stunFrames = 32;
     setAnim(defender, 'knockdown', true);
-    if (attacker.charId === 'lorena' && move.isCommandGrab) {
+    if (bodyToss) {
       const meta = animationFor('lorena', move.anim);
       // The third drawing releases. A late air catch has fewer ticks left to lift.
       defender.bodyToss = {
@@ -156,6 +177,8 @@ function applyStrikeHit(
     defender.stateFrame = 0;
     defender.stunFrames = move.hitstun;
     setAnim(defender, reaction, true);
+    // Light hits start on the smaller recoil, including on a re-hit during recovery.
+    if (defender.charId === 'lorena' && !isHeavy) defender.animFrame = 1;
   }
 
   const tier: HitsparkTier =
@@ -345,7 +368,10 @@ export function resolveCombatCollisions(state: MatchState, inputs: [InputState, 
       if (defender.invulnFrames > 0 || defender.state === 'KNOCKDOWN') continue;
 
       let box = m.hitbox;
-      if (attacker.charId === 'soy' && m.id === 'special2') {
+      if (attacker.charId === 'lorena' && m.id === 'special3') {
+        const frame = spinningBirdKickFrame(attacker, m);
+        if (frame !== 12 && frame !== 16) continue;
+      } else if (attacker.charId === 'soy' && m.id === 'special2') {
         const kick = hurricaneHitbox(attacker.stateFrame, m);
         if (!kick) continue;
         box = kick;
@@ -376,7 +402,7 @@ export function resolveCombatCollisions(state: MatchState, inputs: [InputState, 
         const sparkJitterY = maxHits > 1 ? [-28, 6, 26, -14, 18, -4][hitIdx % 6] : 0;
         let impactX = (Math.max(hb.left, hurt.left) + Math.min(hb.right, hurt.right)) * 0.5;
         // Classify the actual overlap before adding cosmetic spark jitter.
-        const contactY = (Math.max(hb.top, hurt.top) + Math.min(hb.bottom, hurt.bottom)) * 0.5;
+        const contactY = overlapCenterY(hb, hurt);
         let reaction: StrikeReaction = 'hitstun';
         if (defender.charId === 'soy' && hurt.bottom - hurt.top === CHARACTERS.soy.pushHeight &&
             Math.abs(attacker.x - defender.x) < SOY_CLOSE_RANGE) {
@@ -392,7 +418,10 @@ export function resolveCombatCollisions(state: MatchState, inputs: [InputState, 
           hurt.top + 8,
           Math.min(hurt.bottom - 8, contactY + sparkJitterY)
         );
-        if (attacker.charId === 'lorena' && attacker.animId === 'attack2H' && defender.y === GROUND_Y) {
+        if (attacker.charId === 'lorena' && attacker.animId === 'special3') {
+          // Follow the slope from the thigh to either sneaker without flurry jitter.
+          impactY = attacker.y - 90 * CHARACTERS.lorena.spriteScale - 0.15 * Math.abs(impactX - attacker.x);
+        } else if (attacker.charId === 'lorena' && attacker.animId === 'attack2H' && defender.y === GROUND_Y) {
           // The painted shin slopes up to the heel. Place only the effect along
           // that line, from (242, 170) to (366, 119) in the 2× contact cell.
           const scale = CHARACTERS.lorena.spriteScale;
@@ -456,7 +485,7 @@ export function resolveCombatCollisions(state: MatchState, inputs: [InputState, 
           impactX = attacker.x + attacker.facing * reach * scale;
           impactY = attacker.y + (-67 + 0.8 * (reach - 75.5)) * scale;
         }
-        applyStrikeHit(state, attacker, defender, defInput, strikeMove, impactX, impactY, reaction);
+        applyStrikeHit(state, attacker, defender, defInput, strikeMove, impactX, impactY, contactY, reaction);
         if (m.bounceVy !== undefined && attacker.y < GROUND_Y) {
           attacker.vy = m.bounceVy;
         }
@@ -539,7 +568,7 @@ export function resolveCombatCollisions(state: MatchState, inputs: [InputState, 
         isSpecial: true,
         hitbox: { x: 0, y: 0, w: 0, h: 0 },
       };
-      applyStrikeHit(state, attacker, defender, defInput, pseudoMove, contactX, p.y);
+      applyStrikeHit(state, attacker, defender, defInput, pseudoMove, contactX, p.y, overlapCenterY(pBox, hurt));
     }
   }
 

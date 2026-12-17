@@ -44,16 +44,16 @@ function inputQcbKick(
   stepMatch(state, { ...empty, ...back, [btn]: true }, p2Input);
 }
 
-test('Lorena Hyaku Retsu Kyaku (special2) metadata matches the 7-frame 2x PNG atlas without altering other fighters', () => {
+test('Lorena Hyaku Retsu Kyaku (special2) metadata matches the 16-frame 2x PNG atlas without altering other fighters', () => {
   const meta = animationFor('lorena', 'special2');
-  assert.equal(meta.frameCount, 7);
+  assert.equal(meta.frameCount, 16);
   assert.equal(meta.frameWidth, 224);
   assert.equal(meta.frameHeight, 216);
   assert.equal(meta.footPivotX, 96);
   assert.equal(meta.footPivotY, 200);
 
-  const png = readPngDims('public/assets/animations/lorena/hyaku-retsu-kyaku.png');
-  assert.equal(png.width, 224 * SPRITE_BAKE_SCALE * 7);
+  const png = readPngDims('public/assets/animations/lorena/hyaku-retsu-kyaku-v2.png');
+  assert.equal(png.width, 224 * SPRITE_BAKE_SCALE * 16);
   assert.equal(png.height, 216 * SPRITE_BAKE_SCALE);
 
   for (const other of ['damian', 'dylan'] as const) {
@@ -64,7 +64,7 @@ test('Lorena Hyaku Retsu Kyaku (special2) metadata matches the 7-frame 2x PNG at
   }
 });
 
-test('QCB + L/M/H Kick triggers Hyaku Retsu Kyaku, visits all 7 painted frames, scales speed, stays planted, and returns to IDLE', () => {
+test('QCB + L/M/H Kick triggers Hyaku Retsu Kyaku, visits all 16 painted frames, scales speed, stays planted, and returns to IDLE', () => {
   const empty = createEmptyInput();
   const variants = [
     { btn: 'a2L' as const, maxHits: 4, totalTicks: 47, speed: 3 },
@@ -89,15 +89,32 @@ test('QCB + L/M/H Kick triggers Hyaku Retsu Kyaku, visits all 7 painted frames, 
         assert.equal(lorena.state, 'ATTACK');
         assert.equal(lorena.animId, 'special2');
         assert.equal(lorena.x, startX);
+        if (t >= v.totalTicks - lorena.currentMove!.recovery) assert.ok(lorena.animFrame >= 9);
         seenFrames.add(lorena.animFrame);
       }
-      assert.deepEqual([...seenFrames].sort((a, b) => a - b), [0, 1, 2, 3, 4, 5, 6]);
+      assert.equal(lorena.animFrame, 15);
+      assert.deepEqual([...seenFrames].sort((a, b) => a - b), Array.from({ length: 16 }, (_, i) => i));
 
       stepMatch(state, empty, empty);
       assert.equal(String(lorena.state), 'IDLE');
       assert.equal(lorena.animId, 'idle');
     }
   }
+});
+
+test('Lightning Kicks resynchronizes the extensions when the opponent enters range late', () => {
+  const empty = createEmptyInput();
+  const { state, lorena, opp } = makeFightingFixture(1, 300);
+  inputQcbKick(state, 1, 'a2M');
+  for (let t = 0; t < 8; t++) stepMatch(state, empty, empty);
+  assert.equal(lorena.moveHitCount, 0);
+  opp.x = lorena.x + 90;
+  const contacts: number[] = [];
+  for (let t = 0; t < 100 && lorena.state === 'ATTACK'; t++) {
+    stepMatch(state, empty, empty);
+    if (lorena.moveHitCount > contacts.length) contacts.push(lorena.animFrame);
+  }
+  assert.deepEqual(contacts, [5, 6, 7, 6, 5]);
 });
 
 test('Classic SF2 rapid Kick tapping (4 presses) triggers Hyaku Retsu Kyaku and resets cleanly without double-firing', () => {
@@ -159,6 +176,9 @@ test('Hyaku Retsu Kyaku true-combos all L(4)/M(5)/H(6) hits with strong final-hi
       for (let t = 0; t < 120; t++) {
         stepMatch(state, empty, empty);
         if (lorena.comboCount > maxCombo) maxCombo = lorena.comboCount;
+        if (lorena.moveHitCount > prevHits) {
+          assert.equal(lorena.animFrame, [5, 6, 7, 6, 5, 7][prevHits]);
+        }
         if (lorena.moveHitCount === c.hits && prevHits < c.hits) {
           finalHitVx = Math.abs(opp.vx);
         }
@@ -190,6 +210,7 @@ test('Hyaku Retsu Kyaku is a multi-hit mid blockstring with chip damage vs both 
       for (let t = 0; t < 120; t++) {
         stepMatch(state, empty, guard);
         if (lorena.moveHitCount > prevHitCount) {
+          assert.equal(lorena.animFrame, [5, 6, 7, 6, 5][blockedHits]);
           blockedHits += 1;
           prevHitCount = lorena.moveHitCount;
           assert.equal(String(opp.state), crouch ? 'BLOCK_CROUCH' : 'BLOCK_STAND');

@@ -7,7 +7,13 @@ import { FighterRuntime, MatchState } from '../types';
 import { drawArenaBackground, drawArenaForeground } from './arenas';
 
 function fighterDrawX(f: FighterRuntime): number {
-  if (f.charId !== 'lorena' || f.state !== 'VICTORY') return f.x;
+  if (f.charId !== 'lorena') return f.x;
+  if (f.animId === 'knockdown') {
+    // The resting pose spans 328 atlas pixels. Keep her head and shoes inside either wall.
+    const reach = Math.ceil(83 * CHARACTERS.lorena.spriteScale);
+    return Math.max(reach, Math.min(STAGE_WIDTH - reach, f.x));
+  }
+  if (f.state !== 'VICTORY') return f.x;
   // The spread hands reach 65 world units from center, beyond the 54-unit corner inset.
   return Math.max(68, Math.min(STAGE_WIDTH - 68, f.x));
 }
@@ -18,7 +24,8 @@ function drawFighterShadow(ctx: CanvasRenderingContext2D, f: FighterRuntime) {
   ctx.save();
   ctx.fillStyle = `rgba(0, 0, 0, ${(0.42 * scale).toFixed(2)})`;
   ctx.beginPath();
-  ctx.ellipse(fighterDrawX(f), GROUND_Y + 4, 40 * scale, 9.5 * scale, 0, 0, Math.PI * 2);
+  const flat = f.charId === 'lorena' && f.animId === 'knockdown' && f.animFrame >= 5;
+  ctx.ellipse(fighterDrawX(f), GROUND_Y + 4, (flat ? 94 : 40) * scale, 9.5 * scale, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 }
@@ -730,10 +737,21 @@ export function renderMatchScene(
     const o = state.lastRoundOutcome;
     // Leave the raised hands and face visible above the banner.
     const overheadVictory = state.fighters.some(isOverheadVictory);
-    const soyTimeOver = state.fighters.some(f => f.charId === 'soy' && f.state === 'DEFEAT');
-    const yOffset = overheadVictory || soyTimeOver ? 210 : 0;
+    const standingTimeOver = state.fighters.some(f =>
+      (f.charId === 'soy' || f.charId === 'lorena') && f.state === 'DEFEAT');
+    const yOffset = overheadVictory || standingTimeOver ? 210 : 0;
     if (o.kind === 'KO') {
-      const winName = CHARACTERS[state.fighters[o.winner].charId].name.toUpperCase();
+      const winner = state.fighters[o.winner];
+      const loser = state.fighters[1 - o.winner];
+      const winName = CHARACTERS[winner.charId].name.toUpperCase();
+      ctx.save();
+      if (overheadVictory && loser.charId === 'lorena') {
+        // Keep the low banner under the raised fist, clear of Lorena's back impact.
+        const center = STAGE_WIDTH * (winner.x > loser.x ? 0.73 : 0.27);
+        ctx.translate(center, STAGE_HEIGHT * 0.81);
+        ctx.scale(0.62, 0.62);
+        ctx.translate(-STAGE_WIDTH / 2, -(STAGE_HEIGHT * 0.43 + yOffset));
+      }
       if (state.isMatchWinningFinish) {
         const popT = Math.min(1, state.phaseFrame / 10);
         const easePop = 1 - Math.pow(1 - popT, 3);
@@ -748,6 +766,7 @@ export function renderMatchScene(
       } else {
         drawBanner(ctx, 'K.O.!', `${winName} TAKES THE ROUND`, '#F59E0B', { yOffset });
       }
+      ctx.restore();
     } else if (o.kind === 'DOUBLE_KO') {
       drawBanner(ctx, 'DOUBLE K.O.!', 'SIMULTANEOUS KNOCKOUT — DRAW ROUND', '#38BDF8');
     } else if (o.kind === 'TIME_OVER') {

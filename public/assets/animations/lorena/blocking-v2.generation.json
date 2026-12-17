@@ -1,0 +1,25 @@
+{
+  "tool": "Built-in image_gen",
+  "references": [
+    "block-stand.png and block-crouch.png for the original guards and planted lower bodies.",
+    "The supplied chun_li_sprite_a70759d6.png Blocking row gives a single defensive silhouette per stance. Recoil and release timing are original."
+  ],
+  "sources": [
+    {
+      "file": "exec-3e45f35d-3688-4c1c-aebd-4dfcc7b8df72.png",
+      "input": "Standing guard crop at (100,32), 148 by 180 px enlarged fivefold.",
+      "prompt": "Edit this exact supplied transparent upper-body game sprite of Lorena into the very next drawing of her BLOCK, at the instant the defense compresses from a strike coming from screen right. Keep the exact crop, camera, proportions, ink weight, flat cel shading, shadow shapes, palette, and compact stylized anatomy. Her gold sash stays fixed exactly where it is, same slant. She braces behind her fists. Shoulder on viewer left rolls up toward ear, both elbows pinch inward toward rib cage, the far elbow comes in close to the body. Fold the near elbow tighter. Both fists still touching, near fist in front of far fist. Raise both fists very slightly and press back left nearer her nose. Enclose chin in guard. Tip her upper body just slightly back left at waist so head shifts left by about one fifth of head width and tucks down between raised shoulders. Preserve her visible fierce brown eyes looking to screen right, fringe, two round hair buns and pink ribbons, black cap sleeve edged gold, rose qipao, gold studs on thick black cuff. Loose ribbon ends flick a little outward to left. It must read as the same sprite absorbing impact without opening guard. Same isolated waist-up crop ending just BELOW the gold sash, centered with plenty of transparent padding on top and sides for buns and elbows. True transparent background, no effects, no text, no props, no other drawings."
+    },
+    {
+      "file": "exec-cb5a31fc-bc91-4447-bd5f-78219be9d28a.png",
+      "input": "Same crop and the impact drawing above.",
+      "prompt": "Draw the single in-between sprite in this guard recovery. First image is the final relaxed blocking guard and is the edit target, second image is the compressed recoil that precedes it. Create ONE in-between pose about 60% of the way back to the FIRST image. Upper body on transparent background. Keep the exact crop, proportions, palette, art style, shoulder and arm thickness and sash position of the FIRST. Same face, fierce brown eyes watching right, buns, fringe, skin tone, pink uniform, black gold-trimmed cap sleeve. Crucial: halfway lower the near shoulder from the second pose but keep it slightly shrugged up near her left cheek. Open the elbow OUT toward viewer right to almost where it is in the FIRST drawing. Both closed fists still touching at nose like in first drawing. The elbow in front should point down-right in a broad V. Move head very slightly down and left compared to first pose with chin tucked and focused eyes. Keep the near black cuff with gold studs. Two loose ribbon tails hang down-left at a 45 degree angle, trailing as they settle. Single clean inked cel game drawing centered with entirely transparent padding around buns, ribbons and elbows. Crop below gold sash as in first. No props, text, effects, or additional drawings."
+    }
+  ],
+  "sheets": [
+    "block-stand-v2.png",
+    "block-crouch-v2.png"
+  ],
+  "registration": "Each sheet contains three 384 × 400 cells with pivot (192,368) at 2×. Both guards share two upper-body drawings fitted to the original sash. The crouching upper body uses 88% scale and a -2.64 degree rotation relative to standing. The lower bodies and final cells preserve the original pixels.",
+  "timing": "The collision tick advances the non-looping animation once before hitstop. Contact and the first unfrozen tick show recoil. Two ticks of release follow. The original guard holds from stateFrame 4 until recovery or another blocked strike."
+}

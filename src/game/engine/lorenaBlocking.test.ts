@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { CHARACTERS } from '../characters';
-import { animationFor } from '../sprites/spriteMetadata';
+import { animationFor, SPRITE_BAKE_SCALE } from '../sprites/spriteMetadata';
 import type { MoveData } from '../types';
 import { getFighterHurtbox } from './combatHelpers';
 import { GROUND_Y } from './constants';
@@ -70,22 +71,27 @@ function startOppMove(state: ReturnType<typeof makeFightingState>, move: MoveDat
   opp.animFrame = 0;
 }
 
-test('Lorena blockStand and blockCrouch metadata define single 192x200 cells without altering other fighters', () => {
+test('Lorena block sheets fit three registered cells without altering other fighters', () => {
   for (const id of ['blockStand', 'blockCrouch'] as const) {
     const lorenaMeta = animationFor('lorena', id);
-    assert.equal(lorenaMeta.frameCount, 1);
-    assert.equal(lorenaMeta.frameDuration, 6);
+    assert.equal(lorenaMeta.frameCount, 3);
     assert.equal(lorenaMeta.frameWidth, 192);
     assert.equal(lorenaMeta.frameHeight, 200);
     assert.equal(lorenaMeta.footPivotX, 96);
     assert.equal(lorenaMeta.footPivotY, 184);
     assert.equal(lorenaMeta.loop, false);
 
+    const stance = id === 'blockStand' ? 'stand' : 'crouch';
+    const png = readFileSync(`public/assets/animations/lorena/block-${stance}-v2.png`);
+    assert.equal(png.readUInt32BE(16), lorenaMeta.frameWidth * SPRITE_BAKE_SCALE * lorenaMeta.frameCount);
+    assert.equal(png.readUInt32BE(20), lorenaMeta.frameHeight * SPRITE_BAKE_SCALE);
     assert.equal(animationFor('damian', id).frameCount, 2);
+    assert.equal(animationFor('dylan', id).frameCount, 1);
+    assert.equal(animationFor('soy', id).frameCount, 1);
   }
 });
 
-test('Lorena standing block works facing right (+1) and left (-1), takes only chip damage, holds blockStand frame 0, and recovers to idle', () => {
+test('Standing block recoils in both facings, takes only chip damage and recovers to idle', () => {
   for (const lorenaOnLeft of [true, false]) {
     const state = makeFightingState(lorenaOnLeft);
     const [lorena] = state.fighters;
@@ -110,24 +116,21 @@ test('Lorena standing block works facing right (+1) and left (-1), takes only ch
     assert.equal(hurt.bottom - hurt.top, CHARACTERS.lorena.pushHeight);
 
     // Exhaust hitstop (3 ticks) + blockstun (8 ticks) while releasing input to return to IDLE
-    let blockTicks = 0;
-    for (let t = 0; t < 20; t++) {
+    const frames = [lorena.animFrame];
+    for (let t = 0; t < 11; t++) {
       stepMatch(state, empty, empty);
       if (lorena.state === 'BLOCK_STAND') {
         assert.equal(lorena.animId, 'blockStand');
-        assert.equal(lorena.animFrame, 0);
-        blockTicks++;
-      } else {
-        break;
+        frames.push(lorena.animFrame);
       }
     }
-    assert.ok(blockTicks >= 8, `expected hitstop + blockstun ticks >= 8, got ${blockTicks}`);
+    assert.deepEqual(frames, [0, 0, 0, 0, 0, 1, 1, 2, 2, 2, 2]);
     assert.equal(lorena.state, 'IDLE');
     assert.equal(lorena.animId, 'idle');
   }
 });
 
-test('Lorena crouching block works facing right (+1) and left (-1), lowers hurtbox height, holds blockCrouch frame 0, and recovers to crouchIdle', () => {
+test('Crouching block recoils in both facings, keeps a low hurtbox and recovers to crouchIdle', () => {
   for (const lorenaOnLeft of [true, false]) {
     const state = makeFightingState(lorenaOnLeft);
     const [lorena] = state.fighters;
@@ -156,15 +159,38 @@ test('Lorena crouching block works facing right (+1) and left (-1), lowers hurtb
     assert.equal(hurt.bottom - hurt.top, Math.round(CHARACTERS.lorena.pushHeight * 0.68));
 
     // Stay holding down so recovery returns directly to crouchIdle
-    for (let t = 0; t < 18 && lorena.state === 'BLOCK_CROUCH'; t++) {
+    const frames = [lorena.animFrame];
+    for (let t = 0; t < 10; t++) {
       stepMatch(state, { ...empty, down: true }, empty);
       if (lorena.state === 'BLOCK_CROUCH') {
         assert.equal(lorena.animId, 'blockCrouch');
-        assert.equal(lorena.animFrame, 0);
+        frames.push(lorena.animFrame);
       }
     }
+    assert.deepEqual(frames, [0, 0, 0, 0, 0, 1, 1, 2, 2, 2]);
     assert.equal(lorena.state, 'CROUCH');
     assert.equal(lorena.animId, 'crouchIdle');
+  }
+});
+
+test('Sustained guard holds still until a second blocked hit restarts recoil', () => {
+  const empty = createEmptyInput();
+  for (const down of [false, true]) {
+    const state = makeFightingState();
+    const [lorena] = state.fighters;
+    const guard = { ...empty, left: true, down };
+    const move = makeTestStrike('mid', { blockstun: 18, knockbackX: 0 });
+    startOppMove(state, move);
+    for (let t = 0; t < 18; t++) {
+      stepMatch(state, guard, empty);
+      assert.equal(lorena.animId, down ? 'blockCrouch' : 'blockStand');
+      if (t >= 7) assert.equal(lorena.animFrame, 2);
+    }
+    startOppMove(state, move);
+    stepMatch(state, guard, empty);
+    assert.equal(lorena.animFrame, 0);
+    assert.equal(lorena.stunFrames, move.blockstun);
+    assert.equal(lorena.health, CHARACTERS.lorena.maxHealth - 2 * move.chipDamage);
   }
 });
 

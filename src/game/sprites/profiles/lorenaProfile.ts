@@ -503,6 +503,14 @@ function kickPose(base: CharacterPose, row: number[], groundFeet: boolean, pivot
   };
 }
 
+// Time over, measured in 448 × 400 cells. Keep the planted legs fixed after the turn.
+const timeOverJoints = [
+  [217,175, 225,135, 231,82, 194,130, 179,165, 213,186, 249,130, 252,168, 281,182, 197,265, 165,368, 273,265, 278,368],
+  [224,166, 224,127, 224,76, 194,123, 184,163, 170,214, 254,123, 264,163, 278,214, 196,266, 176,368, 252,266, 272,368],
+  [224,167, 224,129, 231,81, 194,125, 188,168, 184,232, 254,125, 260,168, 264,232, 196,266, 176,368, 252,266, 272,368],
+  [224,168, 226,132, 239,89, 194,130, 191,176, 186,240, 254,130, 258,176, 260,240, 196,266, 176,368, 252,266, 272,368],
+];
+
 type VictoryDrawing = 'stand' | 'clasp' | 'jump' | 'tuck' | 'salute';
 
 // Joint centers measured on the 2× artwork, with all clips aligned to the jump cell.
@@ -1003,22 +1011,14 @@ export const lorenaProfile: CharacterSpriteProfile = {
         expression: 'hurt',
       };
     },
-    defeat({ base }) {
+    defeat({ base, f }) {
       return {
-        ...base,
-        pelvis: { x: -4, y: -30 },
-        torsoLean: 0.42,
-        headTilt: 0.22,
-        chestTurn: 0.12,
-        frontHand: { x: 16, y: -27 },
-        backHand: { x: -16, y: -26 },
-        frontWristTilt: 0.14,
-        backWristTilt: -0.1,
+        ...kickPose(base, timeOverJoints[f], true, 184, 112),
+        headTilt: [0, 0, 0.19, 0.32][f],
+        chestTurn: f === 0 ? 0.25 : 0,
         handOpenFront: true,
-        handOpenBack: false,
+        handOpenBack: true,
         openHandWorldAligned: false,
-        frontFoot: { x: 20, y: 0 },
-        backFoot: { x: -24, y: 0 },
         expression: 'hurt',
       };
     },
