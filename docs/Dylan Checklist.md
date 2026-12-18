@@ -27,7 +27,9 @@ Reverse Spin Kick (forwardAttack2H) — Painted (forward-heavy-kick.png)
 
 Standing Heavy Kick / Roundhouse (attack2H) — Missing painted sheet
 
-Crouching Normals & Sweeps (crouchAttack1, crouchAttack2) — Missing painted sheets
+Crouching Light Punch / Crouch Poke (crouchAttack1) — Painted (crouch-light-punch.png)
+
+Crouching Sweep (crouchAttack2) — Missing painted sheet
 
 Aerial Normals (airAttack1, airAttack2) — Missing painted sheets
 3. Defense & Special Moves

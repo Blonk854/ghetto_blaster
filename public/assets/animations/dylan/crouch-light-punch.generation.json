@@ -4,27 +4,34 @@
   "displayName": "Crouch Poke",
   "input": "Crouch L./M. Punch (S + J/K/L)",
   "references": {
+    "spriteAnimationGif": "/public/assets/aistudio/guile-cfe-c1_47da3e14.gif",
     "spriteSheet": "/public/assets/aistudio/Guile_fd9ae286.png",
-    "spriteRegion": "Crouch L./ M. Punch (Row 4, 3-frame box)",
+    "spriteRegion": "Crouch L./ M. Punch (3-frame sequence matching attached Guile GIF)",
     "characterPortrait": "/public/assets/aistudio/portrait_4ae57e02.png",
+    "likenessPhoto": "/public/assets/likeness/dylan.jpg",
     "crouchReference": "/public/assets/animations/dylan/crouch.png"
   },
   "generatedPoses": [
     {
       "frame": 0,
       "role": "crouch_guard_chamber",
-      "derivedFrom": "public/assets/animations/dylan/crouch.png (padded to 416x400 keeping footPivotX=96)"
+      "source": "src/assets/images/dylan_crouch_lp_frame0_1797575848987.jpg",
+      "notes": "Direct painted crouch chamber pose matching Guile GIF frame 0 and aligned to locked kneeling body/head/near-chin guard"
     },
     {
       "frame": 1,
       "role": "horizontal_crouch_punch_active",
-      "source": "src/assets/images/dylan_crouch_lp_punch_1797276420767.jpg",
-      "targetHeight2x": 245
+      "source": "src/assets/images/dylan_crouch_lp_punch_1797569424619.jpg",
+      "targetHeight2x": 246
     },
     {
       "frame": 2,
-      "role": "crouch_guard_retract",
-      "derivedFrom": "public/assets/animations/dylan/crouch.png (padded to 416x400 keeping footPivotX=96)"
+      "role": "half_retract_recovery",
+      "sources": [
+        "src/assets/images/dylan_crouch_lp_frame0_1797575848987.jpg",
+        "src/assets/images/dylan_crouch_lp_punch_1797569424619.jpg"
+      ],
+      "notes": "Locked upper body, sleeve, flexed bicep crease, and elbow base from frame 0 paired with continuous C1 spline-bent forearm and flexed palm-down fist from frame 1 matching Guile GIF frame 2"
     }
   ],
   "atlas": {
@@ -41,16 +48,16 @@
     "groundContactY2x": 374
   },
   "postProcess": {
-    "backgroundRemoval": "exterior BFS floodfill white (min>=232, spread<=18) with 2-pass dark plum (#220C18) anti-aliased edge defringe",
+    "backgroundRemoval": "exterior + enclosed armpit BFS floodfill white (min>=232, spread<=18) with 2-pass dark plum (#220C18) anti-aliased edge defringe",
     "resampling": "Lanczos",
-    "script": "output/build_crouch_l.mjs"
+    "script": "output/build_crouch_lp.mjs"
   },
   "frameData": {
-    "startup": 4,
+    "startup": 5,
     "active": 4,
-    "recovery": 9,
-    "ticksPerFrame": [4, 4, 9],
-    "damage": 44,
+    "recovery": 8,
+    "ticksPerFrame": [5, 4, 8],
+    "damage": 48,
     "hitLevel": "mid",
     "hitbox": { "x": 20, "y": -86, "w": 56, "h": 30 }
   }
