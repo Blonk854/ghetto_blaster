@@ -349,7 +349,7 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
     archetype: 'Close-Range Powerhouse',
     description:
       'Slow, imposing bruiser with massive reach, armored tackles, and devastating close-quarters positional control.',
-    portraitUrl: '/assets/aistudio/Damian_slim_b8c284ca.png',
+    portraitUrl: '/assets/aistudio/Damian_6334dde1.png',
     accentColor: '#F59E0B',
     secondaryColor: '#451A03',
     fxSecondaryColor: '#FDE68A',

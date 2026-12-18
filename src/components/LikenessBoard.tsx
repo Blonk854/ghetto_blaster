@@ -11,7 +11,7 @@ import { AnimationId, CharacterId } from '../game/types';
 
 const TARGET_URL: Record<CharacterId, string> = {
   soy: '/assets/aistudio/portrait_7a2923e8.png',
-  damian: '/assets/likeness/damian.jpg',
+  damian: CHARACTERS.damian.portraitUrl,
   dylan: '/assets/likeness/dylan.jpg',
   lorena: '/assets/likeness/lorena.jpg',
 };
