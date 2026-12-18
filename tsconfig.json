@@ -24,5 +24,5 @@
     "allowImportingTsExtensions": true,
     "noEmit": true
   },
-  "exclude": ["dist", "scripts/review-soy-rig.ts"]
+  "exclude": ["dist", "output", "scripts/review-soy-rig.ts"]
 }
