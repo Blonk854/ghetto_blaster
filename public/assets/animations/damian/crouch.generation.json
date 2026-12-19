@@ -1,0 +1,90 @@
+{
+  "character": "Dangerous Damian",
+  "animations": [
+    "crouchDown",
+    "crouchIdle",
+    "crouchUp"
+  ],
+  "tool": "Built-in imagegen",
+  "transparent_background": true,
+  "references": [
+    "public/assets/animations/damian/idle.png",
+    "output/damian-crouch/reference.png"
+  ],
+  "motionReference": {
+    "file": "Zangief.png",
+    "crop": [
+      517,
+      33,
+      138,
+      89
+    ],
+    "enlargement": 7
+  },
+  "prompt": "Use image 1 as the approved on-model design of Damian and edit him into the TWO consecutive kneeling grappler crouch poses shown in image 2, the small pixel action guide. A single landscape 2D game animation strip. Output ONLY TWO full-body Damian figures side by side on a truly transparent background, both facing screen right, full curls and shoes in frame with generous clear margins and a wide gap between them. Image 2 is for body mechanics and pose order only. Use image 1 exactly for face, proportions, costume, outline colors, highlights and rendering. Crisp clean smooth dark ink contours and restrained cel shading. Strong broad muscular frame, flat waist, long athletic legs, large head, short brown curls with fade, green eyes, confident focused slight closed smile. Same charcoal hoodie with hood down and two black drawstrings, sage grey cuffed joggers, white socks and black single-strap open toe slides on both feet.\nMatch the two poses in reference 2 with close attention to the gap BELOW the foreground knee. Three-quarter view facing right, upper body leaning forward in a low wrestling guard, eyes looking right. In BOTH poses the FAR foot on screen right is fully planted flat, toes pointing right with the far knee raised up in front of the chest; the NEAR leg on screen left folds underneath with rear heel raised and just the toe of its black slide touching the floor behind him, the near knee descending in the foreground. The near hand is a loose fist held up close to the chest. The far arm extends forward, elbow slightly bent, hand open palm down with fingers gently hooked over the raised knee. \nLEFT DRAWING: He is partway down. Foreground bent knee still floats a full hand's breadth above the ground with a clear visible transparent gap between knee and floor. Rear toe down, heel up. Hips still high, back thigh slopes down and forward. A slightly taller more open pose, just like first reference pose.\nRIGHT DRAWING: Hips, head, chest and elbows drop about one half of a head height as his NEAR knee now makes firm contact with the ground between his feet. Foreground shin extends horizontally back along floor to rear toes, rear heel high. Far leg still has foot flat and knee up, lead hand hovers just above it. Compact tight kneeling pose. \nSame size head, hands, feet, identical feet positions and floor baseline in the two drawings, same camera and same lighting. Feet remain apart. No text, no shadow, no floor, no frames or panels, no props or additional poses.",
+  "source": "output/damian-crouch/source.png",
+  "packer": "output/damian-crouch/pack.mjs",
+  "atlas": {
+    "file": "crouch.png",
+    "cellPixels": [
+      416,
+      432
+    ],
+    "pivotPixels": [
+      192,
+      400
+    ],
+    "sourceCropX": [
+      165,
+      1195
+    ],
+    "sourceWidths": [
+      765,
+      708
+    ],
+    "sourceToeX": [
+      836,
+      1838
+    ],
+    "sourceSoleY": [
+      685,
+      688
+    ],
+    "scales": [
+      0.465,
+      0.478
+    ],
+    "targetToeX": 327,
+    "targetSoleY": 402
+  },
+  "playback": {
+    "ticksPerSecond": 60,
+    "crouchDown": {
+      "cells": [
+        0,
+        1
+      ],
+      "ticks": [
+        3,
+        3
+      ]
+    },
+    "crouchIdle": {
+      "cells": [
+        1
+      ],
+      "hold": true
+    },
+    "crouchUp": {
+      "cells": [
+        1,
+        0
+      ],
+      "ticks": [
+        3,
+        3
+      ]
+    }
+  },
+  "notes": "The pose order follows the supplied Crouch row. The game retains its six-tick transitions. The side-by-side review slows the intermediate drawing and pauses at idle and full crouch."
+}

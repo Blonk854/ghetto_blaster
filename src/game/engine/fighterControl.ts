@@ -262,9 +262,8 @@ function recoverToStance(f: FighterRuntime, down: boolean): void {
 
 function startCrouchTransition(f: FighterRuntime, down: boolean): void {
   const id = down ? 'crouchDown' : 'crouchUp';
-  // These fighters play the same sheet in reverse. Keep the visible cell on a direction change.
-  const reversing = (f.charId === 'soy' || f.charId === 'lorena' || f.charId === 'dylan') &&
-    f.animId === (down ? 'crouchUp' : 'crouchDown');
+  // All fighters use the same drawings in reverse. Keep the visible cell on a direction change.
+  const reversing = f.animId === (down ? 'crouchUp' : 'crouchDown');
   const frame = reversing ? animationFor(f.charId, id).frameCount - 1 - f.animFrame : 0;
   f.state = down ? 'CROUCH_DOWN' : 'CROUCH_UP';
   f.stateFrame = 0;

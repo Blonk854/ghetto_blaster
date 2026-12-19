@@ -1,0 +1,59 @@
+{
+  "character": "Dangerous Damian",
+  "animation": "idle",
+  "tool": "Built-in imagegen",
+  "transparent_background": true,
+  "references": [
+    "public/assets/aistudio/Damian_6334dde1.png",
+    "output/damian-idle/reference.png"
+  ],
+  "motionReference": {
+    "file": "Zangief.png",
+    "crop": [
+      1,
+      16,
+      220,
+      106
+    ],
+    "enlargement": 6
+  },
+  "prompt": "Paint a production 2D fighting-game animation strip of Damian, THREE full-body drawings in a single wide landscape row, genuinely transparent background. Edit reference 1 (Damian) into the three consecutive subtle grappler idle poses in reference 2. Reference 1 is the sole design, likeness, anatomy, outfit, palette and rendering style. Reference 2 is a motion guide only. Match the stance, line of action, and arm changes from its three frames in order. Render all three as the same Damian at exactly the same size. Smooth clean hand-inked dark outlines and restrained cel shading like Damian's portrait. Keep his distinctive large head, short dark brown curls with faded sides, warm complexion, green eyes, confident focused slight smile, smooth jaw, broad strong shoulders, full chest, flat waist, long athletic legs. Plain charcoal pullover hoodie with hood DOWN, two black drawstrings, hint of white undershirt, sage gray joggers with cuffed ankles, white socks in black single strap slides.\nAll three face screen RIGHT in a three-quarter wrestling guard. Lean chest FORWARD to screen right from hips, hunched shoulders, chin tucked, eyes looking right, hips back, knees well bent, sturdy legs, both feet planted apart with near foot on screen left facing toward viewer and far foot on right pointing right. The near elbow is drawn back on screen LEFT, near forearm angled across lower chest with hand curled in a loose grappling fist close to ribs in all three drawings. The OTHER (screen RIGHT, far) hand probes forward like the guide. \n1 left: lowest hunch, lead elbow bent sharply and held close, open lead hand at lower chest height with fingers curled down as if ready to grab. \n2 middle: shoulders and head rise a very small amount, near elbow comes in, lead forearm reaches a little farther and up, fingers half-open. \n3 right: shoulders rise another tiny step, near fist still close to chest, extend the lead arm farther outward at shoulder level, palm DOWN with spread fingers pointing screen right in a reaching grab. Total head rise only 3 percent. Keep feet, bent legs, hips identical in all three frames. Match head and facial features precisely across frames. Clear natural hands with five fingers. Exactly three evenly spaced non-overlapping figures with substantial clear space between, aligned on one baseline, complete curls, fingertips and soles with margin on all sides. No shadows on ground, floor, lines, text, FX or extra items.",
+  "source": "output/damian-idle/source.png",
+  "packer": "output/damian-idle/pack.mjs",
+  "atlas": {
+    "file": "idle.png",
+    "cellPixels": [
+      416,
+      432
+    ],
+    "pivotPixels": [
+      192,
+      400
+    ],
+    "sourceOffsetsX": [
+      0,
+      632,
+      1264
+    ],
+    "scale": 0.5,
+    "offsetPixels": [
+      42,
+      12
+    ],
+    "sharedLowerLegsFromY": 294,
+    "sourcePoseOrder": [
+      1,
+      2,
+      3,
+      2
+    ],
+    "ticks": [
+      14,
+      7,
+      14,
+      7
+    ],
+    "ticksPerSecond": 60
+  },
+  "notes": "The still reference provides pose order. The game keeps its existing 42-tick cycle. All poses use the same planted lower legs and slides."
+}

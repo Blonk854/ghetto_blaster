@@ -85,7 +85,7 @@ test('Lorena block sheets fit three registered cells without altering other figh
     const png = readFileSync(`public/assets/animations/lorena/block-${stance}-v2.png`);
     assert.equal(png.readUInt32BE(16), lorenaMeta.frameWidth * SPRITE_BAKE_SCALE * lorenaMeta.frameCount);
     assert.equal(png.readUInt32BE(20), lorenaMeta.frameHeight * SPRITE_BAKE_SCALE);
-    assert.equal(animationFor('damian', id).frameCount, 2);
+    assert.equal(animationFor('damian', id).frameCount, 1);
     assert.equal(animationFor('dylan', id).frameCount, 1);
     assert.equal(animationFor('soy', id).frameCount, 1);
   }

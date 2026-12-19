@@ -1,0 +1,51 @@
+{
+  "character": "Dangerous Damian",
+  "animation": "blockStand",
+  "tool": "Built-in imagegen",
+  "transparent_background": true,
+  "references": [
+    "output/damian-block-stand/guard.png",
+    "output/damian-block-stand/reference.png"
+  ],
+  "modelReference": {
+    "file": "output/damian-idle/source.png",
+    "crop": [
+      0,
+      0,
+      610,
+      793
+    ]
+  },
+  "motionReference": {
+    "file": "Zangief.png",
+    "crop": [
+      960,
+      16,
+      74,
+      106
+    ],
+    "enlargement": 8
+  },
+  "prompt": "Edit the FIRST reference, Damian, into ONE standing high block pose, exactly following the guard in the SECOND reference. Image 2 is solely a pose reference. Use the identical on-model character, proportions, palette and smooth clean ink outlines and restrained cel shading of image 1. Produce a single isolated transparent full-body Damian sprite. Keep ALL of image 1 from the hoodie hem down unchanged, including the exact leg positions, foot spacing, angle of knees, sage gray joggers, folds, drawstrings, cuffs, white socks and black single strap open toe slides. Same wide bent knee base, both feet planted firmly. Keep the exact same frame and pose size and margins. \nChange the upper body to a compact braced standing block facing screen RIGHT. Hunch his shoulders up, tuck his chin, bring BOTH closed bare fists up very close to his face, one on either side like a tight boxing guard. Match the slightly asymmetrical shape of image 2. The NEAR arm on screen LEFT has the elbow tucked low by the ribs and the forearm angled up diagonally across the chest. The near fist protects his cheekbone and chin beside his nose. The FAR arm on screen RIGHT has the elbow a little higher, out in front, and the forearm rising almost VERTICALLY so the far fist protects the forehead at brow level just ahead of his face. Make the hands distinct and anatomically clear. He peers through the narrow gap between the fists with a focused determined expression and green eyes looking right, head slightly bowed. Strong broad shoulders with a smooth charcoal hoodie over them, two black drawstrings, hood down. Preserve distinctive large head, short tight brown curls with faded sides, green eyes, brows, clean smooth jaw and warm skin tone. No gloves or accessories. Both sleeves go all the way to the wrists. No other character, no extra poses, no text, no FX, no floor or ground shadow. Single full body, complete hair, fists, both complete soles with clear margins, true transparent background.",
+  "source": "output/damian-block-stand/source.png",
+  "packer": "output/damian-block-stand/pack.mjs",
+  "atlas": {
+    "file": "block-stand.png",
+    "cellPixels": [
+      416,
+      432
+    ],
+    "pivotPixels": [
+      192,
+      400
+    ],
+    "scale": 0.275,
+    "offsetPixels": [
+      44,
+      16
+    ],
+    "frameCount": 1,
+    "lowerBody": "idle.png cell 0 from the hoodie hem down"
+  },
+  "notes": "One standing guard held during hitstop and blockstun. The comparison alternates the approved idle with the block for review. Gameplay shows Soy's medium straight."
+}

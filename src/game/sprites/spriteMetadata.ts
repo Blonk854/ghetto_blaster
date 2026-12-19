@@ -446,7 +446,24 @@ const dylanStances: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
   blockCrouch: { ...SPRITE_ANIMATIONS.blockCrouch, frameCount: 1 },
 };
 
+const damianStanceCell = { frameWidth: 208, frameHeight: 216, footPivotY: 200 };
+const damianStances: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
+  // Low guard, rise, reach, rise in reverse. Keep the original 42-tick cycle.
+  idle: {
+    ...anim('idle', 4, 7, true), ...damianStanceCell, frameDurations: [14, 7, 14, 7],
+  },
+  // Keep the distance per drawing similar at both speeds (9 × 2.65 and 11 × 2.15).
+  walkForward: { ...anim('walkForward', 4, 9, true), ...damianStanceCell },
+  walkBackward: { ...anim('walkBackward', 4, 11, true), ...damianStanceCell },
+  crouchDown: { ...SPRITE_ANIMATIONS.crouchDown, ...damianStanceCell },
+  crouchIdle: { ...SPRITE_ANIMATIONS.crouchIdle, ...damianStanceCell, frameCount: 1, sheetOffset: 1 },
+  crouchUp: { ...SPRITE_ANIMATIONS.crouchUp, ...damianStanceCell },
+  blockStand: { ...SPRITE_ANIMATIONS.blockStand, ...damianStanceCell, frameCount: 1 },
+  blockCrouch: { ...SPRITE_ANIMATIONS.blockCrouch, ...damianStanceCell, frameCount: 1 },
+};
+
 export function animationFor(character: CharacterId, id: AnimationId): SpriteAnimationMeta {
+  if (character === 'damian' && damianStances[id]) return damianStances[id]!;
   if (character === 'soy' && soyStances[id]) return soyStances[id]!;
   if (character === 'dylan' && dylanStances[id]) return dylanStances[id]!;
   if (character === 'lorena' && lorenaStances[id]) return lorenaStances[id]!;

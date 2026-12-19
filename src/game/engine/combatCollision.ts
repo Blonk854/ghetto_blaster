@@ -111,6 +111,13 @@ function applyStrikeHit(
         directionX: attacker.facing,
       });
     }
+    if (defender.charId === 'damian' && defender.state === 'BLOCK_STAND' && attacker.charId === 'soy' &&
+        (move.anim === 'attack1L' || move.anim === 'attack1M' || move.anim === 'attack1H')) {
+      // Soy's standing punches meet the raised sleeve above the hurtbox overlap.
+      // The sleeve center is x=274 at 2×, relative to Damian's x=192 pivot.
+      impactX = defender.x + defender.facing * 41 * CHARACTERS.damian.spriteScale;
+      impactY = attacker.y - (move.anim === 'attack1L' ? 139.5 : 143.5) * CHARACTERS.soy.spriteScale;
+    }
     spawnEffect(state, 'block', impactX, impactY, '#60A5FA', attacker.facing);
     spawnHitsparkBurst(state, 'block', impactX, impactY, attacker.facing, '#60A5FA');
     state.audioEvents.push('block');

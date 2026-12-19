@@ -1,5 +1,5 @@
 import { CHARACTERS } from '../characters';
-import { animationFor } from '../sprites/spriteMetadata';
+import { animationFor, frameTicks } from '../sprites/spriteMetadata';
 import { CharacterId, Difficulty, FighterRuntime, InputState, MatchState, RoundOutcome } from '../types';
 import { resolveCombatCollisions, resolvePushboxesAndBounds } from './combatCollision';
 import { advanceAnimation, getFighterHurtbox, setAnim, triggerCombatShake } from './combatHelpers';
@@ -253,19 +253,24 @@ export function tickMatchSlowMo(state: MatchState): void {
   }
 }
 
-/** Returns true only when a sneaker lands. */
-function advanceLorenaWalk(f: FighterRuntime, previousX: number): boolean {
-  // Each drawing covers one tick of free travel. Pushboxes can shorten that distance.
+/** Advance by actual distance traveled and cue footsteps on contact drawings. */
+function advanceWalkByDistance(f: FighterRuntime, previousX: number): boolean {
   const travel = f.vx === 0 ? 0 : (f.x - previousX) / f.vx;
   if (travel <= 0) {
     setAnim(f, 'idle');
     return false;
   }
+  const meta = animationFor(f.charId, f.animId);
+  const duration = frameTicks(meta, f.animFrame);
   f.animTick += Math.min(1, travel);
-  if (f.animTick < 1 - 1e-9) return false;
-  f.animTick = Math.max(0, f.animTick - 1);
-  f.animFrame = (f.animFrame + 1) % animationFor(f.charId, f.animId).frameCount;
-  // Both cycles start four ticks before the first landing.
+  if (f.animTick < duration - 1e-9) return false;
+  f.animTick = Math.max(0, f.animTick - duration);
+  f.animFrame = (f.animFrame + 1) % meta.frameCount;
+  if (f.charId === 'damian') {
+    // Contact drawings 0 and 2 occur one beat later in the reversed walk.
+    return f.animFrame % 2 === (f.animId === 'walkBackward' ? 1 : 0);
+  }
+  // Both of Lorena's cycles start four ticks before the first landing.
   return f.animFrame === 4 || f.animFrame === 20;
 }
 
@@ -455,8 +460,9 @@ export function stepMatch(state: MatchState, p1Input: InputState, p2Input: Input
   resolveCombatCollisions(state, [p1Input, p2Input]);
 
   for (const f of [f1, f2]) {
-    if (f.charId === 'lorena' && (f.animId === 'walkForward' || f.animId === 'walkBackward')) {
-      if (advanceLorenaWalk(f, f === f1 ? startX1 : startX2)) state.audioEvents.push('step');
+    if ((f.charId === 'lorena' || f.charId === 'damian') &&
+        (f.animId === 'walkForward' || f.animId === 'walkBackward')) {
+      if (advanceWalkByDistance(f, f === f1 ? startX1 : startX2)) state.audioEvents.push('step');
       continue;
     }
     const advanced = advanceAnimation(f);

@@ -18,6 +18,7 @@ import {
   lerp,
   solveTwoBone,
 } from './artistTypes';
+import { drawDamianFrame } from './damianSheets';
 import { drawDylanFrame } from './dylanSheets';
 import { drawLorenaFrame } from './lorenaSheets';
 import { drawSoyPunchFrame } from './soyPunchSheets';
@@ -1209,6 +1210,7 @@ function renderCharacterPoseToCell(
   const painted =
     !!motion &&
     ((charId === 'soy' && drawSoyPunchFrame(ctx, motion.animId, frameIdx, cellX, cellY)) ||
+      (charId === 'damian' && drawDamianFrame(ctx, motion.animId, frameIdx, cellX, cellY)) ||
       (charId === 'dylan' && drawDylanFrame(ctx, motion.animId, frameIdx, cellX, cellY)) ||
       (charId === 'lorena' && drawLorenaFrame(ctx, motion.animId, frameIdx, cellX, cellY)));
   if (painted && !showRigOverlay) return;

@@ -1,0 +1,61 @@
+{
+  "character": "Dangerous Damian",
+  "animation": "blockCrouch",
+  "tool": "Built-in imagegen",
+  "transparent_background": true,
+  "references": [
+    "output/damian-block-crouch/kneel.png",
+    "output/damian-block-crouch/reference.png",
+    "output/damian-block-crouch/guard.png"
+  ],
+  "modelReference": {
+    "file": "output/damian-crouch/source.png",
+    "crop": [
+      1180,
+      44,
+      743,
+      680
+    ]
+  },
+  "motionReference": {
+    "file": "Zangief.png",
+    "crop": [
+      1036,
+      49,
+      63,
+      73
+    ],
+    "enlargement": 10
+  },
+  "guardReference": {
+    "file": "output/damian-block-stand/source.png",
+    "crop": [
+      245,
+      0,
+      710,
+      745
+    ]
+  },
+  "prompt": "Edit the FIRST image of the kneeling Damian into ONE crouching block sprite. The SECOND image is a strictly motion-only pixel pose guide, and the THIRD image is Damian's approved standing guard for identity, fist shapes, sleeves and facial expression. The output must be a single right-facing full-body KNEELING Damian, isolated on true transparency. Keep the exact same size, framing, lower body, outfit, art style, flat colors and scale of image 1, changing his upper body to block as in the second image. Do not draw the standing character. \nHis lower body MUST stay exactly in the kneeling position of image 1: the near knee pressed to ground in the foreground, rear shin along floor with toes down heel up on screen LEFT, the far foot flat on screen RIGHT and far knee raised. Same folds in sage gray joggers, white socks, black single-strap slides. \nFold his upper body a little tighter over his raised knee like image 2. Lift both bare hands into closed fists in a compact protective guard like image 3. Near forearm angles diagonally upward across the chest with near fist against the cheek just by his nose. Near elbow tucks against his ribs, just above foreground thigh. The far forearm on screen RIGHT rises vertically with the far fist just above his eyebrow. Rest that far elbow right over the raised knee so there is no gap. Shoulders hunched up, chin tucked down, focused determined green eyes look screen right through the gap between his fists. Both fists protect the face. Natural anatomy, both elbows visibly bent. Keep Damian's exact large head, short brown curls and faded sides, dark brows, clean smooth jaw, strong broad shoulders, black charcoal hoodie hood down, two black drawstrings, sleeve cuffs at wrists. Keep the clean dark contour lines and restrained cartoon cel shading of the approved sprites. Complete silhouette with clear space around all edges including curls, both feet and kneeling knee. No shadow or floor, text, effects, props, other figures or borders.",
+  "source": "output/damian-block-crouch/source.png",
+  "packer": "output/damian-block-crouch/pack.mjs",
+  "atlas": {
+    "file": "block-crouch.png",
+    "cellPixels": [
+      416,
+      432
+    ],
+    "pivotPixels": [
+      192,
+      400
+    ],
+    "scale": 0.269,
+    "offsetPixels": [
+      16,
+      99
+    ],
+    "frameCount": 1,
+    "lowerBody": "Grounded knee and feet registered to crouch.png cell 1. The bottom 76 rows match that cell."
+  },
+  "notes": "One crouching guard held during hitstop and blockstun. The review loop alternates the approved crouch with the block. Gameplay shows Big Soy's crouching medium kick."
+}

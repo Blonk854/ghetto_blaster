@@ -1,0 +1,97 @@
+{
+  "character": "Dangerous Damian",
+  "animation": "walkForward",
+  "tool": "Built-in imagegen",
+  "transparent_background": true,
+  "motionReference": {
+    "file": "Zangief.png",
+    "crop": [
+      222,
+      16,
+      294,
+      106
+    ],
+    "enlargement": 5
+  },
+  "passes": [
+    {
+      "references": [
+        "public/assets/animations/damian/idle.png",
+        "output/damian-walk-forward/reference.png"
+      ],
+      "prompt": "Edit the FIRST reference (Damian's approved idle sprite strip) into a FOUR-FRAME FORWARD WALK cycle for this same character. Replace the idle poses completely with the EXACT FOUR walking key poses shown left to right in the SECOND reference. Second image only for movement and limb placement. First image is the sole model for identity, proportions, outfit, clean dark ink contours, smooth restrained cel shading and palette. Render one very wide horizontal row of FOUR evenly spaced complete full-body Damian drawings, transparent background. All face and travel to screen RIGHT. Keep all four curls, fingers and soles entirely visible with clear empty margins. \nStudy the second image. This is a low heavy grappler walking with ALTERNATING legs, broad stride / feet close / other broad stride / feet close. It is crucial the viewer-side leg moves from behind to the front and back. Shoulders rounded forward, knees stay flexed, weight low, chin tucked and eyes right, arms held ready to grab. Never standing straight. \nPose 1 leftmost: wide walking stride. The NEAR leg trails well back to screen LEFT pushing off with heel raised, toe on ground. The FAR leg steps forward toward screen RIGHT, heel down toes slightly up. Near shoulder rotated forward, near fist slightly raised out in front of chest, far open hand lowered near waist. \nPose 2: CLOSE feet, passing step. Far foot planted flat directly under hip. The bent near knee swings forward and its foot lifted behind the planted ankle, heel up. Body rises very slightly. Near fist returns toward ribs, far hand half open at lower chest.\nPose 3: opposite long stride. The NEAR thigh crosses IN FRONT of the other leg, near foot now far forward to screen RIGHT landing on its heel with a sliver of black sole showing and toes up. Far foot now far behind on screen LEFT, heel up. Near elbow pulled well back, fist tucked by ribs, far arm out with curled hand higher at chest height. Body dips. \nPose 4 rightmost: CLOSE feet passing, same upper body as pose 2. Near leg planted directly beneath hip in foreground, far knee moving forward with the far slide lifted just behind the planted shin. \nEvery slide points screen right. Keep the character exactly like first reference: same large head and confident face, short brown curls, green eyes and slight smile, muscular broad-shouldered build, flat waist, long strong legs. Charcoal hoodie hood down, two black drawstrings, white undershirt glimpse, sage gray cuffed joggers, white socks and black single-strap open toe slides firmly on both feet. Consistent scale and single baseline. Four distinct natural poses. Clean cartoon game art. No floor shadows, text, borders, props or background.",
+      "source": "output/damian-walk-forward/source.png"
+    },
+    {
+      "references": [
+        "output/damian-walk-forward/passing.png",
+        "output/damian-walk-forward/passing-ref.png"
+      ],
+      "prompt": "Edit image 1, the single transparent full-body Damian cartoon sprite. CHANGE ONLY THE LEGS BELOW THE HOODIE. Swap which leg bears weight, following the leg pose in image 2 exactly. Keep Damian's head, face, hoodie, arms, torso and hands unchanged. The viewer-side leg (his anatomical RIGHT leg, originates from hip at screen LEFT, light sage pants) must be LIFTED off the ground with its thigh swung forward toward the right and the knee raised, shin angled diagonally back toward screen LEFT ending at the hovering foot on the LEFT, heel lifted, toes pointed down and to the right like image 2. The bent raised foreground leg must overlap and partially obscure the other leg. Behind that foreground leg, the darker FAR leg (starts from the hip at screen RIGHT) must be the vertical supporting leg with a slight bend at the knee and its foot planted flat on the floor a little farther to the right, facing screen right. Draw an unbroken silhouette from the lifted knee to the raised heel on the left, and show the planted ankle BEHIND the hovering leg. Same sage joggers, white socks and black slides on both feet. Keep feet close together as in the reference, mid stride, balanced, no big split. Keep the same height and proportions. Single drawing of Damian with complete curls and shoes, clear transparent margin around all edges. Preserve the identical clean outlined restrained cel shaded style. Transparent background, no ground or shadow.",
+      "source": "output/damian-walk-forward/passing-corrected.png",
+      "use": "Replace only pose 2 to show the nearer leg passing in front of the planted far leg."
+    }
+  ],
+  "packer": "output/damian-walk-forward/pack.mjs",
+  "atlas": {
+    "file": "walk-forward.png",
+    "cellPixels": [
+      416,
+      432
+    ],
+    "pivotPixels": [
+      192,
+      400
+    ],
+    "poses": [
+      "far heel contact",
+      "near leg passes",
+      "near heel contact",
+      "far leg passes"
+    ],
+    "ticks": [
+      9,
+      9,
+      9,
+      9
+    ],
+    "ticksPerSecond": 60,
+    "sourceCropX": [
+      0,
+      0,
+      1060,
+      1680
+    ],
+    "sourceWidths": [
+      590,
+      999,
+      610,
+      492
+    ],
+    "hipX": [
+      283,
+      390,
+      1360,
+      1873
+    ],
+    "soleY": [
+      691,
+      1482,
+      688,
+      691
+    ],
+    "scales": [
+      0.604,
+      0.27,
+      0.61,
+      0.591
+    ],
+    "targetSoleY": [
+      402,
+      395,
+      402,
+      402
+    ]
+  },
+  "notes": "Use the existing 36-tick cadence at full speed. Frame progression follows actual travel when pushing. The supplied still sheet provides poses only. The second pose stands on the farther ground plane. Damian's long strides are wider than the reference."
+}

@@ -1,0 +1,58 @@
+import type { AnimationId } from '../types';
+import { animationFor, SPRITE_BAKE_SCALE } from './spriteMetadata';
+
+const sheets: Partial<Record<AnimationId, HTMLImageElement>> = {};
+let loading: Promise<void[]> | undefined;
+
+function loadSheet(id: AnimationId, filename: string): Promise<void> {
+  const meta = animationFor('damian', id);
+  return new Promise(resolve => {
+    const image = new Image();
+    const timeout = setTimeout(resolve, 1000);
+    const done = () => {
+      clearTimeout(timeout);
+      resolve();
+    };
+    image.onload = () => {
+      if (image.width === meta.frameWidth * SPRITE_BAKE_SCALE * meta.frameCount &&
+          image.height === meta.frameHeight * SPRITE_BAKE_SCALE) {
+        sheets[id] = image;
+      }
+      done();
+    };
+    image.onerror = done;
+    image.src = '/assets/animations/damian/' + filename;
+  });
+}
+
+export async function loadDamianSheets(): Promise<void> {
+  if (typeof Image === 'undefined') return;
+  loading ??= Promise.all([
+    loadSheet('idle', 'idle.png'),
+    loadSheet('walkForward', 'walk-forward.png'),
+    loadSheet('crouchDown', 'crouch.png'),
+    loadSheet('blockStand', 'block-stand.png'),
+    loadSheet('blockCrouch', 'block-crouch.png'),
+  ]);
+  await loading;
+}
+
+export function drawDamianFrame(
+  ctx: CanvasRenderingContext2D,
+  id: AnimationId,
+  frame: number,
+  x: number,
+  y: number
+): boolean {
+  const source = id === 'walkBackward' ? 'walkForward'
+    : id === 'crouchIdle' || id === 'crouchUp' ? 'crouchDown' : id;
+  const sheet = sheets[source];
+  if (!sheet) return false;
+  const { frameWidth, frameHeight, frameCount, sheetOffset = 0 } = animationFor('damian', id);
+  const reverse = id === 'walkBackward' || id === 'crouchUp';
+  const cell = sheetOffset + (reverse ? frameCount - 1 - frame : frame);
+  const w = frameWidth * SPRITE_BAKE_SCALE;
+  const h = frameHeight * SPRITE_BAKE_SCALE;
+  ctx.drawImage(sheet, cell * w, 0, w, h, x, y, frameWidth, frameHeight);
+  return true;
+}

@@ -72,17 +72,18 @@ test('Dylan painted sprite metadata matches 2x PNG atlases without altering othe
     assert.equal(png.height, s.fh * SPRITE_BAKE_SCALE);
   }
 
-  assert.equal(animationFor('damian', 'idle').frameCount, 6);
-  assert.equal(animationFor('damian', 'walkForward').frameCount, 6);
-  assert.equal(animationFor('damian', 'crouchIdle').frameCount, 4);
+  assert.equal(animationFor('damian', 'idle').frameCount, 4);
+  assert.deepEqual(animationFor('damian', 'idle').frameDurations, [14, 7, 14, 7]);
+  assert.equal(animationFor('damian', 'walkForward').frameCount, 4);
+  assert.equal(animationFor('damian', 'crouchIdle').frameCount, 1);
   assert.equal(animationFor('damian', 'neutralJump').frameCount, 2);
   assert.equal(animationFor('damian', 'forwardJump').frameCount, 6);
   assert.equal(animationFor('damian', 'jumpLand').frameCount, 2);
   assert.equal(animationFor('damian', 'attack1L').frameCount, 4);
   assert.equal(animationFor('damian', 'attack1M').frameCount, 5);
   assert.equal(animationFor('damian', 'attack1H').frameCount, 6);
-  assert.equal(animationFor('damian', 'blockStand').frameCount, 2);
-  assert.equal(animationFor('damian', 'blockCrouch').frameCount, 2);
+  assert.equal(animationFor('damian', 'blockStand').frameCount, 1);
+  assert.equal(animationFor('damian', 'blockCrouch').frameCount, 1);
 });
 
 test('Dylan neutral jump visits all 3 height-synced painted frames and lands in jumpLand', () => {
