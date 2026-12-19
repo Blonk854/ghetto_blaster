@@ -9,10 +9,11 @@
     "blockStand": "src/assets/images/dylan_block_stand_1796886606616.jpg",
     "blockCrouch": "src/assets/images/dylan_block_crouch_1796886606530.jpg"
   },
+  "refinement": "Approved split standing guard and kneeling forearm shield from the supplied Guile Blocking row. The earlier prompt and sources above describe the original guards. See output/dylan-block/ for the approved painting (source.png), prompt.txt, animate.mjs, verify.mjs and the original sheets.",
   "registration": {
-    "blockStand": "block-stand.png: single 384 x 400 cell at 2x (192 x 200 logical), pivot (192, 368). Scaled by 0.376 with premultiplied Lanczos-3 (w=197, h=336; x=94..290, y=39..374), grounded at y=374 and centered at x=192 matching idle[0] footprint.",
-    "blockCrouch": "block-crouch.png: single 384 x 400 cell at 2x (192 x 200 logical), pivot (192, 368). Scaled by 0.312 with premultiplied Lanczos-3 (w=190, h=259; x=86..275, y=116..374), rear knee and flat front sneaker grounded at y=374 aligned with crouch.png."
+    "blockStand": "One 384 x 400 cell at 2x, pivot (192, 368). Height 355, lead toe x=328, floor y=374.",
+    "blockCrouch": "One 384 x 400 cell at 2x, pivot (192, 368). Height 273, lead toe x=291, floor y=374."
   },
-  "postProcess": "Exterior BFS floodfill white background removal (plus interior arm/thigh gap removal on blockCrouch) with 2-pass anti-aliased dark plum (#220C18) outline defringing while preserving opaque white crewneck t-shirt and cream sneakers.",
+  "postProcess": "Normalize transparent edge coverage, then downsample each pose at a uniform scale.",
   "timing": "Single non-looping guard drawing per stance (frameCount: 1, frameDuration: 6) held throughout blockstun during BLOCK_STAND (holding Back against high/mid/overhead) and BLOCK_CROUCH (holding Down+Back against high/mid/low), returning cleanly to idle or crouchIdle when stunFrames expires."
 }

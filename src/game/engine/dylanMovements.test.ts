@@ -36,6 +36,23 @@ test('Dylan painted sprite metadata matches 2x PNG atlases without altering othe
     { id: 'attack2H' as const, file: 'public/assets/animations/dylan/heavy-kick.png', fc: 7, fw: 224, fh: 232, py: 216, dur: 5, loop: false },
     { id: 'forwardAttack2H' as const, file: 'public/assets/animations/dylan/forward-heavy-kick.png', fc: 8, fw: 224, fh: 216, py: 200, dur: 4, loop: false },
     { id: 'crouchAttack1' as const, file: 'public/assets/animations/dylan/crouch-light-punch.png', fc: 3, fw: 208, fh: 200, py: 184, dur: 3, loop: false },
+    { id: 'crouchAttack1M' as const, file: 'public/assets/animations/dylan/crouch-medium-punch.png', fc: 3, fw: 208, fh: 200, py: 184, dur: 3, loop: false },
+    { id: 'crouchAttack1H' as const, file: 'public/assets/animations/dylan/crouch-heavy-punch.png', fc: 5, fw: 208, fh: 200, py: 184, dur: 3, loop: false },
+    { id: 'crouchAttack2L' as const, file: 'public/assets/animations/dylan/crouch-light-kick.png', fc: 3, fw: 224, fh: 200, py: 184, dur: 4, loop: false },
+    { id: 'crouchAttack2M' as const, file: 'public/assets/animations/dylan/crouch-medium-kick.png', fc: 6, fw: 224, fh: 200, py: 184, dur: 4, loop: false },
+    { id: 'crouchAttack2' as const, file: 'public/assets/animations/dylan/crouch-heavy-kick.png', fc: 7, fw: 224, fh: 200, py: 184, dur: 4, loop: false },
+    { id: 'airAttack1' as const, file: 'public/assets/animations/dylan/jump-light-punch.png', fc: 3, fw: 192, fh: 200, py: 184, dur: 4, loop: false },
+    { id: 'airAttack1M' as const, file: 'public/assets/animations/dylan/jump-medium-punch.png', fc: 4, fw: 192, fh: 200, py: 184, dur: 4, loop: false },
+    { id: 'airAttack1H' as const, file: 'public/assets/animations/dylan/jump-heavy-punch.png', fc: 6, fw: 192, fh: 200, py: 184, dur: 4, loop: false },
+    { id: 'forwardAirAttack1' as const, file: 'public/assets/animations/dylan/forward-jump-light-punch.png', fc: 4, fw: 224, fh: 200, py: 184, dur: 4, loop: false },
+    { id: 'forwardAirAttack1M' as const, file: 'public/assets/animations/dylan/forward-jump-medium-punch.png', fc: 5, fw: 224, fh: 200, py: 184, dur: 4, loop: false },
+    { id: 'forwardAirAttack1H' as const, file: 'public/assets/animations/dylan/forward-jump-heavy-punch.png', fc: 6, fw: 224, fh: 200, py: 184, dur: 4, loop: false },
+    { id: 'airAttack2' as const, file: 'public/assets/animations/dylan/jump-light-kick.png', fc: 3, fw: 224, fh: 200, py: 184, dur: 4, loop: false },
+    { id: 'airAttack2M' as const, file: 'public/assets/animations/dylan/jump-medium-kick.png', fc: 5, fw: 224, fh: 200, py: 184, dur: 4, loop: false },
+    { id: 'airAttack2H' as const, file: 'public/assets/animations/dylan/jump-heavy-kick.png', fc: 7, fw: 224, fh: 200, py: 184, dur: 4, loop: false },
+    { id: 'forwardAirAttack2' as const, file: 'public/assets/animations/dylan/forward-jump-light-kick.png', fc: 4, fw: 224, fh: 200, py: 184, dur: 4, loop: false },
+    { id: 'forwardAirAttack2M' as const, file: 'public/assets/animations/dylan/forward-jump-medium-kick.png', fc: 5, fw: 224, fh: 200, py: 184, dur: 4, loop: false },
+    { id: 'forwardAirAttack2H' as const, file: 'public/assets/animations/dylan/forward-jump-heavy-kick.png', fc: 6, fw: 224, fh: 200, py: 184, dur: 4, loop: false },
     { id: 'blockStand' as const, file: 'public/assets/animations/dylan/block-stand.png', fc: 1, fw: 192, fh: 200, py: 184, dur: 6, loop: false },
     { id: 'blockCrouch' as const, file: 'public/assets/animations/dylan/block-crouch.png', fc: 1, fw: 192, fh: 200, py: 184, dur: 6, loop: false },
   ];
@@ -1487,6 +1504,104 @@ test('Dylan standing H. Kick (attack2H) Standing Roundhouse phase-syncs [6, 7, 5
     }
     assert.equal(String(oppDef.state), crouchGuard ? 'BLOCK_CROUCH' : 'BLOCK_STAND');
     assert.equal(oppDef.health, CHARACTERS.damian.maxHealth - roundhouse.chipDamage);
+  }
+});
+
+test('Dylan jumping normals play distinct poses on the Jumping Fist and Flying Kick timelines and land cleanly', () => {
+  const empty = createEmptyInput();
+  for (const [button, anim, holds] of [
+    ['a1L', 'airAttack1', [5, 8, 9]],
+    ['a1M', 'airAttack1M', [5, 8, 4, 5]],
+    ['a1H', 'airAttack1H', [3, 2, 8, 3, 3, 3]],
+    ['a1L', 'forwardAirAttack1', [5, 8, 4, 5]],
+    ['a1M', 'forwardAirAttack1M', [2, 3, 8, 4, 5]],
+    ['a1H', 'forwardAirAttack1H', [3, 2, 8, 3, 3, 3]],
+    ['a2L', 'airAttack2', [6, 10, 10]],
+    ['a2M', 'airAttack2M', [3, 3, 10, 5, 5]],
+    ['a2H', 'airAttack2H', [3, 3, 6, 4, 3, 3, 4]],
+    ['a2L', 'forwardAirAttack2', [6, 10, 4, 6]],
+    ['a2M', 'forwardAirAttack2M', [3, 3, 10, 5, 5]],
+    ['a2H', 'forwardAirAttack2H', [3, 3, 10, 3, 3, 4]],
+  ] as const) {
+    const move = button.startsWith('a1') ? CHARACTERS.dylan.moves.airA1 : CHARACTERS.dylan.moves.airA2;
+    assert.deepEqual(animationFor('dylan', anim).frameDurations, holds);
+    const frames = holds.flatMap((n, i) => Array(n).fill(i));
+    assert.equal(frames.length, move.startup + move.active + move.recovery);
+    for (const facing of [1, -1] as const) {
+      const directions = anim.startsWith('forwardAir') ? [1] : [0, -1];
+      for (const direction of directions) {
+        const state = createMatchState('dylan', 'damian', 'medium');
+        for (let i = 0; i < 96; i++) stepMatch(state, empty, empty);
+        const [p, q] = state.fighters;
+        p.x = 480 - facing * 225;
+        q.x = 480 + facing * 225;
+        p.facing = facing;
+        q.facing = facing === 1 ? -1 : 1;
+        const travel = direction * facing;
+        stepMatch(state, { ...empty, up: true, left: travel < 0, right: travel > 0 }, empty);
+        const jumpTicks = move.id === 'airA2' ? 10 : 13;
+        for (let i = 0; i < jumpTicks; i++) stepMatch(state, empty, empty);
+        if (direction >= 0) assert.equal(p.animId, direction === 1 ? 'forwardJump' : 'neutralJump');
+        assert.equal(Math.sign(p.vx * facing) || 0, direction);
+        for (const [tick, frame] of frames.entries()) {
+          stepMatch(state, tick === 0 ? { ...empty, [button]: true } : empty, empty);
+          assert.equal(p.animId, anim);
+          assert.equal(p.animFrame, frame);
+          assert.deepEqual(p.currentMove, { ...move, anim });
+        }
+        for (let i = 0; i < 12 && p.y < GROUND_Y; i++) stepMatch(state, empty, empty);
+        assert.equal(p.animId, 'jumpLand');
+        for (let i = 0; i < 8; i++) stepMatch(state, empty, empty);
+        assert.equal(p.animId, 'idle');
+      }
+    }
+  }
+});
+
+test('Dylan crouching normals use distinct sheets with the correct timing and crouch hurtbox', () => {
+  const empty = createEmptyInput();
+  for (const [button, anim, holds] of [
+    ['a1L', 'crouchAttack1', [5, 4, 8]],
+    ['a1M', 'crouchAttack1M', [5, 4, 8]],
+    ['a1H', 'crouchAttack1H', [5, 4, 3, 3, 2]],
+    ['a2L', 'crouchAttack2L', [4, 4, 8]],
+    ['a2M', 'crouchAttack2M', [4, 5, 5, 5, 6, 7]],
+    ['a2H', 'crouchAttack2', [4, 5, 5, 4, 4, 5, 5]],
+  ] as const) {
+    assert.deepEqual(animationFor('dylan', anim).frameDurations, holds);
+    for (const facing of [1, -1] as const) {
+      const state = createMatchState('dylan', 'damian', 'medium');
+      state.phase = 'FIGHTING';
+      const [p, q] = state.fighters;
+      p.x = 480;
+      q.x = p.x + facing * 320;
+      p.facing = facing;
+      q.facing = facing === 1 ? -1 : 1;
+      for (const fighter of state.fighters) {
+        fighter.state = 'IDLE';
+        fighter.animId = 'idle';
+        fighter.invulnFrames = 0;
+      }
+      const down = { ...empty, down: true };
+      for (let i = 0; i < 8; i++) stepMatch(state, down, empty);
+      const frames = holds.flatMap((n, i) => Array(n).fill(i));
+      for (const [tick, frame] of frames.entries()) {
+        stepMatch(state, tick === 0 ? { ...down, [button]: true } : down, empty);
+        assert.equal(p.animId, anim);
+        assert.equal(p.animFrame, frame);
+        if (button === 'a2L') {
+          assert.equal(p.currentMove?.name, 'Crouch Light Kick');
+          assert.equal(p.currentMove?.damage, 44);
+        } else {
+          const moves = CHARACTERS.dylan.moves;
+          assert.deepEqual(p.currentMove, { ...(button.startsWith('a1') ? moves.crouchA1 : moves.crouchA2), anim });
+        }
+        const box = getFighterHurtbox(p);
+        assert.equal(box.bottom - box.top, Math.round(CHARACTERS.dylan.pushHeight * 0.68));
+      }
+      stepMatch(state, down, empty);
+      assert.equal(p.animId, 'crouchIdle');
+    }
   }
 });
 

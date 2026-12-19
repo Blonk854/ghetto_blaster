@@ -13,7 +13,8 @@
     "src/assets/images/dylan_walk_fixed_1796810018167.jpg (Poses 0, 1, 2)",
     "src/assets/images/dylan_walk_45_1796810053069.jpg (Poses 3, 4)"
   ],
-  "registration": "Eight 384 x 400 cells at 2x (192 x 200 logical), pivot (192, 368). Packs the 5 distinct poses as [0, 1, 2, 3, 4, 3, 2, 1] scaled to match Idle stature (349-356px tall at 2x) with upper body anchored at x=200 and sneaker soles at y=374 (Pose 1 at y=372). walkBackward plays the same atlas in reverse.",
+  "registration": "Eight distinct 384 x 400 cells at 2x (192 x 200 logical), pivot (192, 368). The planted sole reaches y=374 in each drawing. walkBackward plays the same atlas in reverse.",
+  "refinement": "Approved walk uses the four refined idle guards, individually drawn leg positions and the painted sneakers. The original five poses and the comparison are preserved in output/dylan-walk/ (original.png, animate.mjs, comparison.gif, verify.mjs).",
   "postProcess": "Exterior BFS floodfill white background removal with 2-pass anti-aliased dark plum (#220C18) outline defringing while preserving opaque white crewneck t-shirt and cream sneakers.",
   "timing": "8 frames at 4 ticks per frame (60 Hz), looping."
 }

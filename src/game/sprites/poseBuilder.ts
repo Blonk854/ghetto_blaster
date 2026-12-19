@@ -490,6 +490,8 @@ export function buildPose(charId: CharacterId, animId: AnimationId, f: number, c
       };
     }
 
+    case 'crouchAttack1M':
+    case 'crouchAttack1H':
     case 'crouchAttack1': {
       const ext = f === 1 ? 1 : f === 2 ? 0.72 : 0.12;
       return {
@@ -544,6 +546,10 @@ export function buildPose(charId: CharacterId, animId: AnimationId, f: number, c
     }
 
     case 'forwardAirAttack1':
+    case 'forwardAirAttack1M':
+    case 'forwardAirAttack1H':
+    case 'airAttack1M':
+    case 'airAttack1H':
     case 'airAttack1': {
       const ext = f >= 1 && f <= 2 ? 1 : 0.3;
       return {
@@ -571,8 +577,10 @@ export function buildPose(charId: CharacterId, animId: AnimationId, f: number, c
       };
     }
 
+    case 'airAttack2M':
     case 'airAttack2H':
     case 'forwardAirAttack2':
+    case 'forwardAirAttack2M':
     case 'forwardAirAttack2H':
     case 'stompKick':
     case 'airAttack2': {

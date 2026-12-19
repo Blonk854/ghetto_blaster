@@ -13,48 +13,42 @@
     {
       "frame": 0,
       "role": "launch",
-      "source": "src/assets/images/dylan_fhk_pose0_1796894848900.jpg",
-      "scale": 0.415
+      "source": "output/dylan-forward-heavy-kick/ends-source.png"
     },
     {
       "frame": 1,
       "role": "flip_tuck",
-      "source": "src/assets/images/dylan_fhk_pose1_1796894849379.jpg",
-      "scale": 0.335
+      "source": "public/assets/animations/dylan/forward-jump.png cell 2"
     },
     {
       "frame": 2,
       "role": "inverted_peak",
-      "source": "src/assets/images/dylan_fhk_pose2_1796894850404.jpg",
-      "scale": 0.34
+      "source": "public/assets/animations/dylan/forward-jump.png cell 3"
     },
     {
       "frame": 3,
       "role": "inverted_coil",
-      "source": "src/assets/images/dylan_fhk_pose3_1796894851871.jpg",
-      "scale": 0.36
+      "source": "output/dylan-forward-heavy-kick/inverted-source.png"
     },
     {
       "frame": 4,
       "role": "reverse_spin_kick_active",
-      "source": "src/assets/images/dylan_fhk_pose4_1796894853261.jpg",
-      "scale": 0.39
+      "source": "output/dylan-forward-heavy-kick/strike-source.png"
     },
     {
       "frame": 5,
       "role": "retract_follow_through",
-      "source": "src/assets/images/dylan_fhk_pose5_1796894854656.jpg",
-      "scale": 0.36
+      "source": "output/dylan-forward-heavy-kick/inverted-source.png"
     },
     {
       "frame": 6,
       "role": "flip_descent",
-      "derivedFrom": "horizontal mirror of frame 1 around footPivotX (x=192 at 2x)"
+      "source": "public/assets/animations/dylan/forward-jump.png cell 4"
     },
     {
       "frame": 7,
       "role": "landing_recover",
-      "derivedFrom": "horizontal mirror of frame 0 around footPivotX (x=192 at 2x)"
+      "source": "output/dylan-forward-heavy-kick/ends-source.png"
     }
   ],
   "atlas": {
@@ -71,18 +65,32 @@
     "groundContactY2x": 406
   },
   "postProcess": {
-    "backgroundRemoval": "exterior floodfill white (min>=232, spread<=18) with dark plum (#220C18) semi-transparent edge defringe",
-    "resampling": "premultiplied alpha Lanczos-3",
-    "script": ".playwright-cli/build_fhk.mjs"
+    "script": "output/dylan-forward-heavy-kick/pack.mjs",
+    "registration": "Transparent cells, normalized edge coverage and grounded launch and landing. Three shared flip poses copied pixel-for-pixel."
   },
   "frameData": {
     "startup": 14,
     "active": 5,
     "recovery": 18,
-    "ticksPerFrame": [4, 3, 3, 4, 5, 5, 5, 8],
+    "ticksPerFrame": [
+      4,
+      3,
+      3,
+      4,
+      5,
+      5,
+      5,
+      8
+    ],
     "damage": 112,
     "hitLevel": "mid",
     "velocityX": 2.8,
-    "hitbox": { "x": 20, "y": -150, "w": 102, "h": 74 }
-  }
+    "hitbox": {
+      "x": 20,
+      "y": -150,
+      "w": 102,
+      "h": 74
+    }
+  },
+  "refinement": "Approved Reverse Spin Kick. Original sheet and generation notes archived with original- prefix in output/dylan-forward-heavy-kick/. See prompts.txt and pack.mjs for the approved art."
 }

@@ -1,0 +1,81 @@
+{
+  "character": "dylan",
+  "move": "airAttack1H",
+  "displayName": "Jumping Fist",
+  "input": "Jump + heavy punch (L)",
+  "references": {
+    "spriteSheet": "/public/assets/aistudio/Guile_fd9ae286.png",
+    "spriteRegion": "Jump L./M./H. Punch",
+    "jumpReference": "/public/assets/animations/dylan/jump.png",
+    "model": "output/dylan_idle_cell0.png"
+  },
+  "generatedPoses": [
+    {
+      "frame": 0,
+      "role": "windup",
+      "source": "output/dylan-jump-punches/heavy-source.png"
+    },
+    {
+      "frame": 1,
+      "role": "turn",
+      "source": "output/dylan-jump-punches/transitions-source.png"
+    },
+    {
+      "frame": 2,
+      "role": "hammerfist",
+      "source": "output/dylan-jump-punches/transitions-source.png"
+    },
+    {
+      "frame": 3,
+      "role": "follow-through",
+      "source": "output/dylan-jump-punches/heavy-source.png"
+    },
+    {
+      "frame": 4,
+      "role": "recoil",
+      "source": "output/dylan-jump-punches/transitions-source.png"
+    },
+    {
+      "frame": 5,
+      "role": "guard",
+      "source": "output/dylan-jump-punches/medium-source.png"
+    }
+  ],
+  "atlas": {
+    "file": "public/assets/animations/dylan/jump-heavy-punch.png",
+    "width": 2304,
+    "height": 400,
+    "frameCount": 6,
+    "cellWidth2x": 384,
+    "cellHeight2x": 400,
+    "logicalFrameWidth": 192,
+    "logicalFrameHeight": 200,
+    "footPivotX": 96,
+    "footPivotY": 184
+  },
+  "postProcess": {
+    "script": "output/dylan-jump-punches/pack.mjs",
+    "prompts": "output/dylan-jump-punches/prompts.txt"
+  },
+  "frameData": {
+    "startup": 5,
+    "active": 8,
+    "recovery": 9,
+    "ticksPerFrame": [
+      3,
+      2,
+      8,
+      3,
+      3,
+      3
+    ],
+    "damage": 71,
+    "hitLevel": "overhead",
+    "hitbox": {
+      "x": 20,
+      "y": -92,
+      "w": 64,
+      "h": 46
+    }
+  }
+}

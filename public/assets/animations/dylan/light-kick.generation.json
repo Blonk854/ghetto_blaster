@@ -12,20 +12,18 @@
   "generatedPoses": [
     {
       "frame": 0,
-      "role": "knee_chamber",
-      "source": "src/assets/images/dylan_lkick_chamber_1796929480126.jpg",
-      "targetHeight2x": 354
+      "role": "chamber",
+      "source": "output/dylan-kicks/light-source.png"
     },
     {
       "frame": 1,
-      "role": "snap_kick_extension",
-      "source": "src/assets/images/dylan_lkick_ext_1796929480303.jpg",
-      "targetHeight2x": 342
+      "role": "snap",
+      "source": "output/dylan-kicks/light-source.png"
     },
     {
       "frame": 2,
-      "role": "knee_retract",
-      "derivedFrom": "symmetric reuse of frame 0 (knee_chamber)"
+      "role": "guarded_retraction",
+      "source": "output/dylan-kicks/light-source.png"
     }
   ],
   "atlas": {
@@ -42,17 +40,26 @@
     "groundContactY2x": 374
   },
   "postProcess": {
-    "backgroundRemoval": "exterior floodfill white (min>=232, spread<=18) with dark plum (#220C18) semi-transparent edge defringe",
-    "resampling": "premultiplied alpha Lanczos-3",
-    "script": ".playwright-cli/build_lkick.mjs"
+    "script": "output/dylan-kicks/pack.mjs",
+    "registration": "Transparent RGBA with normalized edge coverage and fixed cell pivots. Shared poses copied pixel-for-pixel."
   },
   "frameData": {
     "startup": 6,
     "active": 4,
     "recovery": 8,
-    "ticksPerFrame": [6, 4, 8],
+    "ticksPerFrame": [
+      6,
+      4,
+      8
+    ],
     "damage": 48,
     "hitLevel": "mid",
-    "hitbox": { "x": 22, "y": -88, "w": 72, "h": 46 }
-  }
+    "hitbox": {
+      "x": 22,
+      "y": -88,
+      "w": 72,
+      "h": 46
+    }
+  },
+  "refinement": "Approved standing kick based on Dylan idle frame 0. Original sheet and generation record archived with prefix original- in output/dylan-kicks/. See prompts.txt and pack.mjs there."
 }

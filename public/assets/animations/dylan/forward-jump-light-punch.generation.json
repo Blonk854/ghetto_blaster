@@ -1,0 +1,69 @@
+{
+  "character": "dylan",
+  "move": "forwardAirAttack1",
+  "displayName": "Jumping Fist",
+  "input": "Forward jump + light punch (J)",
+  "references": {
+    "spriteSheet": "/public/assets/aistudio/Guile_fd9ae286.png",
+    "spriteRegion": "Jump L./M./H. Punch",
+    "jumpReference": "/public/assets/animations/dylan/forward-jump.png",
+    "model": "output/dylan_idle_cell0.png"
+  },
+  "generatedPoses": [
+    {
+      "frame": 0,
+      "role": "guard",
+      "source": "output/dylan-forward-jump-punches/light-source.png"
+    },
+    {
+      "frame": 1,
+      "role": "jab",
+      "source": "output/dylan-forward-jump-punches/light-source.png"
+    },
+    {
+      "frame": 2,
+      "role": "pullback",
+      "source": "output/dylan-forward-jump-punches/light-source.png"
+    },
+    {
+      "frame": 3,
+      "role": "recover",
+      "source": "output/dylan-forward-jump-punches/transitions-source.png"
+    }
+  ],
+  "atlas": {
+    "file": "public/assets/animations/dylan/forward-jump-light-punch.png",
+    "width": 1792,
+    "height": 400,
+    "frameCount": 4,
+    "cellWidth2x": 448,
+    "cellHeight2x": 400,
+    "logicalFrameWidth": 224,
+    "logicalFrameHeight": 200,
+    "footPivotX": 96,
+    "footPivotY": 184
+  },
+  "postProcess": {
+    "script": "output/dylan-forward-jump-punches/pack.mjs",
+    "prompts": "output/dylan-forward-jump-punches/prompts.txt"
+  },
+  "frameData": {
+    "startup": 5,
+    "active": 8,
+    "recovery": 9,
+    "ticksPerFrame": [
+      5,
+      8,
+      4,
+      5
+    ],
+    "damage": 71,
+    "hitLevel": "overhead",
+    "hitbox": {
+      "x": 20,
+      "y": -92,
+      "w": 64,
+      "h": 46
+    }
+  }
+}

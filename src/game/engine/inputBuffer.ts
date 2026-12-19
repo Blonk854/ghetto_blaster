@@ -62,6 +62,12 @@ export function resolveNormalMove(
 ): MoveData {
   if (cfg.id === 'soy' && (airborne || crouching)) return soyNormal(cfg, button, airborne ? 'jump' : 'crouch');
   if (airborne) {
+    if (cfg.id === 'dylan' && (button === 'a1M' || button === 'a1H')) {
+      return { ...cfg.moves.airA1, anim: button === 'a1M' ? 'airAttack1M' : 'airAttack1H' };
+    }
+    if (cfg.id === 'dylan' && (button === 'a2M' || button === 'a2H')) {
+      return { ...cfg.moves.airA2, anim: button === 'a2M' ? 'airAttack2M' : 'airAttack2H' };
+    }
     return button.startsWith('a1') ? cfg.moves.airA1 : cfg.moves.airA2;
   }
   if (cfg.id === 'lorena' && crouching && button === 'a2L') {
@@ -104,6 +110,10 @@ export function resolveNormalMove(
       hitbox: { x: 24, y: -34, w: 60, h: 35 },
     };
   }
+  // Keep Crouch Poke's collision, damage and cancel tier for all three drawings.
+  if (cfg.id === 'dylan' && crouching && (button === 'a1M' || button === 'a1H')) {
+    return { ...cfg.moves.crouchA1, anim: button === 'a1M' ? 'crouchAttack1M' : 'crouchAttack1H' };
+  }
   if (cfg.id === 'dylan' && crouching && button === 'a2L') {
     return {
       ...cfg.moves.a2L,
@@ -123,6 +133,10 @@ export function resolveNormalMove(
       cancelable: true,
       hitbox: { x: 22, y: -68, w: 78, h: 36 },
     };
+  }
+  // Medium and heavy share the same sweep mechanics.
+  if (cfg.id === 'dylan' && crouching && button === 'a2M') {
+    return { ...cfg.moves.crouchA2, anim: 'crouchAttack2M' };
   }
   if (crouching) {
     return button.startsWith('a1') ? cfg.moves.crouchA1 : cfg.moves.crouchA2;
@@ -557,6 +571,15 @@ function resolveLorenaCommandNormal(
   return null;
 }
 
+const dylanForwardJumpAnimations = {
+  a1L: 'forwardAirAttack1',
+  a1M: 'forwardAirAttack1M',
+  a1H: 'forwardAirAttack1H',
+  a2L: 'forwardAirAttack2',
+  a2M: 'forwardAirAttack2M',
+  a2H: 'forwardAirAttack2H',
+} as const;
+
 function resolveDylanCommandNormal(
   f: FighterRuntime,
   button: MoveButton,
@@ -564,7 +587,14 @@ function resolveDylanCommandNormal(
   crouching: boolean,
   airborne: boolean
 ): MoveData | null {
-  if (f.charId !== 'dylan' || airborne || crouching || toRelativeNumpad(input, f.facing) !== 6) {
+  if (f.charId !== 'dylan') return null;
+  if (airborne) {
+    // Use the jump's actual travel even after the player releases forward.
+    if (f.vx * f.facing <= 0.1) return null;
+    const moves = CHARACTERS.dylan.moves;
+    return { ...(button.startsWith('a1') ? moves.airA1 : moves.airA2), anim: dylanForwardJumpAnimations[button] };
+  }
+  if (crouching || toRelativeNumpad(input, f.facing) !== 6) {
     return null;
   }
   if (button === 'a2H') {

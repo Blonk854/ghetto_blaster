@@ -1,0 +1,63 @@
+{
+  "character": "dylan",
+  "move": "crouchAttack1M",
+  "displayName": "Crouch Poke",
+  "input": "Down + medium punch (S + K)",
+  "references": {
+    "spriteSheet": "/public/assets/aistudio/Guile_fd9ae286.png",
+    "spriteRegion": "Crouch L./M. Punch",
+    "crouchReference": "/public/assets/animations/dylan/crouch.png"
+  },
+  "generatedPoses": [
+    {
+      "frame": 0,
+      "role": "load",
+      "source": "output/dylan-crouch-punches/medium-source.png"
+    },
+    {
+      "frame": 1,
+      "role": "cross",
+      "source": "output/dylan-crouch-punches/medium-source.png"
+    },
+    {
+      "frame": 2,
+      "role": "unwind",
+      "source": "output/dylan-crouch-punches/medium-source.png"
+    }
+  ],
+  "atlas": {
+    "file": "public/assets/animations/dylan/crouch-medium-punch.png",
+    "width": 1248,
+    "height": 400,
+    "frameCount": 3,
+    "cellWidth2x": 416,
+    "cellHeight2x": 400,
+    "logicalFrameWidth": 208,
+    "logicalFrameHeight": 200,
+    "footPivotX": 96,
+    "footPivotY": 184,
+    "groundContactY2x": 374
+  },
+  "postProcess": {
+    "script": "output/dylan-crouch-punches/pack.mjs",
+    "prompts": "output/dylan-crouch-punches/prompts.txt"
+  },
+  "frameData": {
+    "startup": 5,
+    "active": 4,
+    "recovery": 8,
+    "ticksPerFrame": [
+      5,
+      4,
+      8
+    ],
+    "damage": 48,
+    "hitLevel": "mid",
+    "hitbox": {
+      "x": 20,
+      "y": -86,
+      "w": 56,
+      "h": 30
+    }
+  }
+}

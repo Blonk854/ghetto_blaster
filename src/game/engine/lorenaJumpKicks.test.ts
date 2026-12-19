@@ -86,11 +86,11 @@ test('Lorena jump kick metadata match all four painted 2x PNG atlases without al
     assert.equal(png.height, s.frameHeight * SPRITE_BAKE_SCALE);
   }
 
-  // Other fighters retain default airAttack2 dimensions
+  // Other fighters retain their own airAttack2 dimensions.
   for (const other of ['damian', 'dylan'] as const) {
     const meta = animationFor(other, 'airAttack2');
-    assert.equal(meta.frameCount, 4);
-    assert.equal(meta.frameWidth, 192);
+    assert.equal(meta.frameCount, other === 'dylan' ? 3 : 4);
+    assert.equal(meta.frameWidth, other === 'dylan' ? 224 : 192);
     assert.equal(meta.frameHeight, 200);
   }
 });

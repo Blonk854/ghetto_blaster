@@ -8,57 +8,44 @@
     "spriteRegion": "H. Kick (Row 3, Standing Roundhouse)",
     "characterPortrait": "/public/assets/aistudio/portrait_4ae57e02.png",
     "idleReference": "/public/assets/animations/dylan/idle.png",
-    "backReference": "/public/assets/animations/dylan/heavy-punch.png"
+    "backReference": "/public/assets/animations/dylan/heavy-punch.png",
+    "gif": "/public/assets/aistudio/guile-roundhouse_00de2012.gif"
   },
   "generatedPoses": [
     {
       "frame": 0,
-      "role": "step_windup",
-      "gifFrame": 1,
-      "source": "src/assets/images/dylan_hk_p0_v2_1797250307127.jpg",
-      "targetHeight2x": 358
+      "role": "step",
+      "source": "output/dylan-kicks/heavy-source.png"
     },
     {
       "frame": 1,
-      "role": "pivot_chamber",
-      "gifFrame": 2,
-      "source": "src/assets/images/dylan_hk_p1_1797250284365.jpg",
-      "targetHeight2x": 364
+      "role": "chamber",
+      "source": "output/dylan-kicks/heavy-source.png"
     },
     {
       "frame": 2,
-      "role": "high_roundhouse_active",
-      "gifFrame": 3,
-      "source": "src/assets/images/dylan_hk_p2_1797250286529.jpg",
-      "targetHeight2x": 408
+      "role": "roundhouse",
+      "source": "output/dylan-kicks/strike-source.png"
     },
     {
       "frame": 3,
-      "role": "spin_sweep_follow",
-      "gifFrame": 5,
-      "source": "src/assets/images/dylan_hk_p3_1797250284768.jpg",
-      "targetHeight2x": 348
+      "role": "sweep",
+      "source": "output/dylan-kicks/recovery-source.png"
     },
     {
       "frame": 4,
-      "role": "spin_retract_chamber",
-      "gifFrame": 6,
-      "source": "src/assets/images/dylan_hk_p4_1797250286662.jpg",
-      "transform": "horizontal flop to match spin direction",
-      "targetHeight2x": 354
+      "role": "retract",
+      "source": "output/dylan-kicks/recovery-source.png"
     },
     {
       "frame": 5,
-      "role": "step_recover",
-      "gifFrame": 8,
-      "source": "src/assets/images/dylan_hk_p5_v2_1797250308778.jpg",
-      "targetHeight2x": 347
+      "role": "settle",
+      "source": "output/dylan-kicks/recovery-source.png"
     },
     {
       "frame": 6,
-      "role": "idle_settle",
-      "gifFrame": 9,
-      "derivedFrom": "public/assets/animations/dylan/idle.png cell 0 (padded +64 top)"
+      "role": "guard",
+      "source": "public/assets/animations/dylan/idle.png cell 0"
     }
   ],
   "atlas": {
@@ -72,21 +59,34 @@
     "logicalFrameHeight": 232,
     "footPivotX": 96,
     "footPivotY": 216,
-    "groundContactY2x": 441
+    "groundContactY2x": 438
   },
   "postProcess": {
-    "backgroundRemoval": "exterior BFS floodfill white (min>=232, spread<=18) with 2-pass dark plum (#220C18) anti-aliased edge defringe",
-    "resampling": "Lanczos",
-    "script": "output/build_hkick.mjs"
+    "script": "output/dylan-kicks/pack.mjs",
+    "registration": "Transparent RGBA with normalized edge coverage and fixed cell pivots. Shared poses copied pixel-for-pixel."
   },
   "frameData": {
     "startup": 13,
     "active": 5,
     "recovery": 20,
-    "ticksPerFrame": [6, 7, 5, 5, 5, 5, 5],
+    "ticksPerFrame": [
+      6,
+      7,
+      5,
+      5,
+      5,
+      5,
+      5
+    ],
     "damage": 118,
     "hitLevel": "mid",
     "knockdown": false,
-    "hitbox": { "x": 22, "y": -186, "w": 88, "h": 104 }
-  }
+    "hitbox": {
+      "x": 22,
+      "y": -186,
+      "w": 88,
+      "h": 104
+    }
+  },
+  "refinement": "Approved standing kick based on Dylan idle frame 0. Original sheet and generation record archived with prefix original- in output/dylan-kicks/. See prompts.txt and pack.mjs there."
 }

@@ -1,0 +1,87 @@
+{
+  "character": "dylan",
+  "move": "crouchAttack2",
+  "displayName": "Low Sweep",
+  "input": "Down + heavy kick (S + O)",
+  "references": {
+    "spriteSheet": "/public/assets/aistudio/Guile_fd9ae286.png",
+    "spriteRegion": "Crouch H. Kick",
+    "crouchReference": "/public/assets/animations/dylan/crouch.png"
+  },
+  "generatedPoses": [
+    {
+      "frame": 0,
+      "role": "coil",
+      "source": "output/dylan-crouch-kicks/light-source.png"
+    },
+    {
+      "frame": 1,
+      "role": "plant",
+      "source": "output/dylan-crouch-kicks/transitions-source.png"
+    },
+    {
+      "frame": 2,
+      "role": "sweep",
+      "source": "output/dylan-crouch-kicks/heavy-source.png"
+    },
+    {
+      "frame": 3,
+      "role": "pivot",
+      "source": "output/dylan-crouch-kicks/heavy-source.png"
+    },
+    {
+      "frame": 4,
+      "role": "turn",
+      "source": "output/dylan-crouch-kicks/medium-source.png"
+    },
+    {
+      "frame": 5,
+      "role": "follow-through",
+      "source": "output/dylan-crouch-kicks/heavy-source.png"
+    },
+    {
+      "frame": 6,
+      "role": "tuck",
+      "source": "output/dylan-crouch-kicks/medium-source.png"
+    }
+  ],
+  "atlas": {
+    "file": "public/assets/animations/dylan/crouch-heavy-kick.png",
+    "width": 3136,
+    "height": 400,
+    "frameCount": 7,
+    "cellWidth2x": 448,
+    "cellHeight2x": 400,
+    "logicalFrameWidth": 224,
+    "logicalFrameHeight": 200,
+    "footPivotX": 96,
+    "footPivotY": 184,
+    "groundContactY2x": 374
+  },
+  "postProcess": {
+    "script": "output/dylan-crouch-kicks/pack.mjs",
+    "prompts": "output/dylan-crouch-kicks/prompts.txt"
+  },
+  "frameData": {
+    "startup": 9,
+    "active": 5,
+    "recovery": 18,
+    "ticksPerFrame": [
+      4,
+      5,
+      5,
+      4,
+      4,
+      5,
+      5
+    ],
+    "damage": 97,
+    "hitLevel": "low",
+    "hitbox": {
+      "x": 24,
+      "y": -38,
+      "w": 83,
+      "h": 34
+    }
+  }
+}

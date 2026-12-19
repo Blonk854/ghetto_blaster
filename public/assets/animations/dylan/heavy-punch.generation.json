@@ -1,20 +1,34 @@
 {
   "tool": "Built-in generate_image",
-  "references": [
-    "Approved Dylan portrait (/assets/aistudio/portrait_4ae57e02.png), Idle (/assets/animations/dylan/idle.png), and approved Spinning Backfist back-turned Frame 2 (/assets/animations/dylan/heavy-punch.png).",
-    "User-supplied Guile Spinning Backfist GIF (/assets/aistudio/Guile_spin_backfist_811bbb7d.gif) and Super Street Fighter II Guile H. Punch reference (/assets/aistudio/Guile_fd9ae286.png)."
+  "move": "Spinning Backfist",
+  "refinement": "Approved standing punch refinement based on Dylan idle frame 0. See output/dylan-punches/prompts.txt and pack.mjs.",
+  "sources": [
+    "output/dylan-punches/heavy-source.png",
+    "output/dylan-punches/backfist-source.png"
   ],
-  "prompt": "Replaced frames 1 and 3 of the 5-frame Spinning Backfist sequence while preserving approved frames 2, 4, and 5: (0) coiled 3/4 wind-up turning shoulders into the spin with left fist out and right arm across torso matching Guile GIF frame 2, and (2) wide, low back-turned Spinning Backfist lunge with rear pockets/back of white crewneck facing the viewer, left fist tucked behind left shoulder, and right arm whipped straight horizontally screen-right matching Guile GIF frame 5.",
-  "sources": {
-    "pose0": "src/assets/images/dylan_hpunch_f1_windup_1796977851384.jpg",
-    "pose1": "preserved from approved heavy-punch.png frame 1",
-    "pose2": "src/assets/images/dylan_hpunch_f3_backfist_1796977852086.jpg",
-    "pose3": "preserved from approved heavy-punch.png frame 3",
-    "pose4": "preserved from approved heavy-punch.png frame 4"
-  },
   "registration": {
-    "heavyPunch": "heavy-punch.png: 2240 x 400 sheet at 2x (five 448 x 400 cells, 224 x 200 logical, pivot (96, 184) logical / (192, 368) at 2x). Frame 0 crouched to 322px (+8px coil), kept Frame 1 stepped +20px forward, Frame 2 wide lunge scaled to 326px stepped +40px forward with outstretched backfist reaching x=431 (16px right margin), kept Frame 3 stepped +16px forward on follow-through, and kept Frame 4 anchored back at ready pivot."
+    "heavyPunch": "5 cells at 2x, 448 x 400 px. Pivot (192, 368), floor y=374. Windup, toe pivot, planted backfist reaching x=431, follow-through, guard."
   },
-  "postProcess": "Exterior BFS floodfill white background removal with 2-pass anti-aliased dark plum (#220C18) outline defringing while preserving opaque white crewneck t-shirt and cream sneakers.",
-  "timing": "5-frame non-looping strip (frameCount: 5, frameDuration: 4, loop: false) phase-synced in combatHelpers.ts to Dylan's a1H Spinning Backfist (startup: 12 ticks -> frames 0/1 [6t, 6t], active: 5 ticks -> frame 2 backfist impact, recovery: 18 ticks -> frames 3/4 [9t, 9t])."
+  "timing": "60 Hz, 6, 6, 5, 9, 9 ticks in cell order, excluding hitstop.",
+  "original": {
+    "sheet": "output/dylan-punches/original-heavy-punch.png",
+    "tool": "Built-in generate_image",
+    "references": [
+      "Approved Dylan portrait (/assets/aistudio/portrait_4ae57e02.png), Idle (/assets/animations/dylan/idle.png), and approved Spinning Backfist back-turned Frame 2 (/assets/animations/dylan/heavy-punch.png).",
+      "User-supplied Guile Spinning Backfist GIF (/assets/aistudio/Guile_spin_backfist_811bbb7d.gif) and Super Street Fighter II Guile H. Punch reference (/assets/aistudio/Guile_fd9ae286.png)."
+    ],
+    "prompt": "Replaced frames 1 and 3 of the 5-frame Spinning Backfist sequence while preserving approved frames 2, 4, and 5: (0) coiled 3/4 wind-up turning shoulders into the spin with left fist out and right arm across torso matching Guile GIF frame 2, and (2) wide, low back-turned Spinning Backfist lunge with rear pockets/back of white crewneck facing the viewer, left fist tucked behind left shoulder, and right arm whipped straight horizontally screen-right matching Guile GIF frame 5.",
+    "sources": {
+      "pose0": "src/assets/images/dylan_hpunch_f1_windup_1796977851384.jpg",
+      "pose1": "preserved from approved heavy-punch.png frame 1",
+      "pose2": "src/assets/images/dylan_hpunch_f3_backfist_1796977852086.jpg",
+      "pose3": "preserved from approved heavy-punch.png frame 3",
+      "pose4": "preserved from approved heavy-punch.png frame 4"
+    },
+    "registration": {
+      "heavyPunch": "heavy-punch.png: 2240 x 400 sheet at 2x (five 448 x 400 cells, 224 x 200 logical, pivot (96, 184) logical / (192, 368) at 2x). Frame 0 crouched to 322px (+8px coil), kept Frame 1 stepped +20px forward, Frame 2 wide lunge scaled to 326px stepped +40px forward with outstretched backfist reaching x=431 (16px right margin), kept Frame 3 stepped +16px forward on follow-through, and kept Frame 4 anchored back at ready pivot."
+    },
+    "postProcess": "Exterior BFS floodfill white background removal with 2-pass anti-aliased dark plum (#220C18) outline defringing while preserving opaque white crewneck t-shirt and cream sneakers.",
+    "timing": "5-frame non-looping strip (frameCount: 5, frameDuration: 4, loop: false) phase-synced in combatHelpers.ts to Dylan's a1H Spinning Backfist (startup: 12 ticks -> frames 0/1 [6t, 6t], active: 5 ticks -> frame 2 backfist impact, recovery: 18 ticks -> frames 3/4 [9t, 9t])."
+  }
 }

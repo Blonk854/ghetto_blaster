@@ -2,30 +2,27 @@
   "character": "dylan",
   "move": "crouchAttack2L",
   "displayName": "Crouch Light Kick",
-  "input": "Crouch L. Kick (S + U)",
+  "input": "Down + light kick (S + U)",
   "references": {
     "spriteSheet": "/public/assets/aistudio/Guile_fd9ae286.png",
-    "spriteRegion": "Crouch L. Kick (Row 4, 3-frame box)",
-    "characterPortrait": "/public/assets/aistudio/portrait_4ae57e02.png",
+    "spriteRegion": "Crouch L. Kick",
     "crouchReference": "/public/assets/animations/dylan/crouch.png"
   },
   "generatedPoses": [
     {
       "frame": 0,
-      "role": "crouch_kick_chamber",
-      "source": "src/assets/images/dylan_crouch_lk_chamber_v2_1797276458938.jpg",
-      "targetHeight2x": 244
+      "role": "coil",
+      "source": "output/dylan-crouch-kicks/light-source.png"
     },
     {
       "frame": 1,
-      "role": "hand_planted_low_kick_active",
-      "source": "src/assets/images/dylan_crouch_lk_kick_1797276425197.jpg",
-      "targetHeight2x": 230
+      "role": "kick",
+      "source": "output/dylan-crouch-kicks/light-source.png"
     },
     {
       "frame": 2,
-      "role": "crouch_kick_retract",
-      "derivedFrom": "symmetric reuse of frame 0 (crouch_kick_chamber)"
+      "role": "retract",
+      "source": "output/dylan-crouch-kicks/light-source.png"
     }
   ],
   "atlas": {
@@ -42,17 +39,25 @@
     "groundContactY2x": 374
   },
   "postProcess": {
-    "backgroundRemoval": "exterior BFS floodfill white (min>=232, spread<=18) with enclosed arm-waist seed and 2-pass dark plum (#220C18) anti-aliased edge defringe",
-    "resampling": "Lanczos",
-    "script": "output/build_crouch_l.mjs"
+    "script": "output/dylan-crouch-kicks/pack.mjs",
+    "prompts": "output/dylan-crouch-kicks/prompts.txt"
   },
   "frameData": {
     "startup": 4,
     "active": 4,
     "recovery": 8,
-    "ticksPerFrame": [4, 4, 8],
+    "ticksPerFrame": [
+      4,
+      4,
+      8
+    ],
     "damage": 44,
     "hitLevel": "low",
-    "hitbox": { "x": 22, "y": -68, "w": 78, "h": 36 }
+    "hitbox": {
+      "x": 22,
+      "y": -68,
+      "w": 78,
+      "h": 36
+    }
   }
 }

@@ -75,14 +75,22 @@ const ANIMATION_GROUPS: ReadonlyArray<{ label: string; ids: ReadonlyArray<Animat
     label: 'Crouch & Air',
     ids: [
       'crouchAttack1',
+      'crouchAttack1M',
+      'crouchAttack1H',
       'crouchAttack2L',
       'crouchAttack2M',
       'crouchAttack2',
       'airAttack1',
+      'airAttack1M',
+      'airAttack1H',
       'forwardAirAttack1',
+      'forwardAirAttack1M',
+      'forwardAirAttack1H',
       'airAttack2',
+      'airAttack2M',
       'airAttack2H',
       'forwardAirAttack2',
+      'forwardAirAttack2M',
       'forwardAirAttack2H',
       'stompKick',
       'ryu_crouch_a1L',
@@ -219,6 +227,10 @@ export function LikenessBoard({ onBackToGame }: { onBackToGame?: () => void }) {
   }, [clampedFrame, selectedAnim, selectedChar, showRigOverlay]);
 
   const isAnimVisible = (charId: CharacterId, id: AnimationId) => {
+    if ((id === 'crouchAttack1M' || id === 'crouchAttack1H') && charId !== 'dylan') return false;
+    if ((id === 'airAttack1M' || id === 'airAttack1H') && charId !== 'dylan') return false;
+    if ((id === 'forwardAirAttack1M' || id === 'forwardAirAttack1H') && charId !== 'dylan') return false;
+    if ((id === 'airAttack2M' || id === 'forwardAirAttack2M') && charId !== 'dylan') return false;
     if (id.startsWith('ryu_') && charId !== 'soy') return false;
     if (id === 'turnaround' && charId !== 'soy' && charId !== 'lorena') return false;
     if (id === 'hipThrow' && charId !== 'soy') return false;

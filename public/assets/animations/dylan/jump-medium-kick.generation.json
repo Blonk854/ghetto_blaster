@@ -1,0 +1,75 @@
+{
+  "character": "dylan",
+  "move": "airAttack2M",
+  "displayName": "Flying Kick",
+  "input": "Jump + medium kick (I)",
+  "references": {
+    "spriteSheet": "/public/assets/aistudio/Guile_fd9ae286.png",
+    "spriteRegion": "Jump M. Kick",
+    "jumpReference": "/public/assets/animations/dylan/jump.png",
+    "model": "output/dylan_idle_cell0.png"
+  },
+  "generatedPoses": [
+    {
+      "frame": 0,
+      "role": "load",
+      "source": "output/dylan-jump-kicks/medium-source.png"
+    },
+    {
+      "frame": 1,
+      "role": "turn",
+      "source": "output/dylan-jump-kicks/transitions-source.png"
+    },
+    {
+      "frame": 2,
+      "role": "roundhouse",
+      "source": "output/dylan-jump-kicks/medium-source.png"
+    },
+    {
+      "frame": 3,
+      "role": "recoil",
+      "source": "output/dylan-jump-kicks/medium-source.png"
+    },
+    {
+      "frame": 4,
+      "role": "guard",
+      "source": "output/dylan-jump-kicks/light-source.png"
+    }
+  ],
+  "atlas": {
+    "file": "public/assets/animations/dylan/jump-medium-kick.png",
+    "width": 2240,
+    "height": 400,
+    "frameCount": 5,
+    "cellWidth2x": 448,
+    "cellHeight2x": 400,
+    "logicalFrameWidth": 224,
+    "logicalFrameHeight": 200,
+    "footPivotX": 96,
+    "footPivotY": 184
+  },
+  "postProcess": {
+    "script": "output/dylan-jump-kicks/pack.mjs",
+    "prompts": "output/dylan-jump-kicks/prompts.txt"
+  },
+  "frameData": {
+    "startup": 6,
+    "active": 10,
+    "recovery": 10,
+    "ticksPerFrame": [
+      3,
+      3,
+      10,
+      5,
+      5
+    ],
+    "damage": 90,
+    "hitLevel": "overhead",
+    "hitbox": {
+      "x": 22,
+      "y": -78,
+      "w": 76,
+      "h": 48
+    }
+  }
+}

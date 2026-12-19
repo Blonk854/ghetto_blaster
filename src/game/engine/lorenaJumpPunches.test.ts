@@ -57,7 +57,7 @@ test('Lorena airAttack1 and forwardAirAttack1 metadata match painted 224x200 2x 
 
   for (const other of ['damian', 'dylan'] as const) {
     const meta = animationFor(other, 'airAttack1');
-    assert.equal(meta.frameCount, 4);
+    assert.equal(meta.frameCount, other === 'dylan' ? 3 : 4);
     assert.equal(meta.frameWidth, 192);
     assert.equal(meta.frameHeight, 200);
   }
