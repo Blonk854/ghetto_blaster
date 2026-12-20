@@ -1,6 +1,6 @@
 import { STAGE_HEIGHT, STAGE_WIDTH } from '../../engine/constants';
 import type { MatchState } from '../../types';
-import { clamp01 } from '../arenaHelpers';
+import { clamp01, loadArenaLayer } from '../arenaHelpers';
 import { drawArcadeLights, drawSkyActivity, drawSpectators, drawVentMist } from './westgateActivity';
 
 type StageLayer = HTMLImageElement | HTMLCanvasElement;
@@ -49,23 +49,14 @@ function balanceLayer(image: HTMLImageElement, top: number, stageHeight: number)
   return canvas;
 }
 
-function loadLayer(filename: string): Promise<HTMLImageElement | undefined> {
-  return new Promise(resolve => {
-    const image = new Image();
-    image.onload = () => resolve(image);
-    image.onerror = () => resolve(undefined);
-    image.src = `/assets/arenas/dylan/${filename}.png`;
-  });
-}
-
 export function loadDylanArena(): Promise<void> {
   if (!loadPromise) {
     loadPromise = Promise.all([
-      loadLayer('skyline'),
-      loadLayer('rooftop'),
-      loadLayer('floor'),
-      loadLayer('spectators'),
-      loadLayer('blimp'),
+      loadArenaLayer('dylan/skyline.png'),
+      loadArenaLayer('dylan/rooftop.png'),
+      loadArenaLayer('dylan/floor.png'),
+      loadArenaLayer('dylan/spectators.png'),
+      loadArenaLayer('dylan/blimp.png'),
     ]).then(([skyline, rooftop, floor, spectators, blimp]) => {
       // Draw a complete painted stage or use the existing procedural fallback.
       if (skyline && rooftop && floor && spectators && blimp) {

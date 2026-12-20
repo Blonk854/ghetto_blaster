@@ -8,6 +8,7 @@ import { VersusScreen } from './components/VersusScreen';
 import { getNextRival, pickRandomDemoMatchup } from './game/characters';
 import { applyMatchToSessionStreak, INITIAL_SESSION_STREAK } from './game/sessionStreak';
 import { spriteRegistry } from './game/sprites/spriteRegistry';
+import { loadDamianArena } from './game/rendering/arenas/damianPaintedArena';
 import { loadDylanArena } from './game/rendering/arenas/dylanPaintedArena';
 import {
   CharacterId,
@@ -52,7 +53,7 @@ export default function App() {
 
   useEffect(() => {
     let active = true;
-    Promise.all([spriteRegistry.ensureInitialized(), loadDylanArena()]).then(() => {
+    Promise.all([spriteRegistry.ensureInitialized(), loadDylanArena(), loadDamianArena()]).then(() => {
       if (active) setAssetsReady(true);
     });
     return () => {

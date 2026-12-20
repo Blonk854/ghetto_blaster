@@ -452,6 +452,16 @@ function drawHealthBar(
 function drawHud(ctx: CanvasRenderingContext2D, state: MatchState) {
   const [f1, f2] = state.fighters;
 
+  // Keep names readable as the illuminated Ironworks sign and moon pass behind them.
+  if (f2.charId === 'damian') {
+    const shade = ctx.createLinearGradient(0, 0, 0, 116);
+    shade.addColorStop(0, 'rgba(5, 12, 27, 0.5)');
+    shade.addColorStop(0.55, 'rgba(5, 12, 27, 0.68)');
+    shade.addColorStop(1, 'rgba(5, 12, 27, 0)');
+    ctx.fillStyle = shade;
+    ctx.fillRect(0, 0, STAGE_WIDTH, 116);
+  }
+
   drawHealthBar(ctx, f1, true, state.p1Rounds, state.frameCount, state.isDemo);
   drawHealthBar(ctx, f2, false, state.p2Rounds, state.frameCount, state.isDemo);
 
@@ -630,6 +640,9 @@ export function renderMatchScene(
 
   // Stage belongs to CPU opponent (slot 1)
   const stageOwner = state.fighters[1].charId;
+  const cameraPan = stageOwner === 'dylan' || stageOwner === 'damian'
+    ? (camera?.x ?? STAGE_WIDTH / 2) - STAGE_WIDTH / 2
+    : state.cameraX;
   // At the top of a wall jump the view can be wider than the painted arena.
   // Keep the backdrop at its native width, anchored to the ground plane.
   ctx.save();
@@ -641,7 +654,7 @@ export function renderMatchScene(
   drawArenaBackground(
     ctx,
     stageOwner,
-    stageOwner === 'dylan' ? (camera?.x ?? STAGE_WIDTH / 2) - STAGE_WIDTH / 2 : state.cameraX,
+    cameraPan,
     state.frameCount,
     state.timerSeconds,
     state.timerSubFrame,

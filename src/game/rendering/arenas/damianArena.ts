@@ -1,8 +1,11 @@
 import { GROUND_Y, STAGE_HEIGHT, STAGE_WIDTH } from '../../engine/constants';
 import { ArenaRenderer, countdownWindow, drawSkyGradient } from '../arenaHelpers';
+import { drawPaintedDamianArena } from './damianPaintedArena';
 
 export const damianArena: ArenaRenderer = {
-  drawBackground(ctx, cam, t, remaining) {
+  drawBackground(ctx, cam, t, remaining, match) {
+    if (drawPaintedDamianArena(ctx, cam, remaining, t, match)) return;
+
     const lateShift = remaining <= 25;
     drawSkyGradient(ctx, '#090D16', '#141E30', lateShift ? '#312A3E' : '#243B55');
 

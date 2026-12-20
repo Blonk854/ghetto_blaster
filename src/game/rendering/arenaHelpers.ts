@@ -17,6 +17,15 @@ export interface ArenaRenderer {
   ) => void;
 }
 
+export function loadArenaLayer(path: string): Promise<HTMLImageElement | undefined> {
+  return new Promise(resolve => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => resolve(undefined);
+    image.src = `/assets/arenas/${path}`;
+  });
+}
+
 export function clamp01(v: number): number {
   return Math.max(0, Math.min(1, v));
 }
