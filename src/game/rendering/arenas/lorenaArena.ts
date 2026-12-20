@@ -1,8 +1,12 @@
 import { GROUND_Y, STAGE_HEIGHT, STAGE_WIDTH } from '../../engine/constants';
 import { ArenaRenderer, countdownWindow, drawSkyGradient } from '../arenaHelpers';
+import { drawFestivalSky, drawLanternEmbers } from './lanternFestival';
+import { drawPaintedLorenaArena } from './lorenaPaintedArena';
 
 export const lorenaArena: ArenaRenderer = {
-  drawBackground(ctx, cam, t, remaining) {
+  drawBackground(ctx, cam, t, remaining, match) {
+    if (drawPaintedLorenaArena(ctx, cam, t, remaining, match)) return;
+
     drawSkyGradient(ctx, '#0C142B', '#172554', '#1E3A8A');
 
     // Moon
@@ -11,46 +15,7 @@ export const lorenaArena: ArenaRenderer = {
     ctx.arc(760 - cam * 0.08, 105, 34, 0, Math.PI * 2);
     ctx.fill();
 
-    // Timer Event @ 50s-34s: Floating paper sky lanterns rising in the background
-    const lanternLaunch = countdownWindow(remaining, 50, 34);
-    if (lanternLaunch !== null) {
-      for (let i = 0; i < 6; i++) {
-        const lx = 110 + i * 150 + Math.sin(t * 0.03 + i * 1.4) * 16 - cam * 0.14;
-        const ly = 260 - lanternLaunch * 210 - (i % 3) * 28;
-        const alpha = Math.sin(lanternLaunch * Math.PI) * 0.85;
-        ctx.fillStyle = `rgba(251, 146, 60, ${alpha.toFixed(2)})`;
-        ctx.beginPath();
-        ctx.roundRect(lx - 7, ly - 10, 14, 18, 4);
-        ctx.fill();
-        ctx.fillStyle = `rgba(254, 240, 138, ${alpha.toFixed(2)})`;
-        ctx.beginPath();
-        ctx.arc(lx, ly + 4, 3, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-
-    // Timer Event @ 25s-0s: Distant courtyard festival spark bursts above the pagoda
-    if (remaining <= 25) {
-      const burstCycle = (t % 90) / 90;
-      const bx = ((Math.floor(t / 90) * 193) % 620) + 170 - cam * 0.12;
-      const by = 85 + ((Math.floor(t / 90) * 47) % 55);
-      const alpha = Math.max(0, 1 - burstCycle) * 0.55;
-      const col =
-        Math.floor(t / 90) % 2 === 0
-          ? `rgba(56, 189, 248, ${alpha})`
-          : `rgba(250, 204, 21, ${alpha})`;
-      ctx.strokeStyle = col;
-      ctx.lineWidth = 2;
-      for (let s = 0; s < 8; s++) {
-        const a = (s / 8) * Math.PI * 2;
-        const r1 = burstCycle * 10;
-        const r2 = 8 + burstCycle * 34;
-        ctx.beginPath();
-        ctx.moveTo(bx + Math.cos(a) * r1, by + Math.sin(a) * r1);
-        ctx.lineTo(bx + Math.cos(a) * r2, by + Math.sin(a) * r2);
-        ctx.stroke();
-      }
-    }
+    drawFestivalSky(ctx, -cam * (remaining <= 25 ? 0.12 : 0.14), t, remaining);
 
     // Mid-far pagoda/courtyard roof eaves (0.35 parallax)
     const p1 = -cam * 0.35;
@@ -100,16 +65,7 @@ export const lorenaArena: ArenaRenderer = {
       ctx.fillRect(lx - 7, ly + 31, 14, 4);
     }
 
-    // Gentle floating lantern embers (more energetic in final 25s)
-    const emberCount = remaining <= 25 ? 14 : 8;
-    ctx.fillStyle = 'rgba(250, 204, 21, 0.55)';
-    for (let i = 0; i < emberCount; i++) {
-      const ex = (i * 110 + Math.sin(t * 0.02 + i) * 28) % STAGE_WIDTH;
-      const ey = GROUND_Y - ((t * (remaining <= 25 ? 0.75 : 0.45) + i * 44) % 260);
-      ctx.beginPath();
-      ctx.arc(ex, ey, 2, 0, Math.PI * 2);
-      ctx.fill();
-    }
+    drawLanternEmbers(ctx, t, remaining);
 
     // Ground plane: stone courtyard tiles
     ctx.fillStyle = '#1E2534';
