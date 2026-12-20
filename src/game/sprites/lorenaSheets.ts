@@ -1,34 +1,11 @@
 import type { AnimationId } from '../types';
+import { paintedSheetLoader } from './paintedSheet';
 import { animationFor, SPRITE_BAKE_SCALE } from './spriteMetadata';
 
 const sheets: Partial<Record<AnimationId, HTMLImageElement>> = {};
 let loading: Promise<void[]> | undefined;
 
-function loadLorenaSheet(filename: string, ids: readonly AnimationId[]): Promise<void> {
-  const meta = animationFor('lorena', ids[0]);
-  return new Promise((resolve) => {
-    const image = new Image();
-    let settled = false;
-    const done = () => {
-      if (!settled) {
-        settled = true;
-        resolve();
-      }
-    };
-    image.onload = () => {
-      if (
-        image.width === meta.frameWidth * SPRITE_BAKE_SCALE * meta.frameCount &&
-        image.height === meta.frameHeight * SPRITE_BAKE_SCALE
-      ) {
-        for (const id of ids) sheets[id] = image;
-      }
-      done();
-    };
-    image.onerror = done;
-    setTimeout(done, 1000);
-    image.src = '/assets/animations/lorena/' + filename;
-  });
-}
+const loadLorenaSheet = paintedSheetLoader('lorena', sheets);
 
 export async function loadLorenaSheets(): Promise<void> {
   if (typeof Image === 'undefined') return;

@@ -150,8 +150,22 @@ export function advanceAnimation(f: FighterRuntime): boolean {
       (f.animId === 'wakeup' || f.animId === 'crouchDown' || f.animId === 'crouchUp' || f.animId === 'crouchIdle' ||
        f.animId === 'forwardJump' || f.animId === 'backwardJump' || f.animId === 'backwardJumpLand')) return false;
   if (f.charId === 'lorena' && f.animId === 'knockdown') return advanceLorenaKnockdown(f, meta);
+  if (f.charId === 'dylan') {
+    if (f.animId === 'jumpAscent' || f.animId === 'jumpDescent') {
+      // The jump clock spans both phase changes. Descent starts after 17 rising ticks and 6 inverted.
+      const tick = f.animId === 'jumpAscent' ? f.stateFrame : f.stateFrame - (17 + 6);
+      const frame = frameAtTick(meta, tick);
+      const changed = f.animFrame !== frame;
+      f.animFrame = frame;
+      return changed;
+    }
+    // Contact and wakeup already draw tick zero before the next control step.
+    if (f.stateFrame === 0 && f.health > 0 && (f.animId === 'knockdown' || f.animId === 'wakeup')) return false;
+    // The third drawing is the horizontal fall. Wait for the landing before the bounce.
+    if (f.animId === 'knockdown' && f.animFrame === 2 && (f.y < GROUND_Y || f.bodyToss)) return false;
+  }
   // A tossed fighter must stay in a falling drawing until the actual landing.
-  if (f.bodyToss && f.animId === 'knockdown') {
+  if (f.bodyToss && f.charId !== 'dylan' && f.animId === 'knockdown') {
     const frame = f.charId === 'soy' && f.stateFrame >= 3 ? 1 : 0;
     const changed = frame !== f.animFrame;
     f.animFrame = frame;
@@ -168,13 +182,16 @@ export function advanceAnimation(f: FighterRuntime): boolean {
     return changed;
   }
   if (f.state === 'HITSTUN' && (
-    (f.charId === 'soy' && f.animId === 'hitstun') ||
+    ((f.charId === 'soy' || f.charId === 'dylan') && f.animId === 'hitstun') ||
     f.animId === 'closeAbdomenHit' || f.animId === 'closeHeadHit' || f.animId === 'crouchingHit'
   )) {
     // Fit one complete reaction to the attacker's stun duration after hitstop.
     const progress = f.stateFrame / (f.stateFrame + f.stunFrames);
     let frame: number;
-    if (f.charId === 'lorena') {
+    if (f.charId === 'dylan' && meta.frameDurations) {
+      const duration = meta.frameDurations.reduce((total, ticks) => total + ticks, 0);
+      frame = frameAtTick(meta, Math.floor(f.stateFrame * duration / (f.stateFrame + f.stunFrames)));
+    } else if (f.charId === 'lorena') {
       // Light hits enter at frame 1. Never rewind them into the heavy recoil.
       frame = Math.max(f.animFrame, progress < 0.25 ? 0 : progress < 0.6 ? 1 : 2);
     } else if (f.animId === 'hitstun') {
@@ -204,16 +221,17 @@ export function advanceAnimation(f: FighterRuntime): boolean {
     f.animFrame = frame;
     return changed;
   }
-  if (f.charId === 'lorena' && (f.animId === 'neutralJump' || f.animId === 'jumpLand')) {
-    // Fighter control stops at round end. Finish landing before either grounded pose.
-    if (f.animId === 'jumpLand' && (f.state === 'DEFEAT' || f.state === 'VICTORY')) {
-      if (f.stateFrame >= meta.frameCount * meta.frameDuration) {
-        setAnim(f, f.state === 'VICTORY' ? 'victory' : 'defeat');
-        return true;
-      }
-      f.animFrame = frameAtTick(meta, f.stateFrame++);
+  // Fighter control stops at round end. Finish landing before the grounded pose.
+  if (f.animId === 'jumpLand' && (f.charId === 'lorena' || f.charId === 'dylan') &&
+      (f.state === 'DEFEAT' || f.state === 'VICTORY')) {
+    if (f.stateFrame >= meta.frameCount * meta.frameDuration) {
+      setAnim(f, f.state === 'VICTORY' ? 'victory' : 'defeat');
       return true;
     }
+    f.animFrame = frameAtTick(meta, f.stateFrame++);
+    return true;
+  }
+  if (f.charId === 'lorena' && (f.animId === 'neutralJump' || f.animId === 'jumpLand')) {
     let frame = f.animId === 'jumpLand' ? frameAtTick(meta, f.stateFrame) : lorenaJumpFrame(f.vy);
     if (f.state === 'ATTACK' && (f.currentMove?.anim === 'airAttack1' ||
           f.currentMove?.anim === 'airAttack2' || f.currentMove?.anim === 'airAttack2H' ||
@@ -487,7 +505,7 @@ export function advanceAnimation(f: FighterRuntime): boolean {
       // A round win and a match win both finish in the breathing salute.
       setAnim(f, 'victoryHold');
       return true;
-    } else if (f.charId === 'lorena' && f.animId === 'intro' && f.state === 'INTRO') {
+    } else if ((f.charId === 'lorena' || f.charId === 'dylan') && f.animId === 'intro' && f.state === 'INTRO') {
       // Start breathing in guard while the countdown still locks fighter control.
       setAnim(f, 'idle');
       return true;

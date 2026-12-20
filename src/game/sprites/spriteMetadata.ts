@@ -1,4 +1,5 @@
 import { AnimationId, CharacterId, MoveButton } from '../types';
+import { dylanThrowHolds } from '../dylanThrows';
 
 export interface SpriteAnimationMeta {
   id: AnimationId;
@@ -407,7 +408,58 @@ const lorenaStances: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
   },
 };
 
+function dylanThrowClip(id: keyof typeof dylanThrowHolds): SpriteAnimationMeta {
+  const frameDurations = dylanThrowHolds[id];
+  return {
+    ...SPRITE_ANIMATIONS[id], frameWidth: 288, frameHeight: 216, footPivotX: 144, footPivotY: 200,
+    frameCount: frameDurations.length, frameDurations,
+  };
+}
+
+function dylanHitClip(id: AnimationId, frameDurations: number[]): SpriteAnimationMeta {
+  return {
+    ...SPRITE_ANIMATIONS[id], frameWidth: 224, footPivotX: 112,
+    frameCount: frameDurations.length, frameDurations,
+  };
+}
+
+function dylanBackflipClip(id: AnimationId, frameDurations: number[]): SpriteAnimationMeta {
+  return {
+    ...anim(id, frameDurations.length, frameDurations[0], false),
+    frameHeight: 216, footPivotY: 200, frameDurations,
+  };
+}
+
+function dylanTallClip(id: AnimationId, frameDurations: number[]): SpriteAnimationMeta {
+  return {
+    ...anim(id, frameDurations.length, frameDurations[0], id === 'victoryHold'),
+    frameWidth: 256, frameHeight: 240, footPivotX: 128, footPivotY: 224, frameDurations,
+  };
+}
+
 const dylanStances: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
+  intro: {
+    ...anim('intro', 10, 16, false),
+    // Plant on the fight cue at tick 58. One full idle cycle fits after tick 68.
+    frameDurations: [16, 5, 5, 12, 5, 4, 6, 5, 6, 4],
+  },
+  knockdown: dylanTallClip('knockdown', [3, 3, 3, 3, 3, 3, 14]),
+  wakeup: dylanTallClip('wakeup', [2, 2, 1, 2, 1, 2, 2, 3]),
+  victory: dylanTallClip('victory', [5, 6, 6, 5, 4, 3, 19]),
+  victoryIntro: dylanTallClip('victoryIntro', [5, 5, 5, 8, 4, 4, 5]),
+  victoryAction: dylanTallClip('victoryAction', [6, 6, 5, 7, 6, 6]),
+  victoryHold: dylanTallClip('victoryHold', [3, 3, 4, 3, 3, 38]),
+  defeat: {
+    ...anim('defeat', 9, 9, false), frameWidth: 224, footPivotX: 112,
+    frameDurations: [9, 6, 4, 3, 3, 4, 9, 7, 12],
+  },
+  hitstun: dylanHitClip('hitstun', [3, 5, 6]),
+  closeAbdomenHit: dylanHitClip('closeAbdomenHit', [2, 4, 6, 6, 6]),
+  closeHeadHit: dylanHitClip('closeHeadHit', [3, 5, 7, 5, 6]),
+  crouchingHit: dylanHitClip('crouchingHit', [3, 5, 6]),
+  hipThrow: dylanThrowClip('hipThrow'),
+  shoulderThrow: dylanThrowClip('shoulderThrow'),
+  airBodyToss: dylanThrowClip('airBodyToss'),
   idle: { ...SPRITE_ANIMATIONS.idle, frameCount: 4 },
   walkForward: { ...SPRITE_ANIMATIONS.walkForward, frameCount: 8, frameDuration: 4 },
   walkBackward: { ...SPRITE_ANIMATIONS.walkBackward, frameCount: 8, frameDuration: 4 },
@@ -416,6 +468,9 @@ const dylanStances: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
   crouchUp: { ...SPRITE_ANIMATIONS.crouchUp },
   neutralJump: { ...SPRITE_ANIMATIONS.neutralJump, frameCount: 3, frameHeight: 216, footPivotY: 200 },
   forwardJump: { ...SPRITE_ANIMATIONS.forwardJump, frameCount: 7, frameHeight: 216, footPivotY: 200, frameDuration: 6 },
+  jumpAscent: dylanBackflipClip('jumpAscent', [3, 3, 3, 3, 3, 2]),
+  jumpApex: dylanBackflipClip('jumpApex', [6]),
+  jumpDescent: dylanBackflipClip('jumpDescent', [3, 3, 3, 3, 4]),
   jumpLand: { ...SPRITE_ANIMATIONS.jumpLand, frameCount: 1 },
   attack1L: { ...SPRITE_ANIMATIONS.attack1L, frameCount: 3 },
   attack1M: { ...SPRITE_ANIMATIONS.attack1M, frameCount: 4, frameWidth: 208 },
@@ -442,6 +497,13 @@ const dylanStances: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
   forwardAirAttack2: { ...SPRITE_ANIMATIONS.forwardAirAttack2, frameCount: 4, frameWidth: 224, frameDurations: [6, 10, 4, 6] },
   forwardAirAttack2M: { ...SPRITE_ANIMATIONS.forwardAirAttack2M, frameWidth: 224, frameDurations: [3, 3, 10, 5, 5] },
   forwardAirAttack2H: { ...SPRITE_ANIMATIONS.forwardAirAttack2H, frameWidth: 224, frameDurations: [3, 3, 10, 3, 3, 4] },
+  special1: { ...SPRITE_ANIMATIONS.special1, frameCount: 9, frameDurations: [3, 4, 2, 1, 4, 3, 5, 5, 6] },
+  special2: {
+    ...SPRITE_ANIMATIONS.special2, frameCount: 10, frameWidth: 256, frameHeight: 232,
+    footPivotX: 128, footPivotY: 216,
+    // The kick becomes active on tick 5 and touches down on tick 34.
+    frameDurations: [2, 3, 2, 3, 3, 3, 3, 4, 4, 7],
+  },
   blockStand: { ...SPRITE_ANIMATIONS.blockStand, frameCount: 1 },
   blockCrouch: { ...SPRITE_ANIMATIONS.blockCrouch, frameCount: 1 },
 };

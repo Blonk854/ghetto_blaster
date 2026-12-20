@@ -124,11 +124,11 @@ function resetForNextRound(state: MatchState): void {
 
 function enterTimeOver(f: FighterRuntime): void {
   f.state = 'DEFEAT';
-  if (f.charId === 'soy' || f.charId === 'lorena') {
-    // Finish the arc before planting both shoes in the standing pose.
+  if (f.charId === 'soy' || f.charId === 'lorena' || f.charId === 'dylan') {
+    // Finish the jump before starting the grounded defeat animation.
     if (f.y < GROUND_Y) {
       setAnim(f, 'neutralJump');
-      if (f.charId === 'lorena') advanceAnimation(f);
+      if (f.charId !== 'soy') advanceAnimation(f);
       return;
     }
     f.vx = 0;
@@ -139,8 +139,8 @@ function enterTimeOver(f: FighterRuntime): void {
 
 function enterVictory(f: FighterRuntime): void {
   f.state = 'VICTORY';
-  if (f.charId === 'lorena') {
-    // Her celebration has its own two jumps drawn relative to the floor.
+  if (f.charId === 'lorena' || f.charId === 'dylan') {
+    // Both painted celebrations start with planted feet.
     if (f.y < GROUND_Y) {
       setAnim(f, 'neutralJump');
       advanceAnimation(f);
@@ -365,9 +365,10 @@ export function stepMatch(state: MatchState, p1Input: InputState, p2Input: Input
         f.y = Math.min(GROUND_Y, f.y + f.vy);
         if (f.y === GROUND_Y) {
           f.vy = 0;
-          if (f.charId === 'lorena' && f.state === 'KNOCKDOWN') playKnockdownImpact(state, f);
+          if ((f.charId === 'lorena' || f.charId === 'dylan') && f.state === 'KNOCKDOWN') playKnockdownImpact(state, f);
           if (f.charId === 'soy' && f.state === 'DEFEAT') enterTimeOver(f);
-          if ((f.state === 'DEFEAT' || f.state === 'VICTORY') && f.charId === 'lorena') {
+          if ((f.state === 'VICTORY' || f.state === 'DEFEAT') &&
+              (f.charId === 'dylan' || f.charId === 'lorena')) {
             f.vx = 0;
             f.stateFrame = 0;
             setAnim(f, 'jumpLand');
@@ -380,6 +381,8 @@ export function stepMatch(state: MatchState, p1Input: InputState, p2Input: Input
       if (f.trailingHealth > f.health) {
         f.trailingHealth = Math.max(f.health, f.trailingHealth - 6);
       }
+      // A finishing throw just entered the first victory pose on this step.
+      if (tossed && !tossed.bodyToss && f.charId === 'dylan' && f.animId === 'victory') continue;
       advanceAnimation(f);
     }
 
@@ -390,7 +393,8 @@ export function stepMatch(state: MatchState, p1Input: InputState, p2Input: Input
 
     // MATCH_OVER advances drawings without physics. Finish even a high aerial KO or timeout first.
     const stillFalling = state.fighters.some(f =>
-      f.charId === 'lorena' && (f.state === 'KNOCKDOWN' || f.state === 'DEFEAT' || f.state === 'VICTORY') && f.y < GROUND_Y);
+      f.y < GROUND_Y && (f.charId === 'dylan' || f.charId === 'lorena') &&
+      (f.state === 'KNOCKDOWN' || f.state === 'DEFEAT' || f.state === 'VICTORY'));
     // An airborne win can spend the first part of ROUND_END finishing a jump.
     // MATCH_OVER keeps animating, but a round reset would cut off the salute.
     const finishingSalute = !state.isMatchWinningFinish && state.fighters.some(f =>
@@ -433,8 +437,8 @@ export function stepMatch(state: MatchState, p1Input: InputState, p2Input: Input
     advanceAnimation(f2);
     if (state.winnerSlot === 0 || state.winnerSlot === 1) {
       const winner = state.fighters[state.winnerSlot];
-      // Soy's last drawing is also his hold, so switching mid-frame is seamless.
-      if (winner.charId !== 'lorena' && winner.animId === 'victory' &&
+      // Dylan keeps his fist raised here. His buckle point belongs to the results sequence.
+      if (winner.charId !== 'lorena' && winner.charId !== 'dylan' && winner.animId === 'victory' &&
           winner.animFrame === animationFor(winner.charId, 'victory').frameCount - 1 &&
           (winner.animTick === 0 || winner.charId === 'soy')) {
         setAnim(winner, 'victoryHold', true);

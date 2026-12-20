@@ -1,0 +1,76 @@
+{
+  "character": "dylan",
+  "move": "knockdown",
+  "displayName": "Knockdown",
+  "references": {
+    "spriteSheet": "/public/assets/aistudio/Guile_fd9ae286.png",
+    "spriteRegion": "Knockdown/Recover",
+    "model": "output/dylan_idle_cell0.png"
+  },
+  "generatedPoses": [
+    {
+      "frame": 0,
+      "source": "output/dylan-knockdown/fall-source.png",
+      "sourceFrame": 0
+    },
+    {
+      "frame": 1,
+      "source": "output/dylan-knockdown/fall-source.png",
+      "sourceFrame": 1
+    },
+    {
+      "frame": 2,
+      "source": "output/dylan-knockdown/fall-source.png",
+      "sourceFrame": 2
+    },
+    {
+      "frame": 3,
+      "source": "output/dylan-knockdown/impact-source.png",
+      "sourceFrame": 0
+    },
+    {
+      "frame": 4,
+      "source": "output/dylan-knockdown/impact-source.png",
+      "sourceFrame": 1
+    },
+    {
+      "frame": 5,
+      "source": "output/dylan-knockdown/impact-source.png",
+      "sourceFrame": 0
+    },
+    {
+      "frame": 6,
+      "source": "output/dylan-knockdown/impact-source.png",
+      "sourceFrame": 2
+    }
+  ],
+  "atlas": {
+    "file": "public/assets/animations/dylan/knockdown.png",
+    "width": 3584,
+    "height": 480,
+    "frameCount": 7,
+    "cellWidth2x": 512,
+    "cellHeight2x": 480,
+    "logicalFrameWidth": 256,
+    "logicalFrameHeight": 240,
+    "footPivotX": 128,
+    "footPivotY": 224
+  },
+  "postProcess": {
+    "script": "output/dylan-knockdown/pack.mjs",
+    "install": "output/dylan-knockdown/install.mjs",
+    "prompts": "output/dylan-knockdown/prompts.txt"
+  },
+  "frameData": {
+    "ticksPerFrame": [
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      14
+    ],
+    "timing": "32 ticks for a sweep. Airborne hits enter frame 3 on landing. Hold the last pose through KO."
+  }
+}

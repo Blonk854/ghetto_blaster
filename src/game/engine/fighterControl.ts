@@ -1,6 +1,7 @@
 import { CHARACTERS } from '../characters';
+import { AIR_TOSS_RELEASE } from '../dylanThrows';
 import { shoryukenFlightTicks } from '../soyMoves';
-import { animationFor, LORENA_FLIP_GUARD, SPRITE_BAKE_SCALE } from '../sprites/spriteMetadata';
+import { animationFor, frameTicks, LORENA_FLIP_GUARD, SPRITE_BAKE_SCALE } from '../sprites/spriteMetadata';
 import { CharacterConfig, FighterRuntime, InputState, MatchState } from '../types';
 import { setAnim, spawnEffect, triggerCombatShake } from './combatHelpers';
 import { beginMove, tryStartAttack, tryStartCancelMove } from './commandParser';
@@ -37,7 +38,7 @@ function stepAttackState(
       secondaryColor: cfg.fxSecondaryColor,
       framesLeft: m.projectile.lifetime,
     });
-    state.audioEvents.push('projectile');
+    state.audioEvents.push(f.charId === 'dylan' ? 'discThrow' : 'projectile');
   }
 
   // Cancel window from normals into specials or higher-tier chain normals
@@ -67,6 +68,13 @@ function stepAttackState(
     f.x += f.vx;
     f.y += f.vy;
     if (f.y >= GROUND_Y) {
+      // Finish a low Air Toss before landing, even if the catch was on descent.
+      if (f.charId === 'dylan' && m.isAirGrab && f.moveHasHit && f.stateFrame <= AIR_TOSS_RELEASE) {
+        f.y = GROUND_Y - 1;
+        f.vy = 0;
+        f.vx = 0;
+        return true;
+      }
       f.y = GROUND_Y;
       f.vy = 0;
       f.vx = 0;
@@ -131,15 +139,15 @@ function stepAttackState(
         setAnim(f, 'neutralJump');
       } else {
         f.vx = 0;
-        if (
-          (f.charId === 'soy' && m.anim.startsWith('ryu_neutral_')) ||
-          f.charId === 'lorena' ||
-          (f.charId === 'dylan' && Math.abs(prevVx) < 0.1)
-        ) {
-          setAnim(f, 'neutralJump');
-        } else if (f.charId === 'dylan' && prevVx * f.facing > 0.1) {
+        if (f.charId === 'dylan' && prevVx * f.facing > 0.1) {
           setAnim(f, 'forwardJump', true);
           f.animFrame = 6;
+        } else if (
+          (f.charId === 'soy' && m.anim.startsWith('ryu_neutral_')) ||
+          f.charId === 'lorena' || f.charId === 'dylan'
+        ) {
+          // Backward air attacks interrupt Dylan's flip. Recover upright through touchdown.
+          setAnim(f, 'neutralJump');
         } else {
           setAnim(f, f.vy <= 2.2 ? 'jumpApex' : 'jumpDescent', false);
         }
@@ -254,7 +262,8 @@ function stepAirborneState(
 }
 
 function recoverToStance(f: FighterRuntime, down: boolean): void {
-  const kneeling = f.charId === 'lorena' && (f.animId === 'crouchingHit' || f.animId === 'wakeup');
+  const kneeling = (f.charId === 'lorena' && f.animId === 'wakeup') ||
+    ((f.charId === 'lorena' || f.charId === 'dylan') && f.animId === 'crouchingHit');
   f.state = down ? 'CROUCH' : 'IDLE';
   f.stateFrame = 0;
   setAnim(f, down ? 'crouchIdle' : kneeling ? 'crouchUp' : 'idle');
@@ -356,7 +365,7 @@ function stepGroundedNeutral(
   // Idle
   f.vx = 0;
   // Rise from a crouching hit or wakeup without delaying movement or guard.
-  if (f.charId === 'lorena' && f.state === 'IDLE' && f.animId === 'crouchUp' &&
+  if ((f.charId === 'lorena' || f.charId === 'dylan') && f.state === 'IDLE' && f.animId === 'crouchUp' &&
       f.stateFrame < 6 && !turning) return;
   if (f.state !== 'IDLE') {
     f.state = 'IDLE';
@@ -366,6 +375,11 @@ function stepGroundedNeutral(
 }
 
 export function playKnockdownImpact(state: MatchState, f: FighterRuntime): void {
+  if (f.charId === 'dylan') {
+    // Advance into back impact on this tick, even after a short drop or a long throw.
+    f.animFrame = 2;
+    f.animTick = frameTicks(animationFor('dylan', 'knockdown'), 2) - 1;
+  }
   triggerCombatShake(state, 'groundSlam', f.facing);
   spawnEffect(state, 'dust', f.x, GROUND_Y, '#CBD5E1', f.facing);
   if (f.charId === 'lorena' && f.health <= 0) {
@@ -385,6 +399,7 @@ export function stepFighterControl(
   const airborne = f.y < GROUND_Y;
   f.opponentDistance = Math.abs(opp.x - f.x);
   f.opponentGrounded = opp.y >= GROUND_Y;
+  f.opponentInAirGrabRange = !f.opponentGrounded && (opp.x - f.x) * f.facing >= 0 && Math.abs(opp.y - f.y) < 110;
 
   if (f.invulnFrames > 0) f.invulnFrames -= 1;
   if (f.comboTimer > 0) {
@@ -454,7 +469,7 @@ export function stepFighterControl(
         f.vx *= 0.45;
         if (f.bodyToss) {
           f.bodyToss = undefined;
-          if (f.charId !== 'lorena') {
+          if (f.charId !== 'lorena' && f.charId !== 'dylan') {
             f.animFrame = f.charId === 'soy' ? 2 : 1;
             f.animTick = 0;
           }

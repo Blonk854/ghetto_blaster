@@ -140,7 +140,7 @@ export function beginMove(state: MatchState, f: FighterRuntime, move: MoveData):
   }
 
   if (move.isSpecial) {
-    state.audioEvents.push('special');
+    state.audioEvents.push(f.charId === 'dylan' && move.id === 'special1' ? 'discGolf' : 'special');
   } else if (move.id.endsWith('H') || move.id === 'crouchA2' || move.id === 'airA2') {
     state.audioEvents.push('swingHeavy');
   } else {

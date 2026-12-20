@@ -1,5 +1,6 @@
 import { SOY_CLOSE_RANGE, soyNormal, soySpecial, soyThrow } from '../soyMoves';
 import { CHARACTERS } from '../characters';
+import { dylanThrow } from '../dylanThrows';
 import {
   BufferedMoveIntent,
   CharacterConfig,
@@ -638,6 +639,12 @@ export function consumeBufferedNormal(
     if (!crouching && (f.opponentDistance ?? Infinity) < SOY_CLOSE_RANGE && f.opponentGrounded) {
       if ((input.left || input.right) && ['a1M', 'a1H'].includes(norm.button)) return soyThrow(cfg, norm.button, toRelativeNumpad(input, f.facing) === 4);
       return soyNormal(cfg, norm.button, 'close');
+    }
+  }
+  if (f.charId === 'dylan' && (f.opponentDistance ?? Infinity) < 85 && input.left !== input.right &&
+      (norm.button === 'a1M' || norm.button === 'a1H')) {
+    if (airborne ? f.opponentInAirGrabRange : !crouching && f.opponentGrounded) {
+      return dylanThrow(norm.button, airborne);
     }
   }
   if (f.charId === 'lorena' && (f.opponentDistance ?? Infinity) < 85 && (input.left || input.right)) {

@@ -366,7 +366,7 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
     ],
     rivalWinQuotes: {
       soy: ['Good scrap, Captain—just don’t try trading hooks with the foreman.'],
-      dylan: ['All those sonic blades and you still folded the second I closed the gap.'],
+      dylan: ['All those flying discs and you still folded the second I closed the gap.'],
       lorena: ['All that flipping around the dock just landed you straight in a Dockside Slam.'],
     },
     stats: {
@@ -470,7 +470,7 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
     title: 'The Curbside Ace',
     archetype: 'Patient Charge Specialist',
     description:
-      'Disciplined zoner built on holding space and timing: charge back to fire sonic cuts, or charge down for flash anti-airs.',
+      'Disciplined zoner who charges back to throw spinning discs and charges down to counter jump-ins.',
     portraitUrl: '/assets/aistudio/portrait_4ae57e02.png',
     accentColor: '#FBBF24',
     secondaryColor: '#422006',
@@ -481,14 +481,14 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
     winQuotes: [
       'You walked straight into every single trap. Too easy.',
       'Keep jumping in on me—I love free Flash Upswing practice.',
-      'Didn’t even mess up the hair. Catch a Curb Cutter on your way out.',
+      'Didn’t even mess up the hair. How about another round of Disc Golf?',
       'Tell your friends the rooftop belongs to me, quarters down or not.',
       'Predictable from full screen. Come back when you learn how to block.',
       'Half a second of patience beats ten seconds of button mashing.',
     ],
     rivalWinQuotes: {
       soy: ['Old-school brawling doesn’t cut it when you can’t even reach the curb, Soy.'],
-      damian: ['Too slow, big man. Try crossing half-screen without eating gold blades first.'],
+      damian: ['Too slow, big man. Try crossing half-screen without eating a disc first.'],
       lorena: ['Wall-jumping right into a charged Flash Upswing? Thanks for the highlight clip.'],
     },
     stats: {
@@ -512,14 +512,29 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
     specialInputType: 'charge',
     specialGuides: [
       {
-        name: 'Curb Cutter',
+        name: 'Disc Golf',
         input: 'Hold Back (0.5s) → Forward + Punch (J/K/L)',
-        summary: 'Snaps a crisp golden sonic blade that controls mid-range space.',
+        summary: 'Throws a spinning, gold-rimmed disc to control mid-range space.',
       },
       {
         name: 'Flash Upswing',
         input: 'Hold Down (0.5s) → Up + Kick (U/I/O)',
         summary: 'Invulnerable rising crescent kick that shuts down jump-ins.',
+      },
+      {
+        name: 'Body Toss',
+        input: 'Close · Forward or Back + Medium Punch (K)',
+        summary: 'Pivot and slam a grounded opponent behind you. Beats guard.',
+      },
+      {
+        name: 'Suplex',
+        input: 'Close · Forward or Back + Heavy Punch (L)',
+        summary: 'Bridge backward for a heavier slam with a longer recovery.',
+      },
+      {
+        name: 'Air Toss',
+        input: 'Both airborne · Close · Forward or Back + Punch (K/L)',
+        summary: 'Catch a nearby jumping opponent and fling them forward and down.',
       },
     ],
     moves: makeMoves(
@@ -547,7 +562,7 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
         speedBonus: 0,
         special1: {
           id: 'special1',
-          name: 'Curb Cutter',
+          name: 'Disc Golf',
           anim: 'special1',
           startup: 10,
           active: 4,

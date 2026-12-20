@@ -1,0 +1,88 @@
+{
+  "character": "dylan",
+  "move": "defeat",
+  "displayName": "Time-over defeat",
+  "references": {
+    "original": "output/dylan-defeat/original.png",
+    "model": "output/dylan_idle_cell0.png"
+  },
+  "generatedPoses": [
+    {
+      "frame": 0,
+      "source": "output/dylan-defeat/sink-source.png",
+      "sourceFrame": 0
+    },
+    {
+      "frame": 1,
+      "source": "output/dylan-defeat/sink-source.png",
+      "sourceFrame": 1
+    },
+    {
+      "frame": 2,
+      "source": "output/dylan-defeat/bridge-source.png",
+      "sourceFrame": 0
+    },
+    {
+      "frame": 3,
+      "source": "output/dylan-defeat/bridge-source.png",
+      "sourceFrame": 1
+    },
+    {
+      "frame": 4,
+      "source": "output/dylan-defeat/bridge-source.png",
+      "sourceFrame": 2
+    },
+    {
+      "frame": 5,
+      "source": "output/dylan-defeat/sink-source.png",
+      "sourceFrame": 2
+    },
+    {
+      "frame": 6,
+      "source": "output/dylan-defeat/kneel-source.png",
+      "sourceFrame": 0
+    },
+    {
+      "frame": 7,
+      "source": "output/dylan-defeat/kneel-source.png",
+      "sourceFrame": 1
+    },
+    {
+      "frame": 8,
+      "source": "output/dylan-defeat/kneel-source.png",
+      "sourceFrame": 2
+    }
+  ],
+  "atlas": {
+    "file": "public/assets/animations/dylan/defeat.png",
+    "width": 4032,
+    "height": 400,
+    "frameCount": 9,
+    "cellWidth2x": 448,
+    "cellHeight2x": 400,
+    "logicalFrameWidth": 224,
+    "logicalFrameHeight": 200,
+    "footPivotX": 112,
+    "footPivotY": 184
+  },
+  "postProcess": {
+    "script": "output/dylan-defeat/pack.mjs",
+    "install": "output/dylan-defeat/install.mjs",
+    "prompts": "output/dylan-defeat/prompts.txt"
+  },
+  "frameData": {
+    "ticksPerFrame": [
+      9,
+      6,
+      4,
+      3,
+      3,
+      4,
+      9,
+      7,
+      12
+    ],
+    "loop": false,
+    "timing": "After landing, lower onto one knee and hold the final bow until the next round."
+  }
+}

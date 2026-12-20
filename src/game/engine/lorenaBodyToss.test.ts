@@ -51,11 +51,13 @@ test('Lorena Body Toss (shoulderThrow) metadata matches the 4-frame 2x PNG atlas
   assert.equal(air.footPivotX, meta.footPivotX);
   assert.equal(air.footPivotY, meta.footPivotY);
 
-  for (const other of ['soy', 'damian', 'dylan'] as const) {
+  for (const [other, count, width, height] of [
+    ['soy', 9, 192, 216], ['damian', 5, 192, 200], ['dylan', 8, 288, 216],
+  ] as const) {
     const otherMeta = animationFor(other, 'shoulderThrow');
-    assert.equal(otherMeta.frameCount, other === 'soy' ? 9 : 5);
-    assert.equal(otherMeta.frameWidth, 192);
-    assert.equal(otherMeta.frameHeight, other === 'soy' ? 216 : 200);
+    assert.equal(otherMeta.frameCount, count);
+    assert.equal(otherMeta.frameWidth, width);
+    assert.equal(otherMeta.frameHeight, height);
   }
 });
 

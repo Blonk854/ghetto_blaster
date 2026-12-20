@@ -1,4 +1,5 @@
 import { CHARACTERS } from '../characters';
+import { carryDylanThrow, startDylanThrow } from '../dylanThrows';
 import { animationFor, DOCKSIDE_SLAM, frameTicks, SPRITE_BAKE_SCALE } from '../sprites/spriteMetadata';
 import { forwardJumpHeavyKickContact } from '../sprites/lorenaForwardJumpHeavyKick';
 import { hurricaneHitbox, shoryukenHitbox, SOY_CLOSE_RANGE } from '../soyMoves';
@@ -126,8 +127,14 @@ function applyStrikeHit(
 
   // Clean Hit!
   // Read the stance before clearing an interrupted crouching move.
-  if ((defender.charId === 'soy' || defender.charId === 'lorena') && hasCrouchingHurtbox(defender)) {
+  const isLightFlurryHit = !!move.maxHits && move.maxHits > 1 && move.hitstop <= 4;
+  const isHeavy = !isLightFlurryHit && (move.hitstop >= 8 || move.knockdown || !!move.isSpecial || !!move.isCommandGrab);
+  if ((defender.charId === 'soy' || defender.charId === 'lorena' || defender.charId === 'dylan') &&
+      hasCrouchingHurtbox(defender)) {
     reaction = 'crouchingHit';
+  } else if (defender.charId === 'dylan') {
+    const head = move.hitLevel === 'high' || defender.y - contactY >= CHARACTERS.dylan.pushHeight * 0.85;
+    reaction = head ? 'closeHeadHit' : isHeavy ? 'closeAbdomenHit' : 'hitstun';
   } else if (defender.charId === 'lorena') {
     // Use the same top 15% head zone as Soy, at any range and regardless of guard level.
     reaction = defender.y - contactY >= CHARACTERS.lorena.pushHeight * 0.85
@@ -149,8 +156,6 @@ function applyStrikeHit(
   attacker.comboCount += 1;
   attacker.comboTimer = 42;
 
-  const isLightFlurryHit = !!move.maxHits && move.maxHits > 1 && move.hitstop <= 4;
-  const isHeavy = !isLightFlurryHit && (move.hitstop >= 8 || move.knockdown || !!move.isSpecial || !!move.isCommandGrab);
   defender.hitFlashFrames = isHeavy ? 10 : isLightFlurryHit ? 4 : 7;
   defender.hitFlashColor = isHeavy ? '#FCA5A5' : '#FFFFFF';
   defender.hitShakeFrames = isHeavy ? 10 : isLightFlurryHit ? 4 : 6;
@@ -178,6 +183,9 @@ function applyStrikeHit(
         slamImpactTick: DOCKSIDE_SLAM.impact - attacker.stateFrame,
         releaseTick: DOCKSIDE_SLAM.release - 1 - attacker.stateFrame,
       };
+    } else if (attacker.charId === 'dylan' && move.isCommandGrab &&
+        (move.anim === 'hipThrow' || move.anim === 'shoulderThrow' || move.anim === 'airBodyToss')) {
+      startDylanThrow(attacker, defender, move.anim);
     } else if (bodyToss) {
       const meta = animationFor('lorena', move.anim);
       // The third drawing releases. A late air catch has fewer ticks left to lift.
@@ -288,6 +296,7 @@ function carryBodyToss(thrower: FighterRuntime, target: FighterRuntime): boolean
   if (thrower.state !== 'ATTACK' || !thrower.currentMove?.isCommandGrab) {
     // A projectile interrupted the grip. Let gravity take over immediately.
     toss.releaseTick = target.stateFrame;
+    toss.dylanRotation = undefined;
     if (toss.slamImpactTick === undefined) target.y = Math.min(target.y, GROUND_Y - 1);
     target.vy = 0;
     return false;
@@ -305,9 +314,15 @@ function carryBodyToss(thrower: FighterRuntime, target: FighterRuntime): boolean
     target.y = GROUND_Y - (docksideLift[tick - scoop] ?? 0);
     return true;
   }
-  const lorena = thrower;
+  if (thrower.charId === 'dylan') {
+    const anim = thrower.currentMove.anim;
+    if (anim === 'hipThrow' || anim === 'shoulderThrow' || anim === 'airBodyToss') {
+      carryDylanThrow(thrower, target, anim);
+      return true;
+    }
+  }
   const direction = Math.sign(target.vx);
-  const air = lorena.animId === 'airBodyToss';
+  const air = thrower.animId === 'airBodyToss';
   // Move from the actual catch point to the shoulder, then down past the
   // outstretched hands. Use the moving thrower's pivot even during a jump.
   const t = target.stateFrame / toss.releaseTick;
@@ -316,11 +331,11 @@ function carryBodyToss(thrower: FighterRuntime, target: FighterRuntime): boolean
   const dx = toss.dx * pull + direction * swing * (air ? 90 : 112);
   const lift = (air ? 80 : 110) * 4 * t * (1 - t) + (air ? 22 : 14) * t;
   // Move the pair together if the intended exit side is against the wall.
-  target.x = Math.max(ARENA_LEFT, Math.min(ARENA_RIGHT, lorena.x + dx));
-  if (target.x !== lorena.x + dx) lorena.x = target.x - dx;
-  target.y = Math.min(GROUND_Y - 1, lorena.y + toss.dy * pull - lift);
+  target.x = Math.max(ARENA_LEFT, Math.min(ARENA_RIGHT, thrower.x + dx));
+  if (target.x !== thrower.x + dx) thrower.x = target.x - dx;
+  target.y = Math.min(GROUND_Y - 1, thrower.y + toss.dy * pull - lift);
   if (t >= 0.5) {
-    lorena.facing = direction > 0 ? 1 : -1;
+    thrower.facing = direction > 0 ? 1 : -1;
     target.facing = direction > 0 ? -1 : 1;
   }
   target.vy = t === 1 ? (air ? 12 : 10) : 0;

@@ -1,0 +1,102 @@
+{
+  "character": "dylan",
+  "move": "special1",
+  "displayName": "Disc Golf",
+  "input": "Hold Back → Forward + Punch (J/K/L)",
+  "references": {
+    "spriteSheet": "/public/assets/aistudio/Guile_fd9ae286.png",
+    "spriteRegion": "Sonic Boom",
+    "model": "output/dylan_idle_cell0.png"
+  },
+  "generatedPoses": [
+    {
+      "frame": 0,
+      "role": "Gather",
+      "source": "output/dylan-curb-cutter/windup-source.png"
+    },
+    {
+      "frame": 1,
+      "role": "Windup",
+      "source": "output/dylan-curb-cutter/windup-source.png"
+    },
+    {
+      "frame": 2,
+      "role": "Sweep",
+      "source": "output/dylan-curb-cutter/transitions-source.png"
+    },
+    {
+      "frame": 3,
+      "role": "Close",
+      "source": "output/dylan-curb-cutter/windup-source.png"
+    },
+    {
+      "frame": 4,
+      "role": "Release",
+      "source": "output/dylan-curb-cutter/release-source.png"
+    },
+    {
+      "frame": 5,
+      "role": "Cross",
+      "source": "output/dylan-curb-cutter/transitions-source.png"
+    },
+    {
+      "frame": 6,
+      "role": "Follow-through",
+      "source": "output/dylan-curb-cutter/release-source.png"
+    },
+    {
+      "frame": 7,
+      "role": "Reset",
+      "source": "output/dylan-curb-cutter/release-source.png"
+    },
+    {
+      "frame": 8,
+      "role": "Guard",
+      "source": "output/dylan-curb-cutter/transitions-source.png"
+    }
+  ],
+  "atlas": {
+    "file": "public/assets/animations/dylan/disc-golf.png",
+    "width": 3456,
+    "height": 400,
+    "frameCount": 9,
+    "cellWidth2x": 384,
+    "cellHeight2x": 400,
+    "logicalFrameWidth": 192,
+    "logicalFrameHeight": 200,
+    "footPivotX": 96,
+    "footPivotY": 184
+  },
+  "postProcess": {
+    "script": "output/dylan-curb-cutter/pack.mjs",
+    "prompts": "output/dylan-curb-cutter/prompts.txt",
+    "sourceAtlas": "output/dylan-curb-cutter/curb-cutter.png"
+  },
+  "audio": {
+    "voice": "public/assets/audio/dylan/disc-golf.wav",
+    "voiceSource": "Windows Microsoft David Desktop, synthesized and processed with output/dylan-disc-golf/voice.mjs",
+    "release": "public/assets/audio/dylan/disc-throw.wav",
+    "releaseSource": "output/dylan-disc-golf/mix.mjs"
+  },
+  "frameData": {
+    "startup": 10,
+    "active": 4,
+    "recovery": 19,
+    "ticksPerFrame": [
+      3,
+      4,
+      2,
+      1,
+      4,
+      3,
+      5,
+      5,
+      6
+    ],
+    "damage": 80,
+    "chipDamage": 15,
+    "hitLevel": "mid",
+    "voiceTick": 0,
+    "releaseTick": 10
+  }
+}

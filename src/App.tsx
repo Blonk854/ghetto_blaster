@@ -22,7 +22,7 @@ function autostartRequested(): boolean {
 }
 
 export default function App() {
-  const [assetsReady, setAssetsReady] = useState(true);
+  const [assetsReady, setAssetsReady] = useState(() => spriteRegistry.isReady());
   const [screen, setScreen] = useState<ScreenFlow>(() => (autostartRequested() ? 'MATCH' : 'TITLE'));
   const [matchMode, setMatchMode] = useState<'versus' | 'demo'>('versus');
   const [difficulty, setDifficulty] = useState<Difficulty>('medium');
@@ -54,12 +54,8 @@ export default function App() {
     spriteRegistry.ensureInitialized().then(() => {
       if (active) setAssetsReady(true);
     });
-    const timer = setTimeout(() => {
-      if (active) setAssetsReady(true);
-    }, 1500);
     return () => {
       active = false;
-      clearTimeout(timer);
     };
   }, []);
 
@@ -136,7 +132,8 @@ export default function App() {
     return <LikenessBoard onBackToGame={handleCloseDevLikeness} />;
   }
 
-  if (!assetsReady) {
+  // Menus use independent portraits. Only start a match once the sprite cache is ready.
+  if (!assetsReady && screen === 'MATCH') {
     return (
       <div className="min-h-screen w-full bg-[#0B0D12] text-slate-200 flex flex-col items-center justify-center gap-3">
         <div className="font-display italic font-extrabold text-4xl text-amber-400">

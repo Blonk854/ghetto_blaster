@@ -5,7 +5,7 @@ import { CHARACTERS } from '../characters';
 import { animationFor, SPRITE_BAKE_SCALE } from '../sprites/spriteMetadata';
 import type { MoveData } from '../types';
 import { getFighterHurtbox } from './combatHelpers';
-import { GROUND_Y } from './constants';
+import { GROUND_Y, ROUND_END_FRAMES, ROUND_INTRO_FRAMES } from './constants';
 import { createEmptyInput } from './inputs';
 import { createMatchState, stepMatch } from './simulation';
 
@@ -17,8 +17,47 @@ function readPngDims(path: string): { width: number; height: number } {
   };
 }
 
+test('Dylan plants on the fight cue, enters guard and can buffer the opener from either side', () => {
+  const empty = createEmptyInput();
+  const holds = [16, 5, 5, 12, 5, 4, 6, 5, 6, 4];
+  assert.deepEqual(animationFor('dylan', 'intro').frameDurations, holds);
+  const poses = holds.flatMap((ticks, i) => Array(ticks).fill(i));
+  for (const slot of [0, 1] as const) {
+    const state = createMatchState(slot ? 'damian' : 'dylan', slot ? 'dylan' : 'damian', 'medium');
+    const dylan = state.fighters[slot];
+    const x = dylan.x;
+    for (let t = 0; t < ROUND_INTRO_FRAMES; t++) {
+      assert.equal(dylan.state, 'INTRO');
+      assert.equal(dylan.x, x);
+      assert.equal(dylan.y, GROUND_Y);
+      assert.equal(dylan.facing, slot ? -1 : 1);
+      assert.equal(dylan.animId, t < poses.length ? 'intro' : 'idle');
+      assert.equal(dylan.animFrame, poses[t] ?? Math.floor((t - poses.length) / 7));
+      if (t === 58) {
+        assert.equal(dylan.animFrame, 8);
+        assert.ok(state.audioEvents.includes('announcerFight'));
+      }
+      const input = { ...empty, a1L: t === ROUND_INTRO_FRAMES - 3 };
+      stepMatch(state, slot ? empty : input, slot ? input : empty);
+    }
+    assert.equal(state.phase, 'FIGHTING');
+    assert.equal(dylan.animId, 'idle');
+    assert.equal(dylan.animFrame, 0);
+    stepMatch(state, empty, empty);
+    assert.equal(dylan.animId, 'attack1L');
+
+    state.phase = 'ROUND_END';
+    state.phaseFrame = ROUND_END_FRAMES - 1;
+    stepMatch(state, empty, empty);
+    const next = state.fighters[slot];
+    assert.equal(state.roundNumber, 2);
+    assert.deepEqual([next.animId, next.animFrame, next.animTick], ['intro', 0, 0]);
+  }
+});
+
 test('Dylan painted sprite metadata matches 2x PNG atlases without altering other fighters', () => {
   const specs = [
+    { id: 'intro' as const, file: 'public/assets/animations/dylan/intro.png', fc: 10, fw: 192, fh: 200, py: 184, dur: 16, loop: false },
     { id: 'idle' as const, file: 'public/assets/animations/dylan/idle.png', fc: 4, fw: 192, fh: 200, py: 184, dur: 7, loop: true },
     { id: 'walkForward' as const, file: 'public/assets/animations/dylan/walking.png', fc: 8, fw: 192, fh: 200, py: 184, dur: 4, loop: true },
     { id: 'walkBackward' as const, file: 'public/assets/animations/dylan/walking.png', fc: 8, fw: 192, fh: 200, py: 184, dur: 4, loop: true },
@@ -27,6 +66,9 @@ test('Dylan painted sprite metadata matches 2x PNG atlases without altering othe
     { id: 'crouchUp' as const, file: 'public/assets/animations/dylan/crouch-down.png', fc: 2, fw: 192, fh: 200, py: 184, dur: 3, loop: false },
     { id: 'neutralJump' as const, file: 'public/assets/animations/dylan/jump.png', fc: 3, fw: 192, fh: 216, py: 200, dur: 10, loop: false },
     { id: 'forwardJump' as const, file: 'public/assets/animations/dylan/forward-jump.png', fc: 7, fw: 192, fh: 216, py: 200, dur: 6, loop: false },
+    { id: 'jumpAscent' as const, file: 'public/assets/animations/dylan/backward-jump-ascent.png', fc: 6, fw: 192, fh: 216, py: 200, dur: 3, loop: false },
+    { id: 'jumpApex' as const, file: 'public/assets/animations/dylan/backward-jump-apex.png', fc: 1, fw: 192, fh: 216, py: 200, dur: 6, loop: false },
+    { id: 'jumpDescent' as const, file: 'public/assets/animations/dylan/backward-jump-descent.png', fc: 5, fw: 192, fh: 216, py: 200, dur: 3, loop: false },
     { id: 'jumpLand' as const, file: 'public/assets/animations/dylan/jump-land.png', fc: 1, fw: 192, fh: 200, py: 184, dur: 3, loop: false },
     { id: 'attack1L' as const, file: 'public/assets/animations/dylan/light-punch.png', fc: 3, fw: 192, fh: 200, py: 184, dur: 3, loop: false },
     { id: 'attack1M' as const, file: 'public/assets/animations/dylan/medium-punch.png', fc: 4, fw: 208, fh: 200, py: 184, dur: 4, loop: false },
@@ -55,6 +97,8 @@ test('Dylan painted sprite metadata matches 2x PNG atlases without altering othe
     { id: 'forwardAirAttack2H' as const, file: 'public/assets/animations/dylan/forward-jump-heavy-kick.png', fc: 6, fw: 224, fh: 200, py: 184, dur: 4, loop: false },
     { id: 'blockStand' as const, file: 'public/assets/animations/dylan/block-stand.png', fc: 1, fw: 192, fh: 200, py: 184, dur: 6, loop: false },
     { id: 'blockCrouch' as const, file: 'public/assets/animations/dylan/block-crouch.png', fc: 1, fw: 192, fh: 200, py: 184, dur: 6, loop: false },
+    { id: 'special1' as const, file: 'public/assets/animations/dylan/disc-golf.png', fc: 9, fw: 192, fh: 200, py: 184, dur: 4, loop: false },
+    { id: 'special2' as const, file: 'public/assets/animations/dylan/flash-upswing.png', fc: 10, fw: 256, fh: 232, px: 128, py: 216, dur: 4, loop: false },
   ];
 
   for (const s of specs) {
@@ -62,7 +106,7 @@ test('Dylan painted sprite metadata matches 2x PNG atlases without altering othe
     assert.equal(meta.frameCount, s.fc);
     assert.equal(meta.frameWidth, s.fw);
     assert.equal(meta.frameHeight, s.fh);
-    assert.equal(meta.footPivotX, 96);
+    assert.equal(meta.footPivotX, s.px ?? 96);
     assert.equal(meta.footPivotY, s.py);
     assert.equal(meta.frameDuration, s.dur);
     assert.equal(meta.loop, s.loop);
@@ -84,6 +128,72 @@ test('Dylan painted sprite metadata matches 2x PNG atlases without altering othe
   assert.equal(animationFor('damian', 'attack1H').frameCount, 7);
   assert.equal(animationFor('damian', 'blockStand').frameCount, 1);
   assert.equal(animationFor('damian', 'blockCrouch').frameCount, 1);
+});
+
+test('Disc Golf calls out once, releases on the fifth drawing and recovers on both sides', () => {
+  const empty = createEmptyInput();
+  const expected = [3, 4, 2, 1, 4, 3, 5, 5, 6].flatMap((hold, i) => Array(hold).fill(i));
+  for (const facing of [1, -1] as const) {
+    for (const button of ['a1L', 'a1M', 'a1H'] as const) {
+      const state = createMatchState('dylan', 'damian', 'medium');
+      for (let tick = 0; tick < 96; tick++) stepMatch(state, empty, empty);
+      const [dylan, target] = state.fighters;
+      dylan.x = 480 - facing * 165;
+      target.x = 480 + facing * 165;
+      const back = facing === 1 ? 'left' : 'right';
+      const forward = facing === 1 ? 'right' : 'left';
+      for (let tick = 0; tick < 32; tick++) stepMatch(state, { ...empty, down: true, [back]: true }, empty);
+
+      const calls: number[] = [], throws: number[] = [], frames: number[] = [];
+      for (let tick = 0; tick < 65; tick++) {
+        stepMatch(state, tick === 0 ? { ...empty, [forward]: true, [button]: true } : empty, empty);
+        for (const cue of state.audioEvents) {
+          if (cue === 'discGolf') calls.push(tick);
+          if (cue === 'discThrow') throws.push(tick);
+        }
+        if (dylan.animId === 'special1') frames.push(dylan.animFrame);
+        if (tick < 10) assert.equal(state.projectiles.length, 0);
+        if (tick === 10) {
+          assert.equal(dylan.currentMove?.name, 'Disc Golf');
+          assert.equal(dylan.animFrame, 4);
+          assert.equal(state.projectiles.length, 1);
+          assert.equal(state.projectiles[0].vx, facing * 8.6);
+        }
+      }
+      assert.deepEqual(calls, [0]);
+      assert.deepEqual(throws, [10]);
+      assert.deepEqual(frames, expected);
+      assert.equal(target.health, CHARACTERS.damian.maxHealth - 80);
+      assert.equal(dylan.animId, 'idle');
+    }
+  }
+});
+
+test('Flash Upswing reaches the snap on tick 5 and the landing on tick 34 on both sides', () => {
+  const empty = createEmptyInput();
+  const expected = [2, 3, 2, 3, 3, 3, 3, 4, 4, 7].flatMap((hold, i) => Array(hold).fill(i));
+  for (const facing of [1, -1] as const) {
+    for (const button of ['a2L', 'a2M', 'a2H'] as const) {
+      const state = createMatchState('dylan', 'damian', 'medium');
+      for (let tick = 0; tick < 96; tick++) stepMatch(state, empty, empty);
+      const [dylan, target] = state.fighters;
+      dylan.x = 480 - 185 * facing;
+      target.x = 480 + 185 * facing;
+      for (let tick = 0; tick < 32; tick++) stepMatch(state, { ...empty, down: true }, empty);
+      for (const [tick, frame] of expected.entries()) {
+        stepMatch(state, tick === 0 ? { ...empty, up: true, [button]: true } : empty, empty);
+        assert.equal(String(dylan.animId), 'special2');
+        assert.equal(dylan.animFrame, frame);
+        assert.equal(dylan.facing, facing);
+        if (tick === 5) assert.equal(dylan.currentMove?.startup, tick);
+      }
+      stepMatch(state, empty, empty);
+      assert.equal(String(dylan.animId), 'jumpLand');
+      assert.equal(dylan.y, GROUND_Y);
+      for (let tick = 0; tick < 5; tick++) stepMatch(state, empty, empty);
+      assert.equal(String(dylan.animId), 'idle');
+    }
+  }
 });
 
 test('Dylan neutral jump visits all 3 height-synced painted frames and lands in jumpLand', () => {
@@ -178,25 +288,65 @@ test('Dylan forward jump visits all 7 flip frames sequentially in both facings a
   }
 });
 
-test('Dylan backward jump does not trigger forwardJump and air attack during forwardJump recovers to frame 6', () => {
+test('Dylan backward jump plays all 12 poses over 39 ticks and lands on both sides', () => {
   const empty = createEmptyInput();
-  const state = createMatchState('dylan', 'damian', 'medium');
-  state.phase = 'FIGHTING';
-  state.fighters.forEach((f) => {
-    f.state = 'IDLE';
-    f.animId = 'idle';
-    f.invulnFrames = 0;
-  });
-  const [dylan, damian] = state.fighters;
-  dylan.x = 500;
-  damian.x = 760;
+  const state = createMatchState('dylan', 'dylan', 'medium');
+  for (let t = 0; t < ROUND_INTRO_FRAMES; t++) stepMatch(state, empty, empty);
+  const starts = state.fighters.map(f => f.x);
+  stepMatch(state, { ...empty, up: true, left: true }, { ...empty, up: true, right: true });
+  for (const [id, holds] of [
+    ['jumpAscent', [3, 3, 3, 3, 3, 2]],
+    ['jumpApex', [6]],
+    ['jumpDescent', [3, 3, 3, 3, 4]],
+  ] as const) {
+    assert.deepEqual(animationFor('dylan', id).frameDurations, holds);
+    for (const pose of holds.flatMap((ticks, i) => Array(ticks).fill(i))) {
+      for (const f of state.fighters) {
+        assert.equal(f.state, 'JUMP');
+        assert.equal(f.animId, id);
+        assert.equal(f.animFrame, pose);
+        assert.ok(f.y < GROUND_Y);
+      }
+      stepMatch(state, empty, empty);
+    }
+  }
+  for (let t = 0; t < 5; t++) {
+    for (const [i, f] of state.fighters.entries()) {
+      assert.equal(f.animId, 'jumpLand');
+      assert.equal(f.y, GROUND_Y);
+      assert.ok(Math.abs(f.x - starts[i] + f.facing * 152.1) < 1e-6);
+    }
+    stepMatch(state, empty, empty);
+  }
+  for (const f of state.fighters) assert.equal(f.animId, 'idle');
+});
 
-  // Backward jump uses jumpAscent/jumpApex/jumpDescent rather than forwardJump
-  stepMatch(state, { ...empty, up: true, left: true }, empty);
-  assert.equal(String(dylan.state), 'JUMP');
-  assert.notEqual(String(dylan.animId), 'forwardJump');
+test('Dylan recovers upright after interrupting a backward jump with an early punch or kick', () => {
+  const empty = createEmptyInput();
+  for (const button of ['a1L', 'a2H']) {
+    const state = createMatchState('dylan', 'dylan', 'medium');
+    for (let t = 0; t < ROUND_INTRO_FRAMES; t++) stepMatch(state, empty, empty);
+    stepMatch(state, { ...empty, up: true, left: true }, { ...empty, up: true, right: true });
+    const attack = { ...empty, [button]: true };
+    stepMatch(state, attack, attack);
+    for (const f of state.fighters) assert.equal(f.state, 'ATTACK');
+    let recoveryTicks = 0;
+    for (let t = 0; t < 45 && state.fighters[0].state !== 'LAND'; t++) {
+      stepMatch(state, empty, empty);
+      for (const f of state.fighters) {
+        if (f.state === 'JUMP') {
+          assert.equal(f.animId, 'neutralJump');
+          recoveryTicks++;
+        }
+      }
+    }
+    assert.ok(recoveryTicks > 0);
+    for (const f of state.fighters) assert.equal(f.animId, 'jumpLand');
+  }
+});
 
-  // Reset and test forwardJump -> early air jab recovery while still airborne
+test('Dylan air attack during forwardJump recovers to frame 6', () => {
+  const empty = createEmptyInput();
   const state2 = createMatchState('dylan', 'damian', 'medium');
   state2.phase = 'FIGHTING';
   state2.fighters.forEach((f) => {

@@ -1,0 +1,94 @@
+{
+  "character": "dylan",
+  "move": "intro",
+  "displayName": "Round entrance",
+  "references": {
+    "original": "output/dylan-intro/original.png",
+    "model": "output/dylan_idle_cell0.png"
+  },
+  "generatedPoses": [
+    {
+      "frame": 0,
+      "source": "output/dylan-intro/tap-source.png",
+      "sourceFrame": 0
+    },
+    {
+      "frame": 1,
+      "source": "output/dylan-intro/between-source.png",
+      "sourceFrame": 0
+    },
+    {
+      "frame": 2,
+      "source": "output/dylan-intro/tap-source.png",
+      "sourceFrame": 1
+    },
+    {
+      "frame": 3,
+      "source": "output/dylan-intro/tap-source.png",
+      "sourceFrame": 2
+    },
+    {
+      "frame": 4,
+      "source": "output/dylan-intro/step-source.png",
+      "sourceFrame": 0
+    },
+    {
+      "frame": 5,
+      "source": "output/dylan-intro/between-source.png",
+      "sourceFrame": 1
+    },
+    {
+      "frame": 6,
+      "source": "output/dylan-intro/step-source.png",
+      "sourceFrame": 1
+    },
+    {
+      "frame": 7,
+      "source": "output/dylan-intro/between-source.png",
+      "sourceFrame": 2
+    },
+    {
+      "frame": 8,
+      "source": "output/dylan-intro/step-source.png",
+      "sourceFrame": 2
+    },
+    {
+      "frame": 9,
+      "source": "public/assets/animations/dylan/idle.png",
+      "sourceFrame": 0
+    }
+  ],
+  "atlas": {
+    "file": "public/assets/animations/dylan/intro.png",
+    "width": 3840,
+    "height": 400,
+    "frameCount": 10,
+    "cellWidth2x": 384,
+    "cellHeight2x": 400,
+    "logicalFrameWidth": 192,
+    "logicalFrameHeight": 200,
+    "footPivotX": 96,
+    "footPivotY": 184
+  },
+  "postProcess": {
+    "script": "output/dylan-intro/pack.mjs",
+    "install": "output/dylan-intro/install.mjs",
+    "prompts": "output/dylan-intro/prompts.txt"
+  },
+  "frameData": {
+    "ticksPerFrame": [
+      16,
+      5,
+      5,
+      12,
+      5,
+      4,
+      6,
+      5,
+      6,
+      4
+    ],
+    "loop": false,
+    "timing": "Plant on the fight cue at tick 58, then enter the idle loop at tick 68. Controls unlock at tick 96."
+  }
+}

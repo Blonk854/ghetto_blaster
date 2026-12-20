@@ -1,0 +1,70 @@
+{
+  "character": "dylan",
+  "move": "jumpAscent",
+  "displayName": "Backward jump ascent",
+  "references": {
+    "original": "output/dylan-backward-jump/original-jumpAscent.png",
+    "model": "public/assets/animations/dylan/jump.png"
+  },
+  "generatedPoses": [
+    {
+      "frame": 0,
+      "source": "public/assets/animations/dylan/jump.png",
+      "sourceFrame": 0
+    },
+    {
+      "frame": 1,
+      "source": "output/dylan-backward-jump/launch-source.png",
+      "sourceFrame": 0
+    },
+    {
+      "frame": 2,
+      "source": "output/dylan-backward-jump/transition-source.png",
+      "sourceFrame": 0
+    },
+    {
+      "frame": 3,
+      "source": "output/dylan-backward-jump/launch-source.png",
+      "sourceFrame": 1
+    },
+    {
+      "frame": 4,
+      "source": "output/dylan-backward-jump/turn-source.png",
+      "sourceFrame": 0
+    },
+    {
+      "frame": 5,
+      "source": "output/dylan-backward-jump/transition-source.png",
+      "sourceFrame": 1
+    }
+  ],
+  "atlas": {
+    "file": "public/assets/animations/dylan/backward-jump-ascent.png",
+    "width": 2304,
+    "height": 432,
+    "frameCount": 6,
+    "cellWidth2x": 384,
+    "cellHeight2x": 432,
+    "logicalFrameWidth": 192,
+    "logicalFrameHeight": 216,
+    "footPivotX": 96,
+    "footPivotY": 200
+  },
+  "postProcess": {
+    "script": "output/dylan-backward-jump/pack.mjs",
+    "install": "output/dylan-backward-jump/install.mjs",
+    "prompts": "output/dylan-backward-jump/prompts.txt"
+  },
+  "frameData": {
+    "ticksPerFrame": [
+      3,
+      3,
+      3,
+      3,
+      3,
+      2
+    ],
+    "loop": false,
+    "timing": "17 ticks rising, 6 inverted, 16 descending. The existing landing follows."
+  }
+}

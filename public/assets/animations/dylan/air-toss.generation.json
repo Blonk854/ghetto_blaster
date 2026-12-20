@@ -1,0 +1,86 @@
+{
+  "character": "dylan",
+  "move": "airBodyToss",
+  "displayName": "Air Toss",
+  "input": "Both airborne, close, forward or back + K or L",
+  "references": {
+    "spriteSheet": "/public/assets/aistudio/Guile_fd9ae286.png",
+    "spriteRegion": "Air Toss",
+    "model": "output/dylan_idle_cell0.png"
+  },
+  "generatedPoses": [
+    {
+      "frame": 0,
+      "role": "Catch",
+      "source": "output/dylan-throws/air-source.png",
+      "sourceFrame": 0,
+      "flip": false
+    },
+    {
+      "frame": 1,
+      "role": "Draw in",
+      "source": "output/dylan-throws/air-source.png",
+      "sourceFrame": 1,
+      "flip": false
+    },
+    {
+      "frame": 2,
+      "role": "Wind up",
+      "source": "output/dylan-throws/dive-source.png",
+      "sourceFrame": 0,
+      "flip": false
+    },
+    {
+      "frame": 3,
+      "role": "Turn",
+      "source": "output/dylan-throws/air-source.png",
+      "sourceFrame": 2,
+      "flip": false
+    },
+    {
+      "frame": 4,
+      "role": "Whip",
+      "source": "output/dylan-throws/dive-source.png",
+      "sourceFrame": 1,
+      "flip": false
+    },
+    {
+      "frame": 5,
+      "role": "Release",
+      "source": "output/dylan-throws/dive-source.png",
+      "sourceFrame": 2,
+      "flip": false
+    }
+  ],
+  "atlas": {
+    "file": "public/assets/animations/dylan/air-toss.png",
+    "width": 3456,
+    "height": 432,
+    "frameCount": 6,
+    "cellWidth2x": 576,
+    "cellHeight2x": 432,
+    "logicalFrameWidth": 288,
+    "logicalFrameHeight": 216,
+    "footPivotX": 144,
+    "footPivotY": 200
+  },
+  "postProcess": {
+    "script": "output/dylan-throws/pack.mjs",
+    "prompts": "output/dylan-throws/prompts.txt"
+  },
+  "frameData": {
+    "startup": 2,
+    "active": 4,
+    "recovery": 15,
+    "ticksPerFrame": [
+      4,
+      3,
+      3,
+      3,
+      3,
+      5
+    ],
+    "damage": 120,
+    "releaseTick": 16
+  }
+}

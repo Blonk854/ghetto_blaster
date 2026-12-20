@@ -56,7 +56,7 @@ test('Lorena Hyaku Retsu Kyaku (special2) metadata matches the 16-frame 2x PNG a
   assert.equal(png.width, 224 * SPRITE_BAKE_SCALE * 16);
   assert.equal(png.height, 216 * SPRITE_BAKE_SCALE);
 
-  for (const [other, frames, width, height] of [['damian', 5, 224, 224], ['dylan', 6, 192, 200]] as const) {
+  for (const [other, frames, width, height] of [['damian', 5, 224, 224], ['dylan', 10, 256, 232]] as const) {
     const otherMeta = animationFor(other, 'special2');
     assert.equal(otherMeta.frameCount, frames);
     assert.equal(otherMeta.frameWidth, width);

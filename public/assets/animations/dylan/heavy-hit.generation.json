@@ -1,0 +1,64 @@
+{
+  "character": "dylan",
+  "move": "closeAbdomenHit",
+  "displayName": "Heavy body hit",
+  "references": {
+    "spriteSheet": "/public/assets/aistudio/Guile_fd9ae286.png",
+    "spriteRegion": "Heavy Hit",
+    "model": "output/dylan_idle_cell0.png"
+  },
+  "generatedPoses": [
+    {
+      "frame": 0,
+      "source": "output/dylan-hit-reactions/hit-source.png",
+      "sourceFrame": 0
+    },
+    {
+      "frame": 1,
+      "source": "output/dylan-hit-reactions/heavy-hit-source.png",
+      "sourceFrame": 0
+    },
+    {
+      "frame": 2,
+      "source": "output/dylan-hit-reactions/heavy-hit-source.png",
+      "sourceFrame": 1
+    },
+    {
+      "frame": 3,
+      "source": "output/dylan-hit-reactions/heavy-hit-source.png",
+      "sourceFrame": 2
+    },
+    {
+      "frame": 4,
+      "source": "output/dylan-hit-reactions/hit-source.png",
+      "sourceFrame": 2
+    }
+  ],
+  "atlas": {
+    "file": "public/assets/animations/dylan/heavy-hit.png",
+    "width": 2240,
+    "height": 400,
+    "frameCount": 5,
+    "cellWidth2x": 448,
+    "cellHeight2x": 400,
+    "logicalFrameWidth": 224,
+    "logicalFrameHeight": 200,
+    "footPivotX": 112,
+    "footPivotY": 184
+  },
+  "postProcess": {
+    "script": "output/dylan-hit-reactions/pack.mjs",
+    "install": "output/dylan-hit-reactions/install.mjs",
+    "prompts": "output/dylan-hit-reactions/prompts.txt"
+  },
+  "frameData": {
+    "ticksPerFrame": [
+      2,
+      4,
+      6,
+      6,
+      6
+    ],
+    "timing": "Scaled to the incoming hitstun, paused during hitstop."
+  }
+}

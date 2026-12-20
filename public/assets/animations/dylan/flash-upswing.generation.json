@@ -1,0 +1,108 @@
+{
+  "character": "dylan",
+  "move": "special2",
+  "displayName": "Flash Upswing",
+  "input": "Hold Down → Up + Kick (U/I/O)",
+  "references": {
+    "spriteSheet": "/public/assets/aistudio/Guile_fd9ae286.png",
+    "spriteRegion": "Flash Kick",
+    "model": "output/dylan_idle_cell0.png"
+  },
+  "generatedPoses": [
+    {
+      "frame": 0,
+      "role": "Coil",
+      "source": "output/dylan-flash-upswing/launch-source.png"
+    },
+    {
+      "frame": 1,
+      "role": "Drive",
+      "source": "output/dylan-flash-upswing/launch-source.png"
+    },
+    {
+      "frame": 2,
+      "role": "Snap",
+      "source": "output/dylan-flash-upswing/launch-source.png"
+    },
+    {
+      "frame": 3,
+      "role": "Rise",
+      "source": "output/dylan-flash-upswing/kick-source.png"
+    },
+    {
+      "frame": 4,
+      "role": "Vertical",
+      "source": "output/dylan-flash-upswing/kick-source.png"
+    },
+    {
+      "frame": 5,
+      "role": "Overhead",
+      "source": "output/dylan-flash-upswing/kick-source.png"
+    },
+    {
+      "frame": 6,
+      "role": "Fold",
+      "source": "output/dylan-flash-upswing/tuck-source.png"
+    },
+    {
+      "frame": 7,
+      "role": "Roll",
+      "source": "public/assets/animations/dylan/forward-jump.png",
+      "sourceFrame": 2
+    },
+    {
+      "frame": 8,
+      "role": "Tuck",
+      "source": "output/dylan-flash-upswing/tuck-source.png"
+    },
+    {
+      "frame": 9,
+      "role": "Descend",
+      "source": "output/dylan-flash-upswing/tuck-source.png"
+    }
+  ],
+  "atlas": {
+    "file": "public/assets/animations/dylan/flash-upswing.png",
+    "width": 5120,
+    "height": 464,
+    "frameCount": 10,
+    "cellWidth2x": 512,
+    "cellHeight2x": 464,
+    "logicalFrameWidth": 256,
+    "logicalFrameHeight": 232,
+    "footPivotX": 128,
+    "footPivotY": 216
+  },
+  "postProcess": {
+    "script": "output/dylan-flash-upswing/pack.mjs",
+    "prompts": "output/dylan-flash-upswing/prompts.txt"
+  },
+  "frameData": {
+    "startup": 5,
+    "active": 11,
+    "recovery": 22,
+    "ticksPerFrame": [
+      2,
+      3,
+      2,
+      3,
+      3,
+      3,
+      3,
+      4,
+      4,
+      7
+    ],
+    "landingTick": 34,
+    "damage": 135,
+    "chipDamage": 20,
+    "invulnFrames": 9,
+    "hitLevel": "mid",
+    "hitbox": {
+      "x": 16,
+      "y": -146,
+      "w": 74,
+      "h": 110
+    }
+  }
+}

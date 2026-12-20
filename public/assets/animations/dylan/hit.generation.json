@@ -1,0 +1,52 @@
+{
+  "character": "dylan",
+  "move": "hitstun",
+  "displayName": "Light body hit",
+  "references": {
+    "spriteSheet": "/public/assets/aistudio/Guile_fd9ae286.png",
+    "spriteRegion": "Hit",
+    "model": "output/dylan_idle_cell0.png"
+  },
+  "generatedPoses": [
+    {
+      "frame": 0,
+      "source": "output/dylan-hit-reactions/hit-source.png",
+      "sourceFrame": 0
+    },
+    {
+      "frame": 1,
+      "source": "output/dylan-hit-reactions/hit-source.png",
+      "sourceFrame": 1
+    },
+    {
+      "frame": 2,
+      "source": "output/dylan-hit-reactions/hit-source.png",
+      "sourceFrame": 2
+    }
+  ],
+  "atlas": {
+    "file": "public/assets/animations/dylan/hit.png",
+    "width": 1344,
+    "height": 400,
+    "frameCount": 3,
+    "cellWidth2x": 448,
+    "cellHeight2x": 400,
+    "logicalFrameWidth": 224,
+    "logicalFrameHeight": 200,
+    "footPivotX": 112,
+    "footPivotY": 184
+  },
+  "postProcess": {
+    "script": "output/dylan-hit-reactions/pack.mjs",
+    "install": "output/dylan-hit-reactions/install.mjs",
+    "prompts": "output/dylan-hit-reactions/prompts.txt"
+  },
+  "frameData": {
+    "ticksPerFrame": [
+      3,
+      5,
+      6
+    ],
+    "timing": "Scaled to the incoming hitstun, paused during hitstop."
+  }
+}

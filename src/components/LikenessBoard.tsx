@@ -233,11 +233,12 @@ export function LikenessBoard({ onBackToGame }: { onBackToGame?: () => void }) {
     if ((id === 'airAttack2M' || id === 'forwardAirAttack2M') && charId !== 'dylan') return false;
     if (id.startsWith('ryu_') && charId !== 'soy') return false;
     if (id === 'turnaround' && charId !== 'soy' && charId !== 'lorena') return false;
-    if (id === 'hipThrow' && charId !== 'soy') return false;
+    if (id === 'hipThrow' && charId !== 'soy' && charId !== 'dylan') return false;
     if (id === 'hitstun' && charId === 'lorena') return false;
     if ((id === 'closeAbdomenHit' || id === 'closeHeadHit' || id === 'crouchingHit') &&
-        charId !== 'soy' && charId !== 'lorena') return false;
-    if ((id === 'backwardJump' || id === 'backwardJumpLand' || id === 'airBodyToss') && charId !== 'lorena') return false;
+        charId !== 'soy' && charId !== 'lorena' && charId !== 'dylan') return false;
+    if ((id === 'backwardJump' || id === 'backwardJumpLand') && charId !== 'lorena') return false;
+    if (id === 'airBodyToss' && charId !== 'lorena' && charId !== 'dylan') return false;
     if (
       charId === 'soy' &&
       (id.startsWith('forwardAttack') ||

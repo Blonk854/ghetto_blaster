@@ -267,9 +267,10 @@ export type FighterStateKind =
 
 export interface FighterRuntime {
   /** Defender's offset at the catch, and the tick of release relative to that catch. */
-  bodyToss?: { dx: number; dy: number; releaseTick: number; slamImpactTick?: number };
+  bodyToss?: { dx: number; dy: number; releaseTick: number; slamImpactTick?: number; dylanRotation?: number };
   opponentDistance?: number;
   opponentGrounded?: boolean;
+  opponentInAirGrabRange?: boolean;
   slot: 0 | 1;
   charId: CharacterId;
   x: number;
@@ -427,6 +428,8 @@ export type AudioCue =
   | 'hitHeavy'
   | 'block'
   | 'special'
+  | 'discGolf'
+  | 'discThrow'
   | 'projectile'
   | 'wallJump'
   | 'ko'

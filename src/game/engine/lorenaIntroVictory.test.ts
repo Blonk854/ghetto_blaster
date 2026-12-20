@@ -41,7 +41,7 @@ test('Lorena Intro & Victory metadata match 2x PNG atlases without altering othe
   }
 
   for (const other of ['damian', 'dylan'] as const) {
-    assert.equal(animationFor(other, 'victoryIntro').frameCount, 6);
+    assert.equal(animationFor(other, 'victoryIntro').frameCount, other === 'dylan' ? 7 : 6);
     assert.equal(animationFor(other, 'victoryAction').frameCount, 6);
     assert.equal(animationFor(other, 'victoryHold').frameCount, 6);
   }

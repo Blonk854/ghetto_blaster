@@ -6,8 +6,27 @@ import { spriteRegistry } from '../sprites/spriteRegistry';
 import { DOCKSIDE_SLAM } from '../sprites/spriteMetadata';
 import { FighterRuntime, MatchState } from '../types';
 import { drawArenaBackground, drawArenaForeground } from './arenas';
+import { drawFlyingDisc } from './flyingDisc';
 
 function fighterDrawX(f: FighterRuntime): number {
+  if (f.charId === 'dylan' && f.animId === 'defeat') {
+    // The trailing sneaker extends 122 atlas pixels behind the kneeling pose.
+    const margin = Math.ceil(62 * CHARACTERS.dylan.spriteScale);
+    return Math.max(margin, Math.min(STAGE_WIDTH - margin, f.x));
+  }
+  if (f.charId === 'dylan' && f.animId === 'victory') {
+    // Leave room for the raised fist and both sneakers after a corner finish.
+    const margin = Math.ceil(53 * CHARACTERS.dylan.spriteScale);
+    return Math.max(margin, Math.min(STAGE_WIDTH - margin, f.x));
+  }
+  if (f.charId === 'dylan' && (f.animId === 'knockdown' || f.animId === 'wakeup')) {
+    // Widen the wall margin as he falls flat, then release it as he rolls upright.
+    const reach = f.animId === 'knockdown'
+      ? [65, 69, 81, 87, 87, 87, 95][f.animFrame]
+      : [84, 57, 55, 65, 65, 41, 42, 53][f.animFrame];
+    const margin = Math.ceil(reach * CHARACTERS.dylan.spriteScale);
+    return Math.max(margin, Math.min(STAGE_WIDTH - margin, f.x));
+  }
   if (f.charId !== 'lorena') return f.x;
   if (f.animId === 'knockdown') {
     // The resting pose spans 328 atlas pixels. Keep her head and shoes inside either wall.
@@ -26,7 +45,9 @@ function drawFighterShadow(ctx: CanvasRenderingContext2D, f: FighterRuntime) {
   ctx.save();
   ctx.fillStyle = `rgba(0, 0, 0, ${(0.42 * scale).toFixed(2)})`;
   ctx.beginPath();
-  const flat = f.charId === 'lorena' && f.animId === 'knockdown' && f.animFrame >= 5;
+  const flat = (f.charId === 'lorena' && f.animId === 'knockdown' && f.animFrame >= 5) ||
+    (f.charId === 'dylan' && ((f.animId === 'knockdown' && f.animFrame >= 3) ||
+      (f.animId === 'wakeup' && f.animFrame === 0)));
   ctx.ellipse(fighterDrawX(f), GROUND_Y + 4, (flat ? 94 : 40) * scale, 9.5 * scale, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
@@ -258,6 +279,13 @@ function drawProjectiles(ctx: CanvasRenderingContext2D, state: MatchState) {
     ctx.save();
     ctx.translate(pr.x, pr.y);
     const dir = Math.sign(pr.vx) || 1;
+    if (state.fighters[pr.ownerSlot].charId === 'dylan') {
+      // Collision advances the shot once on its release tick.
+      const lifetime = CHARACTERS.dylan.moves.special1.projectile!.lifetime;
+      drawFlyingDisc(ctx, lifetime - 1 - pr.framesLeft, dir, pr.radius);
+      ctx.restore();
+      continue;
+    }
     ctx.scale(dir, 1);
 
     // Outer energy aura
@@ -662,6 +690,18 @@ export function renderMatchScene(
       continue;
     }
 
+    // Rotate the caught fighter around the belt until Dylan's throw hits the floor.
+    if (f.bodyToss?.dylanRotation !== undefined) {
+      const hips = 64 * cfg.spriteScale;
+      ctx.save();
+      ctx.translate(f.x, f.y - hips);
+      ctx.rotate(f.bodyToss.dylanRotation * Math.PI / 180);
+      spriteRegistry.drawSpriteFrame(ctx, f.charId, 'hitstun', Math.min(2, Math.floor(f.stateFrame / 5)),
+        0, hips, thrower.facing === 1 ? -1 : 1, cfg.spriteScale, flash);
+      ctx.restore();
+      continue;
+    }
+
     // Subtle invulnerability blink during wakeup/invuln
     if (f.invulnFrames > 0 && Math.floor(f.invulnFrames / 2) % 2 === 1) {
       ctx.save();
@@ -716,7 +756,7 @@ export function renderMatchScene(
   // Phase banners
   if (state.phase === 'INTRO') {
     // Keep the banners above the fighters' faces during their salutes.
-    const saluteIntro = state.fighters.some(f => f.charId === 'soy' || f.charId === 'lorena');
+    const saluteIntro = state.fighters.some(f => f.charId === 'soy' || f.charId === 'lorena' || f.charId === 'dylan');
     if (state.phaseFrame < 58) {
       const isFinalRound = state.roundNumber >= 3;
       const title = isFinalRound ? 'FINAL ROUND' : `ROUND ${state.roundNumber}`;
@@ -761,7 +801,8 @@ export function renderMatchScene(
     const overheadVictory = state.fighters.some(isOverheadVictory);
     const standingTimeOver = state.fighters.some(f =>
       (f.charId === 'soy' || f.charId === 'lorena') && f.state === 'DEFEAT');
-    const yOffset = overheadVictory || standingTimeOver ? 210 : 0;
+    const kneeling = state.fighters.some(f => f.charId === 'dylan' && f.state === 'DEFEAT');
+    const yOffset = overheadVictory ? 210 : kneeling ? -96 : standingTimeOver ? 210 : 0;
     if (o.kind === 'KO') {
       const winner = state.fighters[o.winner];
       const loser = state.fighters[1 - o.winner];

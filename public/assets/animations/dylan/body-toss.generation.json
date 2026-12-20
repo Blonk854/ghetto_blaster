@@ -1,0 +1,102 @@
+{
+  "character": "dylan",
+  "move": "shoulderThrow",
+  "displayName": "Body Toss",
+  "input": "Close, forward or back + K",
+  "references": {
+    "spriteSheet": "/public/assets/aistudio/Guile_fd9ae286.png",
+    "spriteRegion": "Body Toss",
+    "model": "output/dylan_idle_cell0.png"
+  },
+  "generatedPoses": [
+    {
+      "frame": 0,
+      "role": "Reach",
+      "source": "output/dylan-throws/grip-source.png",
+      "sourceFrame": 0,
+      "flip": false
+    },
+    {
+      "frame": 1,
+      "role": "Hook",
+      "source": "output/dylan-throws/pivot-source.png",
+      "sourceFrame": 0,
+      "flip": true
+    },
+    {
+      "frame": 2,
+      "role": "Pivot",
+      "source": "output/dylan-throws/pivot-source.png",
+      "sourceFrame": 1,
+      "flip": true
+    },
+    {
+      "frame": 3,
+      "role": "Load",
+      "source": "output/dylan-throws/body-source.png",
+      "sourceFrame": 0,
+      "flip": true
+    },
+    {
+      "frame": 4,
+      "role": "Drive",
+      "source": "output/dylan-throws/pivot-source.png",
+      "sourceFrame": 2,
+      "flip": true
+    },
+    {
+      "frame": 5,
+      "role": "Slam",
+      "source": "output/dylan-throws/body-source.png",
+      "sourceFrame": 1,
+      "flip": true
+    },
+    {
+      "frame": 6,
+      "role": "Brace",
+      "source": "output/dylan-throws/body-source.png",
+      "sourceFrame": 2,
+      "flip": true
+    },
+    {
+      "frame": 7,
+      "role": "Rise",
+      "source": "output/dylan-throws/recover-source.png",
+      "sourceFrame": 2,
+      "flip": true
+    }
+  ],
+  "atlas": {
+    "file": "public/assets/animations/dylan/body-toss.png",
+    "width": 4608,
+    "height": 432,
+    "frameCount": 8,
+    "cellWidth2x": 576,
+    "cellHeight2x": 432,
+    "logicalFrameWidth": 288,
+    "logicalFrameHeight": 216,
+    "footPivotX": 144,
+    "footPivotY": 200
+  },
+  "postProcess": {
+    "script": "output/dylan-throws/pack.mjs",
+    "prompts": "output/dylan-throws/prompts.txt"
+  },
+  "frameData": {
+    "startup": 2,
+    "active": 2,
+    "recovery": 29,
+    "ticksPerFrame": [
+      3,
+      4,
+      4,
+      3,
+      3,
+      6,
+      5,
+      5
+    ],
+    "damage": 115,
+    "releaseTick": 18
+  }
+}

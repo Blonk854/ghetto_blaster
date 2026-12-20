@@ -28,7 +28,7 @@ function clamp01(v: number): number {
 }
 
 export function isOverheadVictory(f: FighterRuntime): boolean {
-  return f.state === 'VICTORY' && (f.charId === 'soy' || f.charId === 'lorena');
+  return f.state === 'VICTORY' && (f.charId === 'soy' || f.charId === 'lorena' || f.charId === 'dylan');
 }
 
 function isWallFlip(f: FighterRuntime): boolean {
@@ -63,7 +63,7 @@ function computeCameraTargets(state: MatchState): {
 } {
   const [f1, f2] = state.fighters;
 
-  // Keep Soy's fist and Lorena's jump below the HUD through the winner close-up.
+  // Keep raised fists and Lorena's jump below the HUD through the winner close-up.
   if ((state.phase === 'ROUND_END' || state.phase === 'MATCH_OVER') && state.isMatchWinningFinish) {
     const winner = state.fighters.find(isOverheadVictory);
     if (winner) {

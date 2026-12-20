@@ -1,44 +1,25 @@
 import type { AnimationId } from '../types';
+import { paintedSheetLoader } from './paintedSheet';
 import { animationFor, SPRITE_BAKE_SCALE } from './spriteMetadata';
 
 const sheets: Partial<Record<AnimationId, HTMLImageElement>> = {};
 let loading: Promise<void[]> | undefined;
 
-function loadDylanSheet(filename: string, ids: readonly AnimationId[]): Promise<void> {
-  const meta = animationFor('dylan', ids[0]);
-  return new Promise((resolve) => {
-    const image = new Image();
-    let settled = false;
-    const done = () => {
-      if (!settled) {
-        settled = true;
-        resolve();
-      }
-    };
-    image.onload = () => {
-      if (
-        image.width === meta.frameWidth * SPRITE_BAKE_SCALE * meta.frameCount &&
-        image.height === meta.frameHeight * SPRITE_BAKE_SCALE
-      ) {
-        for (const id of ids) sheets[id] = image;
-      }
-      done();
-    };
-    image.onerror = done;
-    setTimeout(done, 1000);
-    image.src = '/assets/animations/dylan/' + filename;
-  });
-}
+const loadDylanSheet = paintedSheetLoader('dylan', sheets);
 
 export async function loadDylanSheets(): Promise<void> {
   if (typeof Image === 'undefined') return;
   loading ??= Promise.all([
+    loadDylanSheet('intro.png', ['intro']),
     loadDylanSheet('idle.png', ['idle']),
     loadDylanSheet('walking.png', ['walkForward', 'walkBackward']),
     loadDylanSheet('crouch-down.png', ['crouchDown', 'crouchUp']),
     loadDylanSheet('crouch.png', ['crouchIdle']),
     loadDylanSheet('jump.png', ['neutralJump']),
     loadDylanSheet('forward-jump.png', ['forwardJump']),
+    loadDylanSheet('backward-jump-ascent.png', ['jumpAscent']),
+    loadDylanSheet('backward-jump-apex.png', ['jumpApex']),
+    loadDylanSheet('backward-jump-descent.png', ['jumpDescent']),
     loadDylanSheet('jump-land.png', ['jumpLand']),
     loadDylanSheet('light-punch.png', ['attack1L']),
     loadDylanSheet('medium-punch.png', ['attack1M']),
@@ -65,6 +46,22 @@ export async function loadDylanSheets(): Promise<void> {
     loadDylanSheet('forward-jump-light-kick.png', ['forwardAirAttack2']),
     loadDylanSheet('forward-jump-medium-kick.png', ['forwardAirAttack2M']),
     loadDylanSheet('forward-jump-heavy-kick.png', ['forwardAirAttack2H']),
+    loadDylanSheet('disc-golf.png', ['special1']),
+    loadDylanSheet('flash-upswing.png', ['special2']),
+    loadDylanSheet('suplex.png', ['hipThrow']),
+    loadDylanSheet('body-toss.png', ['shoulderThrow']),
+    loadDylanSheet('air-toss.png', ['airBodyToss']),
+    loadDylanSheet('hit.png', ['hitstun']),
+    loadDylanSheet('heavy-hit.png', ['closeAbdomenHit']),
+    loadDylanSheet('face-hit.png', ['closeHeadHit']),
+    loadDylanSheet('crouch-hit.png', ['crouchingHit']),
+    loadDylanSheet('knockdown.png', ['knockdown']),
+    loadDylanSheet('wakeup.png', ['wakeup']),
+    loadDylanSheet('victory.png', ['victory']),
+    loadDylanSheet('victory-intro.png', ['victoryIntro']),
+    loadDylanSheet('victory-action.png', ['victoryAction']),
+    loadDylanSheet('victory-hold.png', ['victoryHold']),
+    loadDylanSheet('defeat.png', ['defeat']),
     loadDylanSheet('block-stand.png', ['blockStand']),
     loadDylanSheet('block-crouch.png', ['blockCrouch']),
   ]);

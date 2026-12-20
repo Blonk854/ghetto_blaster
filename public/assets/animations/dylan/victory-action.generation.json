@@ -1,0 +1,70 @@
+{
+  "character": "dylan",
+  "move": "victoryAction",
+  "displayName": "Hair sweep",
+  "references": {
+    "spriteSheet": "/public/assets/aistudio/Guile_fd9ae286.png",
+    "spriteRegion": "Victory 1",
+    "model": "output/dylan_idle_cell0.png"
+  },
+  "generatedPoses": [
+    {
+      "frame": 0,
+      "source": "output/dylan-victory/hair-source.png",
+      "sourceFrame": 0
+    },
+    {
+      "frame": 1,
+      "source": "output/dylan-victory/hair-source.png",
+      "sourceFrame": 1
+    },
+    {
+      "frame": 2,
+      "source": "output/dylan-victory/hair-source.png",
+      "sourceFrame": 2
+    },
+    {
+      "frame": 3,
+      "source": "output/dylan-victory/buckle-source.png",
+      "sourceFrame": 0
+    },
+    {
+      "frame": 4,
+      "source": "output/dylan-victory/buckle-source.png",
+      "sourceFrame": 1
+    },
+    {
+      "frame": 5,
+      "source": "output/dylan-victory/buckle-source.png",
+      "sourceFrame": 2
+    }
+  ],
+  "atlas": {
+    "file": "public/assets/animations/dylan/victory-action.png",
+    "width": 3072,
+    "height": 480,
+    "frameCount": 6,
+    "cellWidth2x": 512,
+    "cellHeight2x": 480,
+    "logicalFrameWidth": 256,
+    "logicalFrameHeight": 240,
+    "footPivotX": 128,
+    "footPivotY": 224
+  },
+  "postProcess": {
+    "script": "output/dylan-victory/pack.mjs",
+    "install": "output/dylan-victory/install.mjs",
+    "prompts": "output/dylan-victory/prompts.txt"
+  },
+  "frameData": {
+    "ticksPerFrame": [
+      6,
+      6,
+      5,
+      7,
+      6,
+      6
+    ],
+    "loop": false
+  }
+}

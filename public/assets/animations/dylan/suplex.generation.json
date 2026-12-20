@@ -1,0 +1,110 @@
+{
+  "character": "dylan",
+  "move": "hipThrow",
+  "displayName": "Suplex",
+  "input": "Close, forward or back + L",
+  "references": {
+    "spriteSheet": "/public/assets/aistudio/Guile_fd9ae286.png",
+    "spriteRegion": "Suplex",
+    "model": "output/dylan_idle_cell0.png"
+  },
+  "generatedPoses": [
+    {
+      "frame": 0,
+      "role": "Reach",
+      "source": "output/dylan-throws/grip-source.png",
+      "sourceFrame": 0,
+      "flip": false
+    },
+    {
+      "frame": 1,
+      "role": "Lock",
+      "source": "output/dylan-throws/grip-source.png",
+      "sourceFrame": 1,
+      "flip": false
+    },
+    {
+      "frame": 2,
+      "role": "Lift",
+      "source": "output/dylan-throws/grip-source.png",
+      "sourceFrame": 2,
+      "flip": false
+    },
+    {
+      "frame": 3,
+      "role": "Arch",
+      "source": "output/dylan-throws/suplex-source.png",
+      "sourceFrame": 0,
+      "flip": false
+    },
+    {
+      "frame": 4,
+      "role": "Bridge",
+      "source": "output/dylan-throws/suplex-source.png",
+      "sourceFrame": 1,
+      "flip": false
+    },
+    {
+      "frame": 5,
+      "role": "Settle",
+      "source": "output/dylan-throws/suplex-source.png",
+      "sourceFrame": 2,
+      "flip": false
+    },
+    {
+      "frame": 6,
+      "role": "Roll up",
+      "source": "output/dylan-throws/recover-source.png",
+      "sourceFrame": 0,
+      "flip": false
+    },
+    {
+      "frame": 7,
+      "role": "Plant",
+      "source": "output/dylan-throws/recover-source.png",
+      "sourceFrame": 1,
+      "flip": false
+    },
+    {
+      "frame": 8,
+      "role": "Stand",
+      "source": "output/dylan-throws/recover-source.png",
+      "sourceFrame": 2,
+      "flip": false
+    }
+  ],
+  "atlas": {
+    "file": "public/assets/animations/dylan/suplex.png",
+    "width": 5184,
+    "height": 432,
+    "frameCount": 9,
+    "cellWidth2x": 576,
+    "cellHeight2x": 432,
+    "logicalFrameWidth": 288,
+    "logicalFrameHeight": 216,
+    "footPivotX": 144,
+    "footPivotY": 200
+  },
+  "postProcess": {
+    "script": "output/dylan-throws/pack.mjs",
+    "prompts": "output/dylan-throws/prompts.txt"
+  },
+  "frameData": {
+    "startup": 2,
+    "active": 2,
+    "recovery": 36,
+    "ticksPerFrame": [
+      4,
+      4,
+      4,
+      4,
+      6,
+      5,
+      4,
+      4,
+      5
+    ],
+    "damage": 125,
+    "releaseTick": 18
+  }
+}

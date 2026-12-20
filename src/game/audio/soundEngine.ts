@@ -56,6 +56,7 @@ class SoundEngine {
   private sfxGain: GainNode | null = null;
   private musicGain: GainNode | null = null;
   private noiseBuffer: AudioBuffer | null = null;
+  private discSounds: Partial<Record<'discGolf' | 'discThrow', AudioBuffer>> = {};
   private lastPitchOffsets: Partial<Record<AudioCue, number>> = {};
   private announcer = new AnnouncerSynth();
   private music = new BackgroundMusicEngine();
@@ -92,6 +93,15 @@ class SoundEngine {
     }
   }
 
+  private async loadDiscSound(ctx: AudioContext, cue: 'discGolf' | 'discThrow', file: string) {
+    try {
+      const response = await fetch('/assets/audio/dylan/' + file);
+      if (response.ok) this.discSounds[cue] = await ctx.decodeAudioData(await response.arrayBuffer());
+    } catch {
+      // Keep the synthesized cues available if a sample cannot be loaded.
+    }
+  }
+
   private ensureContext(): boolean {
     if (typeof window === 'undefined') return false;
     if (!this.ctx) {
@@ -115,6 +125,8 @@ class SoundEngine {
         data[i] = Math.random() * 2 - 1;
       }
       this.noiseBuffer = buf;
+      void this.loadDiscSound(this.ctx, 'discGolf', 'disc-golf.wav');
+      void this.loadDiscSound(this.ctx, 'discThrow', 'disc-throw.wav');
     }
 
     if (this.ctx.state === 'suspended') {
@@ -326,6 +338,19 @@ class SoundEngine {
         this.playTone(960 * p, 420 * p, 0.09, 'square', 0.26, 'sfx');
         this.playNoise(0.06, 2600 * p, 'highpass', 0.2, 'sfx', 0, p);
         break;
+      case 'discGolf':
+      case 'discThrow': {
+        const buffer = this.discSounds[cue];
+        if (!buffer || !this.ctx || !this.sfxGain) {
+          this.playCue(cue === 'discGolf' ? 'special' : 'projectile');
+          break;
+        }
+        const source = this.ctx.createBufferSource();
+        source.buffer = buffer;
+        source.connect(this.sfxGain);
+        source.start();
+        break;
+      }
       case 'special':
         this.playTone(280 * p, 760 * p, 0.18, 'sawtooth', 0.24, 'sfx');
         this.playNoise(0.14, 1800 * p, 'bandpass', 0.2, 'sfx', 0, p);

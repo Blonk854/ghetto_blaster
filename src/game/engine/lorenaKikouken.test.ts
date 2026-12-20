@@ -78,10 +78,10 @@ test('Kikouken fits its 2x sheet and keeps a planted foot through the arch, rele
   assert.ok(poses[15].backHand.x < poses[11].backHand.x - 35);
   assert.ok(!poses[18].handOpenFront && poses[18].torsoLean < poses[11].torsoLean);
 
-  // Damian uses the painted Bouncer Barge. Dylan still uses the default.
-  for (const [other, width, height] of [['damian', 248, 224], ['dylan', 192, 200]] as const) {
+  // Both characters use their own painted specials.
+  for (const [other, count, width, height] of [['damian', 6, 248, 224], ['dylan', 9, 192, 200]] as const) {
     const otherMeta = animationFor(other, 'special1');
-    assert.equal(otherMeta.frameCount, 6);
+    assert.equal(otherMeta.frameCount, count);
     assert.equal(otherMeta.frameWidth, width);
     assert.equal(otherMeta.frameHeight, height);
   }

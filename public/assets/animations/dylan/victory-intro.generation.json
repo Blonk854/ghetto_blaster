@@ -1,0 +1,76 @@
+{
+  "character": "dylan",
+  "move": "victoryIntro",
+  "displayName": "Crescent showoff",
+  "references": {
+    "spriteSheet": "/public/assets/aistudio/Guile_fd9ae286.png",
+    "spriteRegion": "Victory 1",
+    "model": "output/dylan_idle_cell0.png"
+  },
+  "generatedPoses": [
+    {
+      "frame": 0,
+      "source": "public/assets/animations/dylan/heavy-kick.png",
+      "sourceFrame": 6
+    },
+    {
+      "frame": 1,
+      "source": "public/assets/animations/dylan/heavy-kick.png",
+      "sourceFrame": 5
+    },
+    {
+      "frame": 2,
+      "source": "public/assets/animations/dylan/heavy-kick.png",
+      "sourceFrame": 1
+    },
+    {
+      "frame": 3,
+      "source": "public/assets/animations/dylan/heavy-kick.png",
+      "sourceFrame": 2
+    },
+    {
+      "frame": 4,
+      "source": "public/assets/animations/dylan/heavy-kick.png",
+      "sourceFrame": 1
+    },
+    {
+      "frame": 5,
+      "source": "public/assets/animations/dylan/heavy-kick.png",
+      "sourceFrame": 5
+    },
+    {
+      "frame": 6,
+      "source": "output/dylan-victory/round-source.png",
+      "sourceFrame": 0
+    }
+  ],
+  "atlas": {
+    "file": "public/assets/animations/dylan/victory-intro.png",
+    "width": 3584,
+    "height": 480,
+    "frameCount": 7,
+    "cellWidth2x": 512,
+    "cellHeight2x": 480,
+    "logicalFrameWidth": 256,
+    "logicalFrameHeight": 240,
+    "footPivotX": 128,
+    "footPivotY": 224
+  },
+  "postProcess": {
+    "script": "output/dylan-victory/pack.mjs",
+    "install": "output/dylan-victory/install.mjs",
+    "prompts": "output/dylan-victory/prompts.txt"
+  },
+  "frameData": {
+    "ticksPerFrame": [
+      5,
+      5,
+      5,
+      8,
+      4,
+      4,
+      5
+    ],
+    "loop": false
+  }
+}

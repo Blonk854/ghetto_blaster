@@ -1,3 +1,5 @@
+**Complete.** All 56 gameplay animations are [painted and installed](DYLAN_PAINTED_SPRITE_CHECKLIST.md).
+
 1. Movement & Locomotion
 
 Idle Stance (idle) — Painted (idle.png)
@@ -8,9 +10,12 @@ Crouch Transition & Hold (crouchDown, crouchIdle, crouchUp) — Painted (crouch-
 
 Neutral & Forward Jump (neutralJump, forwardJump) — Painted (jump.png, forward-jump.png)
 
+Backward Jump (jumpAscent, jumpApex, jumpDescent) — [Painted 12-pose backflip in gameplay](../output/dylan-backward-jump/installed.gif). Air attacks interrupt the rotation and recover upright.
+
 Jump Land (jumpLand) — Painted (jump-land.png)
 
-Wall Jump (wallJump) — Missing painted sheet
+Wall Jump (wallJump) — Exclusive to Lorena.
+
 2. Normals & Command Attacks
 
 Standing Light Punch / Jab (attack1L) — Painted (light-punch.png)
@@ -25,28 +30,32 @@ Standing Medium Kick (attack2M) — Painted (medium-kick.png)
 
 Reverse Spin Kick (forwardAttack2H) — Painted (forward-heavy-kick.png)
 
-Standing Heavy Kick / Roundhouse (attack2H) — Missing painted sheet
+Standing Heavy Kick / Roundhouse (attack2H) — Painted (heavy-kick.png)
 
 Crouching Light Punch / Crouch Poke (crouchAttack1) — Painted (crouch-light-punch.png)
 
-Crouching Sweep (crouchAttack2) — Missing painted sheet
+Crouching medium and heavy punches and all three crouching kicks — Painted
 
-Aerial Normals (airAttack1, airAttack2) — Missing painted sheets
+Neutral and forward jumping punches and kicks — Painted at all three strengths
 3. Defense & Special Moves
 
 Standing Block (blockStand) — Painted (block-stand.png)
 
 Crouching Block (blockCrouch) — Painted (block-crouch.png)
 
-Curb Cutter / Sonic Blade (special1) — Missing painted sheet
+Disc Golf (special1) — Painted (disc-golf.png, 9 frames)
 
-Flash Upswing (special2) — Missing painted sheet
+Flash Upswing (special2) — Painted (flash-upswing.png, 10 frames)
 
-Command Throws (shoulderThrow, hipThrow) — Missing painted sheets
+Suplex (hipThrow), Body Toss (shoulderThrow) and Air Toss (airBodyToss) — Painted and playable. Hold forward or back at close range and press L for Suplex or K for Body Toss. Either button triggers Air Toss when both fighters are airborne and within reach.
 4. Match Flow & Reactions
 
-Intro & Victory (intro, victory, victoryHold) — Missing painted sheets
+Intro (intro) — Painted [knuckle tap and step into guard](../output/dylan-intro/installed.gif) installed (intro.png)
 
-Hitstun, Knockdown & Wakeup (hitstun, knockdown, wakeup) — Missing painted sheets
+Victory (victory, victoryIntro, victoryAction, victoryHold) — Painted [round win](../output/dylan-victory/round-installed.gif) and [results celebration](../output/dylan-victory/results-installed.gif) installed.
 
-Defeat (defeat) — Missing painted sheet
+Hitstun — Painted light body, heavy body, face and crouching reactions play within the incoming attack's stun duration.
+
+Knockdown & Wakeup (knockdown, wakeup) — [Painted fall, bounce and kip-up in gameplay](../output/dylan-knockdown/installed.gif)
+
+Defeat (defeat) — [Painted time-over kneel in gameplay](../output/dylan-defeat/installed.gif)
