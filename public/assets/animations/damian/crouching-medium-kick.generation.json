@@ -1,0 +1,46 @@
+{
+  "character": "Dangerous Damian",
+  "animation": "crouchAttack2M",
+  "move": "Crouching medium kick (Low Sweep)",
+  "tool": "Built-in imagegen",
+  "transparent_background": true,
+  "references": [
+    "output/damian-crouching-medium-kick/light.png",
+    "output/damian-crouching-medium-kick/reference.png"
+  ],
+  "lightReference": "Right drawing from output/damian-crouching-light-kick/source.png cropped at x=920",
+  "motionReference": {
+    "file": "Zangief.png",
+    "row": "Crouch L./M./H. Kick",
+    "crop": [
+      299,
+      393,
+      248,
+      108
+    ],
+    "enlargement": 6
+  },
+  "prompt": "Edit image 1 into one single transparent fighting game sprite of the same Damian performing a crouching MEDIUM kick. The first reference is his approved light kick and is the exact character and style guide. The second is the pixel pose guide: paint only the middle pose, with a long straight diagonal kick low to screen right and a free hand reaching over his head. \nGive the medium kick a more forceful extension than the first reference. Keep his weight over that SAME planted screen-left palm in the foreground, but SHIFT HIS HIPS A LITTLE FORWARD AND LOWER toward the right. Tilt his torso a little more sideways to the left, lower his chin and give his face a focused determined expression. His raised far arm still stretches up over his head toward the upper right with its open hooked hand counterbalancing, a slightly stronger bend in the elbow. His rear leg is folded tight behind his grounded hand with rear toe down and heel up, just like image 1. His other leg kicks fully straight, hard and LOW towards screen RIGHT, reaching a little further, almost parallel to the ground from knee to ankle. Turn the extended foot slightly so the outer edge of the black slide sandal hits first, the sole nearly horizontal and the sock toes angled slightly up instead of down. Keep this kicking foot a SHORT distance above the ground, at ankle height. Emphasize the stretch in the jogger fabric along the extended leg. The floor line is defined by his splayed fingertips. Preserve his supporting hand and rear foot positions and scale, with the far hand clearly above his head. \nPreserve the first reference's exact facial likeness, clean-shaven youthful face, green eyes, short brown curls with a fade, warm tan skin, broad muscular shoulders and limbs, charcoal black hoodie with hood down and two drawstrings, sage gray cuffed joggers, white socks and black single-strap open-toe slide sandals with white sock toes visible. Match the crisp dark ink contour and soft cel shading in image 1. Just ONE complete figure, facing right, landscape canvas, comfortable transparent margins on all sides around the whole character including both hands and both feet. Preserve true transparency. No floor, shadows on ground, effects, lettering, other poses or panels.",
+  "draft": "output/damian-crouching-medium-kick/draft.png",
+  "correction": "Make one precise correction to this transparent 2D fighting game sprite. Redraw ONLY the extended leg on the right, lowering the whole kicking leg so the heel of the black slide on the RIGHT touches the same floor line as the grounded rear slide at LEFT. The extended leg must slope diagonally DOWN to screen right, all the way down. Lower the right ankle by one whole shoe height, about 150 pixels, so the right shoe is down at the BOTTOM RIGHT of the picture level with the folded knee. Keep that leg straight with the knee lower, angled from hip at upper left to ankle at bottom right. Bring the heel down fully to the ground and toes only a little bit up. He is sweeping a target right along the ground. Same white sock, black single-strap slide sandal, sage joggers, cuff and shading. Keep all other pixels of this character the same, especially the planted hand, pose of the other leg, facial expression and overhead arm. Keep exact illustration style, camera distance and head size. Transparent background, no floor drawing or ground shadows, no effects or text. One complete full body figure with all hands and both feet in frame.",
+  "source": "output/damian-crouching-medium-kick/source.png",
+  "packer": "output/damian-crouching-medium-kick/pack.mjs",
+  "cellSize": [
+    448,
+    432
+  ],
+  "pivot": [
+    192,
+    400
+  ],
+  "frames": [
+    "Approved crouching light kick tuck",
+    "Ankle-height medium kick",
+    "Approved crouching light kick tuck"
+  ],
+  "frameDurations": [
+    11,
+    5,
+    18
+  ]
+}

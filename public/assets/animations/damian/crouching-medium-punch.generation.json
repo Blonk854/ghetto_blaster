@@ -1,0 +1,44 @@
+{
+  "character": "Dangerous Damian",
+  "animation": "crouchAttack1M",
+  "move": "Crouching medium punch (Crouch Poke)",
+  "tool": "Built-in imagegen",
+  "transparent_background": true,
+  "references": [
+    "output/damian-crouching-light-punch/guard.png",
+    "output/damian-crouching-medium-punch/reference.png",
+    "public/assets/animations/damian/standing-medium-punch.png"
+  ],
+  "motionReference": {
+    "file": "Zangief.png",
+    "row": "Crouch M./H. Punch",
+    "crop": [
+      85,
+      393,
+      213,
+      108
+    ],
+    "enlargement": 6
+  },
+  "prompt": "Paint the TWO unique kneeling drawings of Damian's crouching medium punch in a single landscape sprite strip (two figures side by side). Reference 1 defines Damian’s exact character, kneeling legs and artwork. Reference 2 is the pixel pose guide: paint its FIRST and MIDDLE poses only, since the third will reuse the first one. Reference 3 is Damian's STANDING straight for model consistency and shows the exact shoulder rotation, back view and arm to use in drawing TWO, but BOTH your drawings must be KNEELING. \nMatch the first image's cel shading, warm skin, youthful clean-shaven face with green eyes and short tight brown curls faded at the sides, broad muscular build, loose charcoal hoodie with hood down, sage gray cuffed joggers, white socks, black single strap slides with white sock toes exposed. Crisp dark ink contours and soft cel shading. No pixelation. Same head size in both. In both drawings, his nearest knee is DOWN touching the floor, folded shin trailing to the rear at screen left, rear heel raised, back toe on the floor, his far knee is raised and that foot flat on the floor at screen right, like reference 1. Keep the rear toes, grounded knee, and front foot on the same baseline across the two figures. Both looking to screen RIGHT.\nLEFT FIGURE: a compact coiled kneeling guard, chest squarely toward the camera, shoulders almost front-on. Head turned slightly toward the viewer with eyes to the right, focused and confident. Raise his screen-left clenched fist up beside his cheek ready to strike, elbow pointing DOWN. Other arm reaches forward foreshortened with its hand low hovering just above the raised knee, like first pixel pose. \nRIGHT FIGURE: the hard straight cross from one knee. His screen-left fist from the first pose punches toward the RIGHT. Rotate his upper body so far through the strike that we see his BACK in three-quarter view, with the hood across his upper back, just like the center pose in reference 3. His near shoulder is high, tucked under his chin, profile of his face visible above the sleeve. His NEAR arm shoots straight out HORIZONTALLY to the RIGHT across his body, fully extended with closed fist at shoulder level, reaching well beyond his forward foot. His other arm folded away with just its bent elbow visible behind his back on left. Uncoil and lift his hips and head a little higher, twisting and leaning forward from the waist, but his near knee stays ON THE GROUND. \nShow both complete full-body figures with large transparent gap between them. No crop anywhere. Room around all curls, fists, shoes. True transparent background, no floor, no cast shadows, no words, lines, labels, effects or other elements.",
+  "source": "output/damian-crouching-medium-punch/source.png",
+  "packer": "output/damian-crouching-medium-punch/pack.mjs",
+  "cellSize": [
+    448,
+    432
+  ],
+  "pivot": [
+    192,
+    400
+  ],
+  "frames": [
+    "Kneeling guard",
+    "Kneeling cross",
+    "Kneeling guard"
+  ],
+  "frameDurations": [
+    7,
+    4,
+    8
+  ]
+}

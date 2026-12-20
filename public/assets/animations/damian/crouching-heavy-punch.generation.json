@@ -1,0 +1,45 @@
+{
+  "character": "Dangerous Damian",
+  "animation": "crouchAttack1H",
+  "move": "Crouching heavy punch (Crouch Poke)",
+  "tool": "Built-in imagegen",
+  "transparent_background": true,
+  "references": [
+    "output/damian-crouching-heavy-punch/medium.png",
+    "output/damian-crouching-heavy-punch/reference.png"
+  ],
+  "mediumReference": "Right half of output/damian-crouching-medium-punch/source.png",
+  "motionReference": {
+    "file": "Zangief.png",
+    "row": "Crouch M./H. Punch",
+    "crop": [
+      85,
+      393,
+      213,
+      108
+    ],
+    "enlargement": 6
+  },
+  "prompt": "Edit the FIRST transparent sprite into one new full-body drawing of Damian delivering a powerful crouching HEAVY straight punch from one knee. The SECOND image is the supplied pixel pose guide; follow its middle pose only. One figure facing screen right, no other poses. Match Damian's design and proportions and the clean illustrated 2D game art of the FIRST image exactly. \nMake the force come from a visible twist of his broad back and a stronger shift of his torso over his raised knee. Keep his legs and black slides in the same positions as the first sprite: near knee on the ground at left with shin trailing to the left and rear heel raised, far knee up at right with that foot flat. Keep the back three-quarter view. Push his hips forward, rotate his shoulder hard into the punch, lean his upper body visibly farther over the forward thigh, bring his head forward over the raised knee and tuck his chin behind his near shoulder. His focused green eye and brown curly hair remain clearly visible just above his sleeve in profile. Punch with the near arm toward the RIGHT with a forcefully clenched fist hitting at SHOULDER level. Make that sleeve run straight HORIZONTALLY from shoulder to fist with the elbow slightly raised and knuckles angled slightly downward, like the middle pose of guide 2. A broader, weightier fist and a powerful rounded shoulder, showing the foreshortening of a muscular cross. Keep the other arm bent, pull its elbow up and back on the LEFT, tightened behind him. Pull the hood and a few fabric folds back toward the left from the twist. \nPreserve short tight brown curls faded at the sides, youthful clean-shaven face, warm skin, charcoal black loose hoodie with hood down, sage gray joggers with ankle cuffs, white socks and black single-strap slides. Same dark smooth contours and controlled soft cel shading as reference one. True alpha transparent background. Show the whole silhouette with safe margins around hair, elbow, fist and both complete feet. No floor, no cast shadows, no effects, lettering or extra figures.",
+  "source": "output/damian-crouching-heavy-punch/source.png",
+  "packer": "output/damian-crouching-heavy-punch/pack.mjs",
+  "guard": "First cell of public/assets/animations/damian/crouching-medium-punch.png",
+  "cellSize": [
+    464,
+    432
+  ],
+  "pivot": [
+    192,
+    400
+  ],
+  "frames": [
+    "Approved kneeling guard",
+    "Heavy cross",
+    "Approved kneeling guard"
+  ],
+  "frameDurations": [
+    7,
+    4,
+    8
+  ]
+}

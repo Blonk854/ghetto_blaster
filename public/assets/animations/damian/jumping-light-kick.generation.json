@@ -1,0 +1,59 @@
+{
+  "character": "Dangerous Damian",
+  "animation": "airAttack2",
+  "move": "Jumping light kick (Flying Kick)",
+  "tool": "Built-in imagegen",
+  "transparent_background": true,
+  "motionReference": {
+    "file": "Zangief.png",
+    "row": "Jump L./M./H. Kick",
+    "crop": [
+      768,
+      376,
+      448,
+      125
+    ],
+    "poseGuides": "output/damian-jumping-light-kick/pairs.mjs"
+  },
+  "drawings": [
+    {
+      "refs": [
+        "public/assets/animations/damian/neutral-jump.png",
+        "output/damian-jumping-light-kick/kick-guide.png"
+      ],
+      "prompt": "Paint exactly TWO full-body drawings, side by side, of the same original game fighter Damian. First reference is his exact character model and polished 2D fighting-game art style. The SECOND picture gives the exact two poses to copy from left to right. Keep the silhouettes, rotation and relative heights of those two poses in the second image, and paint Damian doing each, replacing the pixel figures completely. Match the first image's clean smooth dark ink contour lines, soft shaded volumes and detailed cel painting. Youthful strong stocky athlete, warm tan skin, focused green eyes, short dark brown tight curls with faded sides, clean shaven, charcoal black pullover hoodie with hood down and drawstrings, muted sage-gray cuffed joggers, white socks in black single-band slide sandals with sock-covered toes exposed. Make both shoes easy to read. Correct hands and two arms and two legs per drawing. True transparent background. No text, FX, shadows, floor, props or opponent. Full bodies visible head to toe with clear empty transparent margins around hands, curls, feet, and safe space separating the two drawings. Same head size, proportions and lighting in both, only poses differ. WIDE LANDSCAPE 2:1 sprite strip, two poses only. Airborne wrestling dropkick, his HEAD IS ON SCREEN LEFT, FEET ON THE RIGHT IN BOTH, chest visible from the front, gaze looking right toward his opponent.\nLEFT DRAWING, the chamber. He's airborne in a diagonal lean, his head and shoulders leaning back LEFT of his hips. His upper arm punches a closed fist diagonally up and RIGHT well above his head. The near elbow bends beside his ribcage with hand close to his stomach. One knee raised tightly to chest height with shin bent out toward the right and toe pointing down-right. OTHER leg stretched long toward lower right, foot much lower than first one, exactly as left pose in reference #2.\nRIGHT DRAWING, full extension. He has tipped sideways until his entire body is HORIZONTAL across the canvas like the right figure in reference #2, both fists up with bent elbows, one arm arched above his head and the other arm curled beside his cheek. BOTH legs are kicking FULLY EXTENDED STRAIGHT OUT TO THE RIGHT TOGETHER parallel, one foot directly above the other. Both heels strike at the far right edge of this pose, a simultaneous two-footed side dropkick. Both legs equal length out straight, thighs lined up, ankles together. He is flying sideways, head on the left, feet on the right. Keep the entire figure visible. Avoid any bent leg in the second pose.",
+      "source": "output/damian-jumping-light-kick/kick-source.png"
+    },
+    {
+      "refs": [
+        "public/assets/animations/damian/neutral-jump.png",
+        "output/damian-jumping-light-kick/flip-guide.png"
+      ],
+      "prompt": "Paint exactly TWO full-body drawings, side by side, of the same original game fighter Damian. First reference is his exact character model and polished 2D fighting-game art style. The SECOND picture gives the exact two poses to copy from left to right. Keep the silhouettes, rotation and relative heights of those two poses in the second image, and paint Damian doing each, replacing the pixel figures completely. Match the first image's clean smooth dark ink contour lines, soft shaded volumes and detailed cel painting. Youthful strong stocky athlete, warm tan skin, focused green eyes, short dark brown tight curls with faded sides, clean shaven, charcoal black pullover hoodie with hood down and drawstrings, muted sage-gray cuffed joggers, white socks in black single-band slide sandals with sock-covered toes exposed. Make both shoes easy to read. Correct hands and two arms and two legs per drawing. True transparent background. No text, FX, shadows, floor, props or opponent. Full bodies visible head to toe with clear empty transparent margins around hands, curls, feet, and safe space separating the two drawings. Same head size, proportions and lighting in both, only poses differ. Landscape 3:2 image of two poses, side by side. The two final phases of an airborne acrobatic flip. BOTH poses show Damian UPSIDE DOWN with his head lower than his waist and fingers reaching down toward the ground. No ground. Strictly follow the shapes in the second image. Both drawings have visible black hoodie sleeves down to wrists and white socks with strap slides.\nLEFT pose is a TALL NARROW INVERTED HANDSTAND, legs and feet are at TOP of frame, toes pointing upper right, hands and fingers at the BOTTOM of frame, arms reaching down past the upside down head. Body vertical and straight from the extended arm through the shoulders then waist up to his raised legs. Hips above shoulders. His knees are close together, bent just a little, heels kicked back to screen right above them. Show the side of his upside-down face. One arm straight down, palm splayed reaching down, the other slightly bent with open hand also reaching down. Match the left figure in reference 2. \nRIGHT pose is a WIDER, lower BACK HANDSPRING seen from the side. He tumbles past vertical. His hips are the highest point in the drawing, torso curves down and to the RIGHT in a pronounced upside down U arch. Both legs extend toward the LEFT, knees bent, both feet are behind him far LEFT of his hips, staggered one above the other. Head is upside-down on the LOWER RIGHT. Both arms reach down and right past his head, hands splayed with fingers pointing down-right at the bottom right. See the back of his hoodie and side of his head, chin tucked down, like right figure in reference #2. His hair is just above his extended hands. Keep the hoodie covering the torso throughout. No upright poses. Both sets of fingertips aligned at the same baseline. Draw two distinct well-separated full figures with space outside each one, do not crop any fingers, hair or sock toes.",
+      "source": "output/damian-jumping-light-kick/flip-source.png"
+    }
+  ],
+  "packer": "output/damian-jumping-light-kick/pack.mjs",
+  "cellSize": [
+    480,
+    512
+  ],
+  "pivot": [
+    256,
+    480
+  ],
+  "frames": [
+    "Knee lift",
+    "Two-foot kick",
+    "Recoil (repeat knee lift)",
+    "Inversion",
+    "Hands down"
+  ],
+  "frameDurations": [
+    6,
+    10,
+    3,
+    3,
+    4
+  ]
+}

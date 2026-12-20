@@ -1,0 +1,35 @@
+{
+  "character": "Dangerous Damian",
+  "animation": "jumpLand",
+  "tool": "Built-in imagegen",
+  "transparent_background": true,
+  "references": [
+    "output/damian-landing/bookends.png"
+  ],
+  "referenceCells": [
+    "Last pose of neutral-jump.png (identical to first)",
+    "First pose of idle.png"
+  ],
+  "prompt": "Create a wide landscape transparent sprite strip containing EXACTLY THREE new full-body drawings of Damian landing from a vertical jump, in a row from left to right. The supplied image shows his approved airborne descent and then his idle stance. Invent the three sequential intermediate LANDING poses. Follow the model and clean polished 2D inked cartoon style EXACTLY. All three have already touched down. Same three-quarter front view looking to screen RIGHT. One stable camera, identical head size and limb lengths, aligned soles, NO cropped extremities, figures evenly spaced with wide, completely transparent vertical gaps. Keep his familiar muscular athletic build with big shoulders, thick limbs, flat waist, warm skin, short tight brown curls with a fade, youthful clean-shaven face, green eyes, black charcoal pullover hoodie hood down with two drawstrings, sage-gray joggers with ankle cuffs, white socks and black single-strap open toe slides with white sock toes showing. Crisp smooth dark contours, soft restrained cel shading. \nAll three have TWO feet on the ground already, rear foot on the LEFT slightly closer to viewer, front foot at RIGHT pointing right. A stable wide stance exactly like the RIGHT image. Keep the same distance between his shoes in the three drawings. Both knees bent outwards and well apart, EMPTY SPACE between legs; BOTH feet on the SAME shared floor baseline across this sheet. Feet stay put. Vary the height of head, pelvis and shoulders strongly, bending at hips and knees.\nLEFT, FIRST CONTACT: Relatively TALL three-quarter stance, height almost that of the approved idle, with both knees just starting to absorb the impact. Both slide sandals touching down, weight on balls of feet. Head high and eyes right with mouth slightly open like the airborne pose. Near hand loosely closed at ribs, far arm reaching ahead with open hooked hand just like the descent. Shoulders up. \nMIDDLE, DEEP COMPRESSION: A very LOW wide athletic squat, hips between the ankles, thighs at least horizontal or deeper, knees far apart, soles flat, hips down near the ground. Knees do NOT touch ground. His chest folds forward and elbows flare outward; his head drops more than one full head height compared to the first drawing, almost level with his knees. His arms drop to catch his balance, the near hand open with fingers spread hovering JUST above the ground between the legs, other hand out over the forward knee. Eyes still looking ahead to the right. Drawstrings swinging forward from momentum. This is the lowest pose, distinctly shorter silhouette.\nRIGHT, REBOUND: halfway back up to the approved stance. Still wider and distinctly LOWER than his normal idle. Straightening his torso, knees still deeply flexed, he pulls near fist back up to chest and raises open lead hand, focused closed mouth, eyes to right. Hands returning to wrestling guard like the right-hand reference. \nEnsure character is strongly consistent across all drawings. The line formed by the heads should make a clear V. THREE figures only, no panels or text or speedlines, no dust, no floor, no cast shadow, no environment, true transparent background with comfortable margins.",
+  "source": "output/damian-landing/source.png",
+  "packer": "output/damian-landing/pack.mjs",
+  "cellSize": [
+    416,
+    432
+  ],
+  "pivot": [
+    192,
+    400
+  ],
+  "frames": [
+    "Touchdown",
+    "Compression",
+    "Rebound"
+  ],
+  "frameDurations": [
+    1,
+    2,
+    2
+  ],
+  "notes": "Three original landing poses on the existing five-tick recovery. The previous two drawings and their timing were captured before integration for the comparison."
+}

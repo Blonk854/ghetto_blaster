@@ -1,0 +1,48 @@
+{
+  "character": "Dangerous Damian",
+  "animations": [
+    "jumpAscent",
+    "jumpApex",
+    "jumpDescent"
+  ],
+  "inspector": "neutralJump",
+  "tool": "Built-in imagegen",
+  "transparent_background": true,
+  "references": [
+    "public/assets/animations/damian/idle.png",
+    "output/damian-neutral-jump/reference.png"
+  ],
+  "motionReference": {
+    "file": "Zangief.png",
+    "row": "Jump",
+    "crop": [
+      656,
+      15,
+      303,
+      108
+    ],
+    "enlargement": 5
+  },
+  "prompt": "Create a horizontal, transparent 2D fighting game character sprite strip containing precisely TWO different full-body drawings of Damian airborne, side by side and well separated. Image 1 is the approved model sheet for Damian. Match its head size, face, costume, build, crisp clean ink contour lines and restrained cel shading exactly. Image 2 is a small pixel pose guide for the neutral jump. Use its first and middle pose only. The third pose repeats the first and will be reused later. Ignore the ground shadow. \nBoth are the same Damian facing to screen RIGHT in a 3/4 front view, chest visible, in a vertical jump. Follow the leg and arm silhouettes of the pixel poses carefully. Both poses show weightlessness: both feet dangling downward beneath his hips, NO ground. \nLEFT FIGURE — Rising, the FIRST pose from image 2. A tall narrow silhouette. Spine almost vertical, upper body pitched a little forward, head high, focused eyes right, slightly open mouth. Arms in a loose grappling guard: screen-left elbow out and pulled back with hand loosely curled near ribs, other arm reaching a little out in front with fingers open and hooked. His legs have drawn together, BOTH knees bent beneath him with the near knee pointing down and a little forward. Both feet sweep back toward screen LEFT under his seat, toes pointing DOWN. The near heel is pulled up behind the bent knee, the other foot dangles a bit LOWER, distinctly staggered, like the first pose of image 2. Keep the thighs descending steeply so the legs aren't tucked tightly yet. NOT running or doing a split, feet close together underneath his center of mass.\nRIGHT FIGURE — At the peak of the jump, the MIDDLE pose of image 2. A very compact tucked silhouette, same scale. Curl his torso slightly forward over his knees, elbows spread WIDE out to the sides at shoulder height with both forearms bent out and down and fists clenched. Head dips, chin down, looking right. BOTH knees pulled UP TIGHT and CLOSE TOGETHER in front of his abdomen, thighs almost horizontal. The near knee is higher, almost up to his chest, slightly overlapping the far knee. Both shins fold back with heels close to his hips, feet tucked close together vertically below his knees, toes point down, one slide slightly below the other. Keep his head just a little LOWER on the canvas than the first drawing, and his toes hanging SIGNIFICANTLY HIGHER than the first drawing. Same camera, same head and limb proportions. The tucked figure is about 75 percent as tall as the first one.\nKeep the approved strong, broad-shouldered athletic build, youthful clean-shaven face, tan skin, tight short brown curls faded on sides, green eyes, charcoal pullover hoodie with hood down and two drawstrings, sage gray full length cuffed joggers, white socks and black open-toe single-strap slides with white sock toes showing. Leave safe clear margins around BOTH entire figures and a wide gap between them. One landscape sheet on true transparent alpha, no text, no scenery, no floor, no cast shadows, no effects and no pixelation.",
+  "source": "output/damian-neutral-jump/source.png",
+  "packer": "output/damian-neutral-jump/pack.mjs",
+  "cellSize": [
+    416,
+    432
+  ],
+  "pivot": [
+    192,
+    400
+  ],
+  "frames": [
+    "Rise",
+    "Tuck",
+    "Repeat rise for descent"
+  ],
+  "frameDurations": [
+    15,
+    6,
+    14
+  ],
+  "notes": "The match selects the three shared jump phases by vertical speed. The side-by-side uses Damian’s trajectory for both characters at one-third speed. Landing remains a separate animation."
+}

@@ -1,0 +1,43 @@
+{
+  "character": "Dangerous Damian",
+  "animation": "crouchAttack2L",
+  "move": "Crouching light kick (Low Sweep)",
+  "tool": "Built-in imagegen",
+  "transparent_background": true,
+  "references": [
+    "output/damian-crouching-light-punch/guard.png",
+    "output/damian-crouching-light-kick/reference.png"
+  ],
+  "motionReference": {
+    "file": "Zangief.png",
+    "row": "Crouch L./M./H. Kick",
+    "crop": [
+      299,
+      393,
+      248,
+      108
+    ],
+    "enlargement": 6
+  },
+  "prompt": "Paint a wide, horizontal transparent sprite strip with TWO full-body drawings of Damian performing a low crouching light kick, facing right. Use the FIRST image for the exact character art and the SECOND image for the precise poses. Study the hand on the floor and the other arm lifted into the air. Draw only the first two distinct poses of the pixel reference. We will reuse the first as the third. Keep the same clean dark smooth outlines, restrained cel shading, strong muscular build, youthful green-eyed clean-shaven face, tight short brown curls with fade on sides and determined gaze as in the first image. Keep the same charcoal hoodie hood down with two black drawstrings, sage gray cuffed joggers, white socks and black single strap slide sandals with white sock toes visible. No pixelation.\nMATCH THE PIXEL GUIDE: three-quarter FRONT view, chest turned toward camera, eyes toward screen right. Both figures are in the SAME extremely low one-handed crouch. His torso tilts sideways toward screen LEFT. His SCREEN LEFT ARM is straight down, his open bare hand PLANTED FIRMLY ON THE FLOOR in front of his bent support leg, fingers splayed toward viewer, bearing his weight. His OTHER ARM reaches DIAGONALLY UP to the upper RIGHT in a high arch over his head to counterbalance, with a gently hooked open hand dangling at the very top right, well ABOVE his curly head. Keep visible space between head and high hand. Leftmost rear foot on toes in its black slide and folded rear knee tightly tucked under the hip on the left behind the planted hand, crouched as low as possible. \nLEFT DRAWING, chamber: The kicking knee is BENT at a right angle, pointing out toward screen right, thigh angled down and right, ankle pulled back below knee, foot lifted just above floor ready to kick, like guide 2's first drawing. Compact silhouette. \nRIGHT DRAWING, impact: keep the identical head, torso, raised arm and planted hand and folded leg, but shoot the other leg out to the far RIGHT, fully extended straight diagonally down, striking at ankle height just above floor with outer edge of slide, like guide 2's middle drawing. Show clear space underneath kicking foot. Long straight kicking leg. No hands touching the kicking leg. \nKeep the same scale, lighting, head size, floor and hand placement for both. Separate the two figures by a wide transparent gap. Leave a clear margin around all hands, curls and shoes. Show every extremity. Two arms and two legs per figure. No cast shadow, no floor or environment, no letters, no effects, no panels or other objects. True transparent alpha background.",
+  "source": "output/damian-crouching-light-kick/source.png",
+  "packer": "output/damian-crouching-light-kick/pack.mjs",
+  "cellSize": [
+    432,
+    432
+  ],
+  "pivot": [
+    192,
+    400
+  ],
+  "frames": [
+    "Knee tucked",
+    "Ankle-height kick",
+    "Knee tucked"
+  ],
+  "frameDurations": [
+    11,
+    5,
+    18
+  ]
+}

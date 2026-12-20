@@ -1,0 +1,44 @@
+{
+  "character": "Dangerous Damian",
+  "animation": "crouchAttack2",
+  "move": "Crouching heavy kick (Low Sweep)",
+  "tool": "Built-in imagegen",
+  "transparent_background": true,
+  "references": [
+    "output/damian-crouching-medium-kick/source.png",
+    "output/damian-crouching-heavy-kick/reference.png"
+  ],
+  "motionReference": {
+    "file": "Zangief.png",
+    "row": "Crouch L./M./H. Kick",
+    "crop": [
+      299,
+      393,
+      248,
+      108
+    ],
+    "enlargement": 6
+  },
+  "prompt": "Paint ONE full body game sprite. Edit the first reference (Damian performing a medium low sweep) to make the HEAVY impact pose in the middle of the second reference (pixel pose guide). Match the first image's style exactly. Preserve true transparent background. \nMake the hit feel heavier through his weight and hip rotation. Keep his near bare palm planted firmly at the same spot on the ground at lower left, fingers splayed. His support knee stays folded low underneath him with his rear black slide behind his wrist. Now open his chest MORE TOWARD THE VIEWER like the pixel pose guide, lean his upper body clearly toward screen LEFT over his bracing arm, loading that shoulder and tilting his head toward it. Keep his chin tucked and his intense green eyes focused to the RIGHT. His far arm is a powerful high arc over his head reaching diagonally up to the right with the wrist flexed and hand loosely hooked above head height as counterweight. A little lift in the hoodie drawstrings from the swing. Drive his hips through to the right and sweep his other leg LONG, STRAIGHT and powerful out to screen RIGHT, at ANKLE HEIGHT at the very bottom of frame, same height as image one. The thigh slopes diagonally down to right and the knee is locked straight. Turn the kicking foot out slightly to show a strip of the black undersole to the viewer, leading with the heel as it skims the ground, socked toes pointing right. Keep the sole of his kicking slide level with the planted foot, very close to the floor. This is a very low ankle sweep. \nKeep his exact broad athletic build, youthful clean-shaven face, short brown curls with faded sides, green eyes, warm tan skin, loose charcoal hoodie hood down and two drawstrings, sage gray joggers with cuffs, white socks and black single-strap open toe slide sandals on both feet. Same precise smooth outlines and soft cel shading as the first image. Just the ONE figure showing the full extension. No pixelation, no extra poses, no effects, no floor, no shadow on the ground or letters. Show every extremity, with clear safe transparent margins on all sides including the overhead hand, fingertips and the striking foot. Landscape layout.",
+  "source": "output/damian-crouching-heavy-kick/source.png",
+  "packer": "output/damian-crouching-heavy-kick/pack.mjs",
+  "cellSize": [
+    480,
+    432
+  ],
+  "pivot": [
+    192,
+    400
+  ],
+  "guardSource": "First cell of public/assets/animations/damian/crouching-light-kick.png",
+  "frames": [
+    "Approved knee tuck",
+    "Heavy ankle sweep",
+    "Approved knee tuck"
+  ],
+  "frameDurations": [
+    11,
+    5,
+    18
+  ]
+}

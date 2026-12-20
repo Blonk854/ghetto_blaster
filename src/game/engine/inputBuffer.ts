@@ -63,10 +63,10 @@ export function resolveNormalMove(
 ): MoveData {
   if (cfg.id === 'soy' && (airborne || crouching)) return soyNormal(cfg, button, airborne ? 'jump' : 'crouch');
   if (airborne) {
-    if (cfg.id === 'dylan' && (button === 'a1M' || button === 'a1H')) {
+    if ((cfg.id === 'dylan' || cfg.id === 'damian') && (button === 'a1M' || button === 'a1H')) {
       return { ...cfg.moves.airA1, anim: button === 'a1M' ? 'airAttack1M' : 'airAttack1H' };
     }
-    if (cfg.id === 'dylan' && (button === 'a2M' || button === 'a2H')) {
+    if ((cfg.id === 'dylan' || cfg.id === 'damian') && (button === 'a2M' || button === 'a2H')) {
       return { ...cfg.moves.airA2, anim: button === 'a2M' ? 'airAttack2M' : 'airAttack2H' };
     }
     return button.startsWith('a1') ? cfg.moves.airA1 : cfg.moves.airA2;
@@ -111,9 +111,12 @@ export function resolveNormalMove(
       hitbox: { x: 24, y: -34, w: 60, h: 35 },
     };
   }
-  // Keep Crouch Poke's collision, damage and cancel tier for all three drawings.
-  if (cfg.id === 'dylan' && crouching && (button === 'a1M' || button === 'a1H')) {
+  // Alternate drawings retain Crouch Poke's collision, damage and cancel tier.
+  if ((cfg.id === 'dylan' || cfg.id === 'damian') && crouching && (button === 'a1M' || button === 'a1H')) {
     return { ...cfg.moves.crouchA1, anim: button === 'a1M' ? 'crouchAttack1M' : 'crouchAttack1H' };
+  }
+  if (cfg.id === 'damian' && crouching && button === 'a2L') {
+    return { ...cfg.moves.crouchA2, anim: 'crouchAttack2L' };
   }
   if (cfg.id === 'dylan' && crouching && button === 'a2L') {
     return {
@@ -136,7 +139,7 @@ export function resolveNormalMove(
     };
   }
   // Medium and heavy share the same sweep mechanics.
-  if (cfg.id === 'dylan' && crouching && button === 'a2M') {
+  if ((cfg.id === 'dylan' || cfg.id === 'damian') && crouching && button === 'a2M') {
     return { ...cfg.moves.crouchA2, anim: 'crouchAttack2M' };
   }
   if (crouching) {

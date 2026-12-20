@@ -519,6 +519,12 @@ const damianAnimations: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
   // Keep the distance per drawing similar at both speeds (9 × 2.65 and 11 × 2.15).
   walkForward: { ...anim('walkForward', 4, 9, true), ...damianStanceCell },
   walkBackward: { ...anim('walkBackward', 4, 11, true), ...damianStanceCell },
+  // The inspector plays the entire jump. In matches, vertical speed selects one cell per phase.
+  neutralJump: { ...anim('neutralJump', 3, 15, false), ...damianStanceCell, frameDurations: [15, 6, 14] },
+  jumpAscent: { ...anim('jumpAscent', 1, 15, false), ...damianStanceCell, sheetOffset: 0 },
+  jumpApex: { ...anim('jumpApex', 1, 6, false), ...damianStanceCell, sheetOffset: 1 },
+  jumpDescent: { ...anim('jumpDescent', 1, 14, false), ...damianStanceCell, sheetOffset: 2 },
+  jumpLand: { ...anim('jumpLand', 3, 2, false), ...damianStanceCell, frameDurations: [1, 2, 2] },
   crouchDown: { ...SPRITE_ANIMATIONS.crouchDown, ...damianStanceCell },
   crouchIdle: { ...SPRITE_ANIMATIONS.crouchIdle, ...damianStanceCell, frameCount: 1, sheetOffset: 1 },
   crouchUp: { ...SPRITE_ANIMATIONS.crouchUp, ...damianStanceCell },
@@ -539,6 +545,44 @@ const damianAnimations: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
   attack2H: {
     ...anim('attack2H', 3, 5, false), frameWidth: 240, frameHeight: 224, footPivotX: 100, footPivotY: 208,
     frameDurations: [15, 5, 20],
+  },
+  crouchAttack1: { ...anim('crouchAttack1', 3, 7, false), ...damianStanceCell, frameDurations: [7, 4, 8] },
+  crouchAttack1M: {
+    ...anim('crouchAttack1M', 3, 7, false), ...damianStanceCell, frameWidth: 224, frameDurations: [7, 4, 8],
+  },
+  crouchAttack1H: {
+    ...anim('crouchAttack1H', 3, 7, false), ...damianStanceCell, frameWidth: 232, frameDurations: [7, 4, 8],
+  },
+  crouchAttack2L: {
+    ...anim('crouchAttack2L', 3, 5, false), ...damianStanceCell, frameWidth: 216, frameDurations: [11, 5, 18],
+  },
+  crouchAttack2M: {
+    ...anim('crouchAttack2M', 3, 5, false), ...damianStanceCell, frameWidth: 224, frameDurations: [11, 5, 18],
+  },
+  crouchAttack2: {
+    ...anim('crouchAttack2', 3, 5, false), ...damianStanceCell, frameWidth: 240, frameDurations: [11, 5, 18],
+  },
+  airAttack1: {
+    ...anim('airAttack1', 3, 5, false), ...damianStanceCell, frameDurations: [5, 8, 9],
+  },
+  airAttack1M: {
+    ...anim('airAttack1M', 3, 5, false), ...damianStanceCell, frameDurations: [5, 8, 9],
+  },
+  airAttack1H: {
+    ...anim('airAttack1H', 3, 5, false), ...damianStanceCell, frameDurations: [5, 8, 9],
+  },
+  // The double kick occupies the entire active window. The flip is recovery.
+  airAttack2: {
+    ...anim('airAttack2', 5, 6, false), frameWidth: 240, frameHeight: 256, footPivotX: 128, footPivotY: 240,
+    frameDurations: [6, 10, 3, 3, 4],
+  },
+  airAttack2M: {
+    ...anim('airAttack2M', 5, 6, false), frameWidth: 240, frameHeight: 256, footPivotX: 128, footPivotY: 240,
+    frameDurations: [6, 10, 3, 3, 4],
+  },
+  airAttack2H: {
+    ...anim('airAttack2H', 5, 6, false), frameWidth: 240, frameHeight: 256, footPivotX: 128, footPivotY: 240,
+    frameDurations: [6, 10, 3, 3, 4],
   },
   // The two shoulder poses cover the full active window, ticks 13–25.
   special1: {

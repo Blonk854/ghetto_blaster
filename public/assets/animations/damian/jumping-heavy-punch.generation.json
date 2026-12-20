@@ -1,0 +1,43 @@
+{
+  "character": "Dangerous Damian",
+  "animation": "airAttack1H",
+  "move": "Jumping heavy punch (Jumping Fist)",
+  "tool": "Built-in imagegen",
+  "transparent_background": true,
+  "references": [
+    "public/assets/animations/damian/jumping-medium-punch.png",
+    "output/damian-jumping-light-punch/reference.png"
+  ],
+  "motionReference": {
+    "file": "Zangief.png",
+    "row": "Jump L./M./H. Punch",
+    "crop": [
+      548,
+      395,
+      219,
+      106
+    ],
+    "enlargement": 6
+  },
+  "prompt": "Create a new painted JUMPING HEAVY PUNCH action for Damian, a game fighter. Three distinct full-body drawings in one long horizontal 3:1 sprite strip with clear transparent gaps and safe margins on every side. Use the FIRST reference as the exact model sheet and rendering style. Use the SECOND reference for the three key poses in left-to-right order, adapting only the movement of those pixel sprites to Damian. No text, effects, shadows, floor, lines or scenery, only three complete airborne Damian figures isolated on true transparent background. Match clean dark ink contour lines, soft polished cel painting, warm tan skin, short tight dark brown curls with faded sides, green eyes, strong focused brows, youthful clean-shaven face, strong stocky build, charcoal black hoodie with drawstrings, muted sage grey cuffed joggers, white socks in black single strap slides with white sock toes visible, as in first reference. \nMake this the HEAVY variant, visually distinct from the medium action of reference one. Give it a bigger arc and a hard clench of the jaw. Strong forward body torque, high rear shoulder and fist pulled back, pronounced foreshortening on the punch with a slightly larger, solid leading fist and a deep downward follow-through. Keep his whole body airborne and facing screen right in every drawing with head low, eyes turned toward lower RIGHT. BOTH KNEES bent tightly, with the near knee pulled up to the belly and the other just below, both heels swept up BACK to screen left behind him, one shoe slightly below the other. Keep knees and hips in a stable position across the animation. His screen-LEFT arm stays cocked back with its fist clenched and elbow back in all three poses. His OTHER arm on screen RIGHT does the overhand swing.\n1. LEFT drawing. Load up with the attacking elbow high over his head, the forearm folded back so the raised fist is above and slightly to the LEFT of his curls. Wind the shoulders back firmly, chin down.\n2. MIDDLE drawing. Drive his entire shoulder forward into a fully extended PUNCH diagonally toward lower RIGHT, 35 degrees down from horizontal. WIDEST pose. His sleeve forms a strong straight line from shoulder to a boldly foreshortened tightly clenched fist at knee height far out to screen right. Turn his face and torso down into the punch. Show teeth gritted in effort.\n3. RIGHT drawing. Full follow-through. Roll his striking shoulder forward and down past his jaw and swing his punching arm down in front of his knee, passing vertical slightly back to the LEFT under him with hand now opened and relaxed, fingers trailing well below BOTH FEET like the last sprite in the second reference. Keep his face visible.\nKeep identical scale, matching head sizes and lighting, smooth painted shading throughout. Clear gaps between all three. Avoid clipping, all hands and feet completely inside the canvas.",
+  "source": "output/damian-jumping-heavy-punch/source.png",
+  "packer": "output/damian-jumping-heavy-punch/pack.mjs",
+  "cellSize": [
+    416,
+    432
+  ],
+  "pivot": [
+    192,
+    400
+  ],
+  "frames": [
+    "Windup",
+    "Diagonal punch",
+    "Follow-through"
+  ],
+  "frameDurations": [
+    5,
+    8,
+    9
+  ]
+}

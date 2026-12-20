@@ -394,6 +394,18 @@ const damianContact: Partial<Record<FighterRuntime['animId'], readonly [number, 
   attack2L: [160, 70],
   attack2M: [207, 219],
   attack2H: [205, 70],
+  crouchAttack1: [191, 192],
+  crouchAttack1M: [221, 222],
+  crouchAttack1H: [235, 220],
+  crouchAttack2L: [196, 30],
+  crouchAttack2M: [202, 29],
+  crouchAttack2: [202, 26],
+  airAttack1: [158, 160],
+  airAttack1M: [158, 129],
+  airAttack1H: [158, 117],
+  airAttack2: [160, 115],
+  airAttack2M: [160, 103],
+  airAttack2H: [160, 98],
 };
 
 export function resolveCombatCollisions(state: MatchState, inputs: [InputState, InputState]): void {

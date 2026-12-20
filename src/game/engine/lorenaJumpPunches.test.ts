@@ -55,11 +55,11 @@ test('Lorena airAttack1 and forwardAirAttack1 metadata match painted 224x200 2x 
     assert.equal(dims.height, meta.frameHeight * SPRITE_BAKE_SCALE);
   }
 
-  for (const other of ['damian', 'dylan'] as const) {
+  for (const [other, width, height] of [['damian', 208, 216], ['dylan', 192, 200]] as const) {
     const meta = animationFor(other, 'airAttack1');
-    assert.equal(meta.frameCount, other === 'dylan' ? 3 : 4);
-    assert.equal(meta.frameWidth, 192);
-    assert.equal(meta.frameHeight, 200);
+    assert.equal(meta.frameCount, 3);
+    assert.equal(meta.frameWidth, width);
+    assert.equal(meta.frameHeight, height);
   }
 });
 

@@ -1,0 +1,43 @@
+{
+  "character": "Dangerous Damian",
+  "animation": "airAttack1M",
+  "move": "Jumping medium punch (Jumping Fist)",
+  "tool": "Built-in imagegen",
+  "transparent_background": true,
+  "references": [
+    "public/assets/animations/damian/jumping-light-punch.png",
+    "output/damian-jumping-light-punch/reference.png"
+  ],
+  "motionReference": {
+    "file": "Zangief.png",
+    "row": "Jump L./M./H. Punch",
+    "crop": [
+      548,
+      395,
+      219,
+      106
+    ],
+    "enlargement": 6
+  },
+  "prompt": "Paint a new JUMPING MEDIUM PUNCH variant of the three airborne Damian poses from the FIRST image. Use the SECOND image as the original pose guide for all three positions. Very wide 3:1 landscape game sprite strip with exactly THREE separate hand-painted full body figures of the same fighter Damian facing screen right, in one row in sequence left to right, with plenty of transparent clearance around each. True transparency. No text, lines, FX, scenery, ground or shadows. Maintain the first image's precise clean dark contour linework, smooth professional 2D fighting game shading, anatomy, head size, warm tan complexion, youthful clean shaven determined face, tight short dark brown curls and faded sides, green eyes, black hoodie with drawstrings and hood down, muted sage gray cuffed joggers, white socks and black single-strap slides, white sock toes visible. Use only the pose from the pixelated second image.\nChange the gesture from the lighter punch in image one to give this medium punch more weight. Show a stronger twist through the shoulders and a slightly more downward strike with deeper forward lean. Keep both legs bent in the air, one knee drawn up toward the chest, other bent knee pointing DOWN at a slightly lower level, heels swept back to the LEFT with toes down. Keep the off arm bent behind him to the LEFT, with its fist clenched and drawn further back and up. Keep his head low, looking down-right beneath his hunched shoulders. Match body proportions, scale, viewing angle and bent leg position consistently across all three. Each drawing must read as a different stage of the same overhand swing.\nLEFT pose 1. Windup, coil torso tightly, attacking arm on screen right has elbow cocked high and fist curled over his head above the curls. Off arm pulled back to screen left.\nCENTER pose 2. Broadest silhouette. Rotate the striking shoulder powerfully forward, chin tucked down, punch fully extended at a CLEAR DOWNWARD DIAGONAL about 32 degrees below horizontal. Straight sleeve ending in a clenched fist far to screen right at lower knee level. Show a clean strong knuckle profile, slightly bigger fist than the light punch. Off arm still bent back behind him on screen left.\nRIGHT pose 3. Complete the sweep with the striking shoulder rolled down and forward past the chin. Arm nearly vertical in front of the knee with a relaxed open hand reaching toward the ground clearly BELOW BOTH SHOES. Head still visible above the sleeve. Both knees bent up. \nMaintain smooth polished cel-painted artwork. Each of three drawings individually isolated, absolutely no overlap. Do not crop toes, fingers or hair.",
+  "source": "output/damian-jumping-medium-punch/source.png",
+  "packer": "output/damian-jumping-medium-punch/pack.mjs",
+  "cellSize": [
+    416,
+    432
+  ],
+  "pivot": [
+    192,
+    400
+  ],
+  "frames": [
+    "Windup",
+    "Diagonal punch",
+    "Follow-through"
+  ],
+  "frameDurations": [
+    5,
+    8,
+    9
+  ]
+}

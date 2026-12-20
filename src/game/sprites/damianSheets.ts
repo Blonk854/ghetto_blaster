@@ -30,6 +30,8 @@ export async function loadDamianSheets(): Promise<void> {
   loading ??= Promise.all([
     loadSheet('idle', 'idle.png'),
     loadSheet('walkForward', 'walk-forward.png'),
+    loadSheet('neutralJump', 'neutral-jump.png'),
+    loadSheet('jumpLand', 'jump-land.png'),
     loadSheet('crouchDown', 'crouch.png'),
     loadSheet('blockStand', 'block-stand.png'),
     loadSheet('blockCrouch', 'block-crouch.png'),
@@ -39,6 +41,18 @@ export async function loadDamianSheets(): Promise<void> {
     loadSheet('attack2L', 'standing-light-kick.png'),
     loadSheet('attack2M', 'standing-medium-kick.png'),
     loadSheet('attack2H', 'standing-heavy-kick.png'),
+    loadSheet('crouchAttack1', 'crouching-light-punch.png'),
+    loadSheet('crouchAttack1M', 'crouching-medium-punch.png'),
+    loadSheet('crouchAttack1H', 'crouching-heavy-punch.png'),
+    loadSheet('crouchAttack2L', 'crouching-light-kick.png'),
+    loadSheet('crouchAttack2M', 'crouching-medium-kick.png'),
+    loadSheet('crouchAttack2', 'crouching-heavy-kick.png'),
+    loadSheet('airAttack1', 'jumping-light-punch.png'),
+    loadSheet('airAttack1M', 'jumping-medium-punch.png'),
+    loadSheet('airAttack1H', 'jumping-heavy-punch.png'),
+    loadSheet('airAttack2', 'jumping-light-kick.png'),
+    loadSheet('airAttack2M', 'jumping-medium-kick.png'),
+    loadSheet('airAttack2H', 'jumping-heavy-kick.png'),
     loadSheet('special1', 'bouncer-barge.png'),
     loadSheet('special2', 'dockside-slam.png'),
   ]);
@@ -53,6 +67,7 @@ export function drawDamianFrame(
   y: number
 ): boolean {
   const source = id === 'walkBackward' ? 'walkForward'
+    : id === 'jumpAscent' || id === 'jumpApex' || id === 'jumpDescent' ? 'neutralJump'
     : id === 'crouchIdle' || id === 'crouchUp' ? 'crouchDown' : id;
   const sheet = sheets[source];
   if (!sheet) return false;

@@ -1,0 +1,43 @@
+{
+  "character": "Dangerous Damian",
+  "animation": "airAttack1",
+  "move": "Jumping light punch (Jumping Fist)",
+  "tool": "Built-in imagegen",
+  "transparent_background": true,
+  "references": [
+    "public/assets/animations/damian/neutral-jump.png",
+    "output/damian-jumping-light-punch/reference.png"
+  ],
+  "motionReference": {
+    "file": "Zangief.png",
+    "row": "Jump L./M./H. Punch",
+    "crop": [
+      548,
+      395,
+      219,
+      106
+    ],
+    "enlargement": 6
+  },
+  "prompt": "Create a very wide landscape transparent game sprite strip. Paint EXACTLY THREE side-by-side full body drawings of one original fighter Damian in the three airborne punching poses of the SECOND reference. FIRST image is his exact approved model. SECOND is a pixelated guide only for the pose sequence and silhouettes, read left to right. Use smooth polished 2D game cartoon art like image 1: crisp dark ink contours, controlled soft cel shading, absolutely no pixelation. Same camera, head size, anatomy, body position and costume across the row. \nKEEP DAMIAN AIRBORNE IN ALL THREE, FACING SCREEN RIGHT. Very important: copy the SECOND image's hunched flying posture, with his torso tilted diagonally down toward the right, chest toward viewer, his head ducked forward low to the right BELOW his broad screen-left shoulder. He is looking down and right at a target. BOTH legs tightly folded beneath him. His near knee drawn up against his belly, the other knee just a little lower, both heels swept back LEFT toward his seat, toes pointed down-left. His screen-LEFT arm is pulled back at the elbow, its clenched fist to the LEFT of his body in all three figures. Only his OTHER arm (on screen RIGHT) sweeps forward and down like a hammer. Make three CLEARLY different silhouettes, just as in the pixel guide.\n1. LEFT / windup: keep the screen-left arm bent back. On the screen-RIGHT side of his face, raise his OTHER elbow high and fold the forearm above his head, closed fist cocked OVER his curls, about to swing down. \n2. CENTER / impact: keep his screen-left arm back. Drive the other arm out in a long straight PUNCH diagonally toward the lower RIGHT, 30 degrees down from horizontal. Closed fist at far right at the height of his raised knee, projecting clearly past his head and knees. This is the widest silhouette. \n3. RIGHT / follow-through: keep his screen-left arm back. Swing the punching arm almost VERTICALLY DOWN in front of his near knee, with his shoulder rolled forward and relaxed hand opening toward the ground a little to the right of his tucked feet. His fingertips must reach distinctly BELOW BOTH FEET, like the last pixel pose. Both legs still bent up in the air. \nMatch Damian's exact youthful clean-shaven face, short tight brown curls faded sides, green eyes, focused brows, warm tan skin and strong stocky athletic build. Charcoal black pullover hoodie, hood down with two drawstrings, muted sage gray cuffed joggers, white socks and black single strap open-toe slides with white sock toes showing. Keep all figures separated by ample transparent gaps, none touching. Clear outer margins around ALL fingers, shoes and hair. One horizontal row of three complete isolated right-facing figures, true transparent background, no ground, no cast shadows, no text or panels, no effects, no opponent.",
+  "source": "output/damian-jumping-light-punch/source.png",
+  "packer": "output/damian-jumping-light-punch/pack.mjs",
+  "cellSize": [
+    416,
+    432
+  ],
+  "pivot": [
+    192,
+    400
+  ],
+  "frames": [
+    "Windup",
+    "Diagonal punch",
+    "Follow-through"
+  ],
+  "frameDurations": [
+    5,
+    8,
+    9
+  ]
+}

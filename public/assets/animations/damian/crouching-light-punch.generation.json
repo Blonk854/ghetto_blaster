@@ -1,0 +1,44 @@
+{
+  "character": "Dangerous Damian",
+  "animation": "crouchAttack1",
+  "move": "Crouching light punch (Crouch Poke)",
+  "tool": "Built-in imagegen",
+  "transparent_background": true,
+  "references": [
+    "output/damian-crouching-light-punch/guard.png",
+    "output/damian-crouching-light-punch/reference.png"
+  ],
+  "guardSource": "Right-hand pose from output/damian-crouch/source.png, cropped from x=1170 to x=1944",
+  "motionReference": {
+    "file": "Zangief.png",
+    "row": "Crouch L. Punch",
+    "crop": [
+      1,
+      393,
+      83,
+      107
+    ],
+    "enlargement": 8
+  },
+  "prompt": "Paint ONE single full-body 2D fighting game sprite on transparent background, landscape canvas. Edit Damian in the FIRST image into the crouching light jab pose from the SECOND reference. Preserve the first image's exact head, hairstyle, youthful face with green eyes and tight brown curls, clean thin dark outlines, colors, athletic stocky proportions, hoodie with two drawstrings, sage gray joggers, white socks and black slides, and smooth cel shading. No pixelation. \nKeep his lower half from image 1 unchanged: grounded on his near knee at screen left, rear heel up with toe touching floor at far left, far knee up in front, flat planted foot pointing right. Keep the SAME head size, same focused expression looking to the right and same pose height. \nCHANGE THE ARMS AND CHEST. Mimic the silhouette in image 2. He opens his chest a little toward the viewer, raises his near clenched fist tight to his chest, flaring that elbow out toward the left. His far arm that was hovering over the knee in image 1 is now shooting out to screen RIGHT in a quick short forward PUNCH. The closed punching fist projects clearly WAY past his forward shoe by at least one fist width with knuckles facing right, thumb wrapped, at his chin level. Elbow slightly bent down like the pose guide. Leave a clear transparent gap between the long charcoal punching sleeve and top of his raised knee. Chest still visible. The action must be immediately legible as a kneeling jab. Exactly two arms, two fists and two legs. Keep everything else identical to image 1. No extra drawings, no equipment, no effects, no text, no shadows on ground or floor. Whole body, both complete slides, curls, both elbows and punching fist fully visible with transparent margins on ALL sides.",
+  "source": "output/damian-crouching-light-punch/source.png",
+  "packer": "output/damian-crouching-light-punch/pack.mjs",
+  "cellSize": [
+    416,
+    432
+  ],
+  "pivot": [
+    192,
+    400
+  ],
+  "frames": [
+    "Approved crouch",
+    "Kneeling jab",
+    "Approved crouch"
+  ],
+  "frameDurations": [
+    7,
+    4,
+    8
+  ]
+}

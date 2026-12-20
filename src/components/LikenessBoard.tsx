@@ -227,10 +227,11 @@ export function LikenessBoard({ onBackToGame }: { onBackToGame?: () => void }) {
   }, [clampedFrame, selectedAnim, selectedChar, showRigOverlay]);
 
   const isAnimVisible = (charId: CharacterId, id: AnimationId) => {
-    if ((id === 'crouchAttack1M' || id === 'crouchAttack1H') && charId !== 'dylan') return false;
-    if ((id === 'airAttack1M' || id === 'airAttack1H') && charId !== 'dylan') return false;
+    if ((id === 'crouchAttack1M' || id === 'crouchAttack1H') && charId !== 'dylan' && charId !== 'damian') return false;
+    if ((id === 'airAttack1M' || id === 'airAttack1H') && charId !== 'dylan' && charId !== 'damian') return false;
     if ((id === 'forwardAirAttack1M' || id === 'forwardAirAttack1H') && charId !== 'dylan') return false;
-    if ((id === 'airAttack2M' || id === 'forwardAirAttack2M') && charId !== 'dylan') return false;
+    if (id === 'airAttack2M' && charId !== 'dylan' && charId !== 'damian') return false;
+    if (id === 'forwardAirAttack2M' && charId !== 'dylan') return false;
     if (id.startsWith('ryu_') && charId !== 'soy') return false;
     if (id === 'turnaround' && charId !== 'soy' && charId !== 'lorena') return false;
     if (id === 'hipThrow' && charId !== 'soy' && charId !== 'dylan') return false;

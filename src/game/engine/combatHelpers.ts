@@ -145,7 +145,7 @@ export function advanceAnimation(f: FighterRuntime): boolean {
   if (f.charId === 'lorena' && f.state === 'WALL_JUMP' && f.stateFrame === 0) return false;
   // Keep the entry pose for its full first tick, including air attack recoveries.
   if (f.charId === 'damian' && f.stateFrame === 0 &&
-      (f.animId === 'crouchDown' || f.animId === 'crouchUp')) return false;
+      (f.animId === 'crouchDown' || f.animId === 'crouchUp' || f.animId === 'jumpLand')) return false;
   if (f.charId === 'lorena' && f.stateFrame === 0 &&
       (f.animId === 'wakeup' || f.animId === 'crouchDown' || f.animId === 'crouchUp' || f.animId === 'crouchIdle' ||
        f.animId === 'forwardJump' || f.animId === 'backwardJump' || f.animId === 'backwardJumpLand')) return false;
