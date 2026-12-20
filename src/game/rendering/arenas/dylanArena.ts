@@ -1,8 +1,11 @@
 import { GROUND_Y, STAGE_HEIGHT, STAGE_WIDTH } from '../../engine/constants';
 import { ArenaRenderer, clamp01, countdownWindow, drawSkyGradient } from '../arenaHelpers';
+import { drawPaintedDylanArena } from './dylanPaintedArena';
 
 export const dylanArena: ArenaRenderer = {
-  drawBackground(ctx, cam, t, remaining) {
+  drawBackground(ctx, cam, t, remaining, match) {
+    if (drawPaintedDylanArena(ctx, cam, remaining, t, match)) return;
+
     // Timer Event @ 25s-0s: Sunset deepens into twilight magenta-violet
     const sunsetShift = clamp01((26 - remaining) / 22);
     drawSkyGradient(
@@ -140,15 +143,21 @@ export const dylanArena: ArenaRenderer = {
   drawForeground(ctx, cam, t, remaining) {
     const fgShift = -cam * 1.15;
 
-    // @ 52s-35s: Arcade flyer / ticket debris & rolling cup along rooftop apron
+    // @ 52s-35s: A discarded drink rolls through the marquee reflections.
     const surgeProg = countdownWindow(remaining, 52, 35);
     if (surgeProg !== null) {
       const cupX = STAGE_WIDTH + 30 - surgeProg * (STAGE_WIDTH + 70) + fgShift * 0.2;
-      const cupY = GROUND_Y + 38;
+      const cupY = GROUND_Y + 38 - 2 * Math.abs(Math.sin(surgeProg * 55));
       ctx.save();
       ctx.translate(cupX, cupY);
-      ctx.rotate(-surgeProg * 24);
-      ctx.fillStyle = '#F43F5E';
+      ctx.fillStyle = 'rgba(18, 14, 31, 0.35)';
+      ctx.beginPath();
+      ctx.ellipse(1, 6, 9, 2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.rotate(-surgeProg * 54);
+      ctx.fillStyle = '#b84b34';
+      ctx.strokeStyle = '#482634';
+      ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(-6, -5);
       ctx.lineTo(6, -3.5);
@@ -156,23 +165,32 @@ export const dylanArena: ArenaRenderer = {
       ctx.lineTo(-6, 5);
       ctx.closePath();
       ctx.fill();
-      ctx.fillStyle = '#FFFFFF';
+      ctx.stroke();
+      ctx.fillStyle = '#ffdaaa';
       ctx.fillRect(-2, -4, 4, 8);
+      ctx.fillRect(-7, -5, 2, 10);
       ctx.restore();
     }
 
-    // @ 25s-0s: Swirling sunset rooftop flyers along bottom edge
-    if (remaining <= 25) {
-      for (let i = 0; i < 4; i++) {
-        const fx = ((t * (3.4 + i * 0.6) + i * 230) % (STAGE_WIDTH + 80)) - 40;
-        const fy = GROUND_Y + 20 + i * 11 + Math.cos(t * 0.12 + i) * 4;
-        ctx.save();
-        ctx.translate(fx, fy);
-        ctx.rotate(t * 0.09 + i);
-        ctx.fillStyle = i % 2 === 0 ? 'rgba(254, 240, 138, 0.75)' : 'rgba(244, 114, 182, 0.7)';
-        ctx.fillRect(-6, -4, 12, 8);
-        ctx.restore();
-      }
+    // A loose prize ticket skitters past every few seconds. More follow at twilight.
+    const count = remaining <= 25 ? 4 : 1;
+    for (let i = 0; i < count; i++) {
+      const age = (t + i * 121) % 530;
+      const x = STAGE_WIDTH + 30 - age * (2.8 + 0.4 * i);
+      if (x < -20) continue;
+      const flutter = age * 0.085 + i;
+      const y = GROUND_Y + 32 + i * 8 - 11 * Math.sin(flutter * 0.7);
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(0.6 * Math.sin(flutter) - age * 0.026);
+      ctx.scale(1, Math.cos(flutter));
+      ctx.fillStyle = i % 2 ? '#e19473' : '#e4b872';
+      ctx.fillRect(-7, -3, 14, 6);
+      ctx.fillStyle = '#844347';
+      ctx.fillRect(-5, -3, 1, 6);
+      ctx.fillRect(4, -3, 1, 6);
+      ctx.fillRect(-2, -1, 4, 2);
+      ctx.restore();
     }
   },
 };

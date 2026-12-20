@@ -8,6 +8,7 @@ import { VersusScreen } from './components/VersusScreen';
 import { getNextRival, pickRandomDemoMatchup } from './game/characters';
 import { applyMatchToSessionStreak, INITIAL_SESSION_STREAK } from './game/sessionStreak';
 import { spriteRegistry } from './game/sprites/spriteRegistry';
+import { loadDylanArena } from './game/rendering/arenas/dylanPaintedArena';
 import {
   CharacterId,
   Difficulty,
@@ -22,7 +23,7 @@ function autostartRequested(): boolean {
 }
 
 export default function App() {
-  const [assetsReady, setAssetsReady] = useState(() => spriteRegistry.isReady());
+  const [assetsReady, setAssetsReady] = useState(false);
   const [screen, setScreen] = useState<ScreenFlow>(() => (autostartRequested() ? 'MATCH' : 'TITLE'));
   const [matchMode, setMatchMode] = useState<'versus' | 'demo'>('versus');
   const [difficulty, setDifficulty] = useState<Difficulty>('medium');
@@ -51,7 +52,7 @@ export default function App() {
 
   useEffect(() => {
     let active = true;
-    spriteRegistry.ensureInitialized().then(() => {
+    Promise.all([spriteRegistry.ensureInitialized(), loadDylanArena()]).then(() => {
       if (active) setAssetsReady(true);
     });
     return () => {

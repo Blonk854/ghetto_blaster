@@ -1,11 +1,13 @@
 import { GROUND_Y, STAGE_WIDTH } from '../engine/constants';
+import type { MatchState } from '../types';
 
 export interface ArenaRenderer {
   drawBackground: (
     ctx: CanvasRenderingContext2D,
     cam: number,
     t: number,
-    remaining: number
+    remaining: number,
+    match?: MatchState
   ) => void;
   drawForeground: (
     ctx: CanvasRenderingContext2D,

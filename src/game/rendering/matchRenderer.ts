@@ -641,10 +641,11 @@ export function renderMatchScene(
   drawArenaBackground(
     ctx,
     stageOwner,
-    state.cameraX,
+    stageOwner === 'dylan' ? (camera?.x ?? STAGE_WIDTH / 2) - STAGE_WIDTH / 2 : state.cameraX,
     state.frameCount,
     state.timerSeconds,
-    state.timerSubFrame
+    state.timerSubFrame,
+    state
   );
   ctx.restore();
 
