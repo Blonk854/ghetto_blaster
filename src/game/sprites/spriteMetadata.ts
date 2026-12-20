@@ -447,7 +447,9 @@ const dylanStances: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
 };
 
 const damianStanceCell = { frameWidth: 208, frameHeight: 216, footPivotY: 200 };
-const damianStances: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
+export const DOCKSIDE_SLAM = { scoop: 11, lift: 17, impact: 23, release: 29, end: 37 };
+const { scoop, lift, impact, release, end } = DOCKSIDE_SLAM;
+const damianAnimations: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
   // Low guard, rise, reach, rise in reverse. Keep the original 42-tick cycle.
   idle: {
     ...anim('idle', 4, 7, true), ...damianStanceCell, frameDurations: [14, 7, 14, 7],
@@ -460,10 +462,35 @@ const damianStances: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
   crouchUp: { ...SPRITE_ANIMATIONS.crouchUp, ...damianStanceCell },
   blockStand: { ...SPRITE_ANIMATIONS.blockStand, ...damianStanceCell, frameCount: 1 },
   blockCrouch: { ...SPRITE_ANIMATIONS.blockCrouch, ...damianStanceCell, frameCount: 1 },
+  attack1L: { ...anim('attack1L', 3, 7, false), ...damianStanceCell, frameDurations: [7, 3, 7] },
+  attack1M: { ...anim('attack1M', 3, 10, false), ...damianStanceCell, frameDurations: [10, 4, 12] },
+  // Only the first extension connects. The last three drawings retrace the swing.
+  attack1H: {
+    ...anim('attack1H', 7, 5, false), frameWidth: 240, frameHeight: 216, footPivotX: 100, footPivotY: 200,
+    frameDurations: [6, 7, 5, 5, 3, 6, 6],
+  },
+  attack2L: { ...anim('attack2L', 3, 8, false), ...damianStanceCell, frameDurations: [8, 4, 8] },
+  attack2M: {
+    ...anim('attack2M', 5, 6, false), ...damianStanceCell, frameWidth: 232,
+    frameDurations: [5, 6, 4, 6, 7],
+  },
+  attack2H: {
+    ...anim('attack2H', 3, 5, false), frameWidth: 240, frameHeight: 224, footPivotX: 100, footPivotY: 208,
+    frameDurations: [15, 5, 20],
+  },
+  // The two shoulder poses cover the full active window, ticks 13–25.
+  special1: {
+    ...anim('special1', 6, 7, false), frameWidth: 248, frameHeight: 224, footPivotX: 136, footPivotY: 208,
+    frameDurations: [5, 8, 6, 7, 8, 11],
+  },
+  special2: {
+    ...anim('special2', 5, 6, false), frameWidth: 224, frameHeight: 224, footPivotY: 208,
+    frameDurations: [scoop, lift - scoop, impact - lift, release - impact, end - release],
+  },
 };
 
 export function animationFor(character: CharacterId, id: AnimationId): SpriteAnimationMeta {
-  if (character === 'damian' && damianStances[id]) return damianStances[id]!;
+  if (character === 'damian' && damianAnimations[id]) return damianAnimations[id]!;
   if (character === 'soy' && soyStances[id]) return soyStances[id]!;
   if (character === 'dylan' && dylanStances[id]) return dylanStances[id]!;
   if (character === 'lorena' && lorenaStances[id]) return lorenaStances[id]!;

@@ -240,6 +240,17 @@ export function advanceAnimation(f: FighterRuntime): boolean {
     f.animFrame = frame;
     return changed;
   }
+  if (f.charId === 'damian' && f.state === 'ATTACK' && meta.frameDurations && f.animId === f.currentMove?.anim) {
+    const frame = frameAtTick(meta, f.stateFrame);
+    // A missed grab returns to guard visually. The full recovery still locks controls.
+    if (f.animId === 'special2' && !f.moveHasHit && frame > 0) {
+      setAnim(f, 'idle');
+      return true;
+    }
+    const changed = frame !== f.animFrame;
+    f.animFrame = frame;
+    return changed;
+  }
   if (f.charId === 'soy' && f.state === 'ATTACK' && f.currentMove) {
     // A one-drawing attack keeps its pose across startup, contact and recovery.
     if (meta.frameCount === 1) return false;

@@ -1,0 +1,43 @@
+{
+  "character": "Dangerous Damian",
+  "animation": "attack1M",
+  "move": "Standing medium punch (Strong Straight)",
+  "tool": "Built-in imagegen",
+  "transparent_background": true,
+  "references": [
+    "public/assets/animations/damian/standing-light-punch.png",
+    "output/damian-standing-medium-punch/reference.png"
+  ],
+  "motionReference": {
+    "file": "Zangief.png",
+    "row": "L./M. Punch",
+    "crop": [
+      1,
+      143,
+      234,
+      104
+    ],
+    "enlargement": 5
+  },
+  "prompt": "Create ONE isolated full-body 2D painted fighting-game sprite on a transparent background. Draw the same original young adult fighter Damian from the FIRST image in the CONTACT pose for a right-facing standing MEDIUM straight punch. Only ONE figure, the middle drawing in the reference strip, on a square canvas. Use the SECOND image for the middle contact pose's body mechanics only. No additional poses. \nKeep image 1's exact character design, clothing, colors, proportions, and clean dark outline with soft cel shading. This is a stronger version of the middle drawing in image 1. Paint a clear change: put MORE body weight behind the punch. Lean his chest diagonally farther to the right, really twist through the waist with the back and folds of the hood visible to the viewer. Push off his raised left-of-screen heel with a firm rear leg and bend the forward leg at the knee, keeping the same foot spacing and stance width as the middle pose. Show Damian's determined right-facing profile, jaw clenched, looking down the length of his arm. His head is forward just above his extended shoulder. Punch with the SAME near arm, a full straight arm with a closed fist toward the RIGHT, nearly horizontal and slightly below shoulder level. Aim for an opponent's upper chest. Far arm folded in to his side, far fist hidden. Show the back of his hoodie and his punching shoulder clearly. Make the knuckles reach TWO full fist widths beyond the front sandal, by moving the shoulder forward powerfully. Accurate human arm length and anatomy. His legs stay broadly braced, feet under him, no running or deep lunge.\nStay exactly on model: short tight dark brown curls with faded sides, youthful warm tan clean-shaven face, green eyes, muscular build under loose charcoal black hoodie with hood DOWN on his back, muted sage grey joggers with ankle cuffs and ties, white socks, black single-strap slides with white sock toes. Fixed side view like image 1. Full figure from curls to toes at large resolution with a safe transparent margin all around, including space beyond his punching fist. No opponent, no other character, no lettering, no shadows on the ground, no floor, no motion lines, no props. True alpha transparency.",
+  "source": "output/damian-standing-medium-punch/source.png",
+  "packer": "output/damian-standing-medium-punch/pack.mjs",
+  "cellSize": [
+    416,
+    432
+  ],
+  "pivot": [
+    192,
+    400
+  ],
+  "frames": [
+    "Approved light punch chamber",
+    "New medium contact",
+    "Approved light punch return"
+  ],
+  "frameDurations": [
+    10,
+    4,
+    12
+  ]
+}

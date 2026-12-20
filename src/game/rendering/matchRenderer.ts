@@ -3,6 +3,7 @@ import { applyCameraToContext, isOverheadVictory, MatchCameraState } from '../en
 import { applyScreenShakeToContext, screenShake } from '../engine/screenShake';
 import { GROUND_Y, STAGE_HEIGHT, STAGE_WIDTH } from '../engine/simulation';
 import { spriteRegistry } from '../sprites/spriteRegistry';
+import { DOCKSIDE_SLAM } from '../sprites/spriteMetadata';
 import { FighterRuntime, MatchState } from '../types';
 import { drawArenaBackground, drawArenaForeground } from './arenas';
 
@@ -645,6 +646,21 @@ export function renderMatchScene(
             alpha: Math.min(0.85, 0.25 + f.hitFlashFrames * 0.08),
           }
         : undefined;
+
+    // Rotate the caught fighter around the waist, behind Damian's clasped hands.
+    const thrower = state.fighters[1 - f.slot];
+    if (f.bodyToss?.slamImpactTick !== undefined && thrower.animId === 'special2') {
+      const { scoop, lift } = DOCKSIDE_SLAM;
+      const turn = Math.max(0, Math.min(1, (thrower.stateFrame - scoop + 1) / (lift - scoop + 1)));
+      const center = { soy: 113, lorena: 97, dylan: 103, damian: 121 }[f.charId];
+      ctx.save();
+      ctx.translate(f.x, f.y - center);
+      ctx.rotate(thrower.facing * Math.PI * turn);
+      spriteRegistry.drawSpriteFrame(ctx, f.charId, f.charId === 'soy' ? 'hitstun' : 'idle',
+        0, 0, center, thrower.facing === 1 ? -1 : 1, cfg.spriteScale);
+      ctx.restore();
+      continue;
+    }
 
     // Subtle invulnerability blink during wakeup/invuln
     if (f.invulnFrames > 0 && Math.floor(f.invulnFrames / 2) % 2 === 1) {

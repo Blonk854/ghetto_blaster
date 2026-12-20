@@ -78,12 +78,12 @@ test('Kikouken fits its 2x sheet and keeps a planted foot through the arch, rele
   assert.ok(poses[15].backHand.x < poses[11].backHand.x - 35);
   assert.ok(!poses[18].handOpenFront && poses[18].torsoLean < poses[11].torsoLean);
 
-  // Soy has his own three-pose sheet. These fighters still use the default.
-  for (const other of ['damian', 'dylan'] as const) {
+  // Damian uses the painted Bouncer Barge. Dylan still uses the default.
+  for (const [other, width, height] of [['damian', 248, 224], ['dylan', 192, 200]] as const) {
     const otherMeta = animationFor(other, 'special1');
     assert.equal(otherMeta.frameCount, 6);
-    assert.equal(otherMeta.frameWidth, 192);
-    assert.equal(otherMeta.frameHeight, 200);
+    assert.equal(otherMeta.frameWidth, width);
+    assert.equal(otherMeta.frameHeight, height);
   }
 });
 

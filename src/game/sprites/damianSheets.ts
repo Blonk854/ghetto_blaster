@@ -33,6 +33,14 @@ export async function loadDamianSheets(): Promise<void> {
     loadSheet('crouchDown', 'crouch.png'),
     loadSheet('blockStand', 'block-stand.png'),
     loadSheet('blockCrouch', 'block-crouch.png'),
+    loadSheet('attack1L', 'standing-light-punch.png'),
+    loadSheet('attack1M', 'standing-medium-punch.png'),
+    loadSheet('attack1H', 'standing-heavy-punch.png'),
+    loadSheet('attack2L', 'standing-light-kick.png'),
+    loadSheet('attack2M', 'standing-medium-kick.png'),
+    loadSheet('attack2H', 'standing-heavy-kick.png'),
+    loadSheet('special1', 'bouncer-barge.png'),
+    loadSheet('special2', 'dockside-slam.png'),
   ]);
   await loading;
 }

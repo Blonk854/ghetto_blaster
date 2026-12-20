@@ -1,0 +1,43 @@
+{
+  "character": "Dangerous Damian",
+  "animation": "attack2L",
+  "move": "Standing light kick (Quick Snap Kick)",
+  "tool": "Built-in imagegen",
+  "transparent_background": true,
+  "references": [
+    "public/assets/animations/damian/idle.png",
+    "output/damian-standing-light-kick/reference.png"
+  ],
+  "motionReference": {
+    "file": "Zangief.png",
+    "row": "L. Kick",
+    "crop": [
+      1,
+      266,
+      168,
+      108
+    ],
+    "enlargement": 6
+  },
+  "prompt": "Create an original fighting game sprite strip with exactly TWO complete full-body drawings of the same young adult character DAMIAN from image 1, doing a standing LIGHT LOW KICK toward screen RIGHT. Landscape canvas, ONE row with TWO equally wide columns, true transparent background. Image 1 supplies Damian’s exact design, body size, costume, smooth painted cel shading, clean contour lines, colors, and style. Copy the body mechanics, angles and silhouettes of image 2's TWO poses in order, translating them into image 1’s clean illustrated style. Only draw Damian. Two full figures, equal head size at the same camera scale, feet on same baseline. \nLEFT drawing – PREP, match the first figure of image 2. Stepping into a wide fighting guard. Both knees bent. Screen-right leg bent in front with foot planted flat, screen-left leg diagonally behind to the left with heel raised, toes pushing off the floor. Torso upright twisted three-quarters away from the viewer so we see his back, his hood hanging between shoulder blades, and the side of his face looking firmly toward screen RIGHT over the near shoulder. His near arm comes across in front, bent at the elbow with the forearm angled UP, hand in a loose fist at eye level in front of his head; far arm drawn low behind his side near the hip. \nRIGHT drawing – CONTACT, match the SECOND pose in image 2 carefully. A short swift LOW kick to the opponent's shin, slanting down to the right, never a high kick. Torso leans BACK to the upper left, showing the back of his hoodie, looking over his shoulder towards screen right. His near leg has swung from behind and is now extended forward to the RIGHT: thigh raised diagonally out nearly level, knee slightly bent, shin sloping DOWN and out to the right, kicking foot about ONE shoe height off the floor. Show part of the dark sole of the slide turned toward the viewer and white sock toes pointing out. The supporting leg directly below his weight is bent at the knee, its sandal solidly on the floor. Near arm sweeps DOWN, fist beside his kicking thigh, opposite arm held up with fist in front of his face. Keep head level close to first figure. Keep the kick compact with crisp readability as in image 2.\nLock likeness throughout: solid strong athletic build under loose fabric, short tight dark brown curls with faded sides, young clean-shaven face, green eyes, warm tan skin, determined expression, charcoal black hoodie with hood DOWN on his back, sage gray joggers with gathered ankle cuffs, plain white socks with black single-strap open-toe slide sandals over the socks. Keep same proportion and leg length as image 1. Detailed but clean matching soft cel shading and thin dark ink. Both complete figures from top of curls to bottom soles and tips of fingers, clear margins all around and generous transparent gap between them. No opponents or text, no borders, no floor, no shadows, no motion effects. Real alpha transparency.",
+  "source": "output/damian-standing-light-kick/source.png",
+  "packer": "output/damian-standing-light-kick/pack.mjs",
+  "cellSize": [
+    416,
+    432
+  ],
+  "pivot": [
+    192,
+    400
+  ],
+  "sourceFrames": [
+    1,
+    2,
+    1
+  ],
+  "frameDurations": [
+    8,
+    4,
+    8
+  ]
+}

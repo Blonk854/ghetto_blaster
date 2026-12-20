@@ -1,5 +1,5 @@
 import { CHARACTERS } from '../characters';
-import { animationFor, frameTicks, SPRITE_BAKE_SCALE } from '../sprites/spriteMetadata';
+import { animationFor, DOCKSIDE_SLAM, frameTicks, SPRITE_BAKE_SCALE } from '../sprites/spriteMetadata';
 import { forwardJumpHeavyKickContact } from '../sprites/lorenaForwardJumpHeavyKick';
 import { hurricaneHitbox, shoryukenHitbox, SOY_CLOSE_RANGE } from '../soyMoves';
 import { FighterRuntime, HitsparkTier, InputState, MatchState, MoveData } from '../types';
@@ -160,9 +160,10 @@ function applyStrikeHit(
 
   if (airborneKnockdown) {
     defender.vy = move.knockbackY < 0 ? move.knockbackY : -6.2;
+    const slam = attacker.charId === 'damian' && move.anim === 'special2';
     const bodyToss = attacker.charId === 'lorena' && move.isCommandGrab;
     // Start the lift off the floor so grounded knockdown friction doesn't cancel it.
-    if ((defender.charId === 'lorena' && defender.y >= GROUND_Y && !bodyToss) ||
+    if ((defender.charId === 'lorena' && defender.y >= GROUND_Y && !bodyToss && !slam) ||
         (attacker.charId === 'soy' && (move.anim === 'shoulderThrow' || move.anim === 'hipThrow'))) {
       defender.y = GROUND_Y - 1;
     }
@@ -170,7 +171,14 @@ function applyStrikeHit(
     defender.stateFrame = 0;
     defender.stunFrames = 32;
     setAnim(defender, 'knockdown', true);
-    if (bodyToss) {
+    if (slam) {
+      defender.vy = 0;
+      defender.bodyToss = {
+        dx: defender.x - attacker.x, dy: 0,
+        slamImpactTick: DOCKSIDE_SLAM.impact - attacker.stateFrame,
+        releaseTick: DOCKSIDE_SLAM.release - 1 - attacker.stateFrame,
+      };
+    } else if (bodyToss) {
       const meta = animationFor('lorena', move.anim);
       // The third drawing releases. A late air catch has fewer ticks left to lift.
       defender.bodyToss = {
@@ -271,16 +279,33 @@ function carrySoyThrow(soy: FighterRuntime, target: FighterRuntime): boolean {
   return true;
 }
 
-function carryBodyToss(lorena: FighterRuntime, target: FighterRuntime): boolean {
+// Vertical distance from the floor, starting with the scoop and ending just before impact.
+const docksideLift = [0, 4, 12, 22, 38, 58, 78, 86, 86, 78, 60, 32] as const;
+
+function carryBodyToss(thrower: FighterRuntime, target: FighterRuntime): boolean {
   const toss = target.bodyToss;
   if (!toss || target.stateFrame > toss.releaseTick) return false;
-  if (lorena.state !== 'ATTACK' || !lorena.currentMove?.isCommandGrab) {
+  if (thrower.state !== 'ATTACK' || !thrower.currentMove?.isCommandGrab) {
     // A projectile interrupted the grip. Let gravity take over immediately.
     toss.releaseTick = target.stateFrame;
-    target.y = Math.min(target.y, GROUND_Y - 1);
+    if (toss.slamImpactTick === undefined) target.y = Math.min(target.y, GROUND_Y - 1);
     target.vy = 0;
     return false;
   }
+  if (toss.slamImpactTick !== undefined) {
+    // Track the painted hands. Pull from the real catch distance, even on the last active tick.
+    const tick = thrower.stateFrame;
+    const { scoop, lift } = DOCKSIDE_SLAM;
+    const dx = tick < scoop ? toss.dx : thrower.facing * (tick < lift ? 98 : 88);
+    // Leave clearance for the head as the opponent passes through horizontal.
+    const margin = tick < lift ? Math.min(70, Math.max(0, tick - scoop + 4) * 14) : 30;
+    target.x = Math.max(ARENA_LEFT + margin, Math.min(ARENA_RIGHT - margin, thrower.x + dx));
+    thrower.x = target.x - dx;
+    target.facing = thrower.facing === 1 ? -1 : 1;
+    target.y = GROUND_Y - (docksideLift[tick - scoop] ?? 0);
+    return true;
+  }
+  const lorena = thrower;
   const direction = Math.sign(target.vx);
   const air = lorena.animId === 'airBodyToss';
   // Move from the actual catch point to the shoulder, then down past the
@@ -345,6 +370,16 @@ export function resolvePushboxesAndBounds(state: MatchState): void {
     }
   }
 }
+
+// Painted contact points relative to the 2× foot pivot. The attack boxes still determine hits.
+const damianContact: Partial<Record<FighterRuntime['animId'], readonly [number, number]>> = {
+  attack1L: [155, 284],
+  attack1M: [191, 272],
+  attack1H: [232, 273],
+  attack2L: [160, 70],
+  attack2M: [207, 219],
+  attack2H: [205, 70],
+};
 
 export function resolveCombatCollisions(state: MatchState, inputs: [InputState, InputState]): void {
   const [f1, f2] = state.fighters;
@@ -425,7 +460,21 @@ export function resolveCombatCollisions(state: MatchState, inputs: [InputState, 
           hurt.top + 8,
           Math.min(hurt.bottom - 8, contactY + sparkJitterY)
         );
-        if (attacker.charId === 'lorena' && attacker.animId === 'special3') {
+        const contact = attacker.charId === 'damian' && damianContact[attacker.animId];
+        if (contact) {
+          const [reach, height] = contact;
+          const scale = CHARACTERS.damian.spriteScale / SPRITE_BAKE_SCALE;
+          impactX = attacker.x + attacker.facing * reach * scale;
+          impactY = attacker.y - height * scale;
+        } else if (attacker.charId === 'damian' && attacker.animId === 'special1') {
+          // Both driving strides put the outside of the sleeve at the top front of the hitbox.
+          impactX = attacker.x + attacker.facing * 93;
+          impactY = attacker.y - 144;
+        } else if (attacker.charId === 'damian' && attacker.animId === 'special2') {
+          // The command grab checks the torso. Put the catch spark on the reaching hands.
+          impactX = attacker.x + attacker.facing * 105;
+          impactY = attacker.y - 168;
+        } else if (attacker.charId === 'lorena' && attacker.animId === 'special3') {
           // Follow the slope from the thigh to either sneaker without flurry jitter.
           impactY = attacker.y - 90 * CHARACTERS.lorena.spriteScale - 0.15 * Math.abs(impactX - attacker.x);
         } else if (attacker.charId === 'lorena' && attacker.animId === 'attack2H' && defender.y === GROUND_Y) {

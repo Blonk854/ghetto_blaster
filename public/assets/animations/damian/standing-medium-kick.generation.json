@@ -1,0 +1,51 @@
+{
+  "character": "Dangerous Damian",
+  "animation": "attack2M",
+  "move": "Standing medium kick (Side Thrust Kick)",
+  "tool": "Built-in imagegen",
+  "transparent_background": true,
+  "references": [
+    "public/assets/animations/damian/standing-light-kick.png",
+    "output/damian-standing-medium-kick/key-poses.png"
+  ],
+  "motionReference": {
+    "file": "Zangief.png",
+    "row": "M. Kick",
+    "crop": [
+      170,
+      266,
+      412,
+      108
+    ],
+    "enlargement": 4,
+    "selectedDrawings": [
+      2,
+      3
+    ]
+  },
+  "prompt": "Paint two original, full body 2D fighting game sprite keyframes for the character DAMIAN from image 1 executing a powerful standing SIDE THRUST KICK toward screen RIGHT. Use image 1 only for his exact model design, costume, body proportions, ink and cel shading. Match the TWO POSES of image 2 in order. Horizontal strip, TWO separate full body drawings next to each other. Consistent proportions and exact same scale, side-on camera. True transparent background. \nLEFT FIGURE, pose 1 of image 2: A CHAMBERED kick. View mostly of his BACK. Hood down on his upper back. Looking right over his right shoulder. Upper body tips slightly toward screen left. His near knee raised to waist height pointing RIGHT, shin folded fully downward and back under his raised thigh with ankle tucked close to the other knee, the sole of that raised slide sandal toward us. Balancing on a single upright supporting leg directly under his body, support foot firmly planted, toes pointing right. Counterbalance with one arm reaching forward shoulder-high to the right, relaxed bent wrist, opposite arm hanging out to the left by his hip. \nRIGHT FIGURE, pose 2 of image 2: FULL EXTENSION. Same raised kicking leg is now COMPLETELY STRAIGHT and LEVEL, extended horizontally out toward screen RIGHT at waist height. Render the ENTIRE kicking leg from hip to heel and show the black sole of the slide visible slightly in perspective. His kicking foot is at belt height, thigh and lower leg aligned, delivering a firm side thrust. He stands on his ONE other foot, same straight planted support leg and height as pose 1. Show the back of his hoodie and a determined right profile looking over his shoulder. Lean his upper body slightly left for balance, near arm hangs low at his side along his hip and far arm drawn in for guard with a fist up by his face, just like image 2. Aim horizontally toward screen right. Keep his leg straight and parallel to the ground. \nBoth drawings have identical leg lengths, head size and consistent support foot on the same baseline. Preserve his face and broad strong athletic build under loose clothes, short tight dark brown curls fading to short sides, youthful clean shaven face, green eyes, warm tan skin. Charcoal black hoodie with hood DOWN resting between shoulder blades, muted gray sage joggers with ankle cuffs, white socks inside plain black single-strap slides with white sock toes visible. Exact clean dark outlines and soft cel shading from first image. Only Damian appears. Leave generous visible transparent space between the drawings and margins around them, every finger, every curl and both shoes fully visible on both drawings. No opponent, no ground, shadows, text, lines, borders, motion effects or other elements. Transparent alpha.",
+  "source": "output/damian-standing-medium-kick/source.png",
+  "packer": "output/damian-standing-medium-kick/pack.mjs",
+  "cellSize": [
+    464,
+    432
+  ],
+  "pivot": [
+    192,
+    400
+  ],
+  "frames": [
+    "Approved light kick guard",
+    "Chamber",
+    "Thrust",
+    "Chamber",
+    "Approved light kick guard"
+  ],
+  "frameDurations": [
+    5,
+    6,
+    4,
+    6,
+    7
+  ]
+}

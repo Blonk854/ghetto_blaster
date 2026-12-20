@@ -1,0 +1,37 @@
+{
+  "character": "Dangerous Damian",
+  "animation": "special1",
+  "move": "Bouncer Barge",
+  "tool": "Built-in imagegen",
+  "transparent_background": true,
+  "references": [
+    "public/assets/animations/damian/idle.png"
+  ],
+  "prompt": "Create a professional transparent 2D fighting-game sprite sheet for the SAME original character Damian shown in the attached reference. Redraw this character in SIX distinct full-body keyframes of a powerful RIGHTWARD shoulder barge. Keep his exact design, thick athletic build, youthful face, head size relative to body, green eyes, short dark brown tight curls with faded sides, warm skin, charcoal black loose drawstring hoodie with hood down, sage gray joggers, plain white socks in black open-toe slide sandals. Copy the reference's smooth crisp dark outlines, simple graphic cel shading and subtle painted highlights. Identical fixed side-on camera, feet at a shared ground level within each row. Make a landscape canvas with a precise grid of THREE columns and TWO rows. Each separate figure has clear transparent gutters on every side. All six the SAME SCALE with identical head size. All look toward screen RIGHT. \nCrucial motion: he hits with the rounded top of his near SHOULDER. Wind his torso to show his BACK in three-quarter view as he drives right, hood visible between his shoulder blades. Ram his near shoulder forward to the RIGHT, raised to chin height and sticking out to the RIGHT of his tucked chin. The bent near arm folds tight across his chest with the fist tucked inward. Trail the far arm back to the left. His arms never reach in front of him. This must read like checking an opponent with the side of his body in hockey. \nTOP ROW left to right:\n1. Load. In a low wide fighting stance similar to the reference he compresses into bent knees, chest still visible, both fists drawn in near ribs, tensing up, furrowed brows.\n2. Push off. Twisting to expose his back and hood to the viewer as he starts to rush right, takes a quick first step, weight pitched sharply forward, rear heel up, shoulder coming up in front of his cheek.\n3. Shoulder check! The most dramatic elongated low rushing silhouette. Back in three-quarter view, lead shoulder points right as the outermost edge of the body. Chin tucked behind the shoulder, his determined profile looking right. Torso diagonally forward almost horizontal. Rear leg fully extended diagonally far behind to the left pushing off the toes, front knee bent low under his chest. Arms tucked. Hood and drawstrings trail left.\nBOTTOM ROW left to right:\n4. Drive through. Another pose of the same hard rightward SHOULDER CHECK, leaning far forward over the planted foot. Rounded upper shoulder still leading the charge, profile above the shoulder, rotated back toward viewer. Change the legs significantly: rear knee bent, rear heel kicked UP behind him, foot well off the ground, forward foot powering through under his hip.\n5. Brake. Dynamic wide stop with right foot shot forward to the right heel digging in toes up, weight back on a deeply bent REAR leg, hips very low, chest coming upright, both arms out for balance, turning his chest back toward viewer.\n6. Recover. Rising back into that familiar right-facing wide boxing/grappling guard like the reference, knees flexed, one relaxed open hand forward and the other fist tucked in by ribs. \nSix clearly different silhouettes. Full bodies from top of curls to bottom of sandals. Keep every shoe and elbow intact within its own space. No other character, no contact flare, no text, grid lines, effects, shadow, ground, or decoration. True alpha transparent background.",
+  "source": "output/damian-bouncer-barge/source.png",
+  "packer": "output/damian-bouncer-barge/pack.mjs",
+  "cellSize": [
+    496,
+    448
+  ],
+  "pivot": [
+    272,
+    416
+  ],
+  "poses": [
+    "Load",
+    "Push off",
+    "Shoulder check",
+    "Drive through",
+    "Brake",
+    "Recover"
+  ],
+  "frameDurations": [
+    5,
+    8,
+    6,
+    7,
+    8,
+    11
+  ]
+}

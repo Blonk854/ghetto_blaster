@@ -1,0 +1,44 @@
+{
+  "character": "Dangerous Damian",
+  "animation": "attack2H",
+  "move": "Standing heavy kick (Roundhouse Sweep)",
+  "tool": "Built-in imagegen",
+  "transparent_background": true,
+  "references": [
+    "output/damian-standing-heavy-punch/source.png",
+    "output/damian-standing-heavy-kick/reference.png"
+  ],
+  "motionReference": {
+    "file": "Zangief.png",
+    "row": "H. Kick",
+    "crop": [
+      583,
+      265,
+      227,
+      109
+    ],
+    "enlargement": 5
+  },
+  "prompt": "Create a polished two-pose character art asset for an original 2D fighting game. Draw ONLY the same Damian as the FIRST reference (use its leftmost figure for exact anatomy, face and costume). The SECOND reference is the Heavy Kick pose guide. We already have the guard pose. Paint TWO variations of the middle impact drawing side by side, in a single horizontal row with clean transparent separation. Upright side-on camera, both figures kicking toward screen RIGHT. Match the FIRST image's ink style, soft cel shading, colors, and proportional head size faithfully. Upper bodies in BOTH must be shown from FRONT three-quarter view with Damian's CHEST visible. Athletic shoulders, hips turned toward the right. Both stand only on their screen-LEFT leg. Both watch their kick to screen right. \nLEFT HALF: A high roundhouse, matching the SECOND image's MIDDLE pose precisely. His planted leg is straight with support foot turned out toward screen left. His torso leans diagonally LEFT, his head ducked. His screen-left arm bends up shielding his temple with its fist just ABOVE the forehead. Other arm bent tightly back, along upper torso behind raised thigh. His OTHER leg delivers a powerful HEAD-HIGH kick diagonally UP to screen right. Lift that thigh steeply to the right and raise his foot all the way to the height of his face with the leg nearly straight and a slight bend at the knee, the sole of his slide hitting a target at the level of his eyes. Rightmost extremity is his kicking foot. Firm determined expression. \nRIGHT HALF: a second strike, the LOW SHIN-HEIGHT roundhouse version of the same movement. Same front-facing view, same arm silhouette with one forearm curled up over his forehead in guard, same twist and chest visible. This time bend the planted leg deeply at the knee, drop his hips, lean his upper body to the left, and sweep his other leg out LONG and STRAIGHT toward screen RIGHT very LOW across the floor to strike a lower shin. Rear supporting foot flat on floor pointing left, kicking foot extended to the far RIGHT about ONE sandal height above ground, kicking shin angled slightly DOWN toward the ankle. This is a standing low roundhouse with the kicking foot just above the ground. His chest must still be visible. Both fists kept up. \nAll four feet clearly visible. Consistent character proportions and scale, with planted sandals sharing a baseline and large transparent gap between the two complete drawings. Keep the same short brown tight curls faded sides, warm tan skin, green eyes, youthful clean-shaven face, strong stocky athletic build, loose black charcoal hoodie with hood down and drawstrings, sage gray joggers with ankle cuffs and ties, white socks and black single-strap slide sandals with white sock toes showing, exactly as first image. Thin clean dark contour lines with soft cel shading. Show both entire silhouettes, safe blank margins on all sides, no crop, no overlap. No ground shadows, no effects, no opponent, no text, no grid. True alpha transparent background.",
+  "source": "output/damian-standing-heavy-kick/source.png",
+  "packer": "output/damian-standing-heavy-kick/pack.mjs",
+  "cellSize": [
+    480,
+    448
+  ],
+  "pivot": [
+    200,
+    416
+  ],
+  "frames": [
+    "Approved heavy punch step",
+    "Low sweep for the existing low knockdown",
+    "Approved heavy punch step"
+  ],
+  "highReferenceVariant": "output/damian-standing-heavy-kick/high-kick.png",
+  "frameDurations": [
+    15,
+    5,
+    20
+  ]
+}

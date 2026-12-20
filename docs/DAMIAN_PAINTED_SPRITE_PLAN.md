@@ -1,18 +1,86 @@
 # Dangerous Damian painted sprite plan
 
-**December 19, 2026 · Crouching block awaiting review · 8 of 33 current animation IDs painted**
+**December 19, 2026 · Standing heavy kick ready for review · 16 of 33 current animation IDs painted**
 
 Review one move at a time. Only mark a box after the in-game comparison is approved.
 
 Use the supplied [Zangief sheet](file:///C:/Users/s_sme/Documents/Zangief.png) for pose order, weight shifts and points of contact. Use [Damian's approved model](DAMIAN_MODEL.md) and [portrait](../public/assets/aistudio/Damian_6334dde1.png) for every drawing. The sheet gives no frame durations. Keep current combat timing, inputs and balance unless a gameplay change is approved.
 
-## Crouching block awaiting review
+## Standing heavy kick ready for review
+
+[Slowed side-by-side](../output/damian-standing-heavy-kick/damian-vs-zangief.gif) · [All three poses and both versions](../output/damian-standing-heavy-kick/comparison.png) · [High and low contact](../output/damian-standing-heavy-kick/high-vs-low.png) · [Game speed](../output/damian-standing-heavy-kick/gameplay.gif) · [Hit, low block and miss](../output/damian-standing-heavy-kick/checks.png)
+
+The [high kick study](../output/damian-standing-heavy-kick/high-kick.png) follows the H. Kick row at head height. The [in-game Roundhouse Sweep](../public/assets/animations/damian/standing-heavy-kick.png) keeps the guard and hip turn but bends the supporting knee and extends at shin height to match the existing low knockdown. Both use Damian’s approved heavy punch step for the first and third poses. The [generation notes](../public/assets/animations/damian/standing-heavy-kick.generation.json) record the prompt and source images.
+
+The 480 × 448 cells use a (200, 416) pivot at 2× scale. The step lasts 15 ticks, the sweep hits on ticks 15–19 and recovery lasts 20 ticks. The spark follows the slide at (405, 346) inside the low attack box. The inspector and both game facings matched the sweep cells. The [engine tests](../src/game/engine/damianStandingHeavyKick.test.ts) cover damage, knockdown, guard height, hitstop, misses and late contact.
+
+## Standing medium kick approved December 19, 2026
+
+[Slowed side-by-side](../output/damian-standing-medium-kick/damian-vs-zangief.gif) · [All five poses](../output/damian-standing-medium-kick/comparison.png) · [Game speed](../output/damian-standing-medium-kick/gameplay.gif) · [Light and medium kicks](../output/damian-standing-medium-kick/light-vs-medium.png) · [Hit, block and miss](../output/damian-standing-medium-kick/checks.png)
+
+The [Side Thrust Kick sheet](../public/assets/animations/damian/standing-medium-kick.png) follows the M. Kick row. Damian starts and ends in the approved light kick guard. He raises his knee, drives the slide horizontally and folds the knee back in. The support heel stays planted through the middle three drawings. See the [generation notes](../public/assets/animations/damian/standing-medium-kick.generation.json) for the prompt and references.
+
+The 464 × 432 cells retain the idle pivot of (192, 400) at 2× scale. The five drawings last 5, 6, 4, 6 and 7 ticks. Damian extends on ticks 11–14 and returns to idle on tick 28. The spark follows the slide at (399, 181), above the original mid hitbox. Both game facings and the inspector matched the painted cells. The [engine tests](../src/game/engine/damianStandingMediumKick.test.ts) cover damage, hitstop, standing and crouching blocks, misses and a buffered heavy kick.
+
+## Standing light kick approved December 19, 2026
+
+[Slowed side-by-side](../output/damian-standing-light-kick/damian-vs-zangief.gif) · [Both poses](../output/damian-standing-light-kick/comparison.png) · [Game speed](../output/damian-standing-light-kick/gameplay.gif) · [One-third speed](../output/damian-standing-light-kick/slow.gif) · [Hit, low block and miss](../output/damian-standing-light-kick/checks.png)
+
+The [Quick Snap Kick sheet](../public/assets/animations/damian/standing-light-kick.png) uses both drawings from the L. Kick row. Damian raises his guard and pushes off the rear foot, then leans back to snap his slide toward the opponent’s shin. The opening pose repeats during recovery. The [generation notes](../public/assets/animations/damian/standing-light-kick.generation.json) include the prompt and source crop.
+
+The 416 × 432 cells use the idle pivot of (192, 400) at 2× scale. The kick extends on ticks 8–11 and retracts on tick 12. Damian returns to idle on tick 20. The spark follows the sole at (352, 330) inside the original low hitbox. Both game facings and the inspector matched the painted cells. The [engine tests](../src/game/engine/damianStandingLightKick.test.ts) cover damage, standing and low guards, misses, hitstop and a buffered medium kick.
+
+## Standing heavy punch approved December 19, 2026
+
+[Slowed side-by-side](../output/damian-standing-heavy-punch/damian-vs-zangief.gif) · [All seven poses](../output/damian-standing-heavy-punch/comparison.png) · [Game speed](../output/damian-standing-heavy-punch/gameplay.gif) · [All three punch strengths](../output/damian-standing-heavy-punch/punches.png) · [Hit, block and miss](../output/damian-standing-heavy-punch/checks.png)
+
+The [Heavy Haymaker sheet](../public/assets/animations/damian/standing-heavy-punch.png) follows the H. Punch row. Damian lifts his lead foot, draws his elbow back, extends the punch and turns through it with his rear foot off the ground. The last three frames retrace the first three. Frames two and six reuse the approved windup. The [generation notes](../public/assets/animations/damian/standing-heavy-punch.generation.json) include the three new drawings’ prompt and references.
+
+The 480 × 432 cells use a (200, 400) pivot at 2× scale. The seven drawings last 6, 7, 5, 5, 3, 6 and 6 ticks. Only the first extension can hit, on ticks 13–17. The original mid hitbox checks the torso and the spark follows the fist at (432, 127). All cells matched the inspector and both game facings. The [engine tests](../src/game/engine/damianStandingHeavyPunch.test.ts) cover hitstop, knockdown, blocking, a miss followed by the opponent stepping into range, and a buffered Bouncer Barge.
+
+## Standing medium punch approved December 19, 2026
+
+[Slowed side-by-side](../output/damian-standing-medium-punch/damian-vs-zangief.gif) · [All three poses](../output/damian-standing-medium-punch/comparison.png) · [Light and medium contact](../output/damian-standing-medium-punch/light-vs-medium.png) · [Game speed](../output/damian-standing-medium-punch/gameplay.gif) · [Hit, block and miss](../output/damian-standing-medium-punch/checks.png)
+
+The [painted Strong Straight](../public/assets/animations/damian/standing-medium-punch.png) shares the approved jab’s opening and return, following the L./M. Punch row. Damian turns through the shoulder and leans farther over his front knee. His fist reaches 36 atlas pixels farther and 12 pixels lower than the jab. The lead foot stays planted. See the [generation notes](../public/assets/animations/damian/standing-medium-punch.generation.json).
+
+The 416 × 432 cells retain the (192, 400) pivot at 2× scale. The arm extends on ticks 10–13, retracts on tick 14 and returns to idle on tick 26. Sparks follow the fist at (383, 128). The original mid hitbox still checks the torso below the visible fist. Both game facings and the inspector matched the painted cells. The [engine tests](../src/game/engine/damianStandingMediumPunch.test.ts) cover damage, timing, hitstop, standing and crouching blocks, misses and a buffered heavy follow-up.
+
+## Standing light punch approved December 19, 2026
+
+[Slowed side-by-side](../output/damian-standing-light-punch/damian-vs-zangief.gif) · [All three poses](../output/damian-standing-light-punch/comparison.png) · [Game speed](../output/damian-standing-light-punch/gameplay.gif) · [One-third speed](../output/damian-standing-light-punch/slow.gif) · [Hit, block and miss](../output/damian-standing-light-punch/checks.png)
+
+The [painted jab](../public/assets/animations/damian/standing-light-punch.png) uses the three poses from the L./M. Punch row. The opening and return drawings in the reference are identical, so the third cell repeats the first. Damian raises the near elbow, turns through the shoulder as his rear heel lifts and comes back to the same stance. The lead foot stays planted. See the [generation notes](../public/assets/animations/damian/standing-light-punch.generation.json).
+
+Each 416 × 432 cell uses the idle pivot of (192, 400) at 2× scale. The jab extends on ticks 7–9, retracts on tick 10 and returns to idle on tick 17. Hit and block sparks follow the fist at (347, 116). Collision still checks the original torso area below the fist. Both game facings and the inspector matched each cell. The [engine tests](../src/game/engine/damianStandingLightPunch.test.ts) cover hitstop, damage, blocking, misses, recovery and a buffered follow-up.
+
+## Bouncer Barge approved December 19, 2026
+
+[Original and painted at one-third speed](../output/damian-bouncer-barge/before-vs-painted.gif) · [Six poses](../output/damian-bouncer-barge/poses.png) · [Game speed](../output/damian-bouncer-barge/gameplay.gif) · [Hit, block and miss](../output/damian-bouncer-barge/checks.png)
+
+The [six paintings](../public/assets/animations/damian/bouncer-barge.png) are original shoulder-charge poses based on the approved idle. The [generation notes](../public/assets/animations/damian/bouncer-barge.generation.json) include the prompt. The larger 496 × 448 cells leave space for the extended rear leg and the braking heel. The floor pivot is (272, 416) at 2× scale.
+
+Damian lowers his weight on ticks 0–4 and turns his shoulder into the push-off on 5–12. His long stride on 13–18 and bent rear knee on 19–25 keep the shoulder forward for all 13 active ticks. He brakes on 26–33 and returns to guard on 34–44. The original orange circle is absent from the painted poses. Contact sparks follow the outside of his sleeve.
+
+The comparison uses the previous in-game drawings and their recorded frame timing on the left. Travel matches on every tick. All six cells match the inspector and both game facings. The [tests](../src/game/engine/damianBouncerBarge.test.ts) check the three punch strengths, 12 ticks of armor, interruption, hitstop, early and late contacts, chip damage, misses and recovery.
+
+## Dockside Slam approved December 19, 2026
+
+[Slowed side-by-side](../output/damian-dockside-slam/damian-vs-zangief.gif) · [All five poses](../output/damian-dockside-slam/comparison.png) · [Game speed](../output/damian-dockside-slam/gameplay.gif) · [All opponents](../output/damian-dockside-slam/roster.png)
+
+The [painted sheet](../public/assets/animations/damian/dockside-slam.png) follows the five drawings in the supplied Piledriver row. The [generation notes](../public/assets/animations/damian/dockside-slam.generation.json) record the references and prompt. Each 448 × 448 cell uses a floor pivot of (192, 416) at 2× scale. The comparison uses longer holds for review.
+
+Damian reaches on ticks 0–10, scoops on 11–16, lifts on 17–22, lands seated on 23–28 and rebounds on 29–36. A miss returns visually to guard after tick 10 and retains full recovery. A successful grab deals 175 damage once at the catch, with 12 ticks of hitstop. During the hold, the game turns an existing opponent sprite around the waist and keeps the pair together near walls. The ground shake and dust start on tick 23. The hold counts toward the 32 knockdown ticks. A finishing throw goes to victory at release.
+
+The five cells matched the inspector and both game facings. The [engine tests](../src/game/engine/damianDocksideSlam.test.ts) cover contact, corners, late catches, misses, interruptions and KOs.
+
+## Crouching block approved December 19, 2026
 
 [Side-by-side pose](../output/damian-block-crouch/comparison.png) · [Crouch to block](../output/damian-block-crouch/damian-vs-zangief.gif) · [Gameplay](../output/damian-block-crouch/gameplay.gif) · [One-third speed](../output/damian-block-crouch/slow.gif)
 
 The [crouching block](../public/assets/animations/damian/block-crouch.png) follows the kneeling pose in the Block row. Damian brings his fists up to his cheek and brow, bracing his far elbow over the raised knee. His wider stance carries over from the approved crouch. The grounded knee and slides stay fixed. See the [generation notes](../public/assets/animations/damian/block-crouch.generation.json).
 
-Both facings and the inspector matched the painted cell. Against Soy's crouching medium kick, Damian holds the guard for four ticks of hitstop and 14 of blockstun. Holding Down returns him to the original kneel. Releasing it returns him to idle. Wait for review before starting another move.
+Both facings and the inspector matched the painted cell. Against Soy's crouching medium kick, Damian holds the guard for four ticks of hitstop and 14 of blockstun. Holding Down returns him to the original kneel. Releasing it returns him to idle. Wait for the user to select the next move.
 
 ## Standing block approved December 19, 2026
 
@@ -71,27 +139,27 @@ The current game uses **12 attacks and 21 other animation IDs**. Shared poses ca
 - [x] **Walk backward** · `walkBackward` · Approved December 19, 2026.
 - [x] **Crouch** · `crouchDown`, `crouchIdle`, `crouchUp` · Approved December 19, 2026.
 - [x] **Standing block** · `blockStand` · Approved December 19, 2026.
-- [ ] **Crouching block** · `blockCrouch` · Single kneeling guard ready for review.
+- [x] **Crouching block** · `blockCrouch` · Approved December 19, 2026.
 
 ### 2. Establish the grappler
 
 | Approved | Move and animation | Input | Ticks | Drawing and gameplay check |
 | --- | --- | --- | --- | --- |
-| [ ] | Dockside Slam · `special2` | ↓↙← + kick | 7/4/26 | Use the Piledriver reach and drop in weight. Show open hands on a miss. On contact, snap the arms down into the existing knockdown. |
-| [ ] | Bouncer Barge · `special1` | ↓↘→ + punch | 13/13/19 | Original shoulder charge. Lower the center of gravity, lead with the shoulder, drive through contact and brake on the front foot. Check all 12 armor ticks and the moving hitbox. |
+| [x] | Dockside Slam · `special2` | ↓↙← + kick | 7/4/26 | Five Piledriver drawings and paired lift through seated impact. Approved December 19, 2026. |
+| [x] | Bouncer Barge · `special1` | ↓↘→ + punch | 13/13/19 | Six original drawings with two driving strides and a heel-first stop. Approved December 19, 2026. |
 
-Inputs assume facing right. **Dockside Slam is the main design decision.** Today the grab applies knockdown without attaching the opponent. For a full piledriver, pair the fighters from catch through lift, inversion and impact, then release into knockdown. I recommend that upgrade as the first gameplay extension. Decide before painting the lift. A miss must never play the lift.
+Inputs assume facing right.
 
 ### 3. Standing and crouching attacks
 
 | Approved | Move and animation | Input | Ticks | Zangief reference and adaptation |
 | --- | --- | --- | --- | --- |
-| [ ] | Jab · `attack1L` | J | 7/3/7 | L./M. Punch, short reach and quick return. |
-| [ ] | Strong Straight · `attack1M` | K | 10/4/12 | Same row, more shoulder rotation and a longer reach. Check the mid hitbox separately. |
-| [ ] | Heavy Haymaker · `attack1H` | L | 13/5/20 | H. Punch, show the back turning through the swing and the weight settling afterward. |
-| [ ] | Quick Snap Kick · `attack2L` | U | 8/4/8 | L. Kick, lean away and snap the slide into the low target. |
-| [ ] | Side Thrust Kick · `attack2M` | I | 11/4/13 | M. Kick, chamber, extend horizontally and rechamber. |
-| [ ] | Roundhouse Sweep · `attack2H` | O | 15/5/20 | Keep the H. Kick hip turn but sweep at shin height. The sheet's head-high kick would misrepresent the current low knockdown. |
+| [x] | Jab · `attack1L` | J | 7/3/7 | Three L./M. Punch poses with an identical opening and return. Approved December 19, 2026. |
+| [x] | Strong Straight · `attack1M` | K | 10/4/12 | Shared chamber and return with a longer, lower punch. Approved December 19, 2026. |
+| [x] | Heavy Haymaker · `attack1H` | L | 13/5/20 | Seven H. Punch frames with a weight shift and turning follow-through. Approved December 19, 2026. |
+| [x] | Quick Snap Kick · `attack2L` | U | 8/4/8 | Both L. Kick poses with the raised guard repeated on recovery. Approved December 19, 2026. |
+| [x] | Side Thrust Kick · `attack2M` | I | 11/4/13 | Five M. Kick frames with a horizontal thrust and a return through the raised knee. Approved December 19, 2026. |
+| [ ] | Roundhouse Sweep · `attack2H` | O | 15/5/20 | H. Kick pose study and playable low sweep ready for review. |
 | [ ] | Crouch Poke · `crouchAttack1` | ↓ + J/K/L | 7/4/8 | Crouch L. Punch, reach from the knee and return to the approved crouch. |
 | [ ] | Low Sweep · `crouchAttack2` | ↓ + U/I/O | 11/5/18 | Crouch L./M./H. Kick, support the weight on one hand and extend along the floor. |
 
@@ -121,7 +189,7 @@ These need separate gameplay decisions. The order below prioritizes the two move
 
 | Priority | Sheet rows | Proposed use |
 | --- | --- | --- |
-| 1 | Piledriver, Spinning Piledriver | Upgrade Dockside Slam with a paired throw. Establish a readable straight lift before adding the rotating version. Test both corners, release direction, late catches, interruption and finishing KOs against every fighter. |
+| 1 | Spinning Piledriver | Review the straight Dockside Slam first. A rotating version would need its own input, spin count and release timing. |
 | 2 | Spinning Lariat, Spinning Clothesline | Add a distinct rotating special. Reuse front, side and back poses for the loop. Define input, spin count, active arm positions and recovery before painting. |
 | 3 | Forward L. Punch, Forward L. Kick, Forward H. Kick, Crouch M./H. Punch | Add directional normals and split the crouching punch by strength. Decide separately whether standing H. Kick should become a high kick. |
 | 4 | Forward Jump H. Punch, Siberian Splash, Jump Headbutt, Knee Drop | Add airborne variants selected by direction and button. Define landing behavior and which side each move can hit. |

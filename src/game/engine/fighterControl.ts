@@ -429,7 +429,21 @@ export function stepFighterControl(
 
   if (f.state === 'KNOCKDOWN') {
     // The pair is positioned together after both fighters have stepped.
-    if (f.bodyToss && f.stateFrame <= f.bodyToss.releaseTick) return;
+    if (f.bodyToss && f.stateFrame <= f.bodyToss.releaseTick) {
+      if (f.bodyToss.slamImpactTick !== undefined) {
+        // The hold counts towards the original knockdown, including the seated impact.
+        f.stunFrames -= 1;
+        if (f.stateFrame === f.bodyToss.slamImpactTick) playKnockdownImpact(state, f);
+      }
+      return;
+    }
+    if (f.bodyToss?.slamImpactTick !== undefined && !airborne) {
+      f.bodyToss = undefined;
+      f.animFrame = f.charId === 'soy' ? 2 : 1;
+      f.animTick = 0;
+      f.x += f.vx;
+      f.vx *= 0.45;
+    }
     if (f.y < GROUND_Y) {
       f.vy += cfg.gravity;
       f.x += f.vx;

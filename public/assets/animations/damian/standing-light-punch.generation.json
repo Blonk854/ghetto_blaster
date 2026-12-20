@@ -1,0 +1,43 @@
+{
+  "character": "Dangerous Damian",
+  "animation": "attack1L",
+  "move": "Standing light punch (Jab)",
+  "tool": "Built-in imagegen",
+  "transparent_background": true,
+  "references": [
+    "public/assets/animations/damian/idle.png",
+    "output/damian-standing-light-punch/reference.png"
+  ],
+  "motionReference": {
+    "file": "Zangief.png",
+    "row": "L./M. Punch",
+    "crop": [
+      1,
+      143,
+      234,
+      104
+    ],
+    "enlargement": 5
+  },
+  "prompt": "Paint one transparent fighting game animation strip for DAMIAN's STANDING LIGHT PUNCH, a compact right-hand straight punch to the right. Image 1 is his exact approved character design, scale, stance proportions, palette and inking style. Image 2 is strictly the three POSES to transpose onto Damian. Draw ONLY the character from image 1. Full body, same side view, same exact clothing and physique as image 1 in each drawing.\nOne wide landscape strip, three equal columns on a single horizontal row with generous clear space between them. Same head size, ground line, constant framing. Absolutely no cropping. All 3 figures looking RIGHT, same wide bent-knee stance, both feet on the ground. The first and third are the same pose, just like image 2. \n1. CHAMBER: match the first pose in image 2 precisely. A three-quarter front view, right-facing head, brow set with determination. Knees flexed. Torso turned toward viewer. Near (screen left) elbow raised OUT and BACK nearly shoulder high to the left with its forearm folded horizontally across his upper chest, clenched fist at his sternum. Other fist closed and held close to the ribs on the screen right. Like winding up for a fast jab. \n2. SNAP: match the second pose in image 2 precisely. Twist shoulders so we see Damian’s BACK and the hood resting on it. The same NEAR arm now delivers a FAST short horizontal straight punch to the RIGHT, at shoulder height just under his chin. Arm extended straight out, foreshortened a bit in perspective, tight closed fist in line with forearm. Show his determined face in right profile above the punching shoulder. The knuckles extend about ONE fist width beyond front toes. Opposite elbow tucked behind him and opposite hand hidden. Front bent leg and shoe stay planted, rear heel pivots up onto ball of foot. Weight comes forward slightly. It's a short jab, not a long lunge. \n3. RETURN: snap exactly back into pose 1. Same raised bent elbow and compact high fist drawn back across chest, same stance and planted feet as pose 1.\nKeep Damian's stocky athletic build under loose fabric, youthful warm tan face, clean shaven, tight dark brown curls with faded sides, green eyes, charcoal black pullover hoodie with hood DOWN and black drawstrings, sage gray joggers with ankle cuffs, white socks and black slide sandals with exposed white sock toes. Crisp dark thin outlines and soft cel shading matching image 1. Exact same scale and leg length throughout. Leave transparent gutters between drawings. No opponent, no other character, no words, no borders, no ground, no shadows, no effects, no speed lines. Real transparent alpha background.",
+  "source": "output/damian-standing-light-punch/source.png",
+  "packer": "output/damian-standing-light-punch/pack.mjs",
+  "cellSize": [
+    416,
+    432
+  ],
+  "pivot": [
+    192,
+    400
+  ],
+  "sourceFrames": [
+    1,
+    2,
+    1
+  ],
+  "frameDurations": [
+    7,
+    3,
+    7
+  ]
+}

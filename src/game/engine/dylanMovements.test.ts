@@ -79,9 +79,9 @@ test('Dylan painted sprite metadata matches 2x PNG atlases without altering othe
   assert.equal(animationFor('damian', 'neutralJump').frameCount, 2);
   assert.equal(animationFor('damian', 'forwardJump').frameCount, 6);
   assert.equal(animationFor('damian', 'jumpLand').frameCount, 2);
-  assert.equal(animationFor('damian', 'attack1L').frameCount, 4);
-  assert.equal(animationFor('damian', 'attack1M').frameCount, 5);
-  assert.equal(animationFor('damian', 'attack1H').frameCount, 6);
+  assert.equal(animationFor('damian', 'attack1L').frameCount, 3);
+  assert.equal(animationFor('damian', 'attack1M').frameCount, 3);
+  assert.equal(animationFor('damian', 'attack1H').frameCount, 7);
   assert.equal(animationFor('damian', 'blockStand').frameCount, 1);
   assert.equal(animationFor('damian', 'blockCrouch').frameCount, 1);
 });

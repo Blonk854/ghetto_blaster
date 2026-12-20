@@ -1,0 +1,23 @@
+{
+  "character": "Dangerous Damian",
+  "animation": "special2",
+  "tool": "Built-in imagegen",
+  "transparent_background": true,
+  "references": [
+    "public/assets/animations/damian/idle.png",
+    "output/damian-dockside-slam/reference.png"
+  ],
+  "motionReference": {
+    "file": "Zangief.png",
+    "crop": [
+      1,
+      766,
+      401,
+      107
+    ],
+    "enlargement": 4
+  },
+  "prompt": "Edit image 1 (Damian's approved game sprite strip) into a NEW FIVE-POSE piledriver throw strip, following the FIVE pose silhouettes in the second image in exact left-to-right order. Image 2 is exclusively the body motion guide. Output one ultra-wide landscape sprite strip, FIVE separate full-body Damian drawings in ONE horizontal row on a fully transparent background. Only Damian, performing the actions with empty hands, NO opponent, NO objects. Clear transparent gaps. No overlap, no clipping, leave margin beyond every fingertip, curl and sole. \nMatch image 1 exactly for identity, proportions, colors and rendering. Keep Damian's large head, short dense brown curls with faded sides, green eyes, strong dark brows, warm skin, clean smooth jaw, confident focus, broad muscular shoulders, flat waist, strong long legs. Same plain charcoal hoodie, hood down, two dark dangling drawstrings, sage gray cuffed joggers, white socks, black single strap open toe slides on BOTH feet at ALL times. Clean crisp dark ink outlines and simple restrained cartoon cel shading. Same exact head and limb scale throughout. ALL FIVE face SCREEN RIGHT, left-to-right sequence.\n1. REACH. Three-quarter side view. Long staggered lunge, torso leans strongly forward, back leg stretched behind with heel raised on left, lead knee bent, lead foot flat. BOTH arms reach forward together at chest height toward screen RIGHT, open curved fingers ready to grab an invisible opponent.\n2. SCOOP. Deep bent-knee squat with feet now closer. Hinge forward over knees, head down, eyes forward. BOTH arms together angled diagonally DOWN and right, hands clenched together at knee height as if gripping. \n3. LIFT. Turn into right-facing side profile. Lean chest BACK and raise both bent forearms up to face level, hands clasped together out in front. Sit back in an invisible chair in a deep squat, hips suspended, knees bent forward, feet below knees nearly superimposed in profile, soles on ground. \n4. SEATED DROP. Right-facing side profile. Butt lands on floor. Torso upright with BOTH arms still gripping in front of chest. Both legs drawn up together and sticking out FORWARD toward screen RIGHT at a shallow upward angle, knees bent, heels just off floor, toes up, feet almost overlapping. This is the lowest and widest pose. \n5. REBOUND. Now jumping up in the air, turned back to three-quarter front facing right, let go, arms spread apart at sides, open hands out, mouth open with exertion. Both knees bent, one raised across the body, lower legs tucked back behind, toes pointing down. \nStudy all five drawings in image 2, replicate those specific gestures and silhouettes using only Damian's design. No effects, no ground shadows, no text, no guide lines, no borders, no scenery.",
+  "source": "output/damian-dockside-slam/source.png",
+  "packer": "output/damian-dockside-slam/pack.mjs"
+}
