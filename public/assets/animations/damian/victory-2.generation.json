@@ -1,0 +1,47 @@
+{
+  "character": "Dangerous Damian",
+  "animation": "victory2",
+  "move": "Victory 2",
+  "tool": "Built-in imagegen",
+  "transparent_background": true,
+  "references": [
+    "output/damian-victory/source.png",
+    "output/damian-victory-2/reference.png"
+  ],
+  "motionReference": {
+    "file": "Zangief.png",
+    "row": "Victory 2",
+    "crop": [
+      895,
+      1278,
+      159,
+      147
+    ],
+    "enlargement": 6
+  },
+  "prompt": "Paint exactly ONE full-body transparent fighting game sprite of Damian in the SECOND pose from the supplied Victory 2 row. Reference image 1 is Damian's approved sprite artwork. Preserve that exact young adult fighter, his face, proportions and colors and crisp cel-shaded illustration style as faithfully as possible. Reference image 2 is a pixel-art POSE GUIDE ONLY. Draw just the right-hand pose from it, translated into Damian's design. The left-hand starting stance has already been painted. Finish with one isolated full figure only.\n\nMatch the right-hand pose's specific weight shift and angles: powerful victory flex with a short pivot three quarters towards screen RIGHT. Strong athletic broad shoulders and bent knees, head held high and looking toward viewer with a cocky open-mouth victorious grin and fierce green eyes. Shoulder at screen LEFT is closer to camera. Both fists clenched. His arm on the viewer's RIGHT lifts out to the right, elbow at shoulder level and forearm slightly angled up; his clenched fist at temple height well out to the RIGHT of his head, like a triumphant pump. His other near arm at screen LEFT comes down in front of his side with the elbow bent 90 degrees then the forearm comes ACROSS his upper stomach toward screen RIGHT, a tightly clenched fist just below his chest on the right side of his torso. Clear air gap vertically between the two fists, both fists are right of image center. No fingers pointing. Torso and hips pivot together. Wide stance nearly shoulder-and-a-half width, toes turned to the right. The knee on viewer's right is more bent, sticking to right, foot planted flat pointing screen right, and knee on left more straight, left foot pivoting up on its toe toward viewer with heel slightly raised. Show both soles touching an imagined floor, whole figure visible from curls through slides.\n\nMatch image 1's left figure exactly for the design. Same youthful clean-shaven tan face and square jaw, short dark brown curls with a fade, strong eyebrows, athletic long legs, powerful defined shoulders, plain charcoal pullover hoodie with hood down and two black drawstrings, white undershirt showing at neck, muted grey sage joggers with gathered cuffs and drawstrings, white crew socks, black single-strap slide sandals with white socked toes visible. Clean black contour ink, crisp simple cel-shaded folds. No accessories. Full single sprite centered on a portrait transparent canvas, breathing room at all edges. No words, no other figures, floor, shadows, halos, effects or props.",
+  "source": "output/damian-victory-2/source.png",
+  "packer": "output/damian-victory-2/pack.mjs",
+  "cellSize": [
+    416,
+    512
+  ],
+  "pivot": [
+    192,
+    480
+  ],
+  "frames": [
+    "Set stance",
+    "Pivot and flex"
+  ],
+  "previewDurations": [
+    12,
+    36
+  ],
+  "timing": "On even rounds, hold the stance for 12 ticks, then keep the flex through the end of the round or match.",
+  "poseOrder": [
+    1,
+    2
+  ],
+  "firstPose": "Frame 1 of public/assets/animations/damian/victory.png"
+}

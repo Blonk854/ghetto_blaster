@@ -137,6 +137,14 @@ export const VICTORY_SEQUENCES: Record<CharacterId, VictorySequenceStep[]> = {
   ],
 };
 
+// Scale once for the tallest drawing so a dip or raised knee won't change the zoom.
+function victoryScale(charId: CharacterId, groundY: number): number {
+  const scale = CHARACTERS[charId].spriteScale * 1.13;
+  if (charId === 'dylan') return scale;
+  const tallest = charId === 'damian' ? 'victoryAction' : 'victory';
+  return Math.min(scale, (groundY - 10) / animationFor(charId, tallest).footPivotY);
+}
+
 function spawnVictoryBurst(
   seq: VictorySequenceRuntime,
   kind: VictoryBurstKind,
@@ -167,8 +175,10 @@ function spawnVictoryBurst(
       });
     }
   } else if (kind === 'stomp') {
+    // The planted slide is 104 atlas pixels to the right of Damian's pivot at 2x.
+    const footX = originX + 52 * victoryScale(seq.charId, groundY);
     seq.particles.push({
-      x: originX + 18,
+      x: footX,
       y: groundY - 2,
       vx: 0,
       vy: 0,
@@ -184,7 +194,7 @@ function spawnVictoryBurst(
     for (let i = 0; i < 16; i++) {
       const dir = i % 2 === 0 ? 1 : -1;
       seq.particles.push({
-        x: originX + 14 + dir * (8 + (i % 4) * 6),
+        x: footX + dir * (8 + (i % 4) * 6),
         y: groundY - 4,
         vx: dir * (2.2 + (i % 5) * 0.85),
         vy: -1.4 - (i % 3) * 0.9,
@@ -436,11 +446,7 @@ export function renderVictorySequence(
   ctx.fill();
 
   // Whole-character sprite animated frame
-  const scale = cfg.spriteScale * 1.13;
-  // Fit the tallest pose once so the fighter stays at one scale through the salute.
-  const poseScale = seq.charId === 'soy' || seq.charId === 'lorena'
-    ? Math.min(scale, (groundY - 10) / animationFor(seq.charId, 'victory').footPivotY)
-    : scale;
+  const poseScale = victoryScale(seq.charId, groundY);
   spriteRegistry.drawSpriteFrame(
     ctx,
     seq.charId,

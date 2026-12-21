@@ -119,7 +119,7 @@ const ANIMATION_GROUPS: ReadonlyArray<{ label: string; ids: ReadonlyArray<Animat
   },
   {
     label: 'Match Flow',
-    ids: ['intro', 'victory', 'victoryIntro', 'victoryAction', 'victoryHold', 'defeat'],
+    ids: ['intro', 'knockout', 'victory', 'victory2', 'victoryIntro', 'victoryAction', 'victoryHold', 'defeat'],
   },
 ];
 
@@ -227,6 +227,7 @@ export function LikenessBoard({ onBackToGame }: { onBackToGame?: () => void }) {
   }, [clampedFrame, selectedAnim, selectedChar, showRigOverlay]);
 
   const isAnimVisible = (charId: CharacterId, id: AnimationId) => {
+    if (id === 'knockout' || id === 'victory2') return charId === 'damian';
     if ((id === 'crouchAttack1M' || id === 'crouchAttack1H') && charId !== 'dylan' && charId !== 'damian') return false;
     if ((id === 'airAttack1M' || id === 'airAttack1H') && charId !== 'dylan' && charId !== 'damian') return false;
     if ((id === 'forwardAirAttack1M' || id === 'forwardAirAttack1H') && charId !== 'dylan') return false;
@@ -236,6 +237,7 @@ export function LikenessBoard({ onBackToGame }: { onBackToGame?: () => void }) {
     if (id === 'turnaround' && charId !== 'soy' && charId !== 'lorena') return false;
     if (id === 'hipThrow' && charId !== 'soy' && charId !== 'dylan') return false;
     if (id === 'hitstun' && charId === 'lorena') return false;
+    if ((id === 'closeAbdomenHit' || id === 'closeHeadHit') && charId === 'damian') return true;
     if ((id === 'closeAbdomenHit' || id === 'closeHeadHit' || id === 'crouchingHit') &&
         charId !== 'soy' && charId !== 'lorena' && charId !== 'dylan') return false;
     if ((id === 'backwardJump' || id === 'backwardJumpLand') && charId !== 'lorena') return false;

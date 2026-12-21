@@ -124,23 +124,21 @@ function resetForNextRound(state: MatchState): void {
 
 function enterTimeOver(f: FighterRuntime): void {
   f.state = 'DEFEAT';
-  if (f.charId === 'soy' || f.charId === 'lorena' || f.charId === 'dylan') {
-    // Finish the jump before starting the grounded defeat animation.
-    if (f.y < GROUND_Y) {
-      setAnim(f, 'neutralJump');
-      if (f.charId !== 'soy') advanceAnimation(f);
-      return;
-    }
-    f.vx = 0;
-    f.vy = 0;
+  // Finish the jump before starting the grounded defeat animation.
+  if (f.y < GROUND_Y) {
+    setAnim(f, 'neutralJump');
+    if (f.charId !== 'soy') advanceAnimation(f);
+    return;
   }
+  f.vx = f.vy = 0;
   setAnim(f, 'defeat');
 }
 
-function enterVictory(f: FighterRuntime): void {
+function enterVictory(f: FighterRuntime, roundNumber: number): void {
   f.state = 'VICTORY';
-  if (f.charId === 'lorena' || f.charId === 'dylan') {
-    // Both painted celebrations start with planted feet.
+  f.victoryAnim = f.charId === 'damian' && roundNumber % 2 === 0 ? 'victory2' : 'victory';
+  if (f.charId === 'lorena' || f.charId === 'dylan' || f.charId === 'damian') {
+    // Start these celebrations with planted feet.
     if (f.y < GROUND_Y) {
       setAnim(f, 'neutralJump');
       advanceAnimation(f);
@@ -148,19 +146,19 @@ function enterVictory(f: FighterRuntime): void {
     }
     f.vx = f.vy = 0;
   }
-  setAnim(f, 'victory');
+  setAnim(f, f.victoryAnim);
 }
 
 function enterKnockout(f: FighterRuntime): void {
   f.state = 'KNOCKDOWN';
-  setAnim(f, 'knockdown');
-  if (f.charId !== 'lorena' || f.bodyToss) return;
+  setAnim(f, f.charId === 'damian' ? 'knockout' : 'knockdown');
+  if ((f.charId !== 'lorena' && f.charId !== 'damian') || f.bodyToss) return;
   // A lethal jab or chip hit may have no launch of its own.
   if (f.y >= GROUND_Y) {
     f.y = GROUND_Y - 1;
     if (f.vy >= 0) f.vy = -5.4;
   }
-  f.animFrame = 1;
+  if (f.charId === 'lorena') f.animFrame = 1;
 }
 
 function finalizeRoundOutcome(state: MatchState, outcome: RoundOutcome): void {
@@ -183,7 +181,7 @@ function finalizeRoundOutcome(state: MatchState, outcome: RoundOutcome): void {
     winner.bodyToss = undefined;
     if (outcome.winner === 0) state.p1Rounds += 1;
     else state.p2Rounds += 1;
-    if (!loser.bodyToss) enterVictory(winner);
+    if (!loser.bodyToss) enterVictory(winner, state.roundNumber);
     if (outcome.kind === 'KO') {
       enterKnockout(loser);
     } else {
@@ -353,7 +351,7 @@ export function stepMatch(state: MatchState, p1Input: InputState, p2Input: Input
       resolvePushboxesAndBounds(state);
       if (!tossed.bodyToss) {
         winner.currentMove = null;
-        enterVictory(winner);
+        enterVictory(winner, state.roundNumber);
       }
     }
     // Let falling KO fighter land on ground and slide naturally
@@ -365,10 +363,10 @@ export function stepMatch(state: MatchState, p1Input: InputState, p2Input: Input
         f.y = Math.min(GROUND_Y, f.y + f.vy);
         if (f.y === GROUND_Y) {
           f.vy = 0;
-          if ((f.charId === 'lorena' || f.charId === 'dylan') && f.state === 'KNOCKDOWN') playKnockdownImpact(state, f);
+          if ((f.charId === 'lorena' || f.charId === 'dylan' || f.charId === 'damian') &&
+              f.state === 'KNOCKDOWN') playKnockdownImpact(state, f);
           if (f.charId === 'soy' && f.state === 'DEFEAT') enterTimeOver(f);
-          if ((f.state === 'VICTORY' || f.state === 'DEFEAT') &&
-              (f.charId === 'dylan' || f.charId === 'lorena')) {
+          if (f.charId !== 'soy' && (f.state === 'VICTORY' || f.state === 'DEFEAT')) {
             f.vx = 0;
             f.stateFrame = 0;
             setAnim(f, 'jumpLand');
@@ -382,7 +380,7 @@ export function stepMatch(state: MatchState, p1Input: InputState, p2Input: Input
         f.trailingHealth = Math.max(f.health, f.trailingHealth - 6);
       }
       // A finishing throw just entered the first victory pose on this step.
-      if (tossed && !tossed.bodyToss && f.charId === 'dylan' && f.animId === 'victory') continue;
+      if (tossed && !tossed.bodyToss && (f.charId === 'dylan' || f.charId === 'damian') && f.animId === f.victoryAnim) continue;
       advanceAnimation(f);
     }
 
@@ -393,7 +391,7 @@ export function stepMatch(state: MatchState, p1Input: InputState, p2Input: Input
 
     // MATCH_OVER advances drawings without physics. Finish even a high aerial KO or timeout first.
     const stillFalling = state.fighters.some(f =>
-      f.y < GROUND_Y && (f.charId === 'dylan' || f.charId === 'lorena') &&
+      f.y < GROUND_Y && f.charId !== 'soy' &&
       (f.state === 'KNOCKDOWN' || f.state === 'DEFEAT' || f.state === 'VICTORY'));
     // An airborne win can spend the first part of ROUND_END finishing a jump.
     // MATCH_OVER keeps animating, but a round reset would cut off the salute.
@@ -437,10 +435,9 @@ export function stepMatch(state: MatchState, p1Input: InputState, p2Input: Input
     advanceAnimation(f2);
     if (state.winnerSlot === 0 || state.winnerSlot === 1) {
       const winner = state.fighters[state.winnerSlot];
-      // Dylan keeps his fist raised here. His buckle point belongs to the results sequence.
-      if (winner.charId !== 'lorena' && winner.charId !== 'dylan' && winner.animId === 'victory' &&
-          winner.animFrame === animationFor(winner.charId, 'victory').frameCount - 1 &&
-          (winner.animTick === 0 || winner.charId === 'soy')) {
+      // Damian and Dylan hold the final raise here. Their other poses belong to results.
+      if (winner.charId === 'soy' && winner.animId === 'victory' &&
+          winner.animFrame === animationFor(winner.charId, 'victory').frameCount - 1) {
         setAnim(winner, 'victoryHold', true);
       }
     }

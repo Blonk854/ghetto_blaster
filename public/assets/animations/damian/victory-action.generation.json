@@ -1,0 +1,39 @@
+{
+  "character": "Dangerous Damian",
+  "animation": "victoryAction",
+  "move": "Power stomp",
+  "tool": "Built-in imagegen",
+  "transparent_background": true,
+  "references": [
+    "public/assets/aistudio/Damian_6334dde1.png",
+    "output/damian-results/brush.png"
+  ],
+  "prompt": "Create one high resolution TRANSPARENT fighting game sprite sheet of SIX complete separate drawings of the SAME Damian. Layout a precise regular grid of THREE columns and TWO rows. Slightly landscape 1.18:1 canvas. Read left to right across top row then bottom row. No background. Evenly sized cells with transparent gutters, substantial margin between figures, whole figure visible from top of hair to both complete sandals. Use reference 1 as the exact design, reference 2 as the approved character in motion, for style, likeness and size. No copying of the motion, follow the NEW choreography below.\nThis is Dangerous Damian, the confident athletic young adult in the reference. Same youthful clean shaven face with square jaw, strong eyebrows, emerald green eyes, warm tan skin, short dark brown tight curls with faded sides. Muscular arms and broad shoulders, solid flat waist and strong long legs. Plain charcoal black pullover hoodie, hood DOWN behind neck, two black drawstrings, white undershirt peeking out at the neck. Muted sage gray joggers with gray drawstrings and gathered ankle cuffs, white socks and black single strap slides exposing the white socked toes. Simplified smooth fabric over muscles, chunky creases at cuffs, hip and elbows. Match the approved game's clean dark ink outlines, restrained cel shading, colors and cartoon proportions precisely. \nKeep a consistent orthographic game camera, each head the same size. Three-quarter view almost frontal facing slightly toward screen RIGHT, his near shoulder on screen LEFT. Feet firmly planted wide apart with legs slightly bent, shoes facing out, as in the first reference portrait. Feet should be registered to the same locations across the sequence unless specified. Full figures at matching scale. No text, labels, borders, letters, hats, logos, wristbands, bare feet, effects, extra figures, props, shadows or floor. Real transparent alpha.\nAction: a thunderous POWER STOMP in victory. This new sheet continues directly from the BOTTOM RIGHT frame of reference 2, facing almost front. Keep his foot on screen LEFT always firmly planted in the same location. Lift and stamp with the leg on screen RIGHT. Full size feet with white socks clearly inside black slides. Exactly three figures per row. All six poses are needed.\n1 TOP LEFT. Starts from bottom right of ref 2. Preparatory dip with both fists low and slightly out, shoulders hunched as he starts transferring his weight onto the screen LEFT foot. Knees bent and feet apart, heel on screen right just off ground.\n2 TOP MIDDLE. Rises onto the support leg at viewer left, lifts the other knee to hip level on screen RIGHT, shin vertical below knee, sandal clearly off the ground and sole parallel to floor. Both arms bent, clenched fists lift away from body to the sides, mouth opening to shout.\n3 TOP RIGHT. Maximum windup for a mighty STOMP. Knee at viewer RIGHT lifted extremely HIGH TO CHEST well above waist with foot tucked up beneath the knee. Both arms raised and bent at elbows with fists near shoulders, tense. Grinning and yelling in triumph. Balanced on the viewer LEFT leg, upright.\n4 BOTTOM LEFT. Ground IMPACT. Screen right foot has SLAMMED down, both soles flat on the same ground line with his feet widely separated, knees deeply bent in a low wide squat. Torso and head pitch forward, mouth open in a powerful roar, eyebrows lowered, fists driven DOWN and out beside his knees. He sinks a full head lower than in pose 3. Show compression through his entire body. No effects.\n5 BOTTOM MIDDLE. Rebounds halfway up from the deep squat, feet stay apart in exactly the same places as 4, closes his mouth into cocky confident smile, both fists swing slightly outward at hip height. \n6 BOTTOM RIGHT. Fully upright with chest out, feet still wide apart and legs slightly flexed, starts to fold arms in front of his chest with both forearms raised at waist and wrists just overlapping in front of his lower chest, elbows out, proud smirk, looking toward the viewer. Almost a frontal view now. This is a transition into a confident arms folded pose.\nThis is one big stamp with the screen RIGHT foot. No speed lines, floor effects, shadows, particles, dust or background. No shoulder brushing. Exactly six separate complete full figures.",
+  "source": "output/damian-results/stomp.png",
+  "packer": "output/damian-results/pack.mjs",
+  "cellSize": [
+    416,
+    480
+  ],
+  "pivot": [
+    192,
+    448
+  ],
+  "frames": [
+    "Dip",
+    "Lift",
+    "Windup",
+    "Impact",
+    "Rebound",
+    "Fold"
+  ],
+  "previewDurations": [
+    5,
+    6,
+    7,
+    7,
+    6,
+    5
+  ],
+  "timing": "Plant the leading slide on tick 18 with the impact ring and heavy hit. Finish after 36 ticks."
+}

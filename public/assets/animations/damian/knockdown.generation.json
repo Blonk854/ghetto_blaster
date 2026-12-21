@@ -1,0 +1,62 @@
+{
+  "character": "Dangerous Damian",
+  "animation": "knockdown",
+  "move": "Knockdown",
+  "tool": "Built-in imagegen",
+  "transparent_background": true,
+  "references": [
+    "public/assets/aistudio/Damian_6334dde1.png",
+    "public/assets/animations/damian/gut-hit.png",
+    "output/damian-knockdown/reference.png"
+  ],
+  "motionReference": {
+    "file": "Zangief.png",
+    "row": "Knockdown",
+    "crop": [
+      595,
+      1159,
+      548,
+      118
+    ],
+    "enlargement": 4
+  },
+  "prompt": "Paint a single transparent landscape 3:2 sprite sheet, exactly SIX separate full-body drawings of Damian arranged THREE COLUMNS by TWO ROWS, in reading order. This is a 2D fighting game knockdown and rise, side view. Image 1 gives his exact face, clothing, build and color palette. Image 2 gives his existing sprite style, scale and detail. Image 3 is the action guide. Match each pose with Damian wearing his own clothes. The horizontal falling figure in #3 and the identical grounded figure #4 in that pixel guide use a single drawing here. Thus draw poses 1, 2, 3 on TOP row and 5, 6, 7 on BOTTOM row in the order specified below.\nEach drawing in its own equally sized square, generous clear transparent space between different figures. Every figure FULLY visible including all fingertips, curls, and both feet. No shadows, ground, text, frame edges, grid lines, logos, effects, opponent or background. Maintain consistent size of head and body parts. Clean ink contours, crisp subdued cel shading and sharp cartoon fighting game finish exactly like the Damian sprites. Athletic, broad muscular shoulders and strong long legs, flat waist. Exact warm tan skin, short dark brown curls with faded sides, youthful clean shaven face, green eyes. Plain charcoal-black pullover hoodie, hood DOWN, black drawstrings, glimpse of white undershirt. Muted sage gray cuffed joggers with drawstrings, white socks and black single strap slide sandals on BOTH FEET ALWAYS. His feet are always toward the RIGHT. His head is always towards the LEFT when horizontal. No smiles. \nTOP LEFT cell: pose 1, wind knocked out of him, facing RIGHT in three quarter view, upright airborne with back rounded and shoulders bunched, head bowed to right, grimace, one forearm across chest, other arm hangs forward and down. Both knees bent and going forward, both feet dangling toes pointing down, off balance.\nTOP CENTER cell: pose 2, TUMBLING BACKWARD IN MIDAIR onto the top of his back. Inverted, curled up. His head is low to the LEFT, hips higher on the RIGHT, both feet kicked UP towards the upper RIGHT at two different heights, one leg extended diagonally up and right, the other bent at the knee. One open hand flailing beside head, the other near his thigh. Match the second pixel figure. \nTOP RIGHT cell: pose 3, a fully horizontal limp FALL onto his BACK eyes tightly closed. Head to the LEFT, feet to RIGHT. Lying flat on his back, almost supine, chest visible, both shoulders and back at floor level. One relaxed arm flung down on the floor by his side, palm up, other on far hip. Both knees bent and raised, feet resting low. This is the lowest flattest pose. No propping himself up yet.\nBOTTOM LEFT cell: pose 5, starts to rise. He rolls toward the viewer and props his upper body only partway up off the ground on one bent supporting forearm and elbow, to the LEFT of his hips. Face looking right in pain. Other arm draped across raised knee, bottom leg folded underneath across floor to right. A low half-seated side pose.\nBOTTOM CENTER cell: pose 6, weight over one planted hand. Deep crouched three-point stance facing RIGHT, torso bent forward over knees and low, near arm reaching straight down with bare knuckles touching ground, rear knee still low, lead knee high, distant fist out ahead guarding his face, weight moving forward.\nBOTTOM RIGHT cell: pose 7. Pushing UP off back knee, fighter facing RIGHT with both hands now OFF floor, fists in half guard in front of chest, chin and shoulders rising, determined eyes, front foot planted to right, trailing leg knee almost kneeling behind on left, rear heel lifted. Kneeling lunge.\nSix distinct full-body figures in 3 by 2 arrangement, clearly separated in transparent space, all individual and isolated.",
+  "source": "output/damian-knockdown/source.png",
+  "packer": "output/damian-knockdown/pack.mjs",
+  "cellSize": [
+    448,
+    432
+  ],
+  "pivot": [
+    224,
+    400
+  ],
+  "frames": [
+    "Stagger",
+    "Tumble",
+    "Fall",
+    "Impact",
+    "Prop up",
+    "Brace",
+    "Rise"
+  ],
+  "previewDurations": [
+    4,
+    6,
+    6,
+    16,
+    5,
+    5,
+    5
+  ],
+  "timing": "Grounded knockdown uses the first four cells for 32 ticks. The third sits 68 atlas pixels above the fourth. Airborne hits hold the fall until contact. Only wakeup plays cells five through seven, five ticks each. KOs stop on the fourth cell.",
+  "poseOrder": [
+    1,
+    2,
+    3,
+    3,
+    4,
+    5,
+    6
+  ]
+}

@@ -68,9 +68,11 @@ export type AnimationId =
   | 'closeHeadHit'
   | 'crouchingHit'
   | 'knockdown'
+  | 'knockout'
   | 'wakeup'
   | 'intro'
   | 'victory'
+  | 'victory2'
   | 'victoryIntro'
   | 'victoryAction'
   | 'victoryHold'
@@ -286,6 +288,8 @@ export interface FighterRuntime {
   animId: AnimationId;
   animFrame: number;
   animTick: number;
+  /** Selected at round end so an airborne winner keeps the same choice after landing. */
+  victoryAnim?: 'victory' | 'victory2';
   currentMove: MoveData | null;
   moveHasHit: boolean;
   moveHitCount: number;

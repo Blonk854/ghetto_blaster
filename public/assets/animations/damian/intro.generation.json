@@ -1,0 +1,42 @@
+{
+  "character": "Dangerous Damian",
+  "animation": "intro",
+  "move": "Round intro",
+  "tool": "Built-in imagegen",
+  "transparent_background": true,
+  "references": [
+    "public/assets/aistudio/Damian_6334dde1.png",
+    "public/assets/animations/damian/idle.png"
+  ],
+  "prompt": "Create a high resolution TRANSPARENT 3-column by 2-row sprite sheet of SIX full-body drawings for Damian's pre-fight intro. Landscape canvas, approximately 1.18:1 aspect ratio. Each of the six equal cells holds a separate complete full-body illustration, one per cell. READ LEFT TO RIGHT, TOP ROW then BOTTOM ROW. Arrange in a precise regular grid, plenty of transparent space between drawings, heads and shoes never cropped. No written labels, shadows, background or borders.\nUse the first reference as the definitive model for ALL six drawings: exactly his face, dark short curls with a fade, green eyes, tan skin, strong eyebrows, confident closed-mouth half smile, and beefy athletic build under a plain charcoal-black pullover hoodie with hood DOWN, two black drawstrings and a tiny white undershirt at neck. Gray sage joggers tied with drawstrings, elastic ankle cuffs, white socks, black single-strap slides revealing white socked toes. Broad shoulders, strong long legs, substantial chest. Smooth fabric with a few chunky folds at elbows, hips and cuffs. Match his proportions and the clean inked cartoon outlines and restrained 2D cel shading precisely. The second reference shows his approved painted game sprites and how he faces toward screen RIGHT. Keep Damian turned three quarters toward screen RIGHT, eyes on his opponent off to the RIGHT, the same camera distance and consistent head size across the sheet. This is one short action. He adjusts the collar of his hoodie with both hands, then steps into a low grappling guard.\nTOP LEFT 1: relaxed tall, slight smirk, chin up, knees soft, feet about shoulder-width apart, arms hanging loose with hands at sides, near hand by his left hip on screen. \nTOP MIDDLE 2: raises both open hands halfway up toward his collar, bent elbows, hands just in front of chest, fingers loose and curved about to grasp. \nTOP RIGHT 3: catches the two sides of the hood at his collarbone in both closed hands, fists close together at the base of his neck, chin tucked to look down briefly.\nBOTTOM LEFT 4: pops the collar with a sharp two-handed tug UP and OUT. Both hands gripping the dark hood fabric now farther apart, fists to either side near his ears. Elbows flared wide, shoulders shrugged up near his cheeks. Pulling the hood slightly up behind his neck, curls uncovered, eyes looking forward to the right again. Hood stays DOWN. Keep the exact same planted feet and legs in all four of these frames, shoes in identical positions.\nBOTTOM MIDDLE 5: releases the collar. Hands now OPEN loosely spread at upper chest, forearms relaxed forward, shoulders drop. Curls unobscured. Leans toward screen right as both knees start to bend, begins lifting the heel of the foot on screen right.\nBOTTOM RIGHT 6: a distinct small outward step with the foot on screen RIGHT clearly raised a few inches off the ground, knee raised and bent, lower leg swinging out to the right. Rear foot on screen left remains planted and stable as before. He leans forward, near hand pulled into a fist close to his ribs, far hand out toward screen right with loosely curved fingers as he steps into the wide grappling guard in reference 2. \nIMPORTANT: Include exactly SIX full figures, three across in two rows. Do not duplicate frames. Every drawing visible from the top of the hair to both complete slides. All face screen RIGHT. Maintain both rows equal size. No text, effects, props, opponents or extraneous items. True transparent background.",
+  "source": "output/damian-intro/source.png",
+  "packer": "output/damian-intro/pack.mjs",
+  "cellSize": [
+    416,
+    480
+  ],
+  "pivot": [
+    192,
+    448
+  ],
+  "frames": [
+    "Size up",
+    "Reach",
+    "Grip",
+    "Tug",
+    "Release",
+    "Step",
+    "Guard"
+  ],
+  "finalPose": "Frame 1 of public/assets/animations/damian/idle.png",
+  "previewDurations": [
+    16,
+    6,
+    9,
+    13,
+    7,
+    7,
+    38
+  ],
+  "timing": "Plant on tick 58 with the fight cue. Hold the first guard until control unlocks at tick 96."
+}

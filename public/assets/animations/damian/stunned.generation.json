@@ -1,0 +1,53 @@
+{
+  "character": "Dangerous Damian",
+  "animation": "hitstun",
+  "move": "Stunned",
+  "tool": "Built-in imagegen",
+  "transparent_background": true,
+  "references": [
+    "public/assets/aistudio/Damian_6334dde1.png",
+    "public/assets/animations/damian/face-hit.png",
+    "output/damian-stunned/reference.png"
+  ],
+  "motionReference": {
+    "file": "Zangief.png",
+    "row": "Stunned",
+    "crop": [
+      1144,
+      1161,
+      289,
+      116
+    ],
+    "enlargement": 6
+  },
+  "prompt": "Paint a single wide horizontal landscape PNG 2.65:1 sprite strip containing exactly FOUR separate full body sequential drawings of Damian in a groggy STUNNED sway. ONE ROW from left to right, all four completely visible with headroom above the curls and clear margin beneath the shoes. Each character surrounded by transparent empty space. Image 1 is Damian’s exact model. Image 2 is his approved painted sprite finish, body proportions and scale ONLY. Image 3 shows exactly the FOUR successive poses to reproduce with Damian's face, build, proportions and clothing. Study the changes in head and shoulder tilt in that third image. This is a subtle woozy stagger with a loose half-guard, no strike, no impact. All four full-body characters face toward SCREEN RIGHT. \nKeep exact same youthful square jaw, clean-shaven warm tan face, tight dark brown curls with faded sides, broad muscular shoulders, flat waist and long strong legs. Plain charcoal black pullover hoodie with hood DOWN, black drawstrings, small white undershirt glimpse, muted sage gray joggers with gathered ankle cuffs and waistband ties, white socks and black single-strap slide sandals on both feet. Dark clean contours with restrained cel shading in the same cartoon style as the painted reference. Same head size and scale in all four drawings.\nAll four poses have both feet on the ground, front foot screen right, both knees bent, and both arms limp in a weak guard with elbows down. Near hand at sternum, far hand slightly higher near the far shoulder, fingers loosely curled, wrists drooping slightly. Keep hands visible below his face. Eyes dazed, eyelids shut, brows pinched, mouth slightly open, no smiling. His head and shoulders sway from BACK LEFT to FORWARD RIGHT. \n1. LEFTMOST: Feet shoulder width apart, knees softly bent. Torso lists back to screen LEFT. Head lolled BACK above left shoulder with chin tipped high, face turned to the upper RIGHT, throat visible. His screen-left shoulder droops, opposite shoulder high. He looks faint. Near hand loose in front of his chest, far hand at collarbone, no arm raised above shoulders.\n2. SECOND: A little lower. Legs spread to a WIDER stance, back foot steps further to left, knees buckle deeper, hips sink. Head still tipped UP and BACK over the left shoulder with chin up and mouth open, arms sag a little lower. Keep almost the same upper body as #1, matching image 3.\n3. THIRD: Maintain EXACT SAME wide low leg stance as #2. Distinct change to upper body: torso and shoulders now pitching FORWARD RIGHT as his dazed head FALLS FORWARD, chin drooping onto chest, crown of curls visible, eyes shut, face looking DOWN toward his front knee. Shoulders rounded. Loosely curled hands still across the chest in a slack guard, elbows down.\n4. RIGHTMOST: Legs return to the narrower stance of #1 and shoulders rise a little. Head remains slumped forward over the RIGHT shoulder, chin still DOWN towards his chest, eyelids closed. Keep that same forward dazed upper body as #3. Hands at chest. \nEvery pose should be distinct. Two with head tilted BACK and two with head hanging FORWARD. All four facing RIGHT. No stars, no symbols, no text, no panels, no ground, no shadows, no opponent. Genuine transparent background.",
+  "source": "output/damian-stunned/source.png",
+  "packer": "output/damian-stunned/pack.mjs",
+  "cellSize": [
+    416,
+    432
+  ],
+  "pivot": [
+    192,
+    400
+  ],
+  "frames": [
+    "Lean back",
+    "Knees bend",
+    "Head drops",
+    "Steady"
+  ],
+  "previewDurations": [
+    5,
+    5,
+    5,
+    5
+  ],
+  "timing": "Each pose takes one quarter of the incoming hitstun after hitstop. The first pose is also held during hitstop.",
+  "poseOrder": [
+    1,
+    2,
+    3,
+    4
+  ]
+}

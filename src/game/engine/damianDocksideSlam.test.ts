@@ -64,6 +64,7 @@ test('Dockside Slam holds the grab through hitstop, inverts and lands once in ei
       assert.equal(a.state, 'IDLE');
       assert.equal(b.state, 'KNOCKDOWN');
       assert.equal(b.stunFrames, 2);
+      if (id === 'damian') assert.equal(b.animFrame, 3);
       stepMatch(state, empty, empty);
       stepMatch(state, empty, empty);
       assert.equal(b.state, 'WAKEUP');
@@ -81,6 +82,20 @@ test('A missed grab has no lift and retains all 26 recovery ticks', () => {
       assert.equal(b.bodyToss, undefined);
       assert.equal(b.health, b.maxHealth);
     }
+  }
+});
+
+test('A finishing Dockside Slam in round two releases before the full Victory 2 stance', () => {
+  const { state, a, b } = start('soy', 1);
+  state.roundNumber = 2;
+  b.health = 1;
+  for (let t = 0; t < 80 && a.state !== 'VICTORY'; t++) stepMatch(state, empty, empty);
+  assert.equal(b.bodyToss, undefined);
+  assert.equal(b.y, GROUND_Y);
+  for (let t = 0; t <= 12; t++) {
+    assert.equal(a.animId, 'victory2');
+    assert.equal(a.animFrame, t < 12 ? 0 : 1);
+    stepMatch(state, empty, empty);
   }
 });
 
@@ -102,8 +117,13 @@ test('A last-tick finishing catch still reaches the seated impact before victory
     }
     assert.equal(impacts, 1);
     assert.equal(a.state, 'VICTORY');
+    assert.equal(a.animId, 'victory');
     assert.equal(b.bodyToss, undefined);
     assert.equal(b.y, GROUND_Y);
+    if (id === 'damian') {
+      assert.equal(b.animId, 'knockout');
+      assert.equal(b.animFrame, 4);
+    }
   }
 });
 

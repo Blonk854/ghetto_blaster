@@ -1,0 +1,59 @@
+{
+  "character": "Dangerous Damian",
+  "animation": "victory",
+  "move": "Victory 1",
+  "tool": "Built-in imagegen",
+  "transparent_background": true,
+  "references": [
+    "public/assets/aistudio/Damian_6334dde1.png",
+    "public/assets/animations/damian/stunned.png",
+    "output/damian-victory/reference.png"
+  ],
+  "motionReference": {
+    "file": "Zangief.png",
+    "row": "Victory 1",
+    "crop": [
+      459,
+      1278,
+      435,
+      147
+    ],
+    "enlargement": 4
+  },
+  "prompt": "Paint ONE transparent sprite sheet of TWO full-body front-facing victory poses of Damian, side-by-side LEFT and RIGHT in a single row. The first image is the exact character model. The second image is an existing painted animation for his cel shading and design. The third image is the pose guide for the two new drawings. Its SIX drawings are the SAME TWO poses repeated three times. Paint only the first pair here, one of each, for repeating in the game. Draw ONLY Damian. The reference pixel character is just for the stance and action.\nBOTH poses face the camera straight on, perfectly frontal and symmetrical. A powerful, tall, broad-shouldered, athletic young adult with a firm flat waist and long, substantial legs, warm tan skin, youthful clean shaven square jaw, green eyes, short dark brown tight curls faded on the sides. Keep the exact clothing and palette from Damian’s first image. Charcoal-black pullover hoodie, hood DOWN, sleeves to wrists, black drawstrings, hint of white crewneck undershirt. Muted sage gray joggers, tied drawstrings, cuffed ankles. WHITE SOCKS and BLACK SINGLE STRAP SLIDE SANDALS clearly visible on BOTH feet. Crisp dark cartoon outlines, restrained cel shading and sharp confident fighting game finish matching his existing art. \nImportant composition: Both figures in EXACT SAME SCALE with matching head sizes, both pairs of soles level on the SAME baseline. Leave generous transparent space between the two figures. Both sets of feet are planted wide apart, toes turned slightly out, knees slightly bent and flared out. Same waist height and same leg position in both drawings. Heads at the SAME level. Only the arms on the RIGHT figure reach up into the empty space above the head. Frame both completely, with padding above the highest fingertips and below sandals.\nLEFT pose: wide power stance, upper body inclined slightly forward with shoulders raised and flared out, chest broad, elbows jutting out to the sides. Two clenched fists drawn in on either side of his hips just below his waistband, knuckles toward viewer. Proud determined face with confident closed-mouth slight smirk, chin tucked, looking toward camera. Match the first pose in the guide.\nRIGHT pose: same feet, knees, hips and head height, chest lifted, chin up slightly. Both arms stretched STRAIGHT UP and fully extended vertically overhead, close to parallel alongside his ears like the second pose in the guide. BOTH index fingers pointing straight up, one clean extended index finger per hand and the remaining fingers curled into fists making clear number one gestures. Both hands visible and separate, with generous air between the hands. Broad ecstatic open mouth yell with visible white upper teeth, joyful triumphant expression. Hoodie stays at waist and covers belly entirely.\nNo text, no extra figures, no letters, no panel borders, no numbers, no background, no shadows, no floor, no props, no effects. True transparent alpha background. Two distinct drawings, the same exact Damian in each.",
+  "source": "output/damian-victory/source.png",
+  "packer": "output/damian-victory/pack.mjs",
+  "cellSize": [
+    416,
+    512
+  ],
+  "pivot": [
+    192,
+    480
+  ],
+  "frames": [
+    "Set stance",
+    "First raise",
+    "Reset",
+    "Second raise",
+    "Reset",
+    "Final raise"
+  ],
+  "previewDurations": [
+    12,
+    12,
+    8,
+    12,
+    8,
+    24
+  ],
+  "timing": "Three overhead raises. Hold the last frame through the end of the round or match.",
+  "poseOrder": [
+    1,
+    2,
+    1,
+    2,
+    1,
+    2
+  ]
+}

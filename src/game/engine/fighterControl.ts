@@ -375,6 +375,10 @@ function stepGroundedNeutral(
 }
 
 export function playKnockdownImpact(state: MatchState, f: FighterRuntime): void {
+  if (f.charId === 'damian' && f.animId === 'knockdown') {
+    f.animFrame = 3;
+    f.animTick = 0;
+  }
   if (f.charId === 'dylan') {
     // Advance into back impact on this tick, even after a short drop or a long throw.
     f.animFrame = 2;
@@ -454,7 +458,7 @@ export function stepFighterControl(
     }
     if (f.bodyToss?.slamImpactTick !== undefined && !airborne) {
       f.bodyToss = undefined;
-      f.animFrame = f.charId === 'soy' ? 2 : 1;
+      if (f.animId !== 'knockout') f.animFrame = f.charId === 'damian' ? 3 : f.charId === 'soy' ? 2 : 1;
       f.animTick = 0;
       f.x += f.vx;
       f.vx *= 0.45;
@@ -469,8 +473,8 @@ export function stepFighterControl(
         f.vx *= 0.45;
         if (f.bodyToss) {
           f.bodyToss = undefined;
-          if (f.charId !== 'lorena' && f.charId !== 'dylan') {
-            f.animFrame = f.charId === 'soy' ? 2 : 1;
+          if (f.charId === 'soy') {
+            f.animFrame = 2;
             f.animTick = 0;
           }
         }

@@ -681,6 +681,7 @@ export function buildPose(charId: CharacterId, animId: AnimationId, f: number, c
       };
     }
 
+    case 'knockout':
     case 'knockdown': {
       if (f === 0) {
         return {
@@ -802,6 +803,7 @@ export function buildPose(charId: CharacterId, animId: AnimationId, f: number, c
       };
     }
 
+    case 'victory2':
     case 'victory': {
       const smoothLift = easeOutCubic(Math.min(1, t * 1.45));
       return profile.buildVictoryPose ? profile.buildVictoryPose(ctx, smoothLift) : base;

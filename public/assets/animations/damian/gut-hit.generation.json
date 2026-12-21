@@ -1,0 +1,46 @@
+{
+  "character": "Dangerous Damian",
+  "animation": "closeAbdomenHit",
+  "move": "Gut Hit",
+  "tool": "Built-in imagegen",
+  "transparent_background": true,
+  "references": [
+    "public/assets/aistudio/Damian_6334dde1.png",
+    "output/damian-gut-hit/reference.png"
+  ],
+  "motionReference": {
+    "file": "Zangief.png",
+    "row": "Gut Hit",
+    "crop": [
+      1,
+      1161,
+      288,
+      116
+    ],
+    "enlargement": 6
+  },
+  "prompt": "Paint a horizontal 2.65:1 landscape sprite strip of exactly FOUR separate full-body drawings of Damian, one original fighter taking a gut hit, facing screen right in all four. FIRST IMAGE is the exact character model to paint four times. SECOND IMAGE is the sequential animation pose guide only, copy the four distinct full body positions LEFT TO RIGHT. Match the exact lean, hands and foot positions of each in that guide but use only Damian's likeness, athletic proportions, clothing and clean fully painted 2D cartoon fighting game finish. Four right-facing silhouetted figures isolated with generous transparent gaps between them, all four COMPLETELY visible head to foot, safe padding. No floor, shadows, labels, outlines around panels, motion effects, external hands or opponents. Transparent background.\nKeep his exact athletic stocky strong build, long legs, broad shoulders, firm flat waist. Youthful clean shaven face, short tight dark brown curls faded on sides, green eyes and warm tan skin. Plain black charcoal pullover hoodie hood DOWN, black drawstrings, small white undershirt glimpse, muted sage gray joggers with gathered cuffs, white socks and black single strap slide sandals. Clean dark ink contours, crisp subtle cel shading. Consistent head size across drawings. Keep both knees bent in a fighting stance with feet apart. The front foot is on screen RIGHT and the rear foot on screen LEFT. This is a sharp reaction to a blow to his STOMACH from the right. No smiles.\n1. LEFTMOST: Sudden impact. Chest lurches forward, knees buckling, face still up looking right, mouth open, eyes widen as air is knocked out. Both hands spring OPEN, splayed fingers, arms reaching limply forward and down to screen right in front of his abdomen. Both feet planted.\n2. SECOND: Body jolts UP a little, shoulders bunched HIGH around the ears, chin pulled down, curls forward, face grimacing and eyes squeezed shut. Near forearm clamps hard across his stomach. Far arm hangs forward downward to the right, limp open hand. Both heels raised, toes pointing down, knees drawn in as weight comes off the ground a little. \n3. THIRD: Most extreme pose, doubles completely over at waist until the BACK IS NEARLY HORIZONTAL, curls and bowed head tucked BELOW shoulders facing the ground, much LOWER posture than the others. His near forearm wrapped tightly across his belly, far arm hanging loosely out to the right. Rear foot braced on floor, FRONT FOOT on the RIGHT lifted forward and up with toe up, sole visible, as he stumbles. Match third pixel figure.\n4. RIGHTMOST: Recovers to a higher hunched stance, face coming up with pain, teeth gritted, knees still bent. Pull BOTH hands into fists close together over the solar plexus protecting the stomach, elbows drawn in. Both feet planted apart. \nDo not omit any poses, one single row of four complete drawings, transparent background.",
+  "source": "output/damian-gut-hit/source.png",
+  "packer": "output/damian-gut-hit/pack.mjs",
+  "cellSize": [
+    416,
+    432
+  ],
+  "pivot": [
+    192,
+    400
+  ],
+  "frames": [
+    "Impact",
+    "Recoil",
+    "Double over",
+    "Recover"
+  ],
+  "previewDurations": [
+    3,
+    3,
+    6,
+    6
+  ],
+  "timing": "Scales to the incoming hitstun after hitstop."
+}

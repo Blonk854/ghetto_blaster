@@ -58,11 +58,13 @@ test('Lorena Hitstun, Knockdown, Wakeup, and Defeat metadata match 2x PNG atlase
     assert.equal(png.height, s.fh * SPRITE_BAKE_SCALE);
   }
 
-  for (const other of ['soy', 'damian', 'dylan'] as const) {
-    assert.equal(animationFor(other, 'hitstun').frameCount, other === 'soy' ? 2 : 3);
-    assert.equal(animationFor(other, 'knockdown').frameWidth, other === 'soy' ? 240 : other === 'dylan' ? 256 : 192);
-    assert.equal(animationFor(other, 'wakeup').frameWidth, other === 'dylan' ? 256 : 192);
-    assert.equal(animationFor(other, 'defeat').frameWidth, other === 'dylan' ? 224 : 192);
+  for (const [other, stunFrames, fallWidth, riseWidth, defeatWidth] of [
+    ['soy', 2, 240, 192, 192], ['damian', 4, 224, 224, 208], ['dylan', 3, 256, 256, 224],
+  ] as const) {
+    assert.equal(animationFor(other, 'hitstun').frameCount, stunFrames);
+    assert.equal(animationFor(other, 'knockdown').frameWidth, fallWidth);
+    assert.equal(animationFor(other, 'wakeup').frameWidth, riseWidth);
+    assert.equal(animationFor(other, 'defeat').frameWidth, defeatWidth);
   }
 });
 

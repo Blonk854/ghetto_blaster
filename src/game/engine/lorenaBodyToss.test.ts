@@ -204,7 +204,7 @@ test('Body Toss carries across the shoulder, releases in the chosen direction an
           assert.ok(releaseX && (target.x - releaseX) * direction > 0);
           assert.ok(state.audioEvents.includes('land'));
           assert.ok(state.effects.some(fx => fx.kind === 'dust' && fx.frame === 0 && fx.x === target.x));
-          assert.equal(target.animFrame, slot ? 2 : 1);
+          assert.equal(target.animFrame, target.charId === 'soy' ? 2 : 3);
         }
       }
       assert.equal(impacts, 1);

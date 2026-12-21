@@ -1,12 +1,98 @@
 # Dangerous Damian painted sprite plan
 
-**December 20, 2026 · Jumping heavy kick ready for review · 32 of 41 current animation IDs painted**
+**December 21, 2026 · All 46 current animation IDs painted and approved**
 
 Review one move at a time. Only mark a box after the in-game comparison is approved.
 
 Use the supplied [Zangief sheet](file:///C:/Users/s_sme/Documents/Zangief.png) for pose order, weight shifts and points of contact. Use [Damian's approved model](DAMIAN_MODEL.md) and [portrait](../public/assets/aistudio/Damian_6334dde1.png) for every drawing. The sheet gives no frame durations. Keep current combat timing, inputs and balance unless a gameplay change is approved.
 
-## Jumping heavy kick ready for review
+## Results sequence approved December 21, 2026
+
+[Original and painted results at half speed](../output/damian-results/before-vs-painted.gif) · [All 18 poses](../output/damian-results/sequence.png) · [Results stage at game speed](../output/damian-results/results.gif) · [Stage details](../output/damian-results/checks.png)
+
+Damian brushes his shoulder, stamps his foot and folds his arms. All three sheets have six 416 × 480 cells with the floor pivot at (192, 448). The results stage uses one scale throughout. The [review script](../output/damian-results/review.mjs) checks each pose against the inspector and both game facings.
+
+| Clip | Frame holds at 60 Hz | Action |
+| --- | --- | --- |
+| [Shoulder brush](../public/assets/animations/damian/victory-intro.png) | 6, 5, 5, 5, 7, 8 | Rise from guard and flick the hand outward on tick 16. |
+| [Power stomp](../public/assets/animations/damian/victory-action.png) | 5, 6, 7, 7, 6, 5 | Lift the knee and plant the slide on tick 18 of the stomp, centered over the impact ring. |
+| [Crossed-arm flex](../public/assets/animations/damian/victory-hold.png) | 8, 8, 42, 5, 12, 45 | Lift the chin, blink and settle. The legs stay fixed throughout the two-second loop. |
+
+The [engine tests](../src/game/engine/damianResults.test.ts) check the existing sound cues at sequence ticks 16, 54 and 72, the impact shake and ring, the repeating flex and Replay. Generation notes accompany the [brush](../public/assets/animations/damian/victory-intro.generation.json), [stomp](../public/assets/animations/damian/victory-action.generation.json) and [flex](../public/assets/animations/damian/victory-hold.generation.json).
+
+## Round intro approved December 21, 2026
+
+[Original and painted intros at half speed](../output/damian-intro/before-vs-painted.gif) · [All seven poses](../output/damian-intro/sequence.png) · [Game speed](../output/damian-intro/gameplay.gif) · [Both players and a mirror match](../output/damian-intro/checks.png)
+
+Damian sizes up his opponent, reaches for his hoodie, grips the collar, gives it a tug and lets go. He steps out into his approved low guard. The [painted sheet](../public/assets/animations/damian/intro.png) contains six original drawings and the exact first idle frame. Each 416 × 480 cell has a pivot at (192, 448). The [generation notes](../public/assets/animations/damian/intro.generation.json) record the prompt and references.
+
+The seven frames last 16, 6, 9, 13, 7, 7 and 38 ticks. His lead foot plants on the Fight cue at tick 58. The round title clears his curls, and the first idle frame lines up when control unlocks at tick 96. The inspector and both game facings match the sheet. The [engine tests](../src/game/engine/damianIntro.test.ts) cover both players, the cue, a buffered opening punch and the next round.
+
+## Time Over approved December 21, 2026
+
+[Side-by-side comparison](../output/damian-time-over/comparison.png) · [Game speed](../output/damian-time-over/gameplay.gif) · [Airborne timeout](../output/damian-time-over/airborne.gif) · [Losses and draws](../output/damian-time-over/checks.png) · [Transparent sprite](../output/damian-time-over/time-over.png)
+
+The [Time Over pose](../output/damian-time-over/reference.png) matches the opening Victory 2 drawing pixel for pixel. Damian's single-frame `defeat` animation holds the first cell of the [approved Victory 2 sheet](../public/assets/animations/damian/victory-2.png) at the same (192, 480) pivot. The [review script](../output/damian-time-over/review.mjs) compares the reference poses and checks the inspector and both game facings against the painted cell.
+
+Damian plants his feet at timeout and holds the stance through a loss or draw. If airborne, he completes his jump and five landing ticks first. A compact banner below the health bars and a wide [match-end view](../output/damian-time-over/results.png) keep both fighters visible. The [engine tests](../src/game/engine/damianDefeat.test.ts) cover both player positions, losses, draws, camera framing and landing.
+
+## Victory 2 approved December 21, 2026
+
+[Side-by-side at one-third speed](../output/damian-victory-2/damian-vs-zangief.gif) · [Both poses](../output/damian-victory-2/sequence.png) · [Game speed](../output/damian-victory-2/gameplay.gif) · [Half speed](../output/damian-victory-2/slow.gif) · [Corner wins and timeouts](../output/damian-victory-2/framing.png)
+
+The [painted sheet](../public/assets/animations/damian/victory-2.png) opens with the exact first frame of Victory 1. Damian pivots on his back foot, raises one fist and draws the other across his body. Both 416 × 512 cells keep the same (192, 480) pivot as Victory 1. The [generation notes](../public/assets/animations/damian/victory-2.generation.json) record the prompt and references.
+
+Damian uses `victory2` on even rounds and `victory` on odd rounds. The inspector holds the two frames for 12 and 36 ticks. In a match he holds the flex until the screen changes. The results sequence is unchanged. Both facings matched the inspector. The [victory tests](../src/game/engine/damianVictory.test.ts) cover both animations, camera framing, knockouts, timeouts and airborne wins. The [Dockside Slam tests](../src/game/engine/damianDocksideSlam.test.ts) check that the stance starts after release.
+
+## Victory 1 approved December 21, 2026
+
+[Side-by-side at one-third speed](../output/damian-victory/damian-vs-zangief.gif) · [All six frames](../output/damian-victory/sequence.png) · [Game speed](../output/damian-victory/gameplay.gif) · [Half speed](../output/damian-victory/slow.gif) · [Match finish](../output/damian-victory/checks.png)
+
+The [painted sheet](../public/assets/animations/damian/victory.png) repeats the two poses from Victory 1 in order **1 → 2 → 1 → 2 → 1 → 2**. Damian plants his feet wide, clenches his fists at his hips and points both index fingers overhead three times. Each 416 × 512 cell has a pivot at (192, 480) to give his hands room above his head. The [generation notes](../public/assets/animations/damian/victory.generation.json) record the prompt and references.
+
+The inspector previews `victory` for 12, 12, 8, 12, 8 and 24 ticks. In a match Damian lands before starting the celebration and holds the last raise until the screen changes. The banner sits beside him. The separate results sequence is unchanged. Both facings matched the inspector. The [engine tests](../src/game/engine/damianVictory.test.ts) check both player positions, K.O. and timeout wins, camera framing and airborne finishes.
+
+## K.O. approved December 20, 2026
+
+[Side-by-side at one-third speed](../output/damian-ko/damian-vs-zangief.gif) · [All five frames](../output/damian-ko/sequence.png) · [Game speed](../output/damian-ko/gameplay.gif) · [Half speed](../output/damian-ko/slow.gif) · [Round finish](../output/damian-ko/checks.png)
+
+The [painted sheet](../public/assets/animations/damian/ko.png) follows the K.O. row **1 → 2 → 1 → 3 → 4**. Damian flies back, lands on his shoulders, bounces once and settles with his knees bent. His head drops to the floor on the fifth frame. The 448 × 432 cells use the knockdown pivot at (224, 400). The [generation notes](../public/assets/animations/damian/ko.generation.json) record the prompt and references.
+
+The inspector previews `knockout` with holds of 15, 5, 6, 8 and 24 ticks. In a match the first pose lasts until landing or throw release. Grounded finishes without an existing launch use a short arc. The last pose holds through the round end. A compact banner leaves the floor visible. Both facings matched the inspector. The [engine tests](../src/game/engine/damianKnockdown.test.ts) cover grounded and airborne KOs, ordinary falls and timeouts. The [Dockside Slam tests](../src/game/engine/damianDocksideSlam.test.ts) check finishing throws.
+
+## Stunned approved December 20, 2026
+
+[Side-by-side at one-fifth speed](../output/damian-stunned/damian-vs-zangief.gif) · [All four poses](../output/damian-stunned/sequence.png) · [Game speed](../output/damian-stunned/gameplay.gif) · [Slow motion](../output/damian-stunned/slow.gif) · [Low kicks from Lorena and Big Soy](../output/damian-stunned/checks.png)
+
+The [painted sheet](../public/assets/animations/damian/stunned.png) follows the four Stunned poses. Damian leans back and widens his stance as his knees bend. His head drops forward, then he draws his feet back under him with his guard still loose. All four 416 × 432 cells share the idle pivot at (192, 400). The [generation notes](../public/assets/animations/damian/stunned.generation.json) record the prompt and references.
+
+The inspector previews each cell for five ticks. Low hits and hits taken while crouching use `hitstun` unless blocked or knocked down. The first pose holds through hitstop, then the four frames divide the existing stun duration into quarters. Both facings matched the painted cells. The [engine tests](../src/game/engine/damianHitReactions.test.ts) cover short and repeated hits, a held crouch, both facings and the separate face and gut reactions.
+
+## Knockdown approved December 20, 2026
+
+[Quarter-speed side-by-side](../output/damian-knockdown/damian-vs-zangief.gif) · [All seven frames](../output/damian-knockdown/sequence.png) · [Game speed](../output/damian-knockdown/gameplay.gif) · [Slow motion](../output/damian-knockdown/slow.gif) · [Big Soy’s sweep through recovery](../output/damian-knockdown/checks.png)
+
+The [painted sheet](../public/assets/animations/damian/knockdown.png) follows the seven Knockdown frames. Damian staggers, tumbles backward and falls flat. The third and fourth cells share a drawing with a 68-pixel drop onto the floor. He props himself on his elbow, braces on his knuckles and rises through one knee. Each 448 × 432 cell uses a pivot at (224, 400). The [generation notes](../public/assets/animations/damian/knockdown.generation.json) record the references and prompt.
+
+The inspector previews all seven cells under `knockdown`. In combat, a grounded sweep spends 4, 6, 6 and 16 ticks on the first four cells after hitstop. Airborne knockdowns hold the horizontal fall until contact. Lethal hits now use the separate K.O. sheet. Only `wakeup` plays the remaining three drawings, five ticks each with the original 14 ticks of invulnerability. Both game facings matched the inspector. The [knockdown tests](../src/game/engine/damianKnockdown.test.ts) cover sweeps, air hits and KOs. The [Dockside Slam tests](../src/game/engine/damianDocksideSlam.test.ts) cover the throw release.
+
+## Face Hit approved December 20, 2026
+
+[Side-by-side at one-sixth speed](../output/damian-face-hit/damian-vs-zangief.gif) · [All four frames](../output/damian-face-hit/sequence.png) · [Game speed](../output/damian-face-hit/gameplay.gif) · [Slow motion](../output/damian-face-hit/slow.gif) · [Medium, light and heavy punches](../output/damian-face-hit/checks.png)
+
+The [painted sheet](../public/assets/animations/damian/face-hit.png) follows the Face Hit row in order **1 → 2 → 3 → 2**. Damian turns his cheek away, leans back, throws his chin up as his front heel rises and returns to the second pose. The 416 × 448 cells use a pivot at (192, 416) to give the raised hand room above the head. The [generation notes](../public/assets/animations/damian/face-hit.generation.json) record the references and prompt.
+
+Standing high strikes and non-low hits in the top 15% of Damian’s hurtbox select `closeHeadHit`. Big Soy’s standing punch sparks follow his painted knuckles. The first pose holds through hitstop, then the four frames share the incoming stun in the same proportions as Gut Hit. Both facings and the inspector matched the four cells. The [engine tests](../src/game/engine/damianHitReactions.test.ts) cover light, medium and heavy punches, repeat hits and switching between reactions.
+
+## Gut Hit approved December 20, 2026
+
+[Side-by-side at one-sixth speed](../output/damian-gut-hit/damian-vs-zangief.gif) · [All four poses](../output/damian-gut-hit/sequence.png) · [Game speed](../output/damian-gut-hit/gameplay.gif) · [Slow motion](../output/damian-gut-hit/slow.gif) · [Hits from Dylan, Lorena and Big Soy](../output/damian-gut-hit/checks.png)
+
+The [painted sheet](../public/assets/animations/damian/gut-hit.png) follows the four Gut Hit drawings. Damian opens his hands on impact, lifts off his heels, doubles over with his front foot raised and draws both fists to his abdomen. The 416 × 432 cells use the idle pivot at (192, 400). The [generation notes](../public/assets/animations/damian/gut-hit.generation.json) record the prompt and references.
+
+Standing torso hits use `closeAbdomenHit` when contact is at least 35% and below 85% of Damian’s pushbox height. Face Hit covers high strikes. Low attacks, blocks, crouching hits and knockdowns keep their existing reactions. The first pose holds through hitstop. An 18-tick stun spends 3, 3, 6 and 6 ticks on the four drawings, scaling to the incoming attack’s duration. Both facings and the inspector matched all four cells. The [engine tests](../src/game/engine/damianHitReactions.test.ts) check timing, repeated hits and reaction selection.
+
+## Jumping heavy kick approved December 20, 2026
 
 [Quarter-speed side-by-side](../output/damian-jumping-heavy-kick/damian-vs-zangief.gif) · [All five poses](../output/damian-jumping-heavy-kick/sequence.png) · [All three kicks in sync](../output/damian-jumping-heavy-kick/kick-strengths.gif) · [All three sets of poses](../output/damian-jumping-heavy-kick/kick-strengths.png) · [Game speed](../output/damian-jumping-heavy-kick/gameplay.gif) · [Hit, block and miss](../output/damian-jumping-heavy-kick/checks.png)
 
@@ -242,7 +328,7 @@ Compare both fighters on the same floor at game scale. Damian stands about 7% ta
 
 ## Production order
 
-The current game uses **20 attack animations and 21 other animation IDs**. Shared poses can serve several IDs. Each box covers one review, even when one sheet serves several states. The numbers in the attack tables give startup / active / recovery in game ticks, excluding hitstop.
+The current game uses **20 attack animations and 26 other animation IDs**. Shared poses can serve several IDs. Each box covers one review, even when one sheet serves several states. The numbers in the attack tables give startup / active / recovery in game ticks, excluding hitstop.
 
 ### 1. Stance, movement and guard
 
@@ -281,7 +367,7 @@ Inputs assume facing right.
 
 ### 4. Jump and air attacks
 
-- [x] **Jump** · `jumpAscent`, `jumpApex`, `jumpDescent` · Three Jump poses shared across neutral, forward and backward travel. Approved December 19, 2026.
+- [x] **Jump** · `neutralJump`, `jumpAscent`, `jumpApex`, `jumpDescent` · Three Jump poses shared across neutral, forward and backward travel. Approved December 19, 2026.
 - [x] **Landing** · `jumpLand` · Touchdown, compression and rebound in five ticks. Approved December 20, 2026.
 
 | Approved | Move and animation | Input in air | Ticks | Zangief reference and adaptation |
@@ -291,17 +377,21 @@ Inputs assume facing right.
 | [x] | Jumping heavy punch · `airAttack1H` | L | 5/8/9 | Three Jump L./M./H. Punch poses with a larger fist and a lower follow-through. Approved December 20, 2026. |
 | [x] | Jumping light kick · `airAttack2` | U | 6/10/10 | Five Jump L./M./H. Kick poses with a two-footed strike and a flip. Approved December 20, 2026. |
 | [x] | Jumping medium kick · `airAttack2M` | I | 6/10/10 | Five Jump L./M./H. Kick poses with a tight knee lift, heel-first kick and bent-knee flip. Approved December 20, 2026. |
-| [ ] | Jumping heavy kick · `airAttack2H` | O | 6/10/10 | Five Jump L./M./H. Kick poses with both heels driven forward and a one-arm inversion. Ready for review. |
+| [x] | Jumping heavy kick · `airAttack2H` | O | 6/10/10 | Five Jump L./M./H. Kick poses with both heels driven forward and a one-arm inversion. Approved December 20, 2026. |
 
 ### 5. Reactions and round flow
 
-- [ ] **Hit reaction** · `hitstun` · Use Stunned for a short recoil and recovery. Check short hits, re-hits and hits while crouched. Damian currently shares one non-knockdown reaction.
-- [ ] **Knockdown** · `knockdown` · Use Knockdown through impact. Check ground hits, launches, being thrown and lethal hits. K.O. currently shares this ID and must stay down.
-- [ ] **Wakeup** · `wakeup` · Use the remaining Knockdown poses to rise through a knee to guard. Preserve 32 grounded stun ticks, 15 wakeup ticks and 14 invulnerable ticks.
-- [ ] **Round intro** · `intro` · Original hoodie adjustment and step into the exact first idle pose. Check the Fight cue and banner clearance.
-- [ ] **Round win** · `victory` · Borrow the broad stance from Victory 1 and finish in Damian's crossed-arm pose for a seamless match-end hold.
-- [ ] **Results sequence** · `victoryIntro`, `victoryAction`, `victoryHold` · Shoulder brush for 36 ticks, power stomp for 36, then crossed-arm flex. Align the stomp with the existing effect at tick 18. Reuse the round-win finish.
-- [ ] **Time over** · `defeat` · Use the upright Time Over pose. Check losses, draws and a timeout in midair.
+- [x] **Gut Hit** · `closeAbdomenHit` · Four poses for standing body shots. Approved December 20, 2026.
+- [x] **Face Hit** · `closeHeadHit` · Four frames for standing head hits. Approved December 20, 2026.
+- [x] **Stunned** · `hitstun` · Four poses for low and crouched hits. Approved December 20, 2026.
+- [x] **Knockdown** · `knockdown` · Four poses through back impact. Approved December 20, 2026.
+- [x] **Wakeup** · `wakeup` · The final three poses of the Knockdown row. Approved with Knockdown December 20, 2026.
+- [x] **K.O.** · `knockout` · Five frames through the final head drop. Approved December 20, 2026.
+- [x] **Round intro** · `intro` · Hoodie tug and step into the first idle pose on the Fight cue. Approved December 21, 2026.
+- [x] **Round win** · `victory` · Six Victory 1 frames with three overhead raises and a final hold. Approved December 21, 2026.
+- [x] **Alternate round win** · `victory2` · Two Victory 2 poses with a pivot and raised fist. Approved December 21, 2026.
+- [x] **Results sequence** · `victoryIntro`, `victoryAction`, `victoryHold` · Shoulder brush for 36 ticks, power stomp for 36 ticks and a looping crossed-arm flex. Approved December 21, 2026.
+- [x] **Time over** · `defeat` · Hold the upright stance after landing for losses and draws. Approved December 21, 2026.
 
 ## Additional moves on the supplied sheet
 
@@ -315,7 +405,6 @@ These need separate gameplay decisions. The order below prioritizes the two move
 | 4 | Forward Jump H. Punch, Siberian Splash, Jump Headbutt, Knee Drop | Add airborne variants selected by direction and button. Define landing behavior and which side each move can hit. |
 | 5 | Suplex, Face Grab, Chest Grab, Bite Grab, Grounder | Build close throws and repeatable holds on the paired throw system. Set a release rule for each hold. |
 | 6 | Atomic Drop, Aerial Shoulder Toss, Double Russian Suplex | Add longer throws once grip tracking, airborne catches, camera framing and impact timing work. |
-| 7 | Gut Hit, Face Hit, K.O., Victory 2 | Split reactions by contact and outcome, then add an alternate win. A dedicated turnaround would also need a new Damian transition. |
 
 For each new command, document how it wins or loses against existing inputs, add controls and CPU support, and test selection, damage and recovery. Portraits and alternate palettes are outside move coverage.
 
@@ -327,4 +416,4 @@ For each new command, document how it wins or loses against existing inputs, add
 4. **Verify.** Compare every cell with the overlay-off inspector and baked game output in both facings. Check alpha edges, clipping, scale, floor contact and transitions. Test hit, block where applicable, miss, interrupt and recovery with hitboxes visible. Run focused engine tests, the full engine suite, `npm.cmd run lint` and `npm.cmd run build` for implementation changes.
 5. **Review and stop.** Save a labeled reference strip, looping comparison and true-speed gameplay capture in `output/damian-<move>/`. Label any slowed playback or invented transitions. Record approval and corrections here before beginning the next authorized move.
 
-**Completion check** — All 41 current IDs render painted art in matches or results. Every approved extension adds its own coverage check. Verify a full round, a KO, a timeout and the results screen with no unintended procedural fallback.
+**Completion check** — The [coverage script](../output/damian-results/coverage.mjs) checks all 166 frames across 46 IDs against the painted sheets. The count includes the full `neutralJump` clip as well as its three individual phases.

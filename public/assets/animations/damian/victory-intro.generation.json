@@ -1,0 +1,39 @@
+{
+  "character": "Dangerous Damian",
+  "animation": "victoryIntro",
+  "move": "Shoulder brush",
+  "tool": "Built-in imagegen",
+  "transparent_background": true,
+  "references": [
+    "public/assets/aistudio/Damian_6334dde1.png",
+    "output/damian-intro/source.png"
+  ],
+  "prompt": "Create one high resolution TRANSPARENT fighting game sprite sheet of SIX complete separate drawings of the SAME Damian. Layout a precise regular grid of THREE columns and TWO rows. Slightly landscape 1.18:1 canvas. Read left to right across top row then bottom row. No background. Evenly sized cells with transparent gutters, substantial margin between figures, whole figure visible from top of hair to both complete sandals. Use reference 1 as the exact design, reference 2 as the approved character in motion, for style, likeness and size. No copying of the motion, follow the NEW choreography below.\nThis is Dangerous Damian, the confident athletic young adult in the reference. Same youthful clean shaven face with square jaw, strong eyebrows, emerald green eyes, warm tan skin, short dark brown tight curls with faded sides. Muscular arms and broad shoulders, solid flat waist and strong long legs. Plain charcoal black pullover hoodie, hood DOWN behind neck, two black drawstrings, white undershirt peeking out at the neck. Muted sage gray joggers with gray drawstrings and gathered ankle cuffs, white socks and black single strap slides exposing the white socked toes. Simplified smooth fabric over muscles, chunky creases at cuffs, hip and elbows. Match the approved game's clean dark ink outlines, restrained cel shading, colors and cartoon proportions precisely. \nKeep a consistent orthographic game camera, each head the same size. Three-quarter view almost frontal facing slightly toward screen RIGHT, his near shoulder on screen LEFT. Feet firmly planted wide apart with legs slightly bent, shoes facing out, as in the first reference portrait. Feet should be registered to the same locations across the sequence unless specified. Full figures at matching scale. No text, labels, borders, letters, hats, logos, wristbands, bare feet, effects, extra figures, props, shadows or floor. Real transparent alpha.\nAction: a deliberate swaggering victory SHOULDER DUST-OFF. Damian casually brushes imaginary dust off the top of his own near shoulder with his opposite hand. His arm on viewer LEFT always hangs relaxed at his side. The arm from viewer RIGHT moves across the front of his chest to reach the top of the shoulder on viewer LEFT. Clear readable hand silhouettes and anatomically correct fingers.\n1 TOP LEFT. Starts in a low wide wrestler's guard, knees bent, rightward lean. Near fist at ribs, leading open hand reaching out toward screen right. Confident smirk.\n2 TOP MIDDLE. Rises to full height, looks down at the top of his shoulder on screen LEFT. Near arm relaxes, far open hand lifts to the middle of his chest in anticipation.\n3 TOP RIGHT. Chin tipped down toward his near shoulder, far forearm lies diagonally ACROSS the chest and the open far hand lands flat on TOP of the opposite shoulder, very close to his neck. The elbow of the moving arm is on screen RIGHT. Fingers point screen LEFT, touching the fabric. The other arm hangs straight down, fingers relaxed at hip.\n4 BOTTOM LEFT. The hand SWEEPS outward across his shoulder, fingertips flicking off the OUTSIDE EDGE of the shoulder on viewer LEFT above his bicep. Flat palm facing down. Forearm across upper chest, wrist extended. Chin rises to look back at the viewer, one eyebrow raised with a smirk. \n5 BOTTOM MIDDLE. Follow through, the brushing wrist bends, fingers sweep down past outside of upper arm on screen LEFT, his head now up, cocky grin. Arm on viewer left remains down. \n6 BOTTOM RIGHT. Hand returns, arms drop apart with elbows bent and hands loosely clenched at either side of his waist, slightly wider elbows, bending his knees in anticipation of a stomp. Facing almost front with shoulders squared. \nPaint all SIX frames, showing a single fluid brush with ONE hand. No hands touching his neck, chin, or hoodie strings.",
+  "source": "output/damian-results/brush.png",
+  "packer": "output/damian-results/pack.mjs",
+  "cellSize": [
+    416,
+    480
+  ],
+  "pivot": [
+    192,
+    448
+  ],
+  "frames": [
+    "Guard",
+    "Rise",
+    "Contact",
+    "Flick",
+    "Follow-through",
+    "Brace"
+  ],
+  "previewDurations": [
+    6,
+    5,
+    5,
+    5,
+    7,
+    8
+  ],
+  "timing": "Flick across the shoulder on tick 16. Finish after 36 ticks."
+}

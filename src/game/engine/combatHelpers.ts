@@ -144,12 +144,29 @@ export function advanceAnimation(f: FighterRuntime): boolean {
   // The wall clip keeps running when launch resets stateFrame to zero.
   if (f.charId === 'lorena' && f.state === 'WALL_JUMP' && f.stateFrame === 0) return false;
   // Keep the entry pose for its full first tick, including air attack recoveries.
-  if (f.charId === 'damian' && f.stateFrame === 0 &&
+  if (f.charId === 'damian' && f.stateFrame === 0 && f.state !== 'VICTORY' && f.state !== 'DEFEAT' &&
       (f.animId === 'crouchDown' || f.animId === 'crouchUp' || f.animId === 'jumpLand')) return false;
   if (f.charId === 'lorena' && f.stateFrame === 0 &&
       (f.animId === 'wakeup' || f.animId === 'crouchDown' || f.animId === 'crouchUp' || f.animId === 'crouchIdle' ||
        f.animId === 'forwardJump' || f.animId === 'backwardJump' || f.animId === 'backwardJumpLand')) return false;
   if (f.charId === 'lorena' && f.animId === 'knockdown') return advanceLorenaKnockdown(f, meta);
+  if (f.animId === 'knockout' && f.animFrame === 0) {
+    // The first back impact coincides with landing, or release from a finishing slam.
+    if (f.y < GROUND_Y || f.bodyToss) return false;
+    f.animFrame = 1;
+    return true;
+  }
+  if (f.charId === 'damian' && f.animId === 'knockdown') {
+    // Grounded sweeps use the painted arc. A launch holds the horizontal fall
+    // until physics reports contact. Only wakeup plays the last three cells.
+    if (f.animFrame >= 3 || (f.stateFrame === 0 && f.health > 0)) return false;
+    if (f.animFrame === 2 && (f.y < GROUND_Y || f.bodyToss)) return false;
+    if (++f.animTick < frameTicks(meta, f.animFrame)) return false;
+    f.animTick = 0;
+    f.animFrame++;
+    return true;
+  }
+  if (f.charId === 'damian' && f.animId === 'wakeup' && f.stateFrame === 0) return false;
   if (f.charId === 'dylan') {
     if (f.animId === 'jumpAscent' || f.animId === 'jumpDescent') {
       // The jump clock spans both phase changes. Descent starts after 17 rising ticks and 6 inverted.
@@ -182,13 +199,13 @@ export function advanceAnimation(f: FighterRuntime): boolean {
     return changed;
   }
   if (f.state === 'HITSTUN' && (
-    ((f.charId === 'soy' || f.charId === 'dylan') && f.animId === 'hitstun') ||
+    ((f.charId === 'soy' || f.charId === 'dylan' || f.charId === 'damian') && f.animId === 'hitstun') ||
     f.animId === 'closeAbdomenHit' || f.animId === 'closeHeadHit' || f.animId === 'crouchingHit'
   )) {
     // Fit one complete reaction to the attacker's stun duration after hitstop.
     const progress = f.stateFrame / (f.stateFrame + f.stunFrames);
     let frame: number;
-    if (f.charId === 'dylan' && meta.frameDurations) {
+    if ((f.charId === 'dylan' || f.charId === 'damian') && meta.frameDurations) {
       const duration = meta.frameDurations.reduce((total, ticks) => total + ticks, 0);
       frame = frameAtTick(meta, Math.floor(f.stateFrame * duration / (f.stateFrame + f.stunFrames)));
     } else if (f.charId === 'lorena') {
@@ -222,10 +239,11 @@ export function advanceAnimation(f: FighterRuntime): boolean {
     return changed;
   }
   // Fighter control stops at round end. Finish landing before the grounded pose.
-  if (f.animId === 'jumpLand' && (f.charId === 'lorena' || f.charId === 'dylan') &&
+  if (f.animId === 'jumpLand' && f.charId !== 'soy' &&
       (f.state === 'DEFEAT' || f.state === 'VICTORY')) {
-    if (f.stateFrame >= meta.frameCount * meta.frameDuration) {
-      setAnim(f, f.state === 'VICTORY' ? 'victory' : 'defeat');
+    const ticks = meta.frameDurations?.reduce((sum, hold) => sum + hold, 0) ?? meta.frameCount * meta.frameDuration;
+    if (f.stateFrame >= ticks) {
+      setAnim(f, f.state === 'VICTORY' ? f.victoryAnim ?? 'victory' : 'defeat');
       return true;
     }
     f.animFrame = frameAtTick(meta, f.stateFrame++);

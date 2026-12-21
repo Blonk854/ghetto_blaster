@@ -90,6 +90,6 @@ test('The push-off absorbs a jab on tick 11 and can be interrupted on tick 12', 
     stepMatch(state, empty, empty);
     assert.equal(a.health, a.maxHealth - (t === 11 ? Math.round(jab.damage * 0.45) : jab.damage));
     assert.equal(a.state, t === 11 ? 'ATTACK' : 'HITSTUN');
-    assert.equal(a.animId, t === 11 ? 'special1' : 'hitstun');
+    assert.equal(a.animId, t === 11 ? 'special1' : 'closeHeadHit');
   }
 });

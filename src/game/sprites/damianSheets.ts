@@ -28,10 +28,21 @@ function loadSheet(id: AnimationId, filename: string): Promise<void> {
 export async function loadDamianSheets(): Promise<void> {
   if (typeof Image === 'undefined') return;
   loading ??= Promise.all([
+    loadSheet('intro', 'intro.png'),
     loadSheet('idle', 'idle.png'),
     loadSheet('walkForward', 'walk-forward.png'),
     loadSheet('neutralJump', 'neutral-jump.png'),
     loadSheet('jumpLand', 'jump-land.png'),
+    loadSheet('hitstun', 'stunned.png'),
+    loadSheet('closeAbdomenHit', 'gut-hit.png'),
+    loadSheet('closeHeadHit', 'face-hit.png'),
+    loadSheet('knockdown', 'knockdown.png'),
+    loadSheet('knockout', 'ko.png'),
+    loadSheet('victory', 'victory.png'),
+    loadSheet('victory2', 'victory-2.png'),
+    loadSheet('victoryIntro', 'victory-intro.png'),
+    loadSheet('victoryAction', 'victory-action.png'),
+    loadSheet('victoryHold', 'victory-hold.png'),
     loadSheet('crouchDown', 'crouch.png'),
     loadSheet('blockStand', 'block-stand.png'),
     loadSheet('blockCrouch', 'block-crouch.png'),
@@ -67,6 +78,8 @@ export function drawDamianFrame(
   y: number
 ): boolean {
   const source = id === 'walkBackward' ? 'walkForward'
+    : id === 'defeat' ? 'victory2'
+    : id === 'wakeup' ? 'knockdown'
     : id === 'jumpAscent' || id === 'jumpApex' || id === 'jumpDescent' ? 'neutralJump'
     : id === 'crouchIdle' || id === 'crouchUp' ? 'crouchDown' : id;
   const sheet = sheets[source];

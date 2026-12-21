@@ -28,7 +28,7 @@ function clamp01(v: number): number {
 }
 
 export function isOverheadVictory(f: FighterRuntime): boolean {
-  return f.state === 'VICTORY' && (f.charId === 'soy' || f.charId === 'lorena' || f.charId === 'dylan');
+  return f.state === 'VICTORY';
 }
 
 function isWallFlip(f: FighterRuntime): boolean {
@@ -62,9 +62,12 @@ function computeCameraTargets(state: MatchState): {
   isCinematicFinish: boolean;
 } {
   const [f1, f2] = state.fighters;
+  // The Time Over strip leaves room for both full poses. Keep the defeated
+  // fighter in frame instead of panning to the winner at the opposite wall.
+  const showTimeout = state.fighters.some(f => f.charId === 'damian' && f.state === 'DEFEAT');
 
   // Keep raised fists and Lorena's jump below the HUD through the winner close-up.
-  if ((state.phase === 'ROUND_END' || state.phase === 'MATCH_OVER') && state.isMatchWinningFinish) {
+  if (!showTimeout && (state.phase === 'ROUND_END' || state.phase === 'MATCH_OVER') && state.isMatchWinningFinish) {
     const winner = state.fighters.find(isOverheadVictory);
     if (winner) {
       const targetZoom = state.phase === 'MATCH_OVER' ? 1.24 : 1.18;
@@ -79,7 +82,7 @@ function computeCameraTargets(state: MatchState): {
   }
 
   // Match-over winner close-up zoom
-  if (state.phase === 'MATCH_OVER' && (state.winnerSlot === 0 || state.winnerSlot === 1)) {
+  if (!showTimeout && state.phase === 'MATCH_OVER' && (state.winnerSlot === 0 || state.winnerSlot === 1)) {
     const winner = state.fighters[state.winnerSlot];
     const targetZoom = CAMERA_WINNER_ZOOM;
     const halfW = (STAGE_WIDTH * 0.5) / targetZoom;
@@ -96,6 +99,7 @@ function computeCameraTargets(state: MatchState): {
 
   // Pre-focus push-in during match-deciding final blow slow-mo / KO landing
   if (
+    !showTimeout &&
     state.phase === 'ROUND_END' &&
     state.isMatchWinningFinish &&
     (state.pendingWinnerSlot === 0 || state.pendingWinnerSlot === 1)
@@ -125,6 +129,7 @@ function computeCameraTargets(state: MatchState): {
   const distT = clamp01((dx - CLOSE_DISTANCE) / (FAR_DISTANCE - CLOSE_DISTANCE));
   const easedDist = distT * distT * (3 - 2 * distT);
   let horizZoom = CAMERA_MAX_ZOOM - (CAMERA_MAX_ZOOM - CAMERA_MIN_ZOOM) * easedDist;
+  if (showTimeout) horizZoom = Math.min(horizZoom, 1.1);
 
   // Keep round opening wide during the ROUND X title card, then ease in as FIGHT! hits
   if (state.phase === 'INTRO' && state.phaseFrame < 58) {

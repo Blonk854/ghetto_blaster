@@ -114,9 +114,11 @@ export const SPRITE_ANIMATIONS = {
   closeHeadHit: anim('closeHeadHit', 3, 4, false),
   crouchingHit: anim('crouchingHit', 2, 4, false),
   knockdown: anim('knockdown', 4, 6, false),
+  knockout: anim('knockout', 5, 6, false),
   wakeup: anim('wakeup', 3, 5, false),
   intro: anim('intro', 6, 8, false),
   victory: anim('victory', 8, 6, false),
+  victory2: anim('victory2', 2, 12, false),
   victoryIntro: anim('victoryIntro', 6, 6, false),
   victoryAction: anim('victoryAction', 6, 6, false),
   victoryHold: anim('victoryHold', 6, 9, true),
@@ -509,9 +511,17 @@ const dylanStances: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
 };
 
 const damianStanceCell = { frameWidth: 208, frameHeight: 216, footPivotY: 200 };
+const damianTallCell = { ...damianStanceCell, frameHeight: 240, footPivotY: 224 };
+const damianResultCell = { ...damianStanceCell, frameHeight: 256, footPivotY: 240 };
+const damianFallCell = { ...damianStanceCell, frameWidth: 224, footPivotX: 112 };
 export const DOCKSIDE_SLAM = { scoop: 11, lift: 17, impact: 23, release: 29, end: 37 };
 const { scoop, lift, impact, release, end } = DOCKSIDE_SLAM;
 const damianAnimations: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
+  // Tug the collar, step out, then plant in the first idle drawing on the Fight cue.
+  intro: {
+    ...anim('intro', 7, 16, false), ...damianTallCell,
+    frameDurations: [16, 6, 9, 13, 7, 7, 38],
+  },
   // Low guard, rise, reach, rise in reverse. Keep the original 42-tick cycle.
   idle: {
     ...anim('idle', 4, 7, true), ...damianStanceCell, frameDurations: [14, 7, 14, 7],
@@ -525,6 +535,46 @@ const damianAnimations: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
   jumpApex: { ...anim('jumpApex', 1, 6, false), ...damianStanceCell, sheetOffset: 1 },
   jumpDescent: { ...anim('jumpDescent', 1, 14, false), ...damianStanceCell, sheetOffset: 2 },
   jumpLand: { ...anim('jumpLand', 3, 2, false), ...damianStanceCell, frameDurations: [1, 2, 2] },
+  // Combat scales the preview holds to the incoming attack's hitstun.
+  hitstun: {
+    ...anim('hitstun', 4, 5, false), ...damianStanceCell, frameDurations: [5, 5, 5, 5],
+  },
+  closeAbdomenHit: {
+    ...anim('closeAbdomenHit', 4, 3, false), ...damianStanceCell, frameDurations: [3, 3, 6, 6],
+  },
+  closeHeadHit: {
+    ...anim('closeHeadHit', 4, 3, false), ...damianStanceCell, frameHeight: 224, footPivotY: 208,
+    frameDurations: [3, 3, 6, 6],
+  },
+  // Preview the entire sheet. Only WAKEUP plays the final three cells in a match.
+  knockdown: {
+    ...anim('knockdown', 7, 5, false), ...damianFallCell, frameDurations: [4, 6, 6, 16, 5, 5, 5],
+  },
+  wakeup: { ...anim('wakeup', 3, 5, false), ...damianFallCell, sheetOffset: 4 },
+  knockout: {
+    ...anim('knockout', 5, 6, false), ...damianFallCell, frameDurations: [15, 5, 6, 8, 24],
+  },
+  // Three raises. Hold the last one until the next round or the results screen.
+  victory: {
+    ...anim('victory', 6, 12, false), ...damianResultCell,
+    frameDurations: [12, 12, 8, 12, 8, 24],
+  },
+  victory2: {
+    ...SPRITE_ANIMATIONS.victory2, ...damianResultCell,
+    frameDurations: [12, 36],
+  },
+  // The Time Over drawing is the opening stance of Victory 2, held without the flex.
+  defeat: { ...anim('defeat', 1, 12, false), ...damianResultCell },
+  // The shoulder flick and foot plant line up with the existing sounds at ticks 16 and 18.
+  victoryIntro: {
+    ...anim('victoryIntro', 6, 6, false), ...damianTallCell, frameDurations: [6, 5, 5, 5, 7, 8],
+  },
+  victoryAction: {
+    ...anim('victoryAction', 6, 5, false), ...damianTallCell, frameDurations: [5, 6, 7, 7, 6, 5],
+  },
+  victoryHold: {
+    ...anim('victoryHold', 6, 8, true), ...damianTallCell, frameDurations: [8, 8, 42, 5, 12, 45],
+  },
   crouchDown: { ...SPRITE_ANIMATIONS.crouchDown, ...damianStanceCell },
   crouchIdle: { ...SPRITE_ANIMATIONS.crouchIdle, ...damianStanceCell, frameCount: 1, sheetOffset: 1 },
   crouchUp: { ...SPRITE_ANIMATIONS.crouchUp, ...damianStanceCell },

@@ -132,6 +132,14 @@ function applyStrikeHit(
   if ((defender.charId === 'soy' || defender.charId === 'lorena' || defender.charId === 'dylan') &&
       hasCrouchingHurtbox(defender)) {
     reaction = 'crouchingHit';
+  } else if (defender.charId === 'damian' && !hasCrouchingHurtbox(defender)) {
+    // Classify the actual overlap before any cosmetic spark offsets.
+    const height = (defender.y - contactY) / CHARACTERS.damian.pushHeight;
+    if (move.hitLevel === 'high' || (move.hitLevel !== 'low' && height >= 0.85)) {
+      reaction = 'closeHeadHit';
+    } else if (move.hitLevel !== 'low' && height >= 0.35) {
+      reaction = 'closeAbdomenHit';
+    }
   } else if (defender.charId === 'dylan') {
     const head = move.hitLevel === 'high' || defender.y - contactY >= CHARACTERS.dylan.pushHeight * 0.85;
     reaction = head ? 'closeHeadHit' : isHeavy ? 'closeAbdomenHit' : 'hitstun';
@@ -139,15 +147,15 @@ function applyStrikeHit(
     // Use the same top 15% head zone as Soy, at any range and regardless of guard level.
     reaction = defender.y - contactY >= CHARACTERS.lorena.pushHeight * 0.85
       ? 'closeHeadHit' : 'closeAbdomenHit';
-    // Soy's standing fists extend above Lorena's hurtbox. Keep the flash on the
-    // painted knuckles (372,89 or 400,97 at 2×) as her head snaps away.
-    if (reaction === 'closeHeadHit' && attacker.charId === 'soy' &&
-        (move.anim === 'attack1L' || move.anim === 'attack1M' || move.anim === 'attack1H')) {
-      const jab = move.anim === 'attack1L';
-      const scale = CHARACTERS.soy.spriteScale;
-      impactX = attacker.x + attacker.facing * (jab ? 90 : 104) * scale;
-      impactY = attacker.y - (jab ? 139.5 : 143.5) * scale;
-    }
+  }
+  // Soy's painted knuckles (372,89 or 400,97 at 2×) sit above the hitbox overlap.
+  if ((defender.charId === 'lorena' || defender.charId === 'damian') &&
+      reaction === 'closeHeadHit' && attacker.charId === 'soy' &&
+      (move.anim === 'attack1L' || move.anim === 'attack1M' || move.anim === 'attack1H')) {
+    const jab = move.anim === 'attack1L';
+    const scale = CHARACTERS.soy.spriteScale;
+    impactX = attacker.x + attacker.facing * (jab ? 90 : 104) * scale;
+    impactY = attacker.y - (jab ? 139.5 : 143.5) * scale;
   }
   defender.health = Math.max(0, defender.health - move.damage);
   const isKO = defender.health <= 0;

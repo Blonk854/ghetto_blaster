@@ -1,0 +1,53 @@
+{
+  "character": "Dangerous Damian",
+  "animation": "closeHeadHit",
+  "move": "Face Hit",
+  "tool": "Built-in imagegen",
+  "transparent_background": true,
+  "references": [
+    "public/assets/aistudio/Damian_6334dde1.png",
+    "public/assets/animations/damian/gut-hit.png",
+    "output/damian-face-hit/reference.png"
+  ],
+  "motionReference": {
+    "file": "Zangief.png",
+    "row": "Face Hit",
+    "crop": [
+      290,
+      1157,
+      304,
+      120
+    ],
+    "enlargement": 6
+  },
+  "prompt": "Paint a transparent horizontal 2.1:1 strip with exactly THREE isolated full-body animation drawings of Damian taking a sharp FACE HIT from screen right in a fighting game. Image 1 is the exact character model and outfit. Image 2 is his approved sprite sheet for style and proportions ONLY. Image 3 is the critical pose reference. Recreate the FIRST THREE distinct silhouettes of image 3, left to right, with Damian's face, hair, proportions, clothes and shoes. The fourth reference is a repeat of the second, so draw just the three unique keyframes. One row, equal size, clear gaps, no overlaps. Every figure must fit completely from raised fist and curls to both shoe soles. Real alpha background. No shadows, floor, impact FX, spit, text, panels, opponent or external limbs. \nKeep consistent youthful clean-shaven face, short dark brown curls faded on sides, green eyes, tan skin. Powerful build, wide shoulders, flat waist, long strong legs. Plain charcoal black pullover hoodie, hood down, black drawstrings, glimpse of white undershirt. Muted sage gray cuffed joggers with drawstrings, white socks, black single strap slide sandals. Clean dark ink contours, crisp restrained cel shading as image 2. Severe pained expressions, never smiling.\nIn ALL three drawings the body and feet face to screen RIGHT, but his head is snapped sharply to screen LEFT by a blow across the cheek, chin turning and lifting progressively farther left. His feet stay apart, on the same ground line, knees bent, rear foot on screen left, front foot toward screen right. The torso leans BACKWARD to screen left with hips pushed forward. Arm positions very specific across all three poses: the arm on the viewer's RIGHT is raised and bent with the fist by and then ABOVE his head. The near arm on the viewer's LEFT stays LOW, bent elbow by ribs with curled hand in front of his belt. Do not cover his face. \n1 LEFT: Initial cheek impact. Slight backward lean, brows tightly knit, head whipped to viewer's left in a three-quarter turn, chin tucked, eyes shut, mouth open with pain. Raised fist at eye level. Lower arm across his waist. Both knees bent.\n2 MIDDLE: Recoils strongly backward to screen LEFT about 30 degrees, shoulder on screen left drops and other shoulder lifts. Hips in front. His head thrown further left, nose pointing left, mouth open. Raised fist just above forehead level, elbow flared to screen right, lower arm stays tucked in. Front heel starts to lift.\n3 RIGHT: Extreme peak snap. Arch his back much more deeply, chest faces skyward, head thrown way back, chin and nose point UP and LEFT in profile, eyes squeezed shut. The raised fist flung well ABOVE his head still bent at the elbow, fingers starting to loosen. Other arm low, hand at waist. Knees buckle, toes still touch floor on the right with heel high, weight on rear foot. \nMatch the progressive change from the first three full-body reference silhouettes closely. Make the three beats easily distinguishable.",
+  "source": "output/damian-face-hit/source.png",
+  "packer": "output/damian-face-hit/pack.mjs",
+  "cellSize": [
+    416,
+    448
+  ],
+  "pivot": [
+    192,
+    416
+  ],
+  "frames": [
+    "Impact",
+    "Recoil",
+    "Head snap",
+    "Return"
+  ],
+  "previewDurations": [
+    3,
+    3,
+    6,
+    6
+  ],
+  "timing": "Scales to the incoming hitstun after hitstop.",
+  "poseOrder": [
+    1,
+    2,
+    3,
+    2
+  ]
+}
