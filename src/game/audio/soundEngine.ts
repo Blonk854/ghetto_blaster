@@ -462,6 +462,10 @@ class SoundEngine {
   public getCurrentTrack(): StageTrack | null {
     return this.music.getCurrentTrack();
   }
+
+  public getBattleBeat(): number | undefined {
+    return this.music.getBattleBeat();
+  }
 }
 
 export const soundEngine = new SoundEngine();

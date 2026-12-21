@@ -7,7 +7,8 @@ export interface ArenaRenderer {
     cam: number,
     t: number,
     remaining: number,
-    match?: MatchState
+    match?: MatchState,
+    zoom?: number
   ) => void;
   drawForeground: (
     ctx: CanvasRenderingContext2D,

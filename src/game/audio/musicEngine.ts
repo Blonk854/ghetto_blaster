@@ -823,6 +823,15 @@ export class BackgroundMusicEngine {
     return this.currentTrack;
   }
 
+  // The scheduler queues sixteenth notes ahead of playback. Subtract that
+  // lead so visual cues follow the audible beat, including after a resume.
+  public getBattleBeat(): number | undefined {
+    if (this.mode !== 'battle' || !this.currentTrack || this.ctx?.state !== 'running') return;
+    const steps = this.battleLoopCount * this.currentTrack.steps + this.battleStep;
+    const lead = this.nextBattleNoteTime - this.ctx.currentTime;
+    return Math.max(0, steps / 4 - lead * this.currentTrack.bpm / 60);
+  }
+
   public getActiveStage(): CharacterId | null {
     return this.activeStage;
   }

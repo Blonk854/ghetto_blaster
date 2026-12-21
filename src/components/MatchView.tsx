@@ -22,12 +22,14 @@ import {
 } from '../game/engine/simulation';
 import { renderMatchScene } from '../game/rendering/matchRenderer';
 import { CharacterId, Difficulty, MatchResultSummary, MatchState } from '../game/types';
+import { arenaInfo, type ArenaId } from '../game/venues';
 import { ControlsReference } from './ControlsReference';
 import { VolumeControls } from './VolumeControls';
 
 interface MatchViewProps {
   playerChar: CharacterId;
   cpuChar: CharacterId;
+  arena: ArenaId;
   difficulty: Difficulty;
   mode?: 'versus' | 'demo';
   onMatchComplete: (summary: MatchResultSummary) => void;
@@ -42,6 +44,7 @@ const MAX_ACCUM_STEPS = 5;
 export function MatchView({
   playerChar,
   cpuChar,
+  arena,
   difficulty,
   mode = 'versus',
   onMatchComplete,
@@ -225,7 +228,7 @@ export function MatchView({
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = 'high';
-        renderMatchScene(ctx, matchRef.current, cameraRef.current);
+        renderMatchScene(ctx, matchRef.current, cameraRef.current, arena);
       }
 
       rafId = window.requestAnimationFrame(frame);
@@ -241,7 +244,7 @@ export function MatchView({
       }
       screenShake.reset();
     };
-  }, [cpuChar, difficulty, isDemo, onMatchComplete, playerChar, setPauseState]);
+  }, [arena, cpuChar, difficulty, isDemo, onMatchComplete, playerChar, setPauseState]);
 
   const p1Info = CHARACTERS[playerChar];
   const cpuInfo = CHARACTERS[cpuChar];
@@ -263,7 +266,7 @@ export function MatchView({
             </>
           )}
           <span aria-hidden="true">·</span>
-          <span className="truncate">{cpuInfo.arenaName}</span>
+          <span className="truncate">{arenaInfo(arena).arenaName}</span>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">

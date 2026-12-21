@@ -3,11 +3,13 @@ import { ArrowLeft } from 'lucide-react';
 import { CHARACTERS } from '../game/characters';
 import { soundEngine } from '../game/audio/soundEngine';
 import { CharacterId, Difficulty } from '../game/types';
+import { arenaInfo, type ArenaId } from '../game/venues';
 import { FighterPortrait } from './FighterPortrait';
 
 interface VersusScreenProps {
   playerChar: CharacterId;
   cpuChar: CharacterId;
+  arena: ArenaId;
   difficulty: Difficulty;
   onStartMatch: () => void;
   onBack: () => void;
@@ -16,12 +18,14 @@ interface VersusScreenProps {
 export function VersusScreen({
   playerChar,
   cpuChar,
+  arena,
   difficulty,
   onStartMatch,
   onBack,
 }: VersusScreenProps) {
   const p1 = CHARACTERS[playerChar];
   const p2 = CHARACTERS[cpuChar];
+  const venue = arenaInfo(arena);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -56,7 +60,8 @@ export function VersusScreen({
         </button>
 
         <div className="text-right text-xs text-slate-400">
-          Home Arena: <span className="text-slate-100 font-semibold">{p2.arenaName}</span> · {p2.arenaSubtitle}
+          {arena === 'roller' ? 'Bonus Arena' : 'Home Arena'} ·{' '}
+          <span className="text-slate-100 font-semibold">{venue.arenaName}</span> · {venue.arenaSubtitle}
         </div>
       </div>
 

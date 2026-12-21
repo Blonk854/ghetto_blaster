@@ -3,12 +3,16 @@ import { ArrowLeft } from 'lucide-react';
 import { CHARACTER_ORDER, CHARACTERS } from '../game/characters';
 import { soundEngine } from '../game/audio/soundEngine';
 import { CharacterId, Difficulty } from '../game/types';
+import { arenaInfo, type VenueChoice } from '../game/venues';
 import { ControlsReference } from './ControlsReference';
 import { FighterPortrait } from './FighterPortrait';
 
 interface CharacterSelectProps {
   playerChar: CharacterId;
   cpuChar: CharacterId;
+  venue: VenueChoice;
+  rollerReady: boolean | null;
+  onSelectVenue: (venue: VenueChoice) => void;
   difficulty: Difficulty;
   onSelectPlayer: (id: CharacterId) => void;
   onSelectCpu: (id: CharacterId) => void;
@@ -19,6 +23,9 @@ interface CharacterSelectProps {
 export function CharacterSelect({
   playerChar,
   cpuChar,
+  venue,
+  rollerReady,
+  onSelectVenue,
   difficulty,
   onSelectPlayer,
   onSelectCpu,
@@ -26,10 +33,11 @@ export function CharacterSelect({
   onBack,
 }: CharacterSelectProps) {
   const selected = CHARACTERS[playerChar];
-  const opponent = CHARACTERS[cpuChar];
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      // Let the native radio group handle arrow keys when it has focus.
+      if (e.target instanceof HTMLInputElement && e.code.startsWith('Arrow')) return;
       if (e.code === 'Enter') {
         e.preventDefault();
         soundEngine.unlock();
@@ -39,6 +47,10 @@ export function CharacterSelect({
         e.preventDefault();
         soundEngine.playMenuBack();
         onBack();
+      } else if (e.code === 'KeyR' && !e.repeat && !e.ctrlKey && !e.metaKey && rollerReady) {
+        soundEngine.unlock();
+        soundEngine.playMenuMove();
+        onSelectVenue(venue === 'home' ? 'roller' : 'home');
       } else if (e.code === 'KeyA' || e.code === 'ArrowLeft') {
         e.preventDefault();
         const idx = CHARACTER_ORDER.indexOf(playerChar);
@@ -57,7 +69,7 @@ export function CharacterSelect({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [onBack, onConfirm, onSelectPlayer, playerChar]);
+  }, [onBack, onConfirm, onSelectPlayer, onSelectVenue, playerChar, rollerReady, venue]);
 
   return (
     <div className="min-h-screen w-full bg-[#0B0D12] text-slate-100 px-6 py-6 md:px-10">
@@ -177,6 +189,52 @@ export function CharacterSelect({
           })}
         </div>
 
+        <fieldset className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <legend className="mb-2 font-display text-lg font-bold tracking-wide">
+            SELECT ARENA <span className="ml-2 font-sans text-xs font-normal text-slate-400">R to switch</span>
+          </legend>
+          {(['home', 'roller'] as const).map(choice => {
+            const id = choice === 'home' ? cpuChar : choice;
+            const info = arenaInfo(id);
+            const disabled = choice === 'roller' && !rollerReady;
+            return (
+              <label
+                key={choice}
+                className={`relative isolate flex items-center gap-3 overflow-hidden rounded-xl border px-4 py-3 focus-within:ring-2 focus-within:ring-sky-400 ${
+                  venue === choice ? 'border-amber-400 bg-[#192030]' : 'border-slate-700 bg-[#141821]'
+                } ${disabled ? 'opacity-60' : 'cursor-pointer hover:border-amber-300'}`}
+              >
+                <img
+                  src={`/assets/arenas/${id}/preview.webp`}
+                  alt=""
+                  className="absolute right-0 inset-y-0 -z-10 h-full w-1/2 object-cover [mask-image:linear-gradient(to_right,transparent,black_65%)]"
+                />
+                <input
+                  type="radio"
+                  name="arena"
+                  checked={venue === choice}
+                  disabled={disabled}
+                  className="accent-amber-400"
+                  onChange={() => {
+                    soundEngine.unlock();
+                    soundEngine.playMenuMove();
+                    onSelectVenue(choice);
+                  }}
+                />
+                <span className="drop-shadow-md">
+                  <span className="block text-xs font-semibold uppercase tracking-wider text-amber-300">
+                    {choice === 'home' ? 'CPU home arena' : 'Bonus arena'}
+                  </span>
+                  <span className="block font-display text-xl font-bold">{info.arenaName}</span>
+                  <span className="block text-xs text-slate-300">
+                    {disabled ? (rollerReady === null ? 'Loading…' : 'Arena unavailable') : info.arenaSubtitle}
+                  </span>
+                </span>
+              </label>
+            );
+          })}
+        </fieldset>
+
         {/* Selected Character Profile + Controls */}
         <div className="bg-[#141821] border border-slate-800 rounded-xl p-6 space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
@@ -187,9 +245,6 @@ export function CharacterSelect({
                 </h3>
                 <span className="text-sm text-amber-400 font-medium">
                   {selected.archetype}
-                </span>
-                <span className="text-xs text-slate-400">
-                  · Arena vs {opponent.name}: {opponent.arenaName}
                 </span>
               </div>
               <p className="text-sm text-slate-300 leading-relaxed">{selected.description}</p>

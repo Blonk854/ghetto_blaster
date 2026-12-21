@@ -5,6 +5,7 @@ import { GROUND_Y, STAGE_HEIGHT, STAGE_WIDTH } from '../engine/simulation';
 import { spriteRegistry } from '../sprites/spriteRegistry';
 import { DOCKSIDE_SLAM } from '../sprites/spriteMetadata';
 import { FighterRuntime, MatchState } from '../types';
+import { arenaInfo, type ArenaId } from '../venues';
 import { drawArenaBackground, drawArenaForeground } from './arenas';
 import { drawFlyingDisc } from './flyingDisc';
 
@@ -449,11 +450,11 @@ function drawHealthBar(
   }
 }
 
-function drawHud(ctx: CanvasRenderingContext2D, state: MatchState) {
+function drawHud(ctx: CanvasRenderingContext2D, state: MatchState, arena: ArenaId) {
   const [f1, f2] = state.fighters;
 
   // Keep names readable as bright signs, rooftops and moonlight pass behind them.
-  if (f2.charId === 'damian' || f2.charId === 'lorena' || f2.charId === 'soy') {
+  if (arena !== 'dylan') {
     const shade = ctx.createLinearGradient(0, 0, 0, 116);
     shade.addColorStop(0, 'rgba(5, 12, 27, 0.5)');
     shade.addColorStop(0.55, 'rgba(5, 12, 27, 0.68)');
@@ -621,7 +622,8 @@ function drawCinematicFinishOverlay(ctx: CanvasRenderingContext2D, state: MatchS
 export function renderMatchScene(
   ctx: CanvasRenderingContext2D,
   state: MatchState,
-  camera?: MatchCameraState
+  camera?: MatchCameraState,
+  arena: ArenaId = state.fighters[1].charId
 ): void {
   ctx.clearRect(0, 0, STAGE_WIDTH, STAGE_HEIGHT);
   ctx.fillStyle = '#05070B';
@@ -638,8 +640,6 @@ export function renderMatchScene(
     applyCameraToContext(ctx, camera);
   }
 
-  // Stage belongs to CPU opponent (slot 1)
-  const stageOwner = state.fighters[1].charId;
   const cameraPan = (camera?.x ?? STAGE_WIDTH / 2) - STAGE_WIDTH / 2;
   // At the top of a wall jump the view can be wider than the painted arena.
   // Keep the backdrop at its native width, anchored to the ground plane.
@@ -651,12 +651,13 @@ export function renderMatchScene(
   }
   drawArenaBackground(
     ctx,
-    stageOwner,
+    arena,
     cameraPan,
     state.frameCount,
     state.timerSeconds,
     state.timerSubFrame,
-    state
+    state,
+    camera?.zoom
   );
   ctx.restore();
 
@@ -750,7 +751,7 @@ export function renderMatchScene(
   drawHitsparks(ctx, state);
   drawArenaForeground(
     ctx,
-    stageOwner,
+    arena,
     state.cameraX,
     state.frameCount,
     state.timerSeconds,
@@ -763,7 +764,7 @@ export function renderMatchScene(
   drawCinematicFinishOverlay(ctx, state);
 
   // HUD sits stably above screen shake
-  drawHud(ctx, state);
+  drawHud(ctx, state, arena);
 
   // Phase banners
   if (state.phase === 'INTRO') {
@@ -782,7 +783,7 @@ export function renderMatchScene(
       drawBanner(
         ctx,
         title,
-        CHARACTERS[stageOwner].arenaName.toUpperCase(),
+        arenaInfo(arena).arenaName.toUpperCase(),
         isFinalRound ? '#FB7185' : '#FACC15',
         {
           alpha,

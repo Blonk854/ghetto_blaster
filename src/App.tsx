@@ -12,6 +12,8 @@ import { loadDamianArena } from './game/rendering/arenas/damianPaintedArena';
 import { loadDylanArena } from './game/rendering/arenas/dylanPaintedArena';
 import { loadLorenaArena } from './game/rendering/arenas/lorenaPaintedArena';
 import { loadSoyArena } from './game/rendering/arenas/soyPaintedArena';
+import { loadRollerArena } from './game/rendering/arenas/rollerArena';
+import type { VenueChoice } from './game/venues';
 import {
   CharacterId,
   Difficulty,
@@ -32,6 +34,9 @@ export default function App() {
   const [difficulty, setDifficulty] = useState<Difficulty>('medium');
   const [playerChar, setPlayerChar] = useState<CharacterId>('soy');
   const [cpuChar, setCpuChar] = useState<CharacterId>('damian');
+  const [venue, setVenue] = useState<VenueChoice>('home');
+  const [rollerReady, setRollerReady] = useState<boolean | null>(null);
+  const arena = venue === 'home' ? cpuChar : venue;
   const [demoChars, setDemoChars] = useState<[CharacterId, CharacterId]>(['soy', 'damian']);
   const [cpuManuallyPicked, setCpuManuallyPicked] = useState(false);
   const [matchKey, setMatchKey] = useState(1);
@@ -55,6 +60,10 @@ export default function App() {
 
   useEffect(() => {
     let active = true;
+    // The optional rink can load independently of home matches and demos.
+    loadRollerArena().then(ready => {
+      if (active) setRollerReady(ready);
+    });
     Promise.all([
       spriteRegistry.ensureInitialized(),
       loadDylanArena(),
@@ -112,6 +121,7 @@ export default function App() {
 
   const handleExitToTitle = useCallback(() => {
     setMatchMode('versus');
+    setVenue('home');
     setScreen('TITLE');
   }, []);
 
@@ -171,6 +181,9 @@ export default function App() {
         <CharacterSelect
           playerChar={playerChar}
           cpuChar={cpuChar}
+          venue={venue}
+          rollerReady={rollerReady}
+          onSelectVenue={setVenue}
           difficulty={difficulty}
           onSelectPlayer={handleSelectPlayer}
           onSelectCpu={handleSelectCpu}
@@ -187,6 +200,7 @@ export default function App() {
         <VersusScreen
           playerChar={playerChar}
           cpuChar={cpuChar}
+          arena={arena}
           difficulty={difficulty}
           onStartMatch={() => {
             setMatchMode('versus');
@@ -203,6 +217,7 @@ export default function App() {
           key={matchKey}
           playerChar={matchMode === 'demo' ? demoChars[0] : playerChar}
           cpuChar={matchMode === 'demo' ? demoChars[1] : cpuChar}
+          arena={matchMode === 'demo' ? demoChars[1] : arena}
           difficulty={difficulty}
           mode={matchMode}
           onMatchComplete={handleMatchComplete}
