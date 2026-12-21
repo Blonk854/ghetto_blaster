@@ -1,8 +1,14 @@
 import { GROUND_Y, STAGE_HEIGHT, STAGE_WIDTH } from '../../engine/constants';
 import { ArenaRenderer, clamp01, countdownWindow, drawSkyGradient } from '../arenaHelpers';
+import { drawDuskLeaves, drawStrayBall, signBrightness } from './eastsideActivity';
+import { drawPaintedSoyArena } from './soyPaintedArena';
 
 export const soyArena: ArenaRenderer = {
-  drawBackground(ctx, cam, t, remaining) {
+  drawBackground(ctx, cam, t, remaining, match) {
+    if (drawPaintedSoyArena(ctx, cam, t, remaining, match)) return;
+
+    // The original procedural stage follows the fighters' midpoint.
+    cam = match?.cameraX ?? cam;
     // Subtle dusk deepening as timer drops below 30s
     const duskDepth = clamp01((30 - remaining) / 25);
 
@@ -48,11 +54,7 @@ export const soyArena: ArenaRenderer = {
 
     // Timer Event @ 55s-40s: Bodega neon sign power buzz & flicker
     const flickerWindow = countdownWindow(remaining, 55, 40);
-    let pulse = 0.72 + Math.sin(t * 0.06) * 0.18;
-    if (flickerWindow !== null) {
-      const buzz = Math.sin(t * 0.7) * Math.cos(t * 1.13);
-      if (buzz > 0.45) pulse = 0.25;
-    }
+    const pulse = signBrightness(t, flickerWindow);
 
     ctx.save();
     ctx.fillStyle = '#0F172A';
@@ -101,29 +103,7 @@ export const soyArena: ArenaRenderer = {
       ctx.fill();
     }
 
-    // Timer Event @ 55s-40s: Stray basketball bouncing across court behind fence
-    if (flickerWindow !== null) {
-      const bx = STAGE_WIDTH + 30 - flickerWindow * (STAGE_WIDTH + 90) + p2 * 0.3;
-      const bounce = Math.abs(Math.sin(flickerWindow * Math.PI * 5.5)) * 78 * (1 - flickerWindow * 0.35);
-      const by = GROUND_Y - 12 - bounce;
-      ctx.save();
-      ctx.translate(bx, by);
-      ctx.rotate(-flickerWindow * 18);
-      ctx.fillStyle = '#EA580C';
-      ctx.beginPath();
-      ctx.arc(0, 0, 12, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = '#431407';
-      ctx.lineWidth = 1.6;
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(-11, 0);
-      ctx.lineTo(11, 0);
-      ctx.moveTo(0, -11);
-      ctx.lineTo(0, 11);
-      ctx.stroke();
-      ctx.restore();
-    }
+    drawStrayBall(ctx, flickerWindow, p2 * 0.3, GROUND_Y);
 
     // Chain-link fence across court back
     ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
@@ -154,17 +134,7 @@ export const soyArena: ArenaRenderer = {
       }
     }
 
-    // Gentle drifting dusk leaves (speed up during late-round gust < 25s)
-    const leafCount = remaining <= 25 ? 11 : 6;
-    const leafSpeed = remaining <= 25 ? 2.1 : 1;
-    ctx.fillStyle = 'rgba(251, 191, 36, 0.45)';
-    for (let i = 0; i < leafCount; i++) {
-      const lx = ((t * leafSpeed * (0.8 + (i % 5) * 0.15) + i * 145) % (STAGE_WIDTH + 60)) - 30;
-      const ly = 135 + (i % 6) * 42 + Math.sin(t * 0.04 + i) * 14;
-      ctx.beginPath();
-      ctx.ellipse(lx, ly, 4, 2, t * 0.05 + i, 0, Math.PI * 2);
-      ctx.fill();
-    }
+    drawDuskLeaves(ctx, t, remaining);
 
     // Ground plane: level blacktop court
     ctx.fillStyle = '#252A36';

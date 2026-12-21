@@ -11,6 +11,7 @@ import { spriteRegistry } from './game/sprites/spriteRegistry';
 import { loadDamianArena } from './game/rendering/arenas/damianPaintedArena';
 import { loadDylanArena } from './game/rendering/arenas/dylanPaintedArena';
 import { loadLorenaArena } from './game/rendering/arenas/lorenaPaintedArena';
+import { loadSoyArena } from './game/rendering/arenas/soyPaintedArena';
 import {
   CharacterId,
   Difficulty,
@@ -55,7 +56,11 @@ export default function App() {
   useEffect(() => {
     let active = true;
     Promise.all([
-      spriteRegistry.ensureInitialized(), loadDylanArena(), loadDamianArena(), loadLorenaArena(),
+      spriteRegistry.ensureInitialized(),
+      loadDylanArena(),
+      loadDamianArena(),
+      loadLorenaArena(),
+      loadSoyArena(),
     ]).then(() => {
       if (active) setAssetsReady(true);
     });
