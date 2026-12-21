@@ -14,7 +14,8 @@ import { loadLorenaArena } from './game/rendering/arenas/lorenaPaintedArena';
 import { loadPlazaArena } from './game/rendering/arenas/plazaArena';
 import { loadSoyArena } from './game/rendering/arenas/soyPaintedArena';
 import { loadRollerArena } from './game/rendering/arenas/rollerArena';
-import { resolveArena, type VenueChoice } from './game/venues';
+import { loadDetroitArena } from './game/rendering/arenas/detroitArena';
+import { resolveArena, type VenueAvailability, type VenueChoice } from './game/venues';
 import {
   CharacterId,
   Difficulty,
@@ -36,7 +37,7 @@ export default function App() {
   const [playerChar, setPlayerChar] = useState<CharacterId>('soy');
   const [cpuChar, setCpuChar] = useState<CharacterId>('damian');
   const [venue, setVenue] = useState<VenueChoice>('home');
-  const [rollerReady, setRollerReady] = useState<boolean | null>(null);
+  const [availability, setAvailability] = useState<VenueAvailability>({ roller: null, detroit: null });
   const arena = resolveArena(venue, playerChar, cpuChar);
   const [demoChars, setDemoChars] = useState<[CharacterId, CharacterId]>(['soy', 'damian']);
   const [cpuManuallyPicked, setCpuManuallyPicked] = useState(false);
@@ -61,10 +62,14 @@ export default function App() {
 
   useEffect(() => {
     let active = true;
-    // The optional rink can load independently of home matches and demos.
-    loadRollerArena().then(ready => {
-      if (active) setRollerReady(ready);
-    });
+    // Bonus arenas load independently of home matches and demos.
+    function trackVenue(id: keyof VenueAvailability, loading: Promise<boolean>) {
+      loading.then(ready => {
+        if (active) setAvailability(current => ({ ...current, [id]: ready }));
+      });
+    }
+    trackVenue('roller', loadRollerArena());
+    trackVenue('detroit', loadDetroitArena());
     Promise.all([
       spriteRegistry.ensureInitialized(),
       loadDylanArena(),
@@ -184,7 +189,7 @@ export default function App() {
           playerChar={playerChar}
           cpuChar={cpuChar}
           venue={venue}
-          rollerReady={rollerReady}
+          availability={availability}
           onSelectVenue={setVenue}
           difficulty={difficulty}
           onSelectPlayer={handleSelectPlayer}

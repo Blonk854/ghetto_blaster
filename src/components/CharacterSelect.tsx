@@ -3,7 +3,9 @@ import { ArrowLeft } from 'lucide-react';
 import { CHARACTER_ORDER, CHARACTERS } from '../game/characters';
 import { soundEngine } from '../game/audio/soundEngine';
 import { CharacterId, Difficulty } from '../game/types';
-import { arenaInfo, arenaPreview, resolveArena, venueChoices, type VenueChoice } from '../game/venues';
+import {
+  arenaInfo, arenaPreview, resolveArena, venueChoices, venueReady, type VenueAvailability, type VenueChoice,
+} from '../game/venues';
 import { ControlsReference } from './ControlsReference';
 import { FighterPortrait } from './FighterPortrait';
 
@@ -11,7 +13,7 @@ interface CharacterSelectProps {
   playerChar: CharacterId;
   cpuChar: CharacterId;
   venue: VenueChoice;
-  rollerReady: boolean | null;
+  availability: VenueAvailability;
   onSelectVenue: (venue: VenueChoice) => void;
   difficulty: Difficulty;
   onSelectPlayer: (id: CharacterId) => void;
@@ -24,7 +26,7 @@ export function CharacterSelect({
   playerChar,
   cpuChar,
   venue,
-  rollerReady,
+  availability,
   onSelectVenue,
   difficulty,
   onSelectPlayer,
@@ -49,7 +51,7 @@ export function CharacterSelect({
         soundEngine.playMenuBack();
         onBack();
       } else if (e.code === 'KeyR' && !e.repeat && !e.ctrlKey && !e.metaKey) {
-        const options = venueChoices(playerChar, cpuChar).filter(id => id !== 'roller' || rollerReady);
+        const options = venueChoices(playerChar, cpuChar).filter(id => venueReady(id, availability));
         soundEngine.unlock();
         soundEngine.playMenuMove();
         onSelectVenue(options[(options.indexOf(activeVenue) + 1) % options.length]);
@@ -71,7 +73,7 @@ export function CharacterSelect({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [onBack, onConfirm, onSelectPlayer, onSelectVenue, playerChar, cpuChar, rollerReady, activeVenue]);
+  }, [onBack, onConfirm, onSelectPlayer, onSelectVenue, playerChar, cpuChar, availability, activeVenue]);
 
   return (
     <div className="min-h-screen w-full bg-[#0B0D12] text-slate-100 px-6 py-6 md:px-10">
@@ -198,11 +200,14 @@ export function CharacterSelect({
           {venueChoices(playerChar, cpuChar).map(choice => {
             const id = resolveArena(choice, playerChar, cpuChar);
             const info = arenaInfo(id);
-            const disabled = choice === 'roller' && !rollerReady;
+            const ready = venueReady(choice, availability);
+            const disabled = !ready;
             return (
               <label
                 key={choice}
                 className={`relative isolate flex items-center gap-3 overflow-hidden rounded-xl border px-4 py-3 focus-within:ring-2 focus-within:ring-sky-400 ${
+                  choice === 'detroit' && playerChar !== cpuChar ? 'md:col-span-2' : ''
+                } ${
                   activeVenue === choice ? 'border-amber-400 bg-[#192030]' : 'border-slate-700 bg-[#141821]'
                 } ${disabled ? 'opacity-60' : 'cursor-pointer hover:border-amber-300'}`}
               >
@@ -229,7 +234,7 @@ export function CharacterSelect({
                   </span>
                   <span className="block font-display text-xl font-bold">{info.arenaName}</span>
                   <span className="block text-xs text-slate-300">
-                    {disabled ? (rollerReady === null ? 'Loading…' : 'Arena unavailable') : info.arenaSubtitle}
+                    {disabled ? (ready === null ? 'Loading…' : 'Arena unavailable') : info.arenaSubtitle}
                   </span>
                 </span>
               </label>

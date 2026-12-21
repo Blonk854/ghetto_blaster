@@ -10,10 +10,19 @@ const bonusArenas = {
     arenaName: 'Lantern Courtyard Market',
     arenaSubtitle: 'Old Quarter Plaza · Evening',
   },
+  detroit: {
+    arenaName: 'Motor City Dead End',
+    arenaSubtitle: 'Detroit, Michigan · Winter Dusk',
+  },
 };
 
 export type ArenaId = CharacterId | keyof typeof bonusArenas;
 export type VenueChoice = 'home' | 'player' | keyof typeof bonusArenas;
+export type VenueAvailability = Record<'roller' | 'detroit', boolean | null>;
+
+export function venueReady(choice: VenueChoice, availability: VenueAvailability) {
+  return choice === 'roller' || choice === 'detroit' ? availability[choice] : true;
+}
 
 export function isBonusArena(id: ArenaId): id is keyof typeof bonusArenas {
   return id in bonusArenas;
@@ -36,5 +45,8 @@ export function arenaPreview(id: ArenaId) {
 }
 
 export function venueChoices(player: CharacterId, cpu: CharacterId): VenueChoice[] {
-  return player === cpu ? ['home', 'roller', 'lantern'] : ['home', 'roller', 'lantern', 'player'];
+  const options: VenueChoice[] = ['home', 'roller', 'lantern'];
+  if (player !== cpu) options.push('player');
+  options.push('detroit');
+  return options;
 }
