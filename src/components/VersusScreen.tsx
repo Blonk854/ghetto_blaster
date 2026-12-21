@@ -3,7 +3,7 @@ import { ArrowLeft } from 'lucide-react';
 import { CHARACTERS } from '../game/characters';
 import { soundEngine } from '../game/audio/soundEngine';
 import { CharacterId, Difficulty } from '../game/types';
-import { arenaInfo, type ArenaId } from '../game/venues';
+import { arenaInfo, isBonusArena, type ArenaId } from '../game/venues';
 import { FighterPortrait } from './FighterPortrait';
 
 interface VersusScreenProps {
@@ -60,7 +60,7 @@ export function VersusScreen({
         </button>
 
         <div className="text-right text-xs text-slate-400">
-          {arena === 'roller' ? 'Bonus Arena' : 'Home Arena'} ·{' '}
+          {isBonusArena(arena) ? 'Bonus Arena' : 'Home Arena'} ·{' '}
           <span className="text-slate-100 font-semibold">{venue.arenaName}</span> · {venue.arenaSubtitle}
         </div>
       </div>

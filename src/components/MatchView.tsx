@@ -22,7 +22,7 @@ import {
 } from '../game/engine/simulation';
 import { renderMatchScene } from '../game/rendering/matchRenderer';
 import { CharacterId, Difficulty, MatchResultSummary, MatchState } from '../game/types';
-import { arenaInfo, type ArenaId } from '../game/venues';
+import { arenaInfo, isBonusArena, type ArenaId } from '../game/venues';
 import { ControlsReference } from './ControlsReference';
 import { VolumeControls } from './VolumeControls';
 
@@ -53,6 +53,7 @@ export function MatchView({
   onExitDemoToTitle,
 }: MatchViewProps) {
   const isDemo = mode === 'demo';
+  const musicStage = isBonusArena(arena) ? cpuChar : arena;
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const inputMgrRef = useRef<KeyboardInputManager | null>(null);
   const cpu1Ref = useRef<CpuController>(new CpuController(0));
@@ -77,11 +78,11 @@ export function MatchView({
       } else {
         soundEngine.unlock();
         if (!winTransitionedRef.current) {
-          soundEngine.resumeBattleMusic(cpuChar);
+          soundEngine.resumeBattleMusic(musicStage);
         }
       }
     },
-    [cpuChar, isDemo]
+    [musicStage, isDemo]
   );
 
   const handleRestartMatch = useCallback(() => {
@@ -98,8 +99,8 @@ export function MatchView({
     pausedRef.current = false;
     setPaused(false);
     inputMgrRef.current?.setGameplayFocus(!isDemo);
-    soundEngine.startBattleMusic(cpuChar, { forceNewTrack: true });
-  }, [cpuChar, difficulty, isDemo, playerChar]);
+    soundEngine.startBattleMusic(musicStage, { forceNewTrack: true });
+  }, [cpuChar, difficulty, isDemo, musicStage, playerChar]);
 
   useEffect(() => {
     if (!isDemo) return;
@@ -136,7 +137,7 @@ export function MatchView({
     mgr.setGameplayFocus(!isDemo);
 
     soundEngine.unlock();
-    soundEngine.startBattleMusic(cpuChar, { forceNewTrack: true });
+    soundEngine.startBattleMusic(musicStage, { forceNewTrack: true });
 
     let rafId = 0;
     let lastTime = performance.now();
@@ -244,7 +245,7 @@ export function MatchView({
       }
       screenShake.reset();
     };
-  }, [arena, cpuChar, difficulty, isDemo, onMatchComplete, playerChar, setPauseState]);
+  }, [arena, cpuChar, difficulty, isDemo, musicStage, onMatchComplete, playerChar, setPauseState]);
 
   const p1Info = CHARACTERS[playerChar];
   const cpuInfo = CHARACTERS[cpuChar];

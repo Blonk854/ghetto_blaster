@@ -452,7 +452,7 @@ export const STAGE_TRACKS: Record<CharacterId, StageTrack[]> = {
   ],
 
   // --------------------------------------------------------------------------
-  // LORENA — Lantern Courtyard Market (Evening): Mariachi, Cumbia & Fiesta Arcade
+  // LORENA — Plaza del Ritmo: Mariachi, Cumbia & Fiesta Arcade
   // --------------------------------------------------------------------------
   lorena: [
     {

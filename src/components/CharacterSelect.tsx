@@ -3,7 +3,7 @@ import { ArrowLeft } from 'lucide-react';
 import { CHARACTER_ORDER, CHARACTERS } from '../game/characters';
 import { soundEngine } from '../game/audio/soundEngine';
 import { CharacterId, Difficulty } from '../game/types';
-import { arenaInfo, type VenueChoice } from '../game/venues';
+import { arenaInfo, arenaPreview, resolveArena, venueChoices, type VenueChoice } from '../game/venues';
 import { ControlsReference } from './ControlsReference';
 import { FighterPortrait } from './FighterPortrait';
 
@@ -33,6 +33,7 @@ export function CharacterSelect({
   onBack,
 }: CharacterSelectProps) {
   const selected = CHARACTERS[playerChar];
+  const activeVenue = venue === 'player' && playerChar === cpuChar ? 'home' : venue;
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -47,10 +48,11 @@ export function CharacterSelect({
         e.preventDefault();
         soundEngine.playMenuBack();
         onBack();
-      } else if (e.code === 'KeyR' && !e.repeat && !e.ctrlKey && !e.metaKey && rollerReady) {
+      } else if (e.code === 'KeyR' && !e.repeat && !e.ctrlKey && !e.metaKey) {
+        const options = venueChoices(playerChar, cpuChar).filter(id => id !== 'roller' || rollerReady);
         soundEngine.unlock();
         soundEngine.playMenuMove();
-        onSelectVenue(venue === 'home' ? 'roller' : 'home');
+        onSelectVenue(options[(options.indexOf(activeVenue) + 1) % options.length]);
       } else if (e.code === 'KeyA' || e.code === 'ArrowLeft') {
         e.preventDefault();
         const idx = CHARACTER_ORDER.indexOf(playerChar);
@@ -69,7 +71,7 @@ export function CharacterSelect({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [onBack, onConfirm, onSelectPlayer, onSelectVenue, playerChar, rollerReady, venue]);
+  }, [onBack, onConfirm, onSelectPlayer, onSelectVenue, playerChar, cpuChar, rollerReady, activeVenue]);
 
   return (
     <div className="min-h-screen w-full bg-[#0B0D12] text-slate-100 px-6 py-6 md:px-10">
@@ -193,26 +195,26 @@ export function CharacterSelect({
           <legend className="mb-2 font-display text-lg font-bold tracking-wide">
             SELECT ARENA <span className="ml-2 font-sans text-xs font-normal text-slate-400">R to switch</span>
           </legend>
-          {(['home', 'roller'] as const).map(choice => {
-            const id = choice === 'home' ? cpuChar : choice;
+          {venueChoices(playerChar, cpuChar).map(choice => {
+            const id = resolveArena(choice, playerChar, cpuChar);
             const info = arenaInfo(id);
             const disabled = choice === 'roller' && !rollerReady;
             return (
               <label
                 key={choice}
                 className={`relative isolate flex items-center gap-3 overflow-hidden rounded-xl border px-4 py-3 focus-within:ring-2 focus-within:ring-sky-400 ${
-                  venue === choice ? 'border-amber-400 bg-[#192030]' : 'border-slate-700 bg-[#141821]'
+                  activeVenue === choice ? 'border-amber-400 bg-[#192030]' : 'border-slate-700 bg-[#141821]'
                 } ${disabled ? 'opacity-60' : 'cursor-pointer hover:border-amber-300'}`}
               >
                 <img
-                  src={`/assets/arenas/${id}/preview.webp`}
+                  src={arenaPreview(id)}
                   alt=""
                   className="absolute right-0 inset-y-0 -z-10 h-full w-1/2 object-cover [mask-image:linear-gradient(to_right,transparent,black_65%)]"
                 />
                 <input
                   type="radio"
                   name="arena"
-                  checked={venue === choice}
+                  checked={activeVenue === choice}
                   disabled={disabled}
                   className="accent-amber-400"
                   onChange={() => {
@@ -223,7 +225,7 @@ export function CharacterSelect({
                 />
                 <span className="drop-shadow-md">
                   <span className="block text-xs font-semibold uppercase tracking-wider text-amber-300">
-                    {choice === 'home' ? 'CPU home arena' : 'Bonus arena'}
+                    {choice === 'home' ? 'CPU home arena' : choice === 'player' ? 'Your home arena' : 'Bonus arena'}
                   </span>
                   <span className="block font-display text-xl font-bold">{info.arenaName}</span>
                   <span className="block text-xs text-slate-300">

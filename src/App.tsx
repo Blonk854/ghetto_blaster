@@ -11,9 +11,10 @@ import { spriteRegistry } from './game/sprites/spriteRegistry';
 import { loadDamianArena } from './game/rendering/arenas/damianPaintedArena';
 import { loadDylanArena } from './game/rendering/arenas/dylanPaintedArena';
 import { loadLorenaArena } from './game/rendering/arenas/lorenaPaintedArena';
+import { loadPlazaArena } from './game/rendering/arenas/plazaArena';
 import { loadSoyArena } from './game/rendering/arenas/soyPaintedArena';
 import { loadRollerArena } from './game/rendering/arenas/rollerArena';
-import type { VenueChoice } from './game/venues';
+import { resolveArena, type VenueChoice } from './game/venues';
 import {
   CharacterId,
   Difficulty,
@@ -36,7 +37,7 @@ export default function App() {
   const [cpuChar, setCpuChar] = useState<CharacterId>('damian');
   const [venue, setVenue] = useState<VenueChoice>('home');
   const [rollerReady, setRollerReady] = useState<boolean | null>(null);
-  const arena = venue === 'home' ? cpuChar : venue;
+  const arena = resolveArena(venue, playerChar, cpuChar);
   const [demoChars, setDemoChars] = useState<[CharacterId, CharacterId]>(['soy', 'damian']);
   const [cpuManuallyPicked, setCpuManuallyPicked] = useState(false);
   const [matchKey, setMatchKey] = useState(1);
@@ -69,6 +70,7 @@ export default function App() {
       loadDylanArena(),
       loadDamianArena(),
       loadLorenaArena(),
+      loadPlazaArena(),
       loadSoyArena(),
     ]).then(() => {
       if (active) setAssetsReady(true);

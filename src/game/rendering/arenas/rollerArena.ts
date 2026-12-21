@@ -1,7 +1,6 @@
-import { soundEngine } from '../../audio/soundEngine';
 import { STAGE_HEIGHT, STAGE_WIDTH } from '../../engine/constants';
-import type { MatchState } from '../../types';
 import { type ArenaRenderer, clamp01, loadArenaLayer } from '../arenaHelpers';
+import { arenaBeat } from './arenaBeat';
 import { drawBoothLights, drawMirrorBall, drawReflections } from './discoLights';
 import { drawRinkCrowd, drawRinkDJ, drawSkaters } from './rollerCrowd';
 
@@ -38,24 +37,11 @@ const WIDTH = 1672;
 const HEIGHT = 941;
 const RAIL_BASE = 672;
 
-// Sample once per simulation tick. A paused match keeps its exact lighting,
-// and a silent preview gets a steady 120 BPM clock.
-const clocks = new WeakMap<MatchState, { tick: number; beat: number }>();
-
-function rinkBeat(t: number, match?: MatchState) {
-  if (!match) return t / 30;
-  const last = clocks.get(match);
-  if (last?.tick === t) return last.beat;
-  const beat = soundEngine.getBattleBeat() ?? (last && last.tick < t ? last.beat + (t - last.tick) / 30 : t / 30);
-  clocks.set(match, { tick: t, beat });
-  return beat;
-}
-
 export const rollerArena: ArenaRenderer = {
   drawBackground(ctx, cameraPan, t, remaining, match, zoom = 1) {
     if (!layers) return;
     const { mural, rafters, mirrorball, skaters, booths, dj, maple, rail, spectators } = layers;
-    const beat = rinkBeat(t, match);
+    const beat = arenaBeat(t, match);
     const pulse = (1 - beat % 1) ** 3;
     const disco = clamp01((60 - remaining) / 6);
     const intensity = 0.52 + 0.22 * pulse + 0.23 * disco;

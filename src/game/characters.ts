@@ -631,8 +631,8 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
     accentColor: '#F472B6',
     secondaryColor: '#831843',
     fxSecondaryColor: '#ECC25C',
-    arenaName: 'Lantern Courtyard Market',
-    arenaSubtitle: 'Old Quarter Plaza · Evening',
+    arenaName: 'Plaza del Ritmo',
+    arenaSubtitle: 'Guanajuato, México · Dusk',
     winQuote: 'Blink twice and you miss the combo. Catch you next set!',
     winQuotes: [
       'Blink twice and you miss the combo. Catch you next set!',
