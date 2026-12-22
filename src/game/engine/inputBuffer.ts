@@ -1,5 +1,6 @@
 import { SOY_CLOSE_RANGE, soyNormal, soySpecial, soyThrow } from '../soyMoves';
 import { CHARACTERS } from '../characters';
+import { isDamianSpin } from '../damianSpins';
 import { dylanThrow } from '../dylanThrows';
 import {
   BufferedMoveIntent,
@@ -10,6 +11,7 @@ import {
   MoveButton,
   MoveData,
   MoveId,
+  SpecialMoveId,
 } from '../types';
 import {
   JUMP_BUFFER_FRAMES,
@@ -59,7 +61,8 @@ export function resolveNormalMove(
   cfg: CharacterConfig,
   button: MoveButton,
   crouching: boolean,
-  airborne: boolean
+  airborne: boolean,
+  direction = 5
 ): MoveData {
   if (cfg.id === 'soy' && (airborne || crouching)) return soyNormal(cfg, button, airborne ? 'jump' : 'crouch');
   if (airborne) {
@@ -145,6 +148,37 @@ export function resolveNormalMove(
   if (crouching) {
     return button.startsWith('a1') ? cfg.moves.crouchA1 : cfg.moves.crouchA2;
   }
+  if (cfg.id === 'damian' && direction === 6 && button === 'a1L') {
+    // The descending hand reaches waist height on the jab's three active ticks.
+    return {
+      ...cfg.moves.a1L,
+      name: 'Forward Light Punch',
+      anim: 'forwardAttack1L',
+      hitLevel: 'mid',
+      cancelable: false,
+      hitbox: { x: 28, y: -119, w: 76, h: 39 },
+    };
+  }
+  if (cfg.id === 'damian' && direction === 6 && button === 'a2L') {
+    // The tucked knee catches standing opponents but passes over a crouch.
+    return {
+      ...cfg.moves.a2L,
+      name: 'Forward Light Kick',
+      anim: 'forwardAttack2L',
+      hitLevel: 'mid',
+      cancelable: false,
+      hitbox: { x: 6, y: -130, w: 43, h: 50 },
+    };
+  }
+  if (cfg.id === 'damian' && direction === 6 && button === 'a2H') {
+    return {
+      ...cfg.moves.a2H,
+      name: 'Forward Heavy Kick',
+      anim: 'forwardAttack2H',
+      hitLevel: 'overhead',
+      hitbox: { x: 8, y: -208, w: 44, h: 132 },
+    };
+  }
   return cfg.moves[button];
 }
 
@@ -183,7 +217,7 @@ function detectSpecialIdForButton(
   input: InputState,
   button: MoveButton,
   airborne: boolean
-): 'special1' | 'special2' | 'special3' | null {
+): SpecialMoveId | null {
   const cfg = CHARACTERS[f.charId];
   const dir = toRelativeNumpad(input, f.facing);
   const isA1 = button.startsWith('a1');
@@ -196,8 +230,20 @@ function detectSpecialIdForButton(
   if (f.charId === 'soy' && isA1 && hasDirectionalSequence(f.inputHistory, [6, 2, 3], MOTION_WINDOW_FRAMES)) return 'special3';
 
   if (cfg.specialInputType === 'motion') {
+    if (cfg.id === 'damian' && isA1 && (dir === 4 || dir === 5) &&
+        hasDirectionalSequence(f.inputHistory, [6, 3, 2, 1, 4], 20)) {
+      return 'special3';
+    }
     if (isA1 && hasDirectionalSequence(f.inputHistory, [2, 3, 6], MOTION_WINDOW_FRAMES)) {
       return 'special1';
+    }
+    if (cfg.id === 'damian' && isA2) {
+      // Don't reuse an old forward roll after a newer Dockside Slam motion.
+      const recent = f.inputHistory.slice(-MOTION_WINDOW_FRAMES);
+      const lastBack = recent.map(sample => sample.dir).lastIndexOf(4);
+      if (hasDirectionalSequence(recent.slice(lastBack + 1), [2, 3, 6], MOTION_WINDOW_FRAMES)) {
+        return button === 'a2H' ? 'spinningClothesline' : 'spinningLariat';
+      }
     }
     if (
       f.charId === 'lorena' &&
@@ -270,7 +316,7 @@ export function captureInputToBuffer(
 
   if (pressedButtons.length > 0) {
     // Check if any newly pressed button completes a special motion/charge
-    let matchedSpecial: { id: 'special1' | 'special2' | 'special3'; button: MoveButton } | null = null;
+    let matchedSpecial: { id: SpecialMoveId; button: MoveButton } | null = null;
     for (const btn of pressedButtons) {
       const spId = detectSpecialIdForButton(f, input, btn, airborne);
       if (spId) {
@@ -305,9 +351,11 @@ export function captureInputToBuffer(
     }
 
     const chosenBtn = pickHighestPriorityButton(pressedButtons);
+    const direction = toRelativeNumpad(input, f.facing);
     buf.normal = {
       kind: 'normal',
-      moveId: resolveNormalMove(CHARACTERS[f.charId], chosenBtn, input.down, airborne).id,
+      moveId: resolveNormalMove(CHARACTERS[f.charId], chosenBtn, input.down, airborne, direction).id,
+      direction,
       button: chosenBtn,
       crouching: input.down,
       ttl: NORMAL_BUFFER_FRAMES,
@@ -637,6 +685,15 @@ export function consumeBufferedNormal(
 
   const cfg = CHARACTERS[f.charId];
   const crouching = norm.crouching || input.down;
+  // Damian's velocity and facing are fixed at takeoff, even after releasing forward.
+  if (f.charId === 'damian' && airborne && f.vx * f.facing > 0 && norm.button === 'a1H' && !crouching) {
+    return {
+      ...cfg.moves.airA1,
+      name: 'Forward Jumping Heavy Punch',
+      anim: 'forwardAirAttack1H',
+      hitbox: { x: 36, y: -128, w: 112, h: 46 },
+    };
+  }
   if (f.charId === 'soy') {
     if (airborne) return soyNormal(cfg, norm.button, Math.abs(f.vx) < 0.1 ? 'neutral' : 'jump');
     if (!crouching && (f.opponentDistance ?? Infinity) < SOY_CLOSE_RANGE && f.opponentGrounded) {
@@ -707,7 +764,7 @@ export function consumeBufferedNormal(
   if (lorenaCmd) return lorenaCmd;
   const dylanCmd = resolveDylanCommandNormal(f, norm.button, input, crouching, airborne);
   if (dylanCmd) return dylanCmd;
-  return resolveNormalMove(cfg, norm.button, crouching, airborne);
+  return resolveNormalMove(cfg, norm.button, crouching, airborne, norm.direction);
 }
 
 export function consumeBufferedCancelMove(
@@ -720,6 +777,9 @@ export function consumeBufferedCancelMove(
     return null;
   }
 
+  // Piledriver and spins require a return to neutral. Keep Barge and Dockside cancels.
+  const buffered = f.inputBuffer.special?.moveId;
+  if (f.charId === 'damian' && (buffered === 'special3' || isDamianSpin(buffered))) return null;
   const sp = consumeBufferedSpecial(f, airborne);
   if (sp) return sp;
 
@@ -735,7 +795,9 @@ export function consumeBufferedCancelMove(
       ? soyNormal(cfg, f.inputBuffer.normal.button, 'close')
       : resolveLorenaCommandNormal(f, f.inputBuffer.normal.button, input, crouching, false) ??
         resolveDylanCommandNormal(f, f.inputBuffer.normal.button, input, crouching, false) ??
-        resolveNormalMove(cfg, f.inputBuffer.normal.button, crouching, false);
+        resolveNormalMove(cfg, f.inputBuffer.normal.button, crouching, false, f.inputBuffer.normal.direction);
+    // The advancing overhead must start from neutral. The low sweep still chains.
+    if (cfg.id === 'damian' && candidate.anim === 'forwardAttack2H') return null;
     if (canChainCancel(currentMove, candidate)) {
       return candidate;
     }

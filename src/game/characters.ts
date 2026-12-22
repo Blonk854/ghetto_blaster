@@ -1,5 +1,7 @@
 import { configureSoy } from './soyMoves';
-import { CharacterConfig, CharacterId, MoveData, MoveId } from './types';
+import { spinningPiledriver } from './damianThrows';
+import { spinningClothesline, spinningLariat } from './damianSpins';
+import { CharacterConfig, CharacterId, ExtraSpecialId, MoveData, MoveId } from './types';
 
 function makeMoves(overrides: Partial<Record<MoveId, Partial<MoveData>>>, base: {
   pDamage: number;
@@ -8,6 +10,7 @@ function makeMoves(overrides: Partial<Record<MoveId, Partial<MoveData>>>, base: 
   speedBonus: number;
   special1: MoveData;
   special2: MoveData;
+  extraSpecials?: Partial<Record<ExtraSpecialId, MoveData>>;
 }): CharacterConfig['moves'] {
   const s = base.speedBonus;
   const r = base.reach;
@@ -207,6 +210,7 @@ function makeMoves(overrides: Partial<Record<MoveId, Partial<MoveData>>>, base: 
     },
     special1: base.special1,
     special2: base.special2,
+    ...base.extraSpecials,
   };
 
   for (const key of Object.keys(overrides) as MoveId[]) {
@@ -399,6 +403,21 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
         input: 'S → S+A → A + Kick (U/I/O)',
         summary: 'Unblockable close-range clinch slam that flips corner control.',
       },
+      {
+        name: spinningPiledriver.name,
+        input: 'D → S+D → S → S+A → A + Punch (J/K/L)',
+        summary: 'Half-circle back at point-blank range. Two spins and an unblockable slam. A miss leaves Damian open.',
+      },
+      {
+        name: spinningLariat.name,
+        input: 'S → S+D → D + Light or Medium Kick (U/I)',
+        summary: 'Spin to knock down jumpers on either side. Crouching opponents can sweep under the arms.',
+      },
+      {
+        name: spinningClothesline.name,
+        input: 'S → S+D → D + Heavy Kick (O)',
+        summary: 'Spin twice to catch a late approach. The extra turn knocks down. A block or miss leaves you open.',
+      },
     ],
     moves: makeMoves(
       {
@@ -415,6 +434,7 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
       {
         pDamage: 1.22,
         kDamage: 1.15,
+        extraSpecials: { special3: spinningPiledriver, spinningLariat, spinningClothesline },
         reach: 1.16,
         speedBonus: -2,
         special1: {

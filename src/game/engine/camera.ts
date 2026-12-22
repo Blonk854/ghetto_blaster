@@ -1,4 +1,6 @@
 import { CHARACTERS } from '../characters';
+import { isDamianSpin } from '../damianSpins';
+import { isPiledriver, PILEDRIVER } from '../damianThrows';
 import { FighterRuntime, MatchState } from '../types';
 import { GROUND_Y, STAGE_HEIGHT, STAGE_WIDTH } from './constants';
 
@@ -38,6 +40,13 @@ function isWallFlip(f: FighterRuntime): boolean {
 function fighterTop(f: FighterRuntime): number {
   // Reserve the overhead reach from the start so the camera settles before the raise.
   if (isOverheadVictory(f)) return f.y - 320 - 96;
+  // Leave space under the timer for Damian's raised boot before it reaches full height.
+  if (f.charId === 'damian' && f.animId === 'forwardAttack2H' && f.stateFrame < 20) return f.y - 286 - 96;
+  // Frame the forward jump from takeoff so a flying punch and its target both clear the HUD.
+  if (f.charId === 'damian' && ((f.state === 'JUMP' && f.vx * f.facing > 0) || f.animId === 'forwardAirAttack1H')) {
+    const rise = Math.min(0, f.vy) ** 2 / (2 * CHARACTERS.damian.gravity);
+    return f.y - rise - 245 - 112;
+  }
   // A second ascent can carry the inverted sneakers above the stage. Start
   // easing up during the cling and keep the floor in view through the flip.
   if (isWallFlip(f)) {
@@ -62,6 +71,12 @@ function computeCameraTargets(state: MatchState): {
   isCinematicFinish: boolean;
 } {
   const [f1, f2] = state.fighters;
+  // Frame the whole orbit from the catch, including during a match-winning KO.
+  // Following the opponent's x each quarter turn would jerk the camera sideways.
+  const driver = state.fighters.find(f => isPiledriver(f) && f.moveHasHit && f.stateFrame < PILEDRIVER.release);
+  if (driver) {
+    return { targetX: STAGE_WIDTH / 2, targetY: STAGE_HEIGHT / 2 - 24, targetZoom: 1, isCinematicFinish: false };
+  }
   // The Time Over strip leaves room for both full poses. Keep the defeated
   // fighter in frame instead of panning to the winner at the opposite wall.
   const showTimeout = state.fighters.some(f => f.charId === 'damian' && f.state === 'DEFEAT');
@@ -137,7 +152,10 @@ function computeCameraTargets(state: MatchState): {
   }
 
   // Ensure vertical jump arcs stay framed comfortably below the HUD and above the floor edge
-  const topNeeded = Math.min(fighterTop(f1), fighterTop(f2));
+  // Leave space above the spinning arms for the incoming jumper and knockback arc.
+  const antiAirSpin = (isDamianSpin(f1.animId) && f2.y < GROUND_Y) ||
+    (isDamianSpin(f2.animId) && f1.y < GROUND_Y);
+  const topNeeded = Math.min(fighterTop(f1), fighterTop(f2), antiAirSpin ? -32 : Infinity);
   const wallFlip = isWallFlip(f1) || isWallFlip(f2);
   const bottomNeeded = wallFlip ? GROUND_Y + 24 :
     topNeeded < 0 ? GROUND_Y + 56 : Math.min(STAGE_HEIGHT, Math.max(f1.y, f2.y) + 56);

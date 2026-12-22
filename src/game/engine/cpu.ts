@@ -94,7 +94,7 @@ export class CpuController {
     return inp;
   }
 
-  private queueQuarterCircle(facing: 1 | -1, forward: boolean, btn: 'a1M' | 'a2M'): void {
+  private queueQuarterCircle(facing: 1 | -1, forward: boolean, btn: 'a1M' | 'a2M' | 'a2H'): void {
     const horiz: -1 | 1 = forward ? 1 : -1;
     const f1 = this.dirToInput(facing, 0, true);
     const f2 = this.dirToInput(facing, horiz, true);
@@ -169,6 +169,14 @@ export class CpuController {
       return whiff;
     }
 
+    // Time the flying punch so the fist is still extended on the way down.
+    if (cpu.charId === 'damian' && cpu.state === 'JUMP' && cpu.vx * cpu.facing > 0 &&
+        cpu.stateFrame >= 21 && cpu.stateFrame < 29 && obs.dist < 238) {
+      this.currentHold = createEmptyInput();
+      this.decisionCooldown = 18;
+      return { ...this.currentHold, a1H: true };
+    }
+
     // 3. Lorena wall-jump when airborne near edge
     if (
       cpu.charId === 'lorena' &&
@@ -183,6 +191,12 @@ export class CpuController {
 
     // 4. Anti-air response when opponent jumps in
     if (obs.playerAirborne && obs.dist < 172 && this.rand() < params.antiAirRate) {
+      if (cpu.charId === 'damian' && cpu.y >= GROUND_Y) {
+        this.queueQuarterCircle(cpu.facing, true, 'a2M');
+        this.currentHold = createEmptyInput();
+        this.decisionCooldown = 27;
+        return this.activeScript.shift()!;
+      }
       if (cpu.charId === 'dylan' && cpu.chargeDownWindow > 0) {
         const flash = this.dirToInput(cpu.facing, 0, false, true);
         flash.a2H = true;
@@ -221,7 +235,15 @@ export class CpuController {
     if (obs.dist < 124) {
       const roll = this.rand();
       if (cpu.charId === 'damian' && roll < params.specialRate * 0.65) {
-        this.queueQuarterCircle(cpu.facing, false, 'a2M'); // Cargo Slam
+        // Finish the same five directions as the player. Keep Dockside for longer reaches.
+        if (obs.dist < 92 && !obs.playerAirborne && roll < params.specialRate * 0.3) {
+          this.activeScript.push(this.dirToInput(cpu.facing, 1), this.dirToInput(cpu.facing, 1, true));
+          this.queueQuarterCircle(cpu.facing, false, 'a1M');
+          this.currentHold = createEmptyInput();
+          this.decisionCooldown = 60;
+          return this.activeScript.shift()!;
+        }
+        this.queueQuarterCircle(cpu.facing, false, 'a2M'); // Dockside Slam
         this.decisionCooldown = 14;
         return this.activeScript.shift()!;
       }
@@ -255,6 +277,49 @@ export class CpuController {
     // 7. Mid-range (124 - 275px)
     if (obs.dist < 275) {
       const roll = this.rand();
+      // Jump into punching range, then reassess on descent in case the jump was interrupted.
+      if (cpu.charId === 'damian' && cpu.y >= GROUND_Y && obs.dist >= 210 &&
+          !obs.playerAirborne && obs.playerState !== 'WALK_FWD' && roll < params.aggression * 0.4) {
+        this.currentHold = createEmptyInput();
+        this.decisionCooldown = 21;
+        return this.dirToInput(cpu.facing, 1, false, true);
+      }
+      // Reach a low guard beyond the chop with the advancing overhead.
+      if (cpu.charId === 'damian' && cpu.y >= GROUND_Y && obs.dist >= 151 && obs.dist < 175 &&
+          (obs.playerState === 'CROUCH' || obs.playerState === 'BLOCK_CROUCH' || obs.playerState === 'CROUCH_DOWN') &&
+          roll < params.aggression * 0.55) {
+        const overhead = this.dirToInput(cpu.facing, 1);
+        overhead.a2H = true;
+        this.currentHold = createEmptyInput();
+        this.decisionCooldown = 40;
+        return overhead;
+      }
+      // Hop into range against a standing target. Crouchers duck the knee.
+      if (cpu.charId === 'damian' && cpu.y >= GROUND_Y && obs.playerState === 'IDLE' &&
+          obs.dist < 133 && roll < params.aggression * 0.35) {
+        const knee = this.dirToInput(cpu.facing, 1);
+        knee.a2L = true;
+        this.currentHold = createEmptyInput();
+        this.decisionCooldown = 20;
+        return knee;
+      }
+      // The chop reaches past Damian's jab and can connect against a crouch.
+      if (cpu.charId === 'damian' && cpu.y >= GROUND_Y && !obs.playerAirborne &&
+          obs.dist < 151 && obs.playerState !== 'WALK_FWD' && roll < params.aggression * 0.5) {
+        const chop = this.dirToInput(cpu.facing, 1);
+        chop.a1L = true;
+        this.currentHold = createEmptyInput();
+        this.decisionCooldown = 17;
+        return chop;
+      }
+      // The longer spin covers a walk-in. Use delayed perception, just like the anti-air.
+      if (cpu.charId === 'damian' && cpu.y >= GROUND_Y && obs.playerState === 'WALK_FWD' &&
+          obs.dist < 210 && roll < params.specialRate) {
+        this.queueQuarterCircle(cpu.facing, true, 'a2H');
+        this.currentHold = createEmptyInput();
+        this.decisionCooldown = 48;
+        return this.activeScript.shift()!;
+      }
       if (cfg.specialInputType === 'motion' && roll < params.specialRate * 0.45) {
         const useS1 = this.rand() < 0.55;
         this.queueQuarterCircle(cpu.facing, useS1, useS1 ? 'a1M' : 'a2M');

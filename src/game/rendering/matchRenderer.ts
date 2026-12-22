@@ -1,4 +1,5 @@
 import { CHARACTERS } from '../characters';
+import { isPiledriver, PILEDRIVER } from '../damianThrows';
 import { applyCameraToContext, isOverheadVictory, MatchCameraState } from '../engine/camera';
 import { applyScreenShakeToContext, screenShake } from '../engine/screenShake';
 import { GROUND_Y, STAGE_HEIGHT, STAGE_WIDTH } from '../engine/simulation';
@@ -666,6 +667,25 @@ function drawCinematicFinishOverlay(ctx: CanvasRenderingContext2D, state: MatchS
   ctx.restore();
 }
 
+// On the front-facing turn the opponent crosses in front of Damian's torso,
+// but the clasped hands still cover the waist. Trace cell 8 from its 2x pivot.
+function drawPiledriverGrip(ctx: CanvasRenderingContext2D, f: FighterRuntime): void {
+  const scale = CHARACTERS.damian.spriteScale;
+  ctx.save();
+  ctx.translate(f.x, f.y);
+  ctx.scale(f.facing * scale / 2, scale / 2);
+  ctx.beginPath();
+  ctx.moveTo(-87, -223);
+  for (const [x, y] of [
+    [-62, -232], [-23, -229], [-15, -239], [0, -241], [16, -240], [25, -229],
+    [62, -232], [86, -218], [87, -188], [54, -182], [29, -183], [17, -194],
+    [-21, -194], [-37, -182], [-65, -183], [-87, -190],
+  ]) ctx.lineTo(x, y);
+  ctx.clip();
+  spriteRegistry.drawSpriteFrame(ctx, 'damian', 'special3', 7, 0, 0, 1, 2);
+  ctx.restore();
+}
+
 export function renderMatchScene(
   ctx: CanvasRenderingContext2D,
   state: MatchState,
@@ -716,6 +736,9 @@ export function renderMatchScene(
   // Render defending/idle fighter first, attacking fighter on top
   const drawOrder: [FighterRuntime, FighterRuntime] =
     f2.state === 'ATTACK' && f1.state !== 'ATTACK' ? [f1, f2] : [f2, f1];
+  if (isPiledriver(drawOrder[1]) && drawOrder[1].animFrame === 7 && drawOrder[0].bodyToss) {
+    drawOrder.reverse();
+  }
 
   for (const f of drawOrder) {
     const cfg = CHARACTERS[f.charId];
@@ -737,16 +760,21 @@ export function renderMatchScene(
 
     // Rotate the caught fighter around the waist, behind Damian's clasped hands.
     const thrower = state.fighters[1 - f.slot];
-    if (f.bodyToss?.slamImpactTick !== undefined && thrower.animId === 'special2') {
-      const { scoop, lift } = DOCKSIDE_SLAM;
+    const spinning = isPiledriver(thrower);
+    if (f.bodyToss?.slamImpactTick !== undefined && (thrower.animId === 'special2' || spinning)) {
+      const { scoop, lift } = spinning ? PILEDRIVER : DOCKSIDE_SLAM;
       const turn = Math.max(0, Math.min(1, (thrower.stateFrame - scoop + 1) / (lift - scoop + 1)));
       const center = { soy: 113, lorena: 97, dylan: 103, damian: 121 }[f.charId];
       ctx.save();
-      ctx.translate(f.x, f.y - center);
+      const seated = spinning && thrower.stateFrame >= PILEDRIVER.impact;
+      ctx.translate(f.x, f.y - center + (seated && f.charId === 'soy' ? 8 : 0));
       ctx.rotate(thrower.facing * Math.PI * turn);
+      if (spinning && (thrower.animFrame === 5 || thrower.animFrame === 7)) ctx.scale(0.68, 1);
+      const reversed = spinning && thrower.animFrame === 6;
       spriteRegistry.drawSpriteFrame(ctx, f.charId, f.charId === 'soy' ? 'hitstun' : 'idle',
-        0, 0, center, thrower.facing === 1 ? -1 : 1, cfg.spriteScale);
+        0, 0, center, reversed ? thrower.facing : thrower.facing === 1 ? -1 : 1, cfg.spriteScale);
       ctx.restore();
+      if (spinning && thrower.animFrame === 7) drawPiledriverGrip(ctx, thrower);
       continue;
     }
 
@@ -872,6 +900,8 @@ export function renderMatchScene(
     if (o.kind === 'KO') {
       const winner = state.fighters[o.winner];
       const loser = state.fighters[1 - o.winner];
+      // Keep the inverted fighter visible through both spins before announcing the slam.
+      if (isPiledriver(winner) && winner.stateFrame < PILEDRIVER.impact) return;
       const winName = CHARACTERS[winner.charId].name.toUpperCase();
       ctx.save();
       if (overheadVictory && loser.charId === 'lorena' && winner.charId !== 'lorena' && winner.charId !== 'damian') {

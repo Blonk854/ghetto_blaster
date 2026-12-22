@@ -54,7 +54,7 @@ test('Damian walks toward either side, sounds both heel strikes and stops in gua
   }
 });
 
-test('Forward steps slow against an opponent and yield to a jab or retreat', () => {
+test('Forward steps slow against an opponent and yield to a chop or retreat', () => {
   const state = match();
   const [p, q] = state.fighters;
   q.x = p.x + (CHARACTERS.damian.pushWidth + CHARACTERS.soy.pushWidth) / 2;
@@ -70,7 +70,7 @@ test('Forward steps slow against an opponent and yield to a jab or retreat', () 
   assert.equal(p.animId, 'walkForward');
   assert.equal(p.animFrame, 0);
   stepMatch(state, { ...right, a1L: true }, empty);
-  assert.equal(p.animId, 'attack1L');
+  assert.equal(p.animId, 'forwardAttack1L');
   assert.ok(!state.audioEvents.includes('step'));
 });
 

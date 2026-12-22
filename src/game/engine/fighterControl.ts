@@ -1,23 +1,51 @@
 import { CHARACTERS } from '../characters';
 import { AIR_TOSS_RELEASE } from '../dylanThrows';
+import { isPiledriver, PILEDRIVER, piledriverHeight } from '../damianThrows';
 import { shoryukenFlightTicks } from '../soyMoves';
 import { animationFor, frameTicks, LORENA_FLIP_GUARD, SPRITE_BAKE_SCALE } from '../sprites/spriteMetadata';
 import { CharacterConfig, FighterRuntime, InputState, MatchState } from '../types';
-import { setAnim, spawnEffect, triggerCombatShake } from './combatHelpers';
+import { DAMIAN_KICK_LANDING, setAnim, spawnEffect, triggerCombatShake } from './combatHelpers';
 import { beginMove, tryStartAttack, tryStartCancelMove } from './commandParser';
 import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y, VISUAL_HITBOX_SCALE } from './constants';
-import { consumeBufferedJump } from './inputBuffer';
+import { clearInputBuffer, consumeBufferedJump } from './inputBuffer';
+
+function advanceKick(f: FighterRuntime, opp: FighterRuntime, distance: number): void {
+  const separation = (CHARACTERS[f.charId].pushWidth + CHARACTERS[opp.charId].pushWidth) / 2;
+  const room = (opp.x - f.x) * f.facing - separation;
+  f.x += f.facing * Math.min(distance, Math.max(0, room));
+}
+
+// Ease through the pivot and tuck. The painted cells already include the vertical lift.
+function heavyKickTravel(tick: number): number {
+  const t = Math.max(0, Math.min(1, (tick - 4) / (DAMIAN_KICK_LANDING - 4)));
+  return 112 * t * t * (3 - 2 * t);
+}
 
 function stepAttackState(
   state: MatchState,
   f: FighterRuntime,
+  opp: FighterRuntime,
   cfg: CharacterConfig,
   input: InputState,
   airborne: boolean
 ): boolean {
   const m = f.currentMove!;
-  const total = m.startup + m.active + m.recovery;
+  const driving = isPiledriver(f) && f.moveHasHit;
+  const total = driving ? PILEDRIVER.end : m.startup + m.active + m.recovery;
   const shoryuken = f.charId === 'soy' && m.id === 'special3';
+  const overhead = f.charId === 'damian' && m.anim === 'forwardAttack2H';
+
+  // Keep normal jump momentum after the punch recovers, advancing physics once per tick.
+  if (f.charId === 'damian' && m.anim === 'forwardAirAttack1H') {
+    if (f.stateFrame < total) {
+      stepJumpFlight(state, f, cfg);
+      return true;
+    }
+    f.currentMove = null;
+    f.state = 'JUMP';
+    f.stateFrame = 0;
+    return false;
+  }
 
   // Spawn projectile on the first active frame if applicable
   if (m.projectile && f.stateFrame === m.startup) {
@@ -55,7 +83,22 @@ function stepAttackState(
     f.vx = (m.velocityX ?? 0) * f.facing;
   }
   // Airborne or forward-moving attack physics
-  if (airborne || (m.velocityY !== undefined && (!m.launchOnActive || f.stateFrame >= m.startup))) {
+  if (driving) {
+    f.y = GROUND_Y - piledriverHeight(f.stateFrame);
+  } else if (overhead || (f.charId === 'damian' && m.anim === 'forwardAttack2L')) {
+    if (overhead) {
+      advanceKick(f, opp, heavyKickTravel(f.stateFrame) - heavyKickTravel(f.stateFrame - 1));
+    } else {
+      // Keep the tuck at the apex and include the landing in the kick's recovery.
+      const progress = f.stateFrame / total;
+      f.y = GROUND_Y - 4 * 30 * progress * (1 - progress);
+      advanceKick(f, opp, 80 / total);
+    }
+    if (f.stateFrame === (overhead ? DAMIAN_KICK_LANDING : total)) {
+      spawnEffect(state, 'dust', f.x, GROUND_Y, '#CBD5E1', f.facing);
+      state.audioEvents.push('land');
+    }
+  } else if (airborne || (m.velocityY !== undefined && (!m.launchOnActive || f.stateFrame >= m.startup))) {
     const hovering = m.hoverFrames && f.stateFrame >= m.startup + 6 && f.stateFrame < m.startup + m.hoverFrames;
     if (hovering) f.vy = 0;
     else f.vy += cfg.gravity;
@@ -156,7 +199,8 @@ function stepAttackState(
       f.vx = 0;
       f.state = input.down ? 'CROUCH' : 'IDLE';
       f.stateFrame = 0;
-      setAnim(f, input.down ? 'crouchIdle' : 'idle', true);
+      setAnim(f, input.down ? 'crouchIdle' : overhead ? 'crouchUp' : 'idle', true);
+      if (overhead && !input.down) f.animFrame = 1;
     }
     return false;
   }
@@ -197,6 +241,7 @@ function stepAirborneState(
   const airMove = tryStartAttack(f, input, true);
   if (airMove) {
     beginMove(state, f, airMove);
+    if (f.charId === 'damian' && airMove.anim === 'forwardAirAttack1H') stepJumpFlight(state, f, cfg);
     return;
   }
 
@@ -229,9 +274,19 @@ function stepAirborneState(
     return;
   }
 
+  stepJumpFlight(state, f, cfg);
+}
+
+function stepJumpFlight(state: MatchState, f: FighterRuntime, cfg: CharacterConfig): void {
   f.vy += cfg.gravity;
   f.x += f.vx;
   f.y += f.vy;
+
+  if (f.state === 'ATTACK') {
+    if (f.y < GROUND_Y) return;
+    f.currentMove = null;
+    clearInputBuffer(f);
+  }
 
   if (f.state === 'WALL_JUMP' && f.stateFrame > 12) {
     f.state = 'JUMP';
@@ -364,6 +419,8 @@ function stepGroundedNeutral(
 
   // Idle
   f.vx = 0;
+  // The kick ends in a full crouch. Show the rise without delaying movement or guard.
+  if (f.charId === 'damian' && f.state === 'IDLE' && f.animId === 'crouchUp' && f.stateFrame < 3) return;
   // Rise from a crouching hit or wakeup without delaying movement or guard.
   if ((f.charId === 'lorena' || f.charId === 'dylan') && f.state === 'IDLE' && f.animId === 'crouchUp' &&
       f.stateFrame < 6 && !turning) return;
@@ -513,7 +570,7 @@ export function stepFighterControl(
   }
 
   if (f.state === 'ATTACK' && f.currentMove) {
-    const stillAttacking = stepAttackState(state, f, cfg, input, airborne);
+    const stillAttacking = stepAttackState(state, f, opp, cfg, input, airborne);
     if (stillAttacking) {
       return;
     }

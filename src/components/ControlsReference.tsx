@@ -35,6 +35,26 @@ export function ControlsReference({ characterId }: ControlsReferenceProps) {
             <span className="text-slate-300">Kicks (Light / Med / Heavy)</span>
             <span className="font-mono-nums text-xs font-semibold text-sky-300">U / I / O</span>
           </div>
+          {characterId === 'damian' && (
+            <>
+              <div className="flex items-center justify-between px-3.5 py-2.5">
+                <span className="text-slate-300">Forward Light Punch</span>
+                <span className="font-mono-nums text-xs text-amber-300">Toward + J</span>
+              </div>
+              <div className="flex items-center justify-between px-3.5 py-2.5">
+                <span className="text-slate-300">Forward Light Kick</span>
+                <span className="font-mono-nums text-xs text-amber-300">Toward + U</span>
+              </div>
+              <div className="flex items-center justify-between px-3.5 py-2.5">
+                <span className="text-slate-300">Forward Heavy Kick (Overhead)</span>
+                <span className="font-mono-nums text-xs text-amber-300">Toward + O</span>
+              </div>
+              <div className="flex items-center justify-between px-3.5 py-2.5">
+                <span className="text-slate-300">Forward Jumping Heavy Punch</span>
+                <span className="font-mono-nums text-xs text-amber-300">L during forward jump</span>
+              </div>
+            </>
+          )}
           <div className="flex items-center justify-between px-3.5 py-2.5">
             <span className="text-slate-300">Confirm / Pause</span>
             <span className="font-mono-nums text-xs font-semibold text-slate-100">Enter / Esc</span>

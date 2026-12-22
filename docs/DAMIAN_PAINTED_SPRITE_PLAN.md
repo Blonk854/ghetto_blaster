@@ -124,7 +124,7 @@ The [review script](../output/damian-siberian-splash/review.mjs) verifies the sh
 
 The [painted sheet](../public/assets/animations/damian/forward-jumping-heavy-punch.png) follows the three [Forward Jump H. Punch poses](../output/damian-forward-jumping-heavy-punch/reference.png). Damian pulls his fist back, rotates his shoulder into a horizontal punch and returns to the first drawing. The first and third poses match exactly on both sheets. The 576 × 432 cells use a pivot at (256, 400) to leave space for the trailing feet and extended fist. See the [generation notes](../public/assets/animations/damian/forward-jumping-heavy-punch.generation.json).
 
-The [review script](../output/damian-forward-jumping-heavy-punch/review.mjs) checks the inspector and both game facings. The arena preview uses the existing forward jump and substitutes the new artwork during Jumping Fist’s five ticks of windup, eight of extension and nine of recovery. The normal descent and landing follow. Live matches still use the regular jumping heavy punch, with no changes to inputs, movement, hitboxes or damage.
+The [review script](../output/damian-forward-jumping-heavy-punch/review.mjs) checks the inspector and both game facings. The arena preview uses the existing forward jump and substitutes the new artwork during Jumping Fist’s five ticks of windup, eight of extension and nine of recovery. The normal descent and landing follow. The [live Forward Jumping Heavy Punch](DAMIAN_GAMEPLAY_PLAN.md#forward-jumping-heavy-punch-gameplay-review) uses L during a forward jump and is ready for gameplay review.
 
 ## Forward Heavy Kick artwork approved
 
@@ -134,7 +134,7 @@ The [review script](../output/damian-forward-jumping-heavy-punch/review.mjs) che
 
 The [painted sheet](../public/assets/animations/damian/forward-heavy-kick.png) follows the six [Forward H. Kick poses](../output/damian-forward-heavy-kick/reference.png). Poses 1, 3 and 6 reuse the second forward walk drawing, first jumping heavy kick drawing and full crouch. The knee lift sits 36 atlas pixels higher to match the reference. Poses 2, 4 and 5 are the newly painted pivot, high kick and airborne tuck. Each 512 × 512 cell uses a floor pivot at (256, 480). See the [generation notes](../public/assets/animations/damian/forward-heavy-kick.generation.json).
 
-The preview uses the standing heavy kick’s 40 ticks at 60 Hz. The first four drawings each hold for five ticks, followed by six ticks for the tuck and fourteen for the landing. The [review script](../output/damian-forward-heavy-kick/review.mjs) checks the reused drawings, inspector and both game facings. It stages a 112-pixel advance and uses the existing crouch rise to return to guard. Live controls, movement, hitboxes and damage remain unchanged.
+The preview uses the standing heavy kick’s 40 ticks at 60 Hz. The first four drawings each hold for five ticks, followed by six ticks for the tuck and fourteen for the landing. The [review script](../output/damian-forward-heavy-kick/review.mjs) checks the reused drawings, inspector and both game facings. The [live Forward Heavy Kick](DAMIAN_GAMEPLAY_PLAN.md#forward-heavy-kick-gameplay-review) uses toward + O, advances up to 112 pixels and knocks down through low guard. Gameplay approved.
 
 ## Forward Light Kick artwork approved
 
@@ -144,7 +144,7 @@ The preview uses the standing heavy kick’s 40 ticks at 60 Hz. The first four d
 
 The [Forward L. Kick row](../output/damian-forward-light-kick/reference.png) repeats the three Jump drawings with floor shadows. The [review script](../output/damian-forward-light-kick/review.mjs) checks those source pixels and verifies the inspector and both game facings against Damian’s [approved jump sheet](../public/assets/animations/damian/neutral-jump.png).
 
-The preview uses the standing light kick’s 20 ticks at 60 Hz. Damian lifts off for eight ticks, tucks his knees for four and descends for eight. The arena preview stages an 80-pixel advance with a 30-pixel rise. Live inputs, travel, hitboxes and damage remain unchanged.
+The preview uses the standing light kick’s 20 ticks at 60 Hz. Damian lifts off for eight ticks, tucks his knees for four and descends for eight. The [live Forward Light Kick](DAMIAN_GAMEPLAY_PLAN.md#forward-light-kick-gameplay-review) uses toward + U, advances up to 80 pixels and rises 30 pixels. Gameplay approved.
 
 ## Forward Light Punch artwork approved
 
@@ -154,7 +154,7 @@ The preview uses the standing light kick’s 20 ticks at 60 Hz. Damian lifts off
 
 The [painted sheet](../public/assets/animations/damian/forward-light-punch.png) follows the four [Forward L. Punch poses](../output/damian-forward-light-punch/reference.png). Damian raises his open hand above his curls, swings forward, chops down at waist height and follows through beside his front knee. Each 448 × 480 cell uses a floor pivot at (192, 448). The [generation notes](../public/assets/animations/damian/forward-light-punch.generation.json) include the prompt and references.
 
-The preview uses the standing jab’s 17 ticks at 60 Hz. It holds the raise for four ticks, swing for three, chop for three and follow-through for seven. The [review script](../output/damian-forward-light-punch/review.mjs) checks the inspector, both game facings and the floor line. The arena preview stages the animation between idle poses. Forward plus light punch still uses the existing jab in live matches.
+The preview uses the standing jab’s 17 ticks at 60 Hz. It holds the raise for four ticks, swing for three, chop for three and follow-through for seven. The [review script](../output/damian-forward-light-punch/review.mjs) checks the inspector, both game facings and the floor line. The [live Forward Light Punch](DAMIAN_GAMEPLAY_PLAN.md#forward-light-punch-gameplay-review) uses toward + J and has gameplay approval.
 
 ## Spinning Clothesline artwork approved
 
@@ -164,7 +164,7 @@ The preview uses the standing jab’s 17 ticks at 60 Hz. It holds the raise for 
 
 The [four poses after the divider](../output/damian-spinning-clothesline/reference.png) match Lariat poses 5–8 pixel for pixel. Damian starts with all eight approved [Lariat drawings](../public/assets/animations/damian/spinning-lariat.png), then repeats the front sweep, right profile, back sweep and left profile. Both clips share the same sheet and floor pivot. The [review script](../output/damian-spinning-clothesline/review.mjs) verifies the source poses, inspector output and [both game facings](../output/damian-spinning-clothesline/checks.png).
 
-The proposed animation holds guard for six ticks and each turning pose for three ticks at 60 Hz. The extra turn starts on tick 27 and adds 12 ticks, bringing the full clip to 39 ticks (0.65 seconds). The arena preview stages the sequence between idle poses. Live commands, hitboxes and balance are unchanged.
+The animation holds guard for six ticks and each turning pose for three ticks at 60 Hz. The extra turn starts on tick 27 and adds 12 ticks, bringing the full clip to 39 ticks (0.65 seconds). The [Spinning Clothesline gameplay](DAMIAN_GAMEPLAY_PLAN.md#spinning-clothesline-gameplay-review) is approved.
 
 ## Spinning Lariat artwork approved
 
@@ -174,7 +174,7 @@ The proposed animation holds guard for six ticks and each turning pose for three
 
 The [painted sheet](../public/assets/animations/damian/spinning-lariat.png) follows the eight poses before the dashed divider in the [supplied reference](../output/damian-spinning-lariat/reference.png). Pose 1 reuses the opening guard from standing heavy kick. Four new drawings show the right profile, back sweep, left profile and front sweep. Poses 6–8 repeat poses 2–4 exactly. Each 512 × 448 cell has its floor pivot at (256, 416). The [generation notes](../public/assets/animations/damian/spinning-lariat.generation.json) include the art prompt and references.
 
-The preview holds guard for six ticks and each turning pose for three ticks at 60 Hz, for a total of 27 ticks. The [review script](../output/damian-spinning-lariat/review.mjs) checks the inspector, both game facings, the floor line and repeated cells. The arena preview stages the move between idle poses. Live commands, hitboxes and combat timing remain unchanged.
+The preview holds guard for six ticks and each turning pose for three ticks at 60 Hz, for a total of 27 ticks. The [review script](../output/damian-spinning-lariat/review.mjs) checks the inspector, both game facings, the floor line and repeated cells. The [approved Spinning Lariat gameplay](DAMIAN_GAMEPLAY_PLAN.md#spinning-lariat-gameplay-review) follows the same 27 ticks.
 
 ## Spinning Piledriver artwork approved
 
@@ -186,7 +186,7 @@ The [painted sheet](../public/assets/animations/damian/spinning-piledriver.png) 
 
 The inspector plays one rotation with holds of 6, 5, 4, 6, 3, 3, 3, 3, 6 and 8 ticks at 60 Hz. The [paired preview](../output/damian-spinning-piledriver/pair.mjs) stages two rotations by repeating poses 5–8. It pauses on the catch, lands on animation tick 45 and releases on tick 51. The [comparison](../output/damian-spinning-piledriver/review.mjs) slows both fighters for review. All timing is proposed.
 
-The throw has no live command yet. The proposed input is half-circle back plus punch, with priority over Bouncer Barge if both motions are buffered. Dockside Slam keeps quarter-circle back plus kick. Confirm the input, spin count and balance before adding combat and CPU behavior.
+The [live Spinning Piledriver](DAMIAN_GAMEPLAY_PLAN.md#spinning-piledriver-gameplay-review) now uses half-circle back plus punch. Matches play two rotations and the inspector retains the original single rotation. Gameplay approved.
 
 ## Results sequence approved December 21, 2026
 
@@ -577,14 +577,16 @@ Inputs assume facing right.
 
 ## Additional moves on the supplied sheet
 
+See the [gameplay integration plan](DAMIAN_GAMEPLAY_PLAN.md) for proposed commands, combat rules and the review order for all 18 moves. Artwork approval and gameplay approval are tracked separately.
+
 These need separate gameplay decisions. The order below prioritizes the two moves that most clearly establish Damian as a grappler. Keep the existing specials accessible.
 
 | Priority | Sheet rows | Proposed use |
 | --- | --- | --- |
-| 1 | Spinning Piledriver | [Animation approved](#spinning-piledriver-artwork-approved). Gameplay decisions pending. |
-| 2 | Spinning Lariat, Spinning Clothesline | [Lariat artwork approved](#spinning-lariat-artwork-approved). [Clothesline artwork approved](#spinning-clothesline-artwork-approved). Decide input, active arm positions and recovery before enabling the moves in combat. |
-| 3 | Forward L. Punch, Forward L. Kick, Forward H. Kick | [Forward Light Punch](#forward-light-punch-artwork-approved), [Forward Light Kick](#forward-light-kick-artwork-approved) and [Forward Heavy Kick](#forward-heavy-kick-artwork-approved) artwork approved. Decide separately whether standing H. Kick should become a high kick. |
-| 4 | Forward Jump H. Punch, Siberian Splash, Jump Headbutt, Knee Drop | [Forward Jumping Heavy Punch](#forward-jumping-heavy-punch-artwork-approved), [Siberian Splash](#siberian-splash-artwork-approved), [Jump Headbutt](#jump-headbutt-artwork-approved) and [Knee Drop](#knee-drop-artwork-approved) artwork approved. Define landing behavior and which side each move can hit. |
+| 1 | Spinning Piledriver | [Animation approved](#spinning-piledriver-artwork-approved). [Gameplay approved](DAMIAN_GAMEPLAY_PLAN.md#spinning-piledriver-gameplay-review). |
+| 2 | Spinning Lariat, Spinning Clothesline | [Lariat artwork approved](#spinning-lariat-artwork-approved). [Lariat gameplay approved](DAMIAN_GAMEPLAY_PLAN.md#spinning-lariat-gameplay-review). [Clothesline artwork approved](#spinning-clothesline-artwork-approved). [Clothesline gameplay approved](DAMIAN_GAMEPLAY_PLAN.md#spinning-clothesline-gameplay-review). |
+| 3 | Forward L. Punch, Forward L. Kick, Forward H. Kick | [Forward Light Punch](#forward-light-punch-artwork-approved), [Forward Light Kick](#forward-light-kick-artwork-approved) and [Forward Heavy Kick](#forward-heavy-kick-artwork-approved) artwork approved. [Forward Light Punch gameplay approved](DAMIAN_GAMEPLAY_PLAN.md#forward-light-punch-gameplay-review). [Forward Light Kick gameplay approved](DAMIAN_GAMEPLAY_PLAN.md#forward-light-kick-gameplay-review). [Forward Heavy Kick gameplay approved](DAMIAN_GAMEPLAY_PLAN.md#forward-heavy-kick-gameplay-review). Decide separately whether standing H. Kick should become a high kick. |
+| 4 | Forward Jump H. Punch, Siberian Splash, Jump Headbutt, Knee Drop | [Forward Jumping Heavy Punch](#forward-jumping-heavy-punch-artwork-approved), [Siberian Splash](#siberian-splash-artwork-approved), [Jump Headbutt](#jump-headbutt-artwork-approved) and [Knee Drop](#knee-drop-artwork-approved) artwork approved. [Forward Jumping Heavy Punch gameplay ready for review](DAMIAN_GAMEPLAY_PLAN.md#forward-jumping-heavy-punch-gameplay-review). |
 | 5 | Suplex, Face Grab, Chest Grab, Bite Grab, Grounder | [Bite Grab artwork approved](#bite-grab-artwork-approved). [Suplex artwork approved](#suplex-artwork-approved). [Face Grab artwork approved](#face-grab-artwork-approved). [Chest Grab artwork approved](#chest-grab-artwork-approved). [Grounder artwork approved](#grounder-artwork-approved). Build close throws and repeatable holds on the paired throw system. Set a release rule for each hold. |
 | 6 | Atomic Drop, Aerial Shoulder Toss, Double Russian Suplex | [Atomic Drop artwork approved](#atomic-drop-artwork-approved). [Aerial Shoulder Toss artwork approved](#aerial-shoulder-toss-artwork-approved). [Double Russian Suplex artwork approved](#double-russian-suplex-artwork-approved). Add longer throws once grip tracking, airborne catches, camera framing and impact timing work. |
 

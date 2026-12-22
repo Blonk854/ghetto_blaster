@@ -41,7 +41,7 @@ test('All three jump directions show the full heavy swing on an early miss', () 
     for (let t = 1; t <= 27; t++) {
       stepMatch(state, { ...empty, a1H: t === 5 }, empty);
       if (t >= 5 && t < 27) {
-        assert.equal(a.animId, 'airAttack1H');
+        assert.equal(a.animId, travel > 0 ? 'forwardAirAttack1H' : 'airAttack1H');
         assert.equal(a.animFrame, t < 10 ? 0 : t < 18 ? 1 : 2);
       }
     }

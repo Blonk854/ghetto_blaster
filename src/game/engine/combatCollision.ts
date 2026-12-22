@@ -1,6 +1,8 @@
 import { CHARACTERS } from '../characters';
+import { carryPiledriver, isPiledriver, PILEDRIVER } from '../damianThrows';
+import { CLOTHESLINE_END, CLOTHESLINE_TURN, isDamianSpin, lariatArms } from '../damianSpins';
 import { carryDylanThrow, startDylanThrow } from '../dylanThrows';
-import { animationFor, DOCKSIDE_SLAM, frameTicks, SPRITE_BAKE_SCALE } from '../sprites/spriteMetadata';
+import { animationFor, DAMIAN_CLOTHESLINE_CELLS, DOCKSIDE_SLAM, frameTicks, SPRITE_BAKE_SCALE } from '../sprites/spriteMetadata';
 import { forwardJumpHeavyKickContact } from '../sprites/lorenaForwardJumpHeavyKick';
 import { hurricaneHitbox, shoryukenHitbox, SOY_CLOSE_RANGE } from '../soyMoves';
 import { FighterRuntime, HitsparkTier, InputState, MatchState, MoveData } from '../types';
@@ -70,6 +72,9 @@ function applyStrikeHit(
   contactY: number,
   reaction: StrikeReaction = 'hitstun'
 ): void {
+  // A rear sweep pushes the target away without turning Damian mid-spin.
+  const strikeFacing = isDamianSpin(move.id) && defender.x !== attacker.x
+    ? (defender.x > attacker.x ? 1 : -1) : attacker.facing;
   // Check armor on defender
   if (
     defender.state === 'ATTACK' &&
@@ -86,9 +91,9 @@ function applyStrikeHit(
     triggerCombatDamageShake(state, {
       damage: move.damage,
       category: 'armor',
-      directionX: attacker.facing,
+      directionX: strikeFacing,
     });
-    spawnHitsparkBurst(state, 'armor', impactX, impactY, attacker.facing, '#FBBF24');
+    spawnHitsparkBurst(state, 'armor', impactX, impactY, strikeFacing, '#FBBF24');
     state.audioEvents.push('hitLight');
     return;
   }
@@ -98,7 +103,7 @@ function applyStrikeHit(
   if (blocked) {
     defender.health = Math.max(0, defender.health - move.chipDamage);
     defender.stunFrames = move.blockstun;
-    defender.vx = move.knockbackX * 0.65 * attacker.facing;
+    defender.vx = move.knockbackX * 0.65 * strikeFacing;
     defender.state = defenderInput.down ? 'BLOCK_CROUCH' : 'BLOCK_STAND';
     defender.stateFrame = 0;
     defender.currentMove = null;
@@ -109,7 +114,7 @@ function applyStrikeHit(
       triggerCombatDamageShake(state, {
         damage: move.damage,
         category: 'block',
-        directionX: attacker.facing,
+        directionX: strikeFacing,
       });
     }
     if (defender.charId === 'damian' && defender.state === 'BLOCK_STAND' && attacker.charId === 'soy' &&
@@ -119,13 +124,18 @@ function applyStrikeHit(
       impactX = defender.x + defender.facing * 41 * CHARACTERS.damian.spriteScale;
       impactY = attacker.y - (move.anim === 'attack1L' ? 139.5 : 143.5) * CHARACTERS.soy.spriteScale;
     }
-    spawnEffect(state, 'block', impactX, impactY, '#60A5FA', attacker.facing);
-    spawnHitsparkBurst(state, 'block', impactX, impactY, attacker.facing, '#60A5FA');
+    spawnEffect(state, 'block', impactX, impactY, '#60A5FA', strikeFacing);
+    spawnHitsparkBurst(state, 'block', impactX, impactY, strikeFacing, '#60A5FA');
     state.audioEvents.push('block');
     return;
   }
 
   // Clean Hit!
+  const clotheslineFinish = move.id === 'spinningClothesline' && move.knockdown;
+  if (clotheslineFinish && attacker.currentMove) {
+    // Only a clean finishing sweep avoids the extra recovery. Never modify the shared move.
+    attacker.currentMove = { ...attacker.currentMove, recovery: CLOTHESLINE_END - move.startup - move.active };
+  }
   // Read the stance before clearing an interrupted crouching move.
   const isLightFlurryHit = !!move.maxHits && move.maxHits > 1 && move.hitstop <= 4;
   const isHeavy = !isLightFlurryHit && (move.hitstop >= 8 || move.knockdown || !!move.isSpecial || !!move.isCommandGrab);
@@ -159,6 +169,12 @@ function applyStrikeHit(
   }
   defender.health = Math.max(0, defender.health - move.damage);
   const isKO = defender.health <= 0;
+  // A projectile already in flight can break the grip after the catch.
+  if (isPiledriver(defender) && attacker.bodyToss) {
+    attacker.bodyToss = undefined;
+    attacker.stunFrames = Math.min(32, attacker.stunFrames);
+    attacker.vy = 0;
+  }
   defender.currentMove = null;
   clearInputBuffer(defender);
   attacker.comboCount += 1;
@@ -169,14 +185,15 @@ function applyStrikeHit(
   defender.hitShakeFrames = isHeavy ? 10 : isLightFlurryHit ? 4 : 6;
 
   const airborneKnockdown = move.knockdown || defender.y < GROUND_Y;
-  defender.vx = move.knockbackX * attacker.facing;
+  defender.vx = move.knockbackX * strikeFacing;
 
   if (airborneKnockdown) {
     defender.vy = move.knockbackY < 0 ? move.knockbackY : -6.2;
-    const slam = attacker.charId === 'damian' && move.anim === 'special2';
+    const slam = attacker.charId === 'damian' && move.isCommandGrab;
     const bodyToss = attacker.charId === 'lorena' && move.isCommandGrab;
     // Start the lift off the floor so grounded knockdown friction doesn't cancel it.
-    if ((defender.charId === 'lorena' && defender.y >= GROUND_Y && !bodyToss && !slam) ||
+    if ((clotheslineFinish && defender.y >= GROUND_Y) ||
+        (defender.charId === 'lorena' && defender.y >= GROUND_Y && !bodyToss && !slam) ||
         (attacker.charId === 'soy' && (move.anim === 'shoulderThrow' || move.anim === 'hipThrow'))) {
       defender.y = GROUND_Y - 1;
     }
@@ -185,11 +202,15 @@ function applyStrikeHit(
     defender.stunFrames = 32;
     setAnim(defender, 'knockdown', true);
     if (slam) {
+      const timing = isPiledriver(attacker) ? PILEDRIVER : DOCKSIDE_SLAM;
+      const slamImpactTick = timing.impact - attacker.stateFrame;
+      // The longer flight must not consume the grounded knockdown before landing.
+      if (timing === PILEDRIVER) defender.stunFrames += slamImpactTick;
       defender.vy = 0;
       defender.bodyToss = {
         dx: defender.x - attacker.x, dy: 0,
-        slamImpactTick: DOCKSIDE_SLAM.impact - attacker.stateFrame,
-        releaseTick: DOCKSIDE_SLAM.release - 1 - attacker.stateFrame,
+        slamImpactTick,
+        releaseTick: timing.release - 1 - attacker.stateFrame,
       };
     } else if (attacker.charId === 'dylan' && move.isCommandGrab &&
         (move.anim === 'hipThrow' || move.anim === 'shoulderThrow' || move.anim === 'airBodyToss')) {
@@ -225,7 +246,7 @@ function applyStrikeHit(
     triggerCombatDamageShake(state, {
       damage: move.damage,
       category,
-      directionX: attacker.facing,
+      directionX: strikeFacing,
       knockdown: move.knockdown,
       isCommandGrab: move.isCommandGrab,
       isKO,
@@ -235,7 +256,7 @@ function applyStrikeHit(
       tier,
       impactX,
       impactY,
-      attacker.facing,
+      strikeFacing,
       accentColor,
       isKO,
       fxSecondary
@@ -247,7 +268,7 @@ function applyStrikeHit(
       tier,
       impactX,
       impactY,
-      attacker.facing,
+      strikeFacing,
       accentColor,
       isKO,
       fxSecondary
@@ -311,6 +332,10 @@ function carryBodyToss(thrower: FighterRuntime, target: FighterRuntime): boolean
     return false;
   }
   if (toss.slamImpactTick !== undefined) {
+    if (isPiledriver(thrower)) {
+      carryPiledriver(thrower, target, toss.dx);
+      return true;
+    }
     // Track the painted hands. Pull from the real catch distance, even on the last active tick.
     const tick = thrower.stateFrame;
     const { scoop, lift } = DOCKSIDE_SLAM;
@@ -398,9 +423,11 @@ export function resolvePushboxesAndBounds(state: MatchState): void {
 // Painted contact points relative to the 2× foot pivot. The attack boxes still determine hits.
 const damianContact: Partial<Record<FighterRuntime['animId'], readonly [number, number]>> = {
   attack1L: [155, 284],
+  forwardAttack1L: [168, 185],
   attack1M: [191, 272],
   attack1H: [232, 273],
   attack2L: [160, 70],
+  forwardAttack2L: [73, 201],
   attack2M: [207, 219],
   attack2H: [205, 70],
   crouchAttack1: [191, 192],
@@ -435,6 +462,9 @@ export function resolveCombatCollisions(state: MatchState, inputs: [InputState, 
     // Projectile moves spawn a projectile instead of hitting via melee unless close? Let's keep projectile clean!
     if (m.projectile) continue;
     if (m.isCommandGrab) {
+      if (isPiledriver(attacker) && (defender.bodyToss || defender.state === 'HITSTUN' ||
+          defender.state === 'BLOCK_STAND' || defender.state === 'BLOCK_CROUCH' ||
+          defender.state === 'WAKEUP' || (defender.x - attacker.x) * attacker.facing <= 0)) continue;
       if (m.isAirGrab) {
         if (defender.y >= GROUND_Y) continue;
       } else if (defender.y < GROUND_Y || defender.state === 'LAND') {
@@ -446,7 +476,15 @@ export function resolveCombatCollisions(state: MatchState, inputs: [InputState, 
       if (defender.invulnFrames > 0 || defender.state === 'KNOCKDOWN') continue;
 
       let box = m.hitbox;
-      if (attacker.charId === 'lorena' && m.id === 'special3') {
+      let sweepCell: number | undefined;
+      if (isDamianSpin(m.id)) {
+        // Collision runs before animation advancement. Read the same tick as the renderer.
+        const frame = frameAtTick(animationFor('damian', m.anim), attacker.stateFrame);
+        sweepCell = m.id === 'spinningClothesline' ? DAMIAN_CLOTHESLINE_CELLS[frame] : frame;
+        const arm = lariatArms(sweepCell)[(defender.x - attacker.x) * attacker.facing < 0 ? 1 : 0];
+        if (!arm) continue;
+        box = arm;
+      } else if (attacker.charId === 'lorena' && m.id === 'special3') {
         const frame = spinningBirdKickFrame(attacker, m);
         if (frame !== 12 && frame !== 16) continue;
       } else if (attacker.charId === 'soy' && m.id === 'special2') {
@@ -462,10 +500,16 @@ export function resolveCombatCollisions(state: MatchState, inputs: [InputState, 
         const hitIdx = attacker.moveHitCount;
         attacker.moveHitCount += 1;
         attacker.moveHasHit = true;
-        if (maxHits > 1) {
+        // Gate by turn, not by the interval since the first overlap. Even if the
+        // opening missed, a hit or block on the extra turn spends its only contact.
+        const clothesline = m.id === 'spinningClothesline';
+        const extraTurn = attacker.stateFrame >= CLOTHESLINE_TURN;
+        if (clothesline) {
+          attacker.nextHitFrame = extraTurn ? CLOTHESLINE_END : CLOTHESLINE_TURN;
+        } else if (maxHits > 1) {
           attacker.nextHitFrame = attacker.stateFrame + (m.hitInterval ?? 6);
         }
-        const isFinalFlurryHit = maxHits > 1 && attacker.moveHitCount >= maxHits;
+        const isFinalFlurryHit = clothesline ? extraTurn : maxHits > 1 && attacker.moveHitCount >= maxHits;
         const strikeMove: MoveData = isFinalFlurryHit
           ? {
               ...m,
@@ -502,11 +546,25 @@ export function resolveCombatCollisions(state: MatchState, inputs: [InputState, 
           const scale = CHARACTERS.damian.spriteScale / SPRITE_BAKE_SCALE;
           impactX = attacker.x + attacker.facing * reach * scale;
           impactY = attacker.y - height * scale;
+        } else if (attacker.charId === 'damian' && m.anim === 'forwardAirAttack1H') {
+          // Follow the sleeve at close range and cap the spark at the painted knuckles.
+          const scale = CHARACTERS.damian.spriteScale / SPRITE_BAKE_SCALE;
+          const reach = Math.min(263, Math.abs(impactX - attacker.x) / scale);
+          impactX = attacker.x + attacker.facing * reach * scale;
+          impactY = attacker.y - (189 + (263 - reach) * 0.14) * scale;
+        } else if (attacker.charId === 'damian' && m.anim === 'forwardAttack2H') {
+          // Follow the raised leg from the thigh against a crouch to the shin in the air.
+          const height = Math.min(240, attacker.y - hurt.top + 26);
+          impactX = attacker.x + attacker.facing * (height - 65) * 0.45;
+          impactY = attacker.y - height;
+        } else if (sweepCell !== undefined) {
+          // The painted sleeves sit above standing hurtboxes. Put the flash on the arm.
+          impactY = attacker.y - (sweepCell === 4 ? 187 : 181);
         } else if (attacker.charId === 'damian' && attacker.animId === 'special1') {
           // Both driving strides put the outside of the sleeve at the top front of the hitbox.
           impactX = attacker.x + attacker.facing * 93;
           impactY = attacker.y - 144;
-        } else if (attacker.charId === 'damian' && attacker.animId === 'special2') {
+        } else if (attacker.charId === 'damian' && m.isCommandGrab) {
           // The command grab checks the torso. Put the catch spark on the reaching hands.
           impactX = attacker.x + attacker.facing * 105;
           impactY = attacker.y - 168;

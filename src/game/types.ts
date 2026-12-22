@@ -92,6 +92,9 @@ export type AnimationId =
   | 'victoryHold'
   | 'defeat';
 
+export type ExtraSpecialId = 'special3' | 'spinningLariat' | 'spinningClothesline';
+export type SpecialMoveId = 'special1' | 'special2' | ExtraSpecialId;
+
 export type MoveId =
   | 'a1L'
   | 'a1M'
@@ -103,9 +106,7 @@ export type MoveId =
   | 'crouchA2'
   | 'airA1'
   | 'airA2'
-  | 'special1'
-  | 'special2'
-  | 'special3';
+  | SpecialMoveId;
 
 export type HitLevel = 'high' | 'mid' | 'low' | 'overhead';
 
@@ -219,7 +220,7 @@ export interface CharacterConfig {
   spriteScale: number;
   specialInputType: 'motion' | 'charge';
   specialGuides: SpecialMoveGuide[];
-  moves: Record<Exclude<MoveId, 'special3'>, MoveData> & Partial<Record<'special3', MoveData>>;
+  moves: Record<Exclude<MoveId, ExtraSpecialId>, MoveData> & Partial<Record<ExtraSpecialId, MoveData>>;
 }
 
 export interface InputState {
@@ -257,7 +258,8 @@ export interface BufferedJumpIntent {
 
 export interface FighterInputBuffer {
   special: BufferedMoveIntent | null;
-  normal: BufferedMoveIntent | null;
+  // Relative direction at the button press, even if the stick returns to neutral.
+  normal: (BufferedMoveIntent & { direction: number }) | null;
   jump: BufferedJumpIntent | null;
 }
 

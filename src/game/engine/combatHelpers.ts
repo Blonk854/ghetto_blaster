@@ -1,4 +1,6 @@
 import { CHARACTERS } from '../characters';
+import { CLOTHESLINE_END } from '../damianSpins';
+import { isPiledriver, piledriverSheetTick } from '../damianThrows';
 import { hurricaneFrame, shoryukenFrame } from '../soyMoves';
 import { animationFor, frameTicks, LORENA_FLIP_DIVE, type SpriteAnimationMeta } from '../sprites/spriteMetadata';
 import { AnimationId, Box, FighterRuntime, MatchState, MoveData } from '../types';
@@ -277,9 +279,12 @@ export function advanceAnimation(f: FighterRuntime): boolean {
     return changed;
   }
   if (f.charId === 'damian' && f.state === 'ATTACK' && meta.frameDurations && f.animId === f.currentMove?.anim) {
-    const frame = frameAtTick(meta, f.stateFrame);
+    // Settle into the opening pose after a blocked or missed Clothesline.
+    const recovering = f.animId === 'spinningClothesline' && f.stateFrame >= CLOTHESLINE_END;
+    const frame = recovering ? 0 : frameAtTick(meta, isPiledriver(f) ? piledriverSheetTick(f.stateFrame) : f.stateFrame);
     // A missed grab returns to guard visually. The full recovery still locks controls.
-    if (f.animId === 'special2' && !f.moveHasHit && frame > 0) {
+    if (f.currentMove.isCommandGrab && !f.moveHasHit &&
+        f.stateFrame >= f.currentMove.startup + f.currentMove.active) {
       setAnim(f, 'idle');
       return true;
     }
@@ -577,7 +582,12 @@ export function getWorldBox(
   };
 }
 
+export const DAMIAN_KICK_LANDING = 26;
+
 export function hasCrouchingHurtbox(f: FighterRuntime): boolean {
+  if (f.charId === 'damian' && f.state === 'ATTACK' && f.animId === 'forwardAttack2H' && f.stateFrame >= DAMIAN_KICK_LANDING) {
+    return true;
+  }
   // Collisions run before animation advancement. Read the current tick for the stance.
   const uppercutFrame = f.animId === 'ryu_crouch_a1H' && f.currentMove
     ? crouchingHeavyPunchFrame(f.stateFrame, f.currentMove) : undefined;
