@@ -1,0 +1,318 @@
+.vs-board {
+  --brush: polygon(0 5%, 88% 4%, 98% 0, 91% 10%, 100% 8%, 87% 22%, 92% 26%, 85% 34%, 98% 36%, 86% 46%, 91% 49%, 84% 59%, 99% 54%, 87% 65%, 92% 68%, 85% 74%, 95% 73%, 83% 84%, 96% 85%, 89% 92%, 93% 93%, 82% 100%, 0 99%);
+  --thin: 0.1cqw 0.14cqw 0.18cqw #000;
+  isolation: isolate;
+  background: #050d19;
+}
+
+.vs-art, .vs-shade, .vs-streaks {
+  position: absolute;
+  inset: 0;
+}
+.vs-art {
+  background: url('/assets/stage-select/title.webp') center bottom / 100% 125% no-repeat;
+  overflow: hidden;
+}
+.vs-location {
+  position: absolute;
+  width: 100%;
+  transform-origin: top center;
+  transform: translateY(-2.5%) scale(0.6);
+  aspect-ratio: 16 / 9;
+  mask-image: linear-gradient(90deg, transparent, black 12% 88%, transparent),
+    linear-gradient(black 75%, transparent);
+  mask-composite: intersect;
+  mask-size: 100% 100%;
+  mask-position: top center;
+  mask-repeat: no-repeat;
+}
+.vs-location > * {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.vs-shade {
+  background:
+    linear-gradient(to bottom, transparent 30%, #03091526 47%, #040a1477 67%, #050b17cc 85%, transparent),
+    linear-gradient(90deg, #040811 15%, transparent 29% 71%, #040811 85%);
+  mask-image: linear-gradient(90deg, transparent 4%, black 15% 85%, transparent 96%);
+}
+.vs-streaks {
+  background:
+    radial-gradient(ellipse 26% 56% at 8% 41%, #ff8a00bf, transparent),
+    radial-gradient(ellipse 26% 56% at 92% 41%, #00aeffbb, transparent);
+}
+.vs-streaks::before, .vs-streaks::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('/assets/stage-select/title.webp') center bottom / 100% 125%;
+  mask-image: linear-gradient(90deg, black, transparent 16%, transparent 84%, black);
+}
+.vs-streaks::after {
+  opacity: 0.65;
+  transform: scale(1.1);
+  mix-blend-mode: screen;
+}
+
+.vs-rival {
+  --accent: var(--gold);
+  --glow: #ff8e00;
+  --flip: 1;
+  --delay: 130ms;
+}
+.vs-rival[data-side="cpu"] {
+  --accent: var(--cyan);
+  --glow: #00bfff;
+  --flip: -1;
+  --delay: 330ms;
+}
+.vs-portrait {
+  position: absolute;
+  left: 0;
+  top: 1.25%;
+  width: 45%;
+  transform: scaleX(var(--flip));
+  mask-image: linear-gradient(black 54%, #0009 67%, #0003 80%, transparent 92%);
+}
+[data-side="cpu"] .vs-portrait { left: auto; right: 0; }
+.vs-portrait img {
+  width: 100%;
+  filter: drop-shadow(0.18cqw -0.1cqw 0.04cqw var(--accent)) drop-shadow(0 0 0.65cqw var(--glow));
+}
+.vs-caption {
+  position: absolute;
+  width: 34.2%;
+  top: 56%;
+  left: 0;
+  text-align: center;
+  text-shadow: var(--thin);
+}
+[data-side="cpu"] .vs-caption { left: auto; right: 0; }
+.vs-nameplate {
+  height: 7.4cqw;
+  position: relative;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+}
+.vs-nameplate::before, .vs-nameplate::after {
+  content: '';
+  position: absolute;
+  inset: 0 -11%;
+  background: linear-gradient(#030712 87%, var(--accent) 87%);
+  clip-path: var(--brush);
+  transform: scaleX(var(--flip)) skewY(-3.6deg);
+  z-index: -1;
+}
+.vs-nameplate::after {
+  inset: 3% 69% 89% -1%;
+  background: var(--accent);
+}
+[data-side="cpu"] .vs-nameplate::after { inset-inline: 69% -1%; }
+.vs-nameplate span {
+  position: absolute;
+  bottom: 87%;
+  padding: 0.32cqw 1.1cqw;
+  font-size: 1.75cqw;
+  color: var(--ink);
+  background: var(--accent);
+  text-shadow: none;
+  transform: skewX(-13deg);
+  box-shadow: 0 0 0 0.22cqw var(--ink);
+}
+.vs-nameplate h2 {
+  font-size: 5cqw;
+  transform: skewX(-8deg);
+  letter-spacing: 0.08cqw;
+  white-space: nowrap;
+  -webkit-text-stroke: 0.37cqw #040814;
+  paint-order: stroke fill;
+}
+[data-fighter="damian"] .vs-nameplate h2 { font-size: 3.38cqw; }
+[data-fighter="lorena"] .vs-nameplate h2 { font-size: 3.83cqw; }
+.vs-title {
+  color: var(--accent);
+  margin-top: 0.55cqw;
+  font: 700 1.42cqw/1.2 var(--font-sans);
+  letter-spacing: 0.14cqw;
+}
+.vs-line {
+  width: 79%;
+  margin: 1.05cqw auto 0;
+  font: italic 700 1.58cqw/1.27 var(--font-sans);
+  text-transform: none;
+  text-wrap: balance;
+  text-shadow: 0 0.12cqw 0.22cqw #000, 0 0 0.65cqw #000;
+}
+
+.vs-clash {
+  position: absolute;
+  width: 40%;
+  top: 28%;
+  left: 30%;
+  pointer-events: none;
+}
+.vs-emblem { position: relative; width: 100%; }
+.vs-sparks {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+}
+.vs-sparks i {
+  position: absolute;
+  height: 0.14cqw;
+  width: 3cqw;
+  transform-origin: left;
+  color: #ff9a1e;
+  background: linear-gradient(90deg, transparent, currentColor, #fff);
+  box-shadow: 0 0 0.4cqw currentColor;
+  opacity: 0;
+}
+.vs-sparks i:nth-child(3n) { color: var(--cyan); width: 2cqw; }
+
+.vs-venue {
+  width: 35%;
+  position: absolute;
+  top: 75.5%;
+  left: 32.5%;
+  text-align: center;
+  text-shadow: var(--thin);
+  isolation: isolate;
+}
+.vs-venue::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 29%;
+  background: #030711cf;
+  transform: skewY(-2deg);
+  z-index: -1;
+  clip-path: var(--brush);
+}
+.vs-venue h1 {
+  font-size: 2.88cqw;
+  white-space: nowrap;
+  transform: skewX(-8deg);
+  -webkit-text-stroke: 0.35cqw var(--ink);
+  paint-order: stroke fill;
+}
+.vs-venue p {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.68cqw;
+  margin-top: 1.05cqw;
+  color: #ffce6b;
+  font: 700 1.11cqw/1.2 var(--font-sans);
+  white-space: pre;
+  letter-spacing: 0.08cqw;
+}
+.vs-venue p::before, .vs-venue p::after {
+  content: '';
+  width: 3.6cqw;
+  height: 0.68cqw;
+  color: var(--gold);
+  transform: skewX(-27deg);
+  background:
+    repeating-linear-gradient(90deg, currentColor 0 0.3cqw, transparent 0.3cqw 0.58cqw) right / 1.62cqw 100% no-repeat,
+    linear-gradient(to right, transparent, currentColor) left / 46% 24% no-repeat;
+}
+.vs-venue p::after { color: var(--cyan); transform: scaleX(-1) skewX(27deg); }
+.vs-actions > span {
+  display: flex;
+  align-items: center;
+  gap: 1.6cqw;
+  font-size: 1.6cqw;
+}
+.vs-actions b { height: 1.7cqw; width: 0.2cqw; background: #768496; }
+.vs-actions button { min-width: 18.9cqw; }
+
+@media (max-aspect-ratio: 11/10) {
+  .vs-board {
+    width: min(100vw, max(76dvh, 360px));
+    aspect-ratio: 3 / 4;
+    background: #050c16 url('/assets/stage-select/title.webp') bottom / 115% 125%;
+  }
+  .vs-art { height: 74cqw; mask-image: linear-gradient(black 60%, transparent); }
+  .vs-location { transform: none; }
+  .vs-portrait { width: 52%; top: 4cqw; }
+  .vs-clash { top: 23cqw; width: 42%; left: 29%; }
+  .vs-caption { top: 49cqw; width: 49%; }
+  .vs-nameplate { height: 11cqw; }
+  .vs-nameplate::before { inset-inline: -3%; }
+  .vs-nameplate span { font-size: 3.35cqw; bottom: 92%; padding: 0.52cqw 2.2cqw; }
+  .vs-nameplate h2 { font-size: 7cqw; }
+  [data-fighter="damian"] .vs-nameplate h2 { font-size: 4.94cqw; }
+  [data-fighter="lorena"] .vs-nameplate h2 { font-size: 5.6cqw; }
+  .vs-title { font-size: 2.55cqw; margin-top: 1.6cqw; }
+  .vs-line { width: 91%; font-size: 3.33cqw; margin-top: 2.5cqw; }
+  .vs-venue { width: 92%; top: 88cqw; left: 4%; }
+  .vs-venue h1 { font-size: 7cqw; }
+  .vs-venue p { font-size: 2.6cqw; margin-top: 2cqw; }
+  .vs-actions { inset: auto 5% 3.3%; height: 12cqw; font-size: 4.7cqw; }
+  .vs-actions button { min-width: 39cqw; }
+  .vs-actions kbd { display: none; }
+  .vs-actions > span { position: absolute; bottom: 145%; width: 100%; justify-content: center; font-size: 3.7cqw; }
+  .vs-actions b { height: 3.7cqw; width: 0.4cqw; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vs-board[data-leaving="false"] { animation: vs-jolt 220ms 830ms ease-out; }
+  .vs-portrait { animation: vs-in 270ms var(--delay) cubic-bezier(.2,.8,.3,1.08) backwards; }
+  .vs-caption { animation: vs-in 230ms 550ms ease-out backwards; }
+  .vs-emblem { animation: vs-slam 210ms 660ms ease-in backwards, vs-glow 1800ms 900ms ease-in-out infinite alternate; }
+  .vs-sparks i { animation: vs-burst 460ms ease-out; }
+  .vs-clash::before, .vs-clash::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0.48cqw;
+    height: 0.12cqw;
+    background: #ffc657;
+    box-shadow: -15cqw -3cqw #ffb21c, -13cqw 4cqw #f64, -6cqw 7cqw #ffc061,
+      4cqw 9cqw #ff8532, 10cqw -2cqw #ffbd40, 13cqw 4cqw var(--cyan);
+    filter: drop-shadow(0 0 0.22cqw #ff5312);
+    rotate: -34deg;
+    animation: vs-embers 2.3s 880ms ease-out infinite both;
+  }
+  .vs-clash::after { animation-delay: 1760ms; animation-duration: 2.8s; rotate: -26deg; }
+  .vs-venue { animation: vs-reveal 270ms 1030ms ease-out backwards; }
+  .vs-line { animation: vs-reveal 240ms 1160ms ease-out backwards; }
+  .vs-actions { animation: vs-reveal 200ms 1200ms ease-out backwards; }
+  .vs-actions button:last-child { animation: vs-pulse 1.1s 1400ms ease-in-out infinite alternate; }
+  [data-leaving="true"] .vs-caption, [data-leaving="true"] .vs-portrait { animation: vs-out 360ms 55ms ease-in both; }
+  [data-leaving="true"] .vs-clash { animation: vs-flash 280ms ease-out forwards; }
+  [data-leaving="true"] :is(.vs-shade, .vs-streaks, .vs-actions, .vs-venue) { animation: vs-fade 220ms forwards; }
+  [data-leaving="true"] .vs-location {
+    transition: transform 420ms ease-in-out, mask-size 140ms 280ms ease-out;
+    transform: none;
+    mask-size: 134% 134%;
+  }
+  @keyframes vs-in { from { translate: calc(-115% * var(--flip)) 0; opacity: 0; } }
+  @keyframes vs-out { to { translate: calc(-115% * var(--flip)) 0; opacity: 0; } }
+  @keyframes vs-glow { to { filter: drop-shadow(0 0 0.65cqw #ff35098c); } }
+  @keyframes vs-slam {
+    from { opacity: 0; scale: 2.2; }
+    80% { opacity: 1; scale: 0.91; }
+  }
+  @keyframes vs-jolt {
+    25% { translate: 0.4cqw -0.32cqw; }
+    50% { translate: -0.32cqw 0.26cqw; }
+    75% { translate: 0.15cqw -0.1cqw; }
+  }
+  @keyframes vs-burst {
+    0% { transform: translateX(3cqw) scaleX(0.15); opacity: 0; }
+    20% { transform: translateX(10cqw); opacity: 1; }
+    100% { transform: translateX(23cqw) scaleX(0.15); opacity: 0; }
+  }
+  @keyframes vs-embers {
+    from { opacity: 0; translate: -2cqw 2cqw; }
+    30% { opacity: 0.95; }
+    to { opacity: 0; translate: 3cqw -4cqw; }
+  }
+  @keyframes vs-pulse { to { box-shadow: 0 0 1.1cqw #ffb71b8c; } }
+  @keyframes vs-reveal { from { opacity: 0; translate: 0 1.2cqw; } }
+  @keyframes vs-flash { 30% { filter: brightness(2); } to { opacity: 0; scale: 1.55; } }
+  @keyframes vs-fade { to { opacity: 0; } }
+}

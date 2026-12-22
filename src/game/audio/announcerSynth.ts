@@ -1,4 +1,5 @@
 export type AnnouncerClip =
+  | 'versus'
   | 'round1'
   | 'round2'
   | 'finalRound'
@@ -32,6 +33,27 @@ interface ClipScript {
 }
 
 const CLIP_SCRIPTS: Record<AnnouncerClip, ClipScript> = {
+  versus: {
+    duration: 0.78,
+    formants: [
+      // Voiced V, sustained rhotic vowel, then a short unstressed second syllable.
+      { t: 0, f0: 105, f1: 260, f2: 1100, f3: 2350, gain: 0.01 },
+      { t: 0.06, f0: 124, f1: 330, f2: 1170, f3: 2100, gain: 0.48 },
+      { t: 0.12, f0: 154, f1: 520, f2: 1310, f3: 1650, gain: 1.0 },
+      { t: 0.26, f0: 137, f1: 460, f2: 1270, f3: 1530, gain: 0.88 },
+      { t: 0.33, f0: 120, f1: 395, f2: 1250, f3: 1580, gain: 0.01 },
+      { t: 0.43, f0: 128, f1: 380, f2: 1800, f3: 2620, gain: 0.01 },
+      { t: 0.49, f0: 135, f1: 575, f2: 1490, f3: 2460, gain: 0.94 },
+      { t: 0.59, f0: 98, f1: 450, f2: 1540, f3: 2510, gain: 0.56 },
+      { t: 0.63, f0: 90, f1: 360, f2: 1700, f3: 2600, gain: 0.001 },
+    ],
+    noiseBursts: [
+      { t: 0, duration: 0.12, freq: 1850, q: 1, filterType: 'bandpass', gain: 0.32 },
+      { t: 0.31, duration: 0.17, freq: 5200, q: 1.3, filterType: 'highpass', gain: 0.4, attack: 0.036 },
+      { t: 0.59, duration: 0.19, freq: 4900, q: 1.2, filterType: 'highpass', gain: 0.42, attack: 0.04 },
+    ],
+  },
+
   round1: {
     duration: 0.86,
     formants: [

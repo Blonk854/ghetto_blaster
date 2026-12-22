@@ -245,7 +245,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .stage-board, .versus-screen { animation: stage-enter 220ms ease-out; }
+  .stage-board { animation: stage-enter 220ms ease-out; }
   .stage-portrait { animation: stage-slide 310ms ease-out; }
   .stage-grid [aria-pressed="true"]::after { animation: stage-bob 700ms ease-in-out infinite alternate; }
   .stage-board[data-phase="locked"] { animation: stage-lock 350ms ease-in forwards; pointer-events: none; }

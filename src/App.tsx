@@ -223,6 +223,7 @@ export default function App() {
     case 'VERSUS':
       return (
         <VersusScreen
+          assetsReady={assetsReady}
           playerChar={playerChar}
           cpuChar={cpuChar}
           arena={arena}

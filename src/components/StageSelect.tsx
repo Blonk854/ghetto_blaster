@@ -1,9 +1,9 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from 'lucide-react';
 import { soundEngine } from '../game/audio/soundEngine';
 import { CHARACTERS } from '../game/characters';
-import { STAGE_WIDTH } from '../game/engine/constants';
-import { drawArenaBackground, drawArenaForeground } from '../game/rendering/arenas';
+import { ArenaPreview } from './ArenaPreview';
+import { versusPortrait } from '../game/versus';
 import type { CharacterId } from '../game/types';
 import {
   arenaInfo, arenaPreview, availableArenas, moveStageCursor, pickRandomArena, STAGE_GRID,
@@ -28,48 +28,6 @@ const directions = {
 } as const;
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-// Start on the landmarks and tilt down toward each crowd in game coordinates.
-const previewCrop: Record<ArenaId, [top: number, travel: number]> = {
-  soy: [76, 36], damian: [62, 44], dylan: [113, 48], lorena: [65, 25],
-  lantern: [38, 58], roller: [69, 43], detroit: [78, 28],
-};
-
-function LivePreview({ arena }: { arena: ArenaId }) {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  useLayoutEffect(() => {
-    const surface = canvas.current!;
-    const ctx = surface.getContext('2d');
-    if (!ctx) return;
-    const start = performance.now();
-    const still = reducedMotion();
-    const [top, travel] = previewCrop[arena];
-    let request = 0;
-    let previous = -1;
-    const draw = (now: number) => {
-      if (!still) request = requestAnimationFrame(draw);
-      // Render at 30 fps, keeping the arena animations on their native 60 Hz clock.
-      const tick = Math.max(0, Math.floor((now - start) * 0.03));
-      if (tick === previous) return;
-      previous = tick;
-      const frame = 104 + tick * 2;
-      const pan = 13 * Math.sin(tick / 110);
-      const zoom = 1.045 + 0.012 * Math.sin(tick / 90);
-      const scale = surface.width / STAGE_WIDTH * zoom;
-      const crop = top + travel * (1 - Math.cos(tick / 95)) / 2;
-      const remaining = 75 - (tick / 30) % 45;
-      ctx.save();
-      ctx.setTransform(scale, 0, 0, scale, surface.width / 2 - (STAGE_WIDTH / 2 + pan) * scale, -crop * scale);
-      drawArenaBackground(ctx, arena, pan, frame, remaining, 0, undefined, zoom);
-      drawArenaForeground(ctx, arena, pan, frame, remaining);
-      ctx.restore();
-    };
-    draw(start);
-    return () => cancelAnimationFrame(request);
-  }, [arena]);
-
-  return <canvas ref={canvas} width={1256} height={414} aria-hidden="true" />;
-}
 
 function Portrait({ id, side }: { id: CharacterId; side: 'P1' | 'CPU' }) {
   return (
@@ -178,6 +136,9 @@ export function StageSelect({
   const info = choice === 'random' ? null : arenaInfo(choice);
   return (
     <main className="arcade-select" aria-label="Stage select">
+      <link rel="preload" as="image" href={versusPortrait(playerChar)} />
+      <link rel="preload" as="image" href={versusPortrait(cpuChar)} />
+      <link rel="preload" as="image" href="/assets/versus/vs.webp" />
       <div className="arcade-board stage-board" data-phase={phase}>
         <div className="stage-window">
           <div className="stage-scene">
@@ -186,7 +147,7 @@ export function StageSelect({
             ) : !assetsReady || phase === 'spin' ? (
               <img src={arenaPreview(choice)} alt="" />
             ) : (
-              <LivePreview arena={choice} />
+              <ArenaPreview arena={choice} />
             )}
           </div>
           <div className="stage-caption" aria-live={phase === 'spin' ? 'off' : 'polite'}>

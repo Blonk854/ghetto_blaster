@@ -253,7 +253,8 @@ class SoundEngine {
     gainPeak: number,
     target: 'sfx' | 'music',
     delay = 0,
-    playbackRate = 1
+    playbackRate = 1,
+    pan = 0
   ): void {
     if (!this.ctx || !this.noiseBuffer || !this.sfxGain || !this.musicGain) return;
     const now = this.ctx.currentTime + delay;
@@ -271,7 +272,16 @@ class SoundEngine {
 
     src.connect(filter);
     filter.connect(g);
-    g.connect(target === 'sfx' ? this.sfxGain : this.musicGain);
+    const output = target === 'sfx' ? this.sfxGain : this.musicGain;
+    if (pan && this.ctx.createStereoPanner) {
+      const stereo = this.ctx.createStereoPanner();
+      stereo.pan.setValueAtTime(pan, now);
+      stereo.pan.linearRampToValueAtTime(0, now + duration);
+      g.connect(stereo);
+      stereo.connect(output);
+    } else {
+      g.connect(output);
+    }
     src.start(now);
     src.stop(now + duration + 0.02);
   }
@@ -305,6 +315,27 @@ class SoundEngine {
     this.playTone(494, 659, 0.22, 'triangle', 0.28, 'sfx', 0.08);
     this.playNoise(0.31, 850, 'lowpass', 0.38, 'sfx', 0.48);
     this.playTone(172, 36, 0.35, 'sine', 0.48, 'sfx', 0.48);
+  }
+
+  public playVersusArrival(side: -1 | 1): void {
+    if (!this.ensureContext() || this.muted) return;
+    this.playNoise(0.26, 1150, 'lowpass', 0.4, 'sfx', 0, 0.8, side);
+    this.playTone(75, 155, 0.23, 'sine', 0.25, 'sfx');
+  }
+
+  public playVersusImpact(): void {
+    if (!this.ensureContext() || this.muted) return;
+    this.playNoise(0.21, 3400, 'bandpass', 0.32, 'sfx');
+    this.playTone(170, 34, 0.38, 'sine', 0.5, 'sfx');
+    this.playTone(1030, 923, 0.24, 'triangle', 0.16, 'sfx');
+    this.playTone(1510, 1490, 0.31, 'triangle', 0.09, 'sfx');
+    this.playAnnouncer('versus');
+  }
+
+  public playVersusExit(): void {
+    if (!this.ensureContext() || this.muted) return;
+    this.playNoise(0.4, 900, 'lowpass', 0.5, 'sfx');
+    this.playTone(220, 42, 0.32, 'triangle', 0.4, 'sfx');
   }
 
   public playStageConfirm(): void {

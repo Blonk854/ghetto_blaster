@@ -1,143 +1,145 @@
-import { useEffect } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { CHARACTERS } from '../game/characters';
 import { soundEngine } from '../game/audio/soundEngine';
-import { CharacterId, Difficulty } from '../game/types';
-import { arenaInfo, isBonusArena, type ArenaId } from '../game/venues';
-import { FighterPortrait } from './FighterPortrait';
+import type { CharacterId, Difficulty } from '../game/types';
+import { arenaInfo, arenaPreview, type ArenaId } from '../game/venues';
+import { chooseExchange, versusPortrait } from '../game/versus';
+import { ArenaPreview } from './ArenaPreview';
+import './ArcadeSelect.css';
+import './VersusScreen.css';
 
 interface VersusScreenProps {
   playerChar: CharacterId;
   cpuChar: CharacterId;
   arena: ArenaId;
+  assetsReady: boolean;
   difficulty: Difficulty;
   onStartMatch: () => void;
   onBack: () => void;
 }
 
+function Rival({ id, label, line, side }: {
+  id: CharacterId; label: string; line: string; side: 'player' | 'cpu';
+}) {
+  const fighter = CHARACTERS[id];
+  return (
+    <section className="vs-rival" data-side={side} data-fighter={id}>
+      <div className="vs-portrait">
+        <img
+          src={versusPortrait(id)}
+          alt=""
+          onError={event => {
+            // Keep the matchup legible even if a high-resolution portrait is unavailable.
+            const image = event.currentTarget;
+            if (image.getAttribute('src') !== fighter.portraitUrl) image.src = fighter.portraitUrl;
+          }}
+        />
+      </div>
+      <div className="vs-caption">
+        <div className="vs-nameplate">
+          <span>{label}</span>
+          <h2>{fighter.name}</h2>
+        </div>
+        <p className="vs-title">{fighter.title}</p>
+        <p className="vs-line">“{line}”</p>
+      </div>
+    </section>
+  );
+}
+
 export function VersusScreen({
-  playerChar,
-  cpuChar,
-  arena,
-  difficulty,
-  onStartMatch,
-  onBack,
+  playerChar, cpuChar, arena, assetsReady, difficulty, onStartMatch, onBack,
 }: VersusScreenProps) {
-  const p1 = CHARACTERS[playerChar];
-  const p2 = CHARACTERS[cpuChar];
   const venue = arenaInfo(arena);
+  const [[challenge, reply]] = useState(() => chooseExchange(playerChar, cpuChar));
+  const [leaving, setLeaving] = useState(false);
+  const entranceStart = useRef(0);
+  const exitTimer = useRef<number>(undefined);
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.repeat || (e.code === 'Enter' && e.target instanceof HTMLButtonElement)) return;
-      if (e.code === 'Enter') {
-        e.preventDefault();
-        soundEngine.unlock();
-        soundEngine.playMenuConfirm();
-        onStartMatch();
-      } else if (e.code === 'Escape') {
-        e.preventDefault();
-        soundEngine.playMenuBack();
-        onBack();
-      }
+    if (leaving || reduced) return;
+    entranceStart.current = performance.now();
+    // Match the portrait entrances and emblem impact in VersusScreen.css.
+    const timers = [
+      window.setTimeout(() => soundEngine.playVersusArrival(-1), 130),
+      window.setTimeout(() => soundEngine.playVersusArrival(1), 330),
+      window.setTimeout(() => soundEngine.playVersusImpact(), 830),
+    ];
+    return () => {
+      timers.forEach(timer => window.clearTimeout(timer));
+      soundEngine.stopAnnouncer();
     };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [onBack, onStartMatch]);
+  }, [leaving, reduced]);
+
+  useEffect(() => () => window.clearTimeout(exitTimer.current), []);
+
+  function back() {
+    if (leaving) return;
+    soundEngine.playMenuBack();
+    onBack();
+  }
+
+  function start() {
+    if (leaving) return;
+    soundEngine.unlock();
+    // A skip during the entrance mustn't flash the finished portraits and footer.
+    if (reduced || performance.now() - entranceStart.current < 1400) {
+      soundEngine.playMenuConfirm();
+      onStartMatch();
+      return;
+    }
+    setLeaving(true);
+    soundEngine.playVersusExit();
+    exitTimer.current = window.setTimeout(onStartMatch, 440);
+  }
+
+  useEffect(() => {
+    function keyDown(event: KeyboardEvent) {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.defaultPrevented) return;
+      if (event.code === 'Enter' || event.code === 'NumpadEnter') {
+        if (event.target instanceof HTMLButtonElement && !event.repeat) return;
+        event.preventDefault();
+        if (!event.repeat) start();
+      } else if (event.code === 'Escape' && !event.repeat) {
+        event.preventDefault();
+        back();
+      }
+    }
+    window.addEventListener('keydown', keyDown);
+    return () => window.removeEventListener('keydown', keyDown);
+  });
 
   return (
-    <div className="versus-screen min-h-screen w-full bg-[#0B0D12] text-slate-100 flex flex-col justify-between px-6 py-8 md:px-12">
-      <div className="max-w-5xl w-full mx-auto flex items-center justify-between">
-        <button
-          type="button"
-          onClick={() => {
-            soundEngine.playMenuBack();
-            onBack();
-          }}
-          className="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-slate-300 hover:text-white bg-[#141821] border border-slate-800 rounded-lg cursor-pointer whitespace-nowrap shrink-0"
-        >
-          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-          Change Stage
-        </button>
-
-        <div className="text-right text-xs text-slate-400">
-          {isBonusArena(arena) ? 'Bonus Arena' : 'Stage'} ·{' '}
-          <span className="text-slate-100 font-semibold">{venue.arenaName}</span> · {venue.arenaSubtitle}
+    <main className="arcade-select overflow-clip" aria-label="Versus">
+      <div className="arcade-board vs-board" data-leaving={leaving} inert={leaving}>
+        <div className="vs-art">
+          <div className="vs-location">
+            {assetsReady ? <ArenaPreview arena={arena} full /> : <img src={arenaPreview(arena)} alt="" />}
+          </div>
+          <div className="vs-shade" />
+          <div className="vs-streaks" aria-hidden="true" />
         </div>
+        <Rival id={playerChar} side="player" label="Player 1" line={challenge} />
+        <Rival id={cpuChar} side="cpu" label={`CPU / ${difficulty === 'medium' ? 'Normal' : difficulty}`} line={reply} />
+        <div className="vs-clash">
+          <img className="vs-emblem" src="/assets/versus/vs.webp" alt="VS" />
+          <div className="vs-sparks" aria-hidden="true">
+            {Array.from({ length: 24 }, (_, i) => (
+              <i key={i} style={{ rotate: `${i * 15}deg`, animationDelay: `${815 + (i % 5) * 18}ms` }} />
+            ))}
+          </div>
+        </div>
+        <div className="vs-venue">
+          <h1>{venue.arenaName}</h1>
+          <p>{venue.arenaSubtitle.replace(' · ', '   /   ')}</p>
+        </div>
+        <footer className="arcade-actions vs-actions">
+          <button type="button" onClick={back}><kbd>Esc</kbd> Change Stage</button>
+          <span>Best of 3 <b /> 99 Sec / Round</span>
+          <button type="button" onClick={start}><kbd>Enter</kbd> Start Fight</button>
+        </footer>
       </div>
-
-      {/* Main VS Faceoff */}
-      <div className="max-w-5xl w-full mx-auto grid grid-cols-1 md:grid-cols-11 gap-6 items-center my-6">
-        {/* P1 Card */}
-        <div
-          className="md:col-span-5 bg-[#141821] border border-slate-800 rounded-2xl p-6 flex flex-col items-center text-center gap-4"
-          style={{
-            backgroundImage: `radial-gradient(circle at 50% 45%, ${p1.accentColor}22 0%, transparent 68%)`,
-          }}
-        >
-          <div className="text-xs font-semibold tracking-wider text-amber-400">
-            PLAYER 1
-          </div>
-          <div className="h-64 flex items-end justify-center">
-            <FighterPortrait
-              charId={playerChar}
-              className="max-h-full w-auto object-contain drop-shadow-[0_14px_20px_rgba(0,0,0,0.65)]"
-            />
-          </div>
-          <div className="space-y-1">
-            <h2 className="font-display font-extrabold text-4xl text-white">{p1.name}</h2>
-            <p className="text-sm text-slate-400">{p1.archetype}</p>
-          </div>
-        </div>
-
-        {/* VS Centerpiece */}
-        <div className="md:col-span-1 flex flex-col items-center justify-center py-2">
-          <span className="font-display italic font-extrabold text-6xl text-amber-400 tracking-tight">
-            VS
-          </span>
-        </div>
-
-        {/* CPU Card */}
-        <div
-          className="md:col-span-5 bg-[#141821] border border-slate-800 rounded-2xl p-6 flex flex-col items-center text-center gap-4"
-          style={{
-            backgroundImage: `radial-gradient(circle at 50% 45%, ${p2.accentColor}22 0%, transparent 68%)`,
-          }}
-        >
-          <div className="text-xs font-semibold tracking-wider text-sky-400">
-            CPU · {difficulty === 'medium' ? 'NORMAL' : difficulty.toUpperCase()}
-          </div>
-          <div className="h-64 flex items-end justify-center">
-            <FighterPortrait
-              charId={cpuChar}
-              flipped
-              className="max-h-full w-auto object-contain drop-shadow-[0_14px_20px_rgba(0,0,0,0.65)]"
-            />
-          </div>
-          <div className="space-y-1">
-            <h2 className="font-display font-extrabold text-4xl text-white">{p2.name}</h2>
-            <p className="text-sm text-slate-400">{p2.archetype}</p>
-          </div>
-        </div>
-      </div>
-
-      {/* Start Match Action */}
-      <div className="max-w-5xl w-full mx-auto flex flex-col items-center gap-3">
-        <button
-          type="button"
-          onClick={() => {
-            soundEngine.unlock();
-            soundEngine.playMenuConfirm();
-            onStartMatch();
-          }}
-          className="px-10 py-3.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-display font-extrabold text-2xl tracking-wide rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-        >
-          Start Match (Enter)
-        </button>
-        <p className="text-xs text-slate-400">
-          Best of 3 rounds · 99 seconds per round · Press Esc at any time to pause
-        </p>
-      </div>
-    </div>
+    </main>
   );
 }
