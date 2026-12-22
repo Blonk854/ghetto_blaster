@@ -9,6 +9,7 @@ import { FighterRuntime, MatchState } from '../types';
 import { arenaInfo, type ArenaId } from '../venues';
 import { drawArenaBackground, drawArenaForeground } from './arenas';
 import { drawFlyingDisc } from './flyingDisc';
+import { drawHud } from './hud';
 
 function fighterDrawX(f: FighterRuntime): number {
   if (f.charId === 'damian' && (f.animId === 'victory' || f.animId === 'victory2' || f.animId === 'defeat')) {
@@ -352,184 +353,6 @@ function drawProjectiles(ctx: CanvasRenderingContext2D, state: MatchState) {
   }
 }
 
-function drawHealthBar(
-  ctx: CanvasRenderingContext2D,
-  f: FighterRuntime,
-  isLeft: boolean,
-  roundsWon: number,
-  frameCount: number,
-  isDemo = false
-) {
-  const cfg = CHARACTERS[f.charId];
-  const barW = 356;
-  const barH = 22;
-  const topY = 26;
-  const x = isLeft ? 48 : STAGE_WIDTH - 48 - barW;
-
-  const hpPct = Math.max(0, f.health / f.maxHealth);
-  const trailPct = Math.max(hpPct, f.trailingHealth / f.maxHealth);
-  const isCritical = hpPct > 0 && hpPct < 0.2;
-  const pulse = isCritical ? 0.5 + 0.5 * Math.sin(frameCount * 0.22) : 0;
-
-  // Frame backing (with pulsating crimson outer aura below 20% health)
-  ctx.save();
-  if (isCritical) {
-    ctx.shadowColor = `rgba(239, 68, 68, ${(0.55 + pulse * 0.4).toFixed(2)})`;
-    ctx.shadowBlur = 10 + pulse * 14;
-  }
-  ctx.fillStyle = 'rgba(11, 13, 18, 0.88)';
-  ctx.fillRect(x - 3, topY - 3, barW + 6, barH + 6);
-  if (isCritical) {
-    ctx.strokeStyle = `rgba(248, 113, 113, ${(0.38 + pulse * 0.52).toFixed(2)})`;
-    ctx.lineWidth = 2;
-    ctx.strokeRect(x - 4, topY - 4, barW + 8, barH + 8);
-  }
-  ctx.restore();
-
-  // Trailing damage bar
-  ctx.fillStyle = '#EF4444';
-  if (isLeft) {
-    const tw = barW * trailPct;
-    ctx.fillRect(x + (barW - tw), topY, tw, barH);
-  } else {
-    ctx.fillRect(x, topY, barW * trailPct, barH);
-  }
-
-  // Active health bar
-  const grad = ctx.createLinearGradient(0, topY, 0, topY + barH);
-  if (isCritical) {
-    grad.addColorStop(0, pulse > 0.5 ? '#FCA5A5' : '#F87171');
-    grad.addColorStop(0.45, '#EF4444');
-    grad.addColorStop(1, '#991B1B');
-  } else if (hpPct < 0.25) {
-    grad.addColorStop(0, '#FBBF24');
-    grad.addColorStop(1, '#DC2626');
-  } else {
-    grad.addColorStop(0, '#FACC15');
-    grad.addColorStop(1, '#EA580C');
-  }
-  ctx.fillStyle = grad;
-  const hw = barW * hpPct;
-  const activeX = isLeft ? x + (barW - hw) : x;
-  ctx.fillRect(activeX, topY, hw, barH);
-
-  if (isCritical) {
-    ctx.fillStyle = `rgba(254, 226, 226, ${(0.12 + pulse * 0.28).toFixed(2)})`;
-    ctx.fillRect(activeX, topY, hw, barH);
-  }
-
-  // Crisp inner highlight & border
-  ctx.fillStyle = 'rgba(255,255,255,0.22)';
-  ctx.fillRect(x, topY, barW, 4);
-  ctx.save();
-  if (isCritical) {
-    ctx.shadowColor = `rgba(248, 113, 113, ${(0.6 + pulse * 0.35).toFixed(2)})`;
-    ctx.shadowBlur = 6 + pulse * 8;
-    ctx.strokeStyle = pulse > 0.45 ? '#FCA5A5' : '#EF4444';
-  } else {
-    ctx.strokeStyle = '#E2E8F0';
-  }
-  ctx.lineWidth = 2;
-  ctx.strokeRect(x, topY, barW, barH);
-  ctx.restore();
-
-  // Fighter Name & Role
-  ctx.font = '800 18px "Barlow Condensed", sans-serif';
-  ctx.fillStyle = '#F8FAFC';
-  ctx.textAlign = isLeft ? 'left' : 'right';
-  const labelX = isLeft ? x : x + barW;
-  const leftRole = isDemo ? 'CPU 1' : 'P1';
-  const rightRole = isDemo ? 'CPU 2' : 'CPU';
-  const tag = isLeft
-    ? `${cfg.name.toUpperCase()}  ·  ${leftRole}`
-    : `${rightRole}  ·  ${cfg.name.toUpperCase()}`;
-  ctx.fillText(tag, labelX, topY + barH + 20);
-
-  // Subtle fighter signature accent underline beneath nameplate
-  const underlineW = 112;
-  ctx.fillStyle = cfg.accentColor;
-  ctx.fillRect(isLeft ? x : x + barW - underlineW, topY + barH + 25, underlineW, 2);
-
-  // Numeric HP for clarity (non-hue-only affordance)
-  ctx.font = '700 12px "JetBrains Mono", monospace';
-  ctx.fillStyle = isCritical ? (pulse > 0.5 ? '#FECACA' : '#F87171') : '#CBD5E1';
-  ctx.textAlign = isLeft ? 'right' : 'left';
-  ctx.fillText(`${Math.ceil(f.health)}/${f.maxHealth}`, isLeft ? x + barW : x, topY + barH + 19);
-
-  // Best-of-three round markers (2 pips per fighter)
-  for (let i = 0; i < 2; i++) {
-    const pipX = isLeft ? x + barW - 10 - i * 20 : x + 10 + i * 20;
-    const pipY = topY - 12;
-    const won = i < roundsWon;
-    ctx.beginPath();
-    ctx.arc(pipX, pipY, 6, 0, Math.PI * 2);
-    ctx.fillStyle = won ? '#FACC15' : 'rgba(30, 41, 59, 0.9)';
-    ctx.fill();
-    ctx.strokeStyle = won ? cfg.accentColor : '#64748B';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-  }
-}
-
-function drawHud(ctx: CanvasRenderingContext2D, state: MatchState, arena: ArenaId, bannerBelow: boolean) {
-  const [f1, f2] = state.fighters;
-
-  // Keep names readable as bright signs, rooftops and moonlight pass behind them.
-  if (arena !== 'dylan') {
-    const shade = ctx.createLinearGradient(0, 0, 0, 116);
-    shade.addColorStop(0, 'rgba(5, 12, 27, 0.5)');
-    shade.addColorStop(0.55, 'rgba(5, 12, 27, 0.68)');
-    shade.addColorStop(1, 'rgba(5, 12, 27, 0)');
-    ctx.fillStyle = shade;
-    ctx.fillRect(0, 0, STAGE_WIDTH, 116);
-  }
-
-  drawHealthBar(ctx, f1, true, state.p1Rounds, state.frameCount, state.isDemo);
-  drawHealthBar(ctx, f2, false, state.p2Rounds, state.frameCount, state.isDemo);
-
-  // Center 99-second Timer
-  const cx = STAGE_WIDTH * 0.5;
-  ctx.fillStyle = '#0F172A';
-  ctx.fillRect(cx - 38, 16, 76, 46);
-  ctx.strokeStyle = '#FACC15';
-  ctx.lineWidth = 2.5;
-  ctx.strokeRect(cx - 38, 16, 76, 46);
-
-  ctx.font = '800 32px "JetBrains Mono", monospace';
-  ctx.textAlign = 'center';
-  ctx.fillStyle = state.timerSeconds <= 15 ? '#EF4444' : '#F8FAFC';
-  const timerStr = String(state.timerSeconds).padStart(2, '0');
-  ctx.fillText(timerStr, cx, 50);
-
-  // Round label under timer
-  ctx.font = '700 12px "Barlow Condensed", sans-serif';
-  ctx.fillStyle = '#94A3B8';
-  ctx.fillText(`${bannerBelow && state.isDemo ? 'DEMO · ' : ''}ROUND ${state.roundNumber}`, cx, 77);
-
-  // The result strip occupies the space normally used for the demo label and combos.
-  if (bannerBelow) return;
-
-  if (state.isDemo) {
-    ctx.font = '800 11px "Barlow Condensed", sans-serif';
-    ctx.fillStyle = '#FACC15';
-    ctx.fillText('DEMO · CPU VS CPU', cx, 91);
-  }
-
-  // Combo counters tinted to attacker's signature accent
-  if (f1.comboCount >= 2) {
-    ctx.font = 'italic 800 24px "Barlow Condensed", sans-serif';
-    ctx.textAlign = 'left';
-    ctx.fillStyle = CHARACTERS[f1.charId].accentColor;
-    ctx.fillText(`${f1.comboCount} HIT COMBO`, 48, 110);
-  }
-  if (f2.comboCount >= 2) {
-    ctx.font = 'italic 800 24px "Barlow Condensed", sans-serif';
-    ctx.textAlign = 'right';
-    ctx.fillStyle = CHARACTERS[f2.charId].accentColor;
-    ctx.fillText(`${f2.comboCount} HIT COMBO`, STAGE_WIDTH - 48, 110);
-  }
-}
-
 interface BannerOptions {
   belowHud?: boolean;
   alpha?: number;
@@ -559,7 +382,7 @@ function drawBanner(
   const width = fallen || side ? 350 : STAGE_WIDTH;
   const cy = fallen ? 158 : side ? 202 : STAGE_HEIGHT * 0.43 + yOffset;
   const inset = options.insetY ?? 0;
-  const top = belowHud ? 84 : cy - (eyebrow ? 54 : 48) + inset;
+  const top = belowHud ? 88 : cy - (eyebrow ? 54 : 48) + inset;
   const height = belowHud ? 36 : (subText ? (eyebrow ? 116 : 106) : 86) - inset * 2;
 
   ctx.save();
