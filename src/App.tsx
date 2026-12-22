@@ -8,6 +8,7 @@ import { TitleScreen } from './components/TitleScreen';
 import { VersusScreen } from './components/VersusScreen';
 import { getNextRival, pickRandomDemoMatchup } from './game/characters';
 import { applyMatchToSessionStreak, INITIAL_SESSION_STREAK } from './game/sessionStreak';
+import type { Exchange } from './game/versus';
 import { spriteRegistry } from './game/sprites/spriteRegistry';
 import { loadDamianArena } from './game/rendering/arenas/damianPaintedArena';
 import { loadDylanArena } from './game/rendering/arenas/dylanPaintedArena';
@@ -43,7 +44,8 @@ export default function App() {
   const [demoChars, setDemoChars] = useState<[CharacterId, CharacterId]>(['soy', 'damian']);
   const [cpuManuallyPicked, setCpuManuallyPicked] = useState(false);
   const [matchKey, setMatchKey] = useState(1);
-  const [lastResult, setLastResult] = useState<MatchResultSummary | null>(null);
+  const [exchange, setExchange] = useState<Exchange>();
+  const [lastResult, setLastResult] = useState<{ summary: MatchResultSummary; newBest: boolean } | null>(null);
   const [sessionStreak, setSessionStreak] = useState<SessionStreak>(INITIAL_SESSION_STREAK);
   const [devLikenessOpen, setDevLikenessOpen] = useState(() => likenessBoardRequested());
   const lastDemoPairRef = useRef<[CharacterId, CharacterId] | undefined>(undefined);
@@ -102,12 +104,14 @@ export default function App() {
   }, []);
 
   const handleMatchComplete = useCallback((summary: MatchResultSummary) => {
-    setLastResult(summary);
-    setSessionStreak((prev) => applyMatchToSessionStreak(prev, summary));
+    const next = applyMatchToSessionStreak(sessionStreak, summary);
+    setLastResult({ summary, newBest: next.bestWinStreak > sessionStreak.bestWinStreak });
+    setSessionStreak(next);
     setScreen('RESULTS');
-  }, []);
+  }, [sessionStreak]);
 
   const handleRematch = useCallback(() => {
+    setExchange(undefined);
     setMatchMode('versus');
     setMatchKey((k) => k + 1);
     setScreen('MATCH');
@@ -118,6 +122,7 @@ export default function App() {
     lastDemoPairRef.current = nextPair;
     lastDemoArena.current = pickRandomArena(availability, lastDemoArena.current);
     setArena(lastDemoArena.current);
+    setExchange(undefined);
     setDemoChars(nextPair);
     setMatchMode(mode);
     setMatchKey((k) => k + 1);
@@ -231,7 +236,8 @@ export default function App() {
           cpuChar={cpuChar}
           arena={arena}
           difficulty={difficulty}
-          onStartMatch={() => {
+          onStartMatch={lines => {
+            setExchange(lines);
             setMatchMode('versus');
             setMatchKey((k) => k + 1);
             setScreen('MATCH');
@@ -259,7 +265,10 @@ export default function App() {
     case 'RESULTS':
       return lastResult ? (
         <ResultsScreen
-          summary={lastResult}
+          summary={lastResult.summary}
+          newBest={lastResult.newBest}
+          arena={arena}
+          exchange={exchange}
           sessionStreak={sessionStreak}
           onRematch={handleRematch}
           onChangeStage={handleChangeStage}

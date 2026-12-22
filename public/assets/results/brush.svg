@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 150" preserveAspectRatio="none">
+  <defs>
+    <filter id="grain" x="-2%" y="-10%" width="104%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency=".04 .38" numOctaves="3" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="20" xChannelSelector="R" yChannelSelector="B"/>
+    </filter>
+  </defs>
+  <g fill="white" filter="url(#grain)">
+    <path d="M8 53L160 20 38 34 202 10 150 19 443 7 397 13 720 10 901 4 866 12 992 6 929 19 982 17 935 30 986 23 959 35 991 32 921 54 966 47 941 62 978 54 926 74 976 63 949 78 991 71 924 96 959 86 907 107 992 92 921 115 944 117 763 136 786 131 569 137 620 131 218 141 275 134 48 145 111 133 12 138 103 119 22 127 73 110 12 119 57 100 6 108 86 83 43 90 67 77 20 84 80 61 14 71 59 53 29 58 114 34Z"/>
+    <path d="M8 41L130 16 38 38ZM867 141L993 112 928 131ZM10 87L84 71 12 91ZM897 66L996 43 991 50Z"/>
+  </g>
+  <path stroke="white" stroke-width="1.6" d="M16 23L165 9M36 26L193 7M9 60L129 33M24 97L123 66M5 143L213 128M730 145L934 133M823 147L996 117M920 130L977 120M878 34L984 12M956 86L992 76"/>
+</svg>

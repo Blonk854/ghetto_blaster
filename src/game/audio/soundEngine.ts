@@ -51,6 +51,8 @@ function loadMuted(key: string, fallback: boolean): boolean {
   return fallback;
 }
 
+export type ResultCall = 'you-win' | 'you-lose' | 'draw' | 'victory';
+
 class SoundEngine {
   private ctx: AudioContext | null = null;
   private sfxGain: GainNode | null = null;
@@ -62,6 +64,9 @@ class SoundEngine {
   private music = new BackgroundMusicEngine();
   private titleCall?: Promise<AudioBuffer | undefined>;
   private titleVoice?: AudioBufferSourceNode;
+  private resultCalls = new Map<ResultCall, Promise<AudioBuffer | undefined>>();
+  private resultVoice?: AudioBufferSourceNode;
+  private resultToken = 0;
   private titleAnnounced = false;
 
   private musicVolume = loadVol(STORAGE_MUSIC_KEY, 0.45);
@@ -162,7 +167,7 @@ class SoundEngine {
       // ignore
     }
     if (this.muted) {
-      this.announcer.stop();
+      this.stopAnnouncer();
       this.titleVoice?.stop();
     }
     this.applyGainTargets();
@@ -372,13 +377,53 @@ class SoundEngine {
     this.playTone(75, 155, 0.23, 'sine', 0.25, 'sfx');
   }
 
-  public playVersusImpact(): void {
+  private playMetalHit(): void {
     if (!this.ensureContext() || this.muted) return;
     this.playNoise(0.21, 3400, 'bandpass', 0.32, 'sfx');
     this.playTone(170, 34, 0.38, 'sine', 0.5, 'sfx');
     this.playTone(1030, 923, 0.24, 'triangle', 0.16, 'sfx');
     this.playTone(1510, 1490, 0.31, 'triangle', 0.09, 'sfx');
+  }
+
+  public playVersusImpact(): void {
+    this.playMetalHit();
     this.playAnnouncer('versus');
+  }
+
+  public playResultStamp(index: number): void {
+    if (!this.ensureContext() || this.muted) return;
+    this.playNoise(0.095, 2250, 'bandpass', 0.22, 'sfx');
+    this.playTone(158, 52, 0.12, 'sine', 0.31, 'sfx');
+    this.playTone(660 + index * 110, 490, 0.085, 'triangle', 0.12, 'sfx');
+  }
+
+  public playResultCall(call: ResultCall): void {
+    this.stopAnnouncer();
+    if (!this.ensureContext() || !this.ctx || this.muted || !this.sfxVolume) return;
+    const ctx = this.ctx;
+    const token = this.resultToken;
+    this.playMetalHit();
+    // Short stereo crowd swell under the call, using the shared noise sample.
+    for (const pan of [-0.8, 0.8]) {
+      for (let i = 0; i < 5; i++) {
+        const pitch = call === 'you-lose' ? 740 - 68 * i : 520 + 100 * i;
+        this.playNoise(0.65, pitch + pan * 110, 'bandpass', 0.13, 'sfx', i * 0.075, 0.59, pan);
+      }
+    }
+    if (!this.resultCalls.has(call)) {
+      this.resultCalls.set(call, fetch(`/assets/results/${call}.wav`)
+        .then(response => response.arrayBuffer())
+        .then(bytes => ctx.decodeAudioData(bytes))
+        .catch(() => undefined));
+    }
+    void this.resultCalls.get(call)?.then(buffer => {
+      if (!buffer || this.resultToken !== token || !this.sfxGain || this.muted) return;
+      const voice = ctx.createBufferSource();
+      voice.buffer = buffer;
+      voice.connect(this.sfxGain);
+      voice.start(ctx.currentTime + 0.06);
+      this.resultVoice = voice;
+    });
   }
 
   public playVersusExit(): void {
@@ -407,6 +452,9 @@ class SoundEngine {
   }
 
   public stopAnnouncer(): void {
+    this.resultToken++;
+    this.resultVoice?.stop();
+    this.resultVoice = undefined;
     this.announcer.stop();
   }
 

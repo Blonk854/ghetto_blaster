@@ -410,14 +410,6 @@ export function renderVictorySequence(
 
   ctx.clearRect(0, 0, width, height);
 
-  // Stage background & radial spotlight
-  const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
-  bgGrad.addColorStop(0, '#0B0F17');
-  bgGrad.addColorStop(0.75, '#121826');
-  bgGrad.addColorStop(1, '#090C12');
-  ctx.fillStyle = bgGrad;
-  ctx.fillRect(0, 0, width, height);
-
   ctx.save();
   screenShake.applyToContext(ctx);
 
@@ -428,16 +420,6 @@ export function renderVictorySequence(
   spotGrad.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = spotGrad;
   ctx.fillRect(0, 0, width, height);
-
-  // Floor stage plinth
-  ctx.fillStyle = '#0D1119';
-  ctx.fillRect(0, groundY, width, height - groundY);
-  ctx.strokeStyle = `${cfg.accentColor}88`;
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(28, groundY);
-  ctx.lineTo(width - 28, groundY);
-  ctx.stroke();
 
   // Floor contact shadow
   ctx.fillStyle = 'rgba(0, 0, 0, 0.58)';

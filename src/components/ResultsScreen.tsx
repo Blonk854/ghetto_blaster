@@ -1,345 +1,240 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { CHARACTERS, pickVictoryTaunt } from '../game/characters';
 import { soundEngine } from '../game/audio/soundEngine';
-import { MatchResultSummary, SessionStreak } from '../game/types';
-import { FighterPortrait } from './FighterPortrait';
+import { resultDetails, roundStamp } from '../game/results';
+import type { CharacterId, MatchResultSummary, SessionStreak } from '../game/types';
+import { arenaInfo, type ArenaId } from '../game/venues';
+import type { Exchange } from '../game/versus';
+import { ArenaPreview } from './ArenaPreview';
+import { ResultPortrait } from './ResultPortrait';
 import { VictoryStageCanvas } from './VictoryStageCanvas';
+import './ArcadeSelect.css';
+import './ResultsScreen.css';
 
 interface ResultsScreenProps {
   summary: MatchResultSummary;
-  sessionStreak?: SessionStreak;
+  arena: ArenaId;
+  sessionStreak: SessionStreak;
+  newBest: boolean;
+  exchange?: Exchange;
   onRematch: () => void;
   onChangeStage: () => void;
-  onNextDemoMatch?: () => void;
+  onNextDemoMatch: () => void;
   onCharacterSelect: () => void;
   onTitle: () => void;
 }
 
-const DEMO_ADVANCE_SECONDS = 5;
+function ScoreName({ id, label }: { id: CharacterId; label: string }) {
+  const { name } = CHARACTERS[id];
+  return (
+    <div className="result-name">
+      <span>{label}</span>
+      <strong data-long={name.length > 10}>{name}</strong>
+    </div>
+  );
+}
+
+const DEMO_SECONDS = 5;
 
 export function ResultsScreen({
-  summary,
-  sessionStreak,
-  onRematch,
-  onChangeStage,
-  onNextDemoMatch,
-  onCharacterSelect,
-  onTitle,
+  summary, arena, sessionStreak: record, newBest, exchange,
+  onRematch, onChangeStage, onNextDemoMatch, onCharacterSelect, onTitle,
 }: ResultsScreenProps) {
-  const isDemo = Boolean(summary.isDemo);
-  const p1 = CHARACTERS[summary.p1Char];
-  const p2 = CHARACTERS[summary.p2Char];
-  const [countdown, setCountdown] = useState(DEMO_ADVANCE_SECONDS);
+  const { winner, p1Char, p2Char, p1Rounds, p2Rounds, roundHistory, isDemo } = summary;
+  const victor = winner === 'DRAW' ? null : winner === 0 ? p1Char : p2Char;
+  const result = resultDetails(summary, record.consecutiveWins, exchange);
+  const [line] = useState(() => result.line ?? pickVictoryTaunt(victor ?? p1Char, winner === 1 ? p1Char : p2Char));
+  const [replay, setReplay] = useState(0);
+  const [countdown, setCountdown] = useState(DEMO_SECONDS);
+  const [leaving, setLeaving] = useState(false);
+  const menu = useRef<HTMLElement>(null);
+  const announced = useRef(false);
+  const exitTimer = useRef<number>(undefined);
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const [skipped, setSkipped] = useState(reduced);
+  const [showPose, setShowPose] = useState(!reduced && !!victor);
+  const [ready, setReady] = useState(reduced);
+  // Hold the stage through the longest fighter celebration (72 ticks at 60 Hz).
+  const reveal = victor ? 1430 : 140;
+  const stars = result.streakWin ? Math.min(record.consecutiveWins, 5) : 0;
 
-  const headline =
-    summary.winner === 0
-      ? `${p1.name.toUpperCase()} WINS!`
-      : summary.winner === 1
-        ? `${p2.name.toUpperCase()} WINS!`
-        : 'MATCH DRAW!';
-
-  const subheadline = isDemo
-    ? summary.winner === 0
-      ? 'CPU 1 Victory · Demo Mode'
-      : summary.winner === 1
-        ? 'CPU 2 Victory · Demo Mode'
-        : 'Demo Match Draw'
-    : summary.winner === 0
-      ? 'Player 1 Victory'
-      : summary.winner === 1
-        ? 'CPU Victory — Run It Back'
-        : 'Even Matchup After Tiebreaker';
-
-  const hasMatchWin = summary.winner === 0 || summary.winner === 1;
-  const featured = summary.winner === 1 ? p2 : p1;
-  const loser = summary.winner === 1 ? p1 : p2;
-
-  const victoryTaunt = useMemo(() => {
-    if (summary.winner === 0) {
-      return pickVictoryTaunt(summary.p1Char, summary.p2Char);
+  useEffect(() => {
+    if (leaving) return;
+    const timers: number[] = [];
+    const at = (time: number, fn: () => void) => timers.push(window.setTimeout(fn, time));
+    if (!skipped) {
+      at(reveal, () => soundEngine.playVersusArrival(winner === 1 ? 1 : -1));
+      at(reveal + 280, () => setShowPose(false));
+      at(reveal + 630, () => soundEngine.playResultStamp(0));
+      roundHistory.forEach((_, i) => at(reveal + 790 + i * 105, () => soundEngine.playResultStamp(i + 1)));
+      at(reveal + 1300, () => {
+        setReady(true);
+        if (stars) soundEngine.playMenuConfirm();
+      });
     }
-    if (summary.winner === 1) {
-      return pickVictoryTaunt(summary.p2Char, summary.p1Char);
-    }
-    return 'Deadlocked to the final bell. Run the tiebreaker to settle the block.';
-  }, [summary]);
+    return () => timers.forEach(timer => window.clearTimeout(timer));
+  }, [leaving, replay, skipped, reveal, winner, roundHistory, stars]);
 
-  const onNextDemoMatchRef = useRef(onNextDemoMatch);
+  // Skipping the visual build-up should never restart an announcement mid-word.
   useEffect(() => {
-    onNextDemoMatchRef.current = onNextDemoMatch;
-  }, [onNextDemoMatch]);
+    if (leaving) return;
+    const timer = window.setTimeout(() => {
+      if (announced.current) return;
+      soundEngine.playResultCall(result.call);
+      announced.current = true;
+    }, skipped ? 0 : reveal + 260);
+    return () => window.clearTimeout(timer);
+  }, [leaving, replay, skipped, reveal, result.call]);
+
+  useEffect(() => () => {
+    announced.current = false;
+    soundEngine.stopAnnouncer();
+  }, [replay, leaving]);
+
+  useEffect(() => () => {
+    window.clearTimeout(exitTimer.current);
+    soundEngine.stopVictoryMusic();
+  }, []);
 
   useEffect(() => {
-    if (!isDemo || !onNextDemoMatch) return;
-    setCountdown(DEMO_ADVANCE_SECONDS);
-  }, [isDemo, onNextDemoMatch]);
-
-  useEffect(() => {
-    if (!isDemo || !onNextDemoMatch) return;
-
-    if (countdown <= 0) {
-      onNextDemoMatchRef.current?.();
+    if (!isDemo || leaving) return;
+    if (countdown === 0) {
+      onNextDemoMatch();
       return;
     }
-
-    const timer = window.setTimeout(() => {
-      setCountdown((prev) => prev - 1);
-    }, 1000);
-
+    const timer = window.setTimeout(() => setCountdown(n => n - 1), 1000);
     return () => window.clearTimeout(timer);
-  }, [isDemo, onNextDemoMatch, countdown]);
+  }, [isDemo, countdown, leaving, onNextDemoMatch]);
+
+  function skip() {
+    if (leaving || ready) return;
+    soundEngine.unlock();
+    setSkipped(true);
+    setReady(true);
+    setShowPose(false);
+  }
+
+  function replayPose() {
+    soundEngine.playMenuMove();
+    setReplay(n => n + 1);
+    setReady(false);
+    setSkipped(false);
+    setShowPose(true);
+  }
+
+  function go(action: () => void) {
+    if (leaving) return;
+    soundEngine.unlock();
+    if (action === onTitle || action === onCharacterSelect) soundEngine.playMenuBack();
+    else soundEngine.playMenuConfirm();
+    if (reduced) {
+      action();
+      return;
+    }
+    setLeaving(true);
+    soundEngine.playVersusExit();
+    exitTimer.current = window.setTimeout(action, 340);
+  }
+
+  const next = isDemo ? onNextDemoMatch : onRematch;
+  const actions = [
+    { label: isDemo ? 'Exit demo' : 'Title', key: isDemo ? 'Esc' : '', action: onTitle },
+    { label: 'Character select', key: isDemo ? '' : 'Esc', action: onCharacterSelect },
+    ...(!isDemo ? [{ label: 'Change stage', key: 'S', action: onChangeStage }] : []),
+    ...(!isDemo && victor ? [{ label: 'Replay', key: 'R', action: replayPose }] : []),
+    { label: isDemo ? `Next match (${countdown}s)` : result.rematch, key: 'Enter', action: next },
+  ];
 
   useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-      if (e.code === 'KeyS' && !isDemo) {
-        e.preventDefault();
-        soundEngine.unlock();
+    function keyDown(event: KeyboardEvent) {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.defaultPrevented || leaving) return;
+      const { code, target } = event;
+      const buttons = Array.from(menu.current!.querySelectorAll('button'));
+      const focus = buttons.indexOf(target as HTMLButtonElement);
+      const enter = code === 'Enter' || code === 'NumpadEnter';
+      if (event.repeat && (enter || code === 'Space')) event.preventDefault();
+      if (event.repeat) return;
+      if (code.startsWith('Arrow')) {
+        const step = code === 'ArrowLeft' || code === 'ArrowUp' ? -1 : 1;
+        buttons[((focus < 0 ? buttons.length - 1 : focus) + buttons.length + step) % buttons.length].focus();
         soundEngine.playMenuMove();
-        onChangeStage();
-      } else if (e.code === 'Enter' && !(e.target instanceof HTMLButtonElement)) {
-        e.preventDefault();
-        soundEngine.unlock();
-        soundEngine.playMenuConfirm();
-        if (isDemo && onNextDemoMatch) {
-          onNextDemoMatch();
-        } else {
-          onRematch();
-        }
-      } else if (e.code === 'Escape') {
-        e.preventDefault();
-        soundEngine.playMenuBack();
-        if (isDemo) {
-          onTitle();
-        } else {
-          onCharacterSelect();
-        }
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => {
-      window.removeEventListener('keydown', onKeyDown);
-      soundEngine.stopVictoryMusic();
-    };
-  }, [isDemo, onChangeStage, onCharacterSelect, onNextDemoMatch, onRematch, onTitle]);
+      } else if (enter && focus < 0) go(next);
+      else if (code === 'Escape') go(isDemo ? onTitle : onCharacterSelect);
+      else if (code === 'KeyS' && !isDemo) go(onChangeStage);
+      else if (code === 'KeyR' && !isDemo && victor) replayPose();
+      else if (code === 'Space' && !ready) skip();
+      else return;
+      event.preventDefault();
+    }
+    window.addEventListener('keydown', keyDown);
+    return () => window.removeEventListener('keydown', keyDown);
+  });
 
   return (
-    <div className="min-h-screen w-full bg-[#0B0D12] text-slate-100 flex items-center justify-center px-6 py-10">
-      <div className="max-w-4xl w-full bg-[#141821] border border-slate-800 rounded-2xl p-6 md:p-10 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-        {/* Winner Victory Animation Showcase (on win) or Draw Portrait */}
-        <div className="md:col-span-5 flex flex-col items-center justify-center bg-[#0E1219] border border-slate-800 rounded-xl p-4">
-          {hasMatchWin ? (
-            <VictoryStageCanvas charId={featured.id} />
-          ) : (
-            <div className="py-4 flex items-center justify-center gap-3">
-              <FighterPortrait
-                charId={summary.p1Char}
-                className="h-52 w-auto object-contain drop-shadow-[0_14px_20px_rgba(0,0,0,0.65)]"
-              />
-              <FighterPortrait
-                charId={summary.p2Char}
-                flipped
-                className="h-52 w-auto object-contain drop-shadow-[0_14px_20px_rgba(0,0,0,0.65)]"
-              />
-            </div>
-          )}
+    <main className="arcade-select overflow-clip" aria-label="Match results">
+      <div className="arcade-board result-board" data-result={result.headline}
+        data-reduced={reduced} data-winner={winner} data-leaving={leaving} inert={leaving}>
+        <div className="result-stage"><ArenaPreview arena={arena} full /></div>
+        <div key={replay} className="result-show" data-skip={skipped}
+          style={{ '--reveal': reveal + 'ms' } as CSSProperties}>
+          {showPose && victor && <VictoryStageCanvas charId={victor} />}
+          <div className="result-shade" />
+          <div className="result-edges" />
+          <ResultPortrait id={p1Char} slot={0} won={winner === 0} />
+          <ResultPortrait id={p2Char} slot={1} won={winner === 1} />
+          <div className="result-sparks" aria-hidden="true">
+            {Array.from({ length: 32 }, (_, i) => (
+              <i key={i} style={{ left: (i * 37 % 100) + '%', animationDelay: -i * 0.43 + 's',
+                animationDuration: 3 + (i % 7) * 0.57 + 's' }} />
+            ))}
+          </div>
+          <header className="result-heading">
+            <h1><img src={`/assets/results/${result.headline}.webp`} alt={result.headline + '!'} /></h1>
+            <h2 data-long={victor && CHARACTERS[victor].name.length > 10}>{victor ? CHARACTERS[victor].name + ' wins' : 'Even match'}</h2>
+            <blockquote>“{line}”</blockquote>
+          </header>
+          <section className="result-score" aria-label="Rounds won">
+            <ScoreName id={p1Char} label={isDemo ? 'CPU 1' : 'Player 1'} />
+            <b>{p1Rounds}</b><span>–</span><b>{p2Rounds}</b>
+            <ScoreName id={p2Char} label={isDemo ? 'CPU 2' : 'CPU'} />
+          </section>
+          <ol className="result-rounds" aria-label="Round history">
+            {roundHistory.map((round, i) => (
+              <li key={i} data-slot={'winner' in round ? round.winner : 'draw'}
+                style={{ animationDelay: `calc(var(--reveal) + ${790 + 105 * i}ms)` }}>
+                R{i + 1}　{roundStamp(round, isDemo)}
+              </li>
+            ))}
+          </ol>
+          <div className="result-highlight">
+            {stars > 0 && <div className="result-stars" aria-hidden="true">{'★'.repeat(stars)}</div>}
+            <strong>{result.highlight}</strong>
+            <p>{arenaInfo(arena).arenaName}</p>
+          </div>
+          <aside className="result-record">
+            {isDemo ? 'Demo mode' : <>
+              Session　{record.wins}W　{record.losses}L　{record.draws}D
+              <span data-best={newBest}>{newBest ? 'New best' : 'Best streak'}　{record.bestWinStreak}</span>
+              {record.consecutiveLosses > 1 && <span>{record.consecutiveLosses} straight losses</span>}
+            </>}
+          </aside>
         </div>
-
-        {/* Summary & Actions */}
-        <div className="md:col-span-7 space-y-6">
-          <div className="space-y-3">
-            <p
-              className="text-xs font-semibold uppercase tracking-widest"
-              style={{ color: hasMatchWin ? featured.accentColor : '#FBBF24' }}
-            >
-              {subheadline}
-            </p>
-            <h2 className="font-display italic font-extrabold text-5xl text-white leading-none text-balance">
-              {headline}
-            </h2>
-            <blockquote className="pt-3 border-t border-slate-800/80">
-              <p className="text-base text-slate-100 leading-relaxed italic">
-                <span
-                  aria-hidden="true"
-                  className="font-display font-bold text-lg mr-1"
-                  style={{ color: hasMatchWin ? featured.accentColor : '#94A3B8' }}
-                >
-                  “
-                </span>
-                {victoryTaunt}
-                <span
-                  aria-hidden="true"
-                  className="font-display font-bold text-lg ml-0.5"
-                  style={{ color: hasMatchWin ? featured.accentColor : '#94A3B8' }}
-                >
-                  ”
-                </span>
-              </p>
-              {hasMatchWin && (
-                <footer className="mt-1.5 text-xs text-slate-400">
-                  <span className="font-semibold text-slate-200">{featured.name}</span>
-                  <span aria-hidden="true"> · </span>
-                  <span>{featured.title}</span>
-                  <span aria-hidden="true"> · </span>
-                  <span>vs. {loser.name}</span>
-                </footer>
-              )}
-            </blockquote>
-          </div>
-
-          {/* Scoreboard */}
-          <div className="grid grid-cols-3 gap-4 border-y border-slate-800 py-4 text-center">
-            <div>
-              <div className="text-xs text-slate-400">
-                {p1.name} ({isDemo ? 'CPU 1' : 'P1'})
-              </div>
-              <div className="font-mono-nums font-bold text-3xl text-amber-400">
-                {summary.p1Rounds}
-              </div>
-            </div>
-            <div className="flex flex-col justify-center">
-              <div className="text-xs text-slate-500">Rounds</div>
-              <div className="text-sm font-semibold text-slate-300">Best of 3</div>
-            </div>
-            <div>
-              <div className="text-xs text-slate-400">
-                {p2.name} ({isDemo ? 'CPU 2' : 'CPU'})
-              </div>
-              <div className="font-mono-nums font-bold text-3xl text-sky-400">
-                {summary.p2Rounds}
-              </div>
-            </div>
-          </div>
-
-          {/* Session Win / Loss Streak Counter */}
-          {!isDemo && sessionStreak && (
-            <div
-              className="grid grid-cols-3 gap-4 border-b border-slate-800 pb-4 text-center"
-              aria-label="Session win and loss streak"
-            >
-              <div>
-                <div className="text-xs text-slate-400">Consecutive Wins</div>
-                <div
-                  className={`font-mono-nums font-bold text-2xl ${
-                    sessionStreak.consecutiveWins > 0
-                      ? 'text-amber-400'
-                      : sessionStreak.consecutiveLosses > 0
-                        ? 'text-rose-400'
-                        : 'text-slate-300'
-                  }`}
-                >
-                  {sessionStreak.consecutiveWins}
-                </div>
-                <div className="text-[11px] text-slate-400">
-                  {sessionStreak.consecutiveWins > 0
-                    ? `${sessionStreak.consecutiveWins}W Win Streak`
-                    : sessionStreak.consecutiveLosses > 0
-                      ? `${sessionStreak.consecutiveLosses}L Loss Streak`
-                      : 'Even Streak'}
-                </div>
-              </div>
-
-              <div>
-                <div className="text-xs text-slate-400">Best Win Streak</div>
-                <div className="font-mono-nums font-bold text-2xl text-slate-100">
-                  {sessionStreak.bestWinStreak}
-                </div>
-                <div className="text-[11px] text-slate-400">Session High</div>
-              </div>
-
-              <div>
-                <div className="text-xs text-slate-400">Session Record</div>
-                <div className="font-mono-nums font-bold text-2xl text-slate-100">
-                  {sessionStreak.wins}W–{sessionStreak.losses}L
-                  {sessionStreak.draws > 0 ? `–${sessionStreak.draws}D` : ''}
-                </div>
-                <div className="text-[11px] text-slate-400">Current Session</div>
-              </div>
-            </div>
-          )}
-
-          {/* Round Breakdown */}
-          <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-400">
-            {summary.roundHistory.map((r, idx) => {
-              const label =
-                r.kind === 'KO'
-                  ? `${r.winner === 0 ? p1.name : p2.name} (KO)`
-                  : r.kind === 'TIME_OVER'
-                    ? `${r.winner === 0 ? p1.name : p2.name} (Time)`
-                    : r.kind === 'DOUBLE_KO'
-                      ? 'Double KO'
-                      : 'Time Draw';
-              return (
-                <span key={idx}>
-                  R{idx + 1}: <strong className="text-slate-200">{label}</strong>
-                </span>
-              );
-            })}
-          </div>
-
-          {/* Navigation Actions */}
-          <div className="flex flex-wrap gap-3 pt-2">
-            {isDemo && onNextDemoMatch ? (
-              <button
-                type="button"
-                onClick={() => {
-                  soundEngine.unlock();
-                  soundEngine.playMenuConfirm();
-                  onNextDemoMatch();
-                }}
-                className="px-6 py-3 bg-amber-400 hover:bg-amber-300 text-slate-950 font-display font-extrabold text-xl tracking-wide rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                Next Match ({countdown}s · Enter)
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => {
-                  soundEngine.unlock();
-                  soundEngine.playMenuConfirm();
-                  onRematch();
-                }}
-                className="px-6 py-3 bg-amber-400 hover:bg-amber-300 text-slate-950 font-display font-extrabold text-xl tracking-wide rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                Rematch (Enter)
-              </button>
-            )}
-            {!isDemo && (
-              <button
-                type="button"
-                onClick={() => {
-                  soundEngine.unlock();
-                  soundEngine.playMenuMove();
-                  onChangeStage();
-                }}
-                className="px-5 py-3 bg-[#1C2230] hover:bg-slate-700 border border-slate-700 text-slate-100 font-semibold text-sm rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                Change Stage (S)
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => {
-                soundEngine.playMenuMove();
-                onCharacterSelect();
-              }}
-              className="px-5 py-3 bg-[#1C2230] hover:bg-slate-700 border border-slate-700 text-slate-100 font-semibold text-sm rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              {isDemo ? 'Play Character Select' : 'Character Select'}
+        {!ready && <button type="button" className="result-skip" tabIndex={-1} onClick={skip}>
+          <span>Skip · Space</span>
+        </button>}
+        <nav className="result-menu" ref={menu} aria-label="Results options">
+          {actions.map(({ label, key, action }) => (
+            <button key={key || label} type="button" onClick={event => {
+              if (action === replayPose) {
+                event.currentTarget.blur();
+                replayPose();
+              } else go(action);
+            }}>
+              {key && <kbd>{key}</kbd>}{label}
             </button>
-            <button
-              type="button"
-              onClick={() => {
-                soundEngine.playMenuBack();
-                onTitle();
-              }}
-              className="px-4 py-3 text-slate-400 hover:text-slate-200 text-sm font-medium rounded-lg cursor-pointer whitespace-nowrap shrink-0"
-            >
-              {isDemo ? 'Exit Demo (Esc)' : 'Title'}
-            </button>
-          </div>
-        </div>
+          ))}
+        </nav>
       </div>
-    </div>
+    </main>
   );
 }

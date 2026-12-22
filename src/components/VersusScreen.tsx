@@ -3,7 +3,7 @@ import { CHARACTERS } from '../game/characters';
 import { soundEngine } from '../game/audio/soundEngine';
 import type { CharacterId, Difficulty } from '../game/types';
 import { arenaInfo, arenaPreview, type ArenaId } from '../game/venues';
-import { chooseExchange, versusPortrait } from '../game/versus';
+import { chooseExchange, versusPortrait, type Exchange } from '../game/versus';
 import { ArenaPreview } from './ArenaPreview';
 import './ArcadeSelect.css';
 import './VersusScreen.css';
@@ -14,7 +14,7 @@ interface VersusScreenProps {
   arena: ArenaId;
   assetsReady: boolean;
   difficulty: Difficulty;
-  onStartMatch: () => void;
+  onStartMatch: (exchange: Exchange) => void;
   onBack: () => void;
 }
 
@@ -51,7 +51,8 @@ export function VersusScreen({
   playerChar, cpuChar, arena, assetsReady, difficulty, onStartMatch, onBack,
 }: VersusScreenProps) {
   const venue = arenaInfo(arena);
-  const [[challenge, reply]] = useState(() => chooseExchange(playerChar, cpuChar));
+  const [exchange] = useState(() => chooseExchange(playerChar, cpuChar));
+  const [challenge, reply] = exchange;
   const [leaving, setLeaving] = useState(false);
   const entranceStart = useRef(0);
   const exitTimer = useRef<number>(undefined);
@@ -86,12 +87,12 @@ export function VersusScreen({
     // A skip during the entrance mustn't flash the finished portraits and footer.
     if (reduced || performance.now() - entranceStart.current < 1400) {
       soundEngine.playMenuConfirm();
-      onStartMatch();
+      onStartMatch(exchange);
       return;
     }
     setLeaving(true);
     soundEngine.playVersusExit();
-    exitTimer.current = window.setTimeout(onStartMatch, 440);
+    exitTimer.current = window.setTimeout(() => onStartMatch(exchange), 440);
   }
 
   useEffect(() => {
