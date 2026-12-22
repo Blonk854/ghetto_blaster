@@ -1,0 +1,82 @@
+.arcade-select {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  background: #03060c;
+  color: #faf7ec;
+  font-family: Impact, var(--font-display);
+  text-transform: uppercase;
+  line-height: 1;
+  user-select: none;
+}
+
+.arcade-board {
+  --gold: #ffbe24;
+  --cyan: #51dcff;
+  --ink: #050914;
+  --yellow-fill: linear-gradient(#ffdf55, #ffa50b);
+  width: min(100vw, 177.7778dvh);
+  aspect-ratio: 16 / 9;
+  container-type: inline-size;
+  position: relative;
+  overflow: hidden;
+  background-color: var(--ink);
+}
+
+.arcade-board button {
+  text-transform: inherit;
+  touch-action: manipulation;
+  white-space: nowrap;
+}
+
+.arcade-board button:enabled { cursor: pointer; }
+.arcade-board button:enabled:hover { filter: brightness(1.22); }
+.arcade-board button:focus-visible { outline: 0.16cqw solid white; outline-offset: 0.14cqw; }
+
+.arcade-actions {
+  position: absolute;
+  inset: 90.35% 6% 3%;
+  display: flex;
+  justify-content: space-between;
+  align-items: stretch;
+  font-size: 1.8cqw;
+  transform: skewX(-11deg);
+}
+
+.arcade-actions button, .arcade-arrows {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1cqw;
+  padding: 0 1.4cqw;
+}
+
+.arcade-actions button:first-child {
+  background: #111b2b;
+  border: 0.11cqw solid #65758a;
+}
+
+.arcade-actions button:last-child {
+  color: var(--ink);
+  background: var(--yellow-fill);
+  border: 0.11cqw solid #ffe57c;
+}
+
+.arcade-actions kbd {
+  display: grid;
+  place-items: center;
+  padding: 0 0.45cqw;
+  min-width: 2.1cqw;
+  height: 2cqw;
+  border: max(1px, 0.105cqw) solid #91a2b4;
+  border-radius: 0.3cqw;
+  font: 700 1.2cqw/1 var(--font-sans);
+  background: #192738;
+  transform: skewX(11deg);
+}
+
+.arcade-actions button:last-child kbd { background: #18130c; border: none; color: var(--gold); }
+.arcade-arrows { gap: 0.28cqw; }
+.arcade-arrows kbd { padding: 0; }
+.arcade-arrows kbd:last-child { margin-right: 1cqw; }
+.arcade-arrows svg { width: 1.5cqw; height: 1.5cqw; stroke-width: 3; }

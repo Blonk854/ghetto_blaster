@@ -9,6 +9,7 @@ import {
   arenaInfo, arenaPreview, availableArenas, moveStageCursor, pickRandomArena, STAGE_GRID,
   venueReady, type ArenaId, type StageChoice, type VenueAvailability,
 } from '../game/venues';
+import './ArcadeSelect.css';
 import './StageSelect.css';
 
 interface StageSelectProps {
@@ -176,8 +177,8 @@ export function StageSelect({
 
   const info = choice === 'random' ? null : arenaInfo(choice);
   return (
-    <main className="stage-select" aria-label="Stage select">
-      <div className="stage-board" data-phase={phase}>
+    <main className="arcade-select" aria-label="Stage select">
+      <div className="arcade-board stage-board" data-phase={phase}>
         <div className="stage-window">
           <div className="stage-scene">
             {choice === 'random' ? (
@@ -220,11 +221,11 @@ export function StageSelect({
           })}
         </div>
 
-        <footer className="stage-actions">
+        <footer className="arcade-actions stage-actions">
           <button type="button" onClick={back} disabled={phase === 'locked'}>
             <kbd>Esc</kbd> Back
           </button>
-          <span className="stage-move">
+          <span className="arcade-arrows stage-move">
             {[ArrowLeft, ArrowUp, ArrowDown, ArrowRight].map((Icon, i) =>
               <kbd key={i}><Icon aria-hidden="true" /></kbd>)}
             Move

@@ -1,10 +1,13 @@
-import { useEffect } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, X } from 'lucide-react';
 import { CHARACTER_ORDER, CHARACTERS } from '../game/characters';
+import { nextFighter, randomFighter } from '../game/characterSelect';
 import { soundEngine } from '../game/audio/soundEngine';
-import { CharacterId, Difficulty } from '../game/types';
+import type { CharacterId, Difficulty } from '../game/types';
 import { ControlsReference } from './ControlsReference';
-import { FighterPortrait } from './FighterPortrait';
+import { MatchupPreview } from './MatchupPreview';
+import './ArcadeSelect.css';
+import './CharacterSelect.css';
 
 interface CharacterSelectProps {
   playerChar: CharacterId;
@@ -16,214 +19,269 @@ interface CharacterSelectProps {
   onBack: () => void;
 }
 
-export function CharacterSelect({
-  playerChar,
-  cpuChar,
-  difficulty,
-  onSelectPlayer,
-  onSelectCpu,
-  onConfirm,
-  onBack,
-}: CharacterSelectProps) {
-  const selected = CHARACTERS[playerChar];
+type Side = 'P1' | 'CPU';
 
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.defaultPrevented || (e.repeat && (e.code === 'Enter' || e.code === 'Escape'))) return;
-      if (e.code === 'Enter') {
-        e.preventDefault();
-        soundEngine.unlock();
-        soundEngine.playMenuConfirm();
-        onConfirm();
-      } else if (e.code === 'Escape') {
-        e.preventDefault();
-        soundEngine.playMenuBack();
-        onBack();
-      } else if (e.code === 'KeyA' || e.code === 'ArrowLeft') {
-        e.preventDefault();
-        const idx = CHARACTER_ORDER.indexOf(playerChar);
-        const next = CHARACTER_ORDER[(idx + CHARACTER_ORDER.length - 1) % CHARACTER_ORDER.length];
-        soundEngine.unlock();
-        soundEngine.playMenuMove();
-        onSelectPlayer(next);
-      } else if (e.code === 'KeyD' || e.code === 'ArrowRight') {
-        e.preventDefault();
-        const idx = CHARACTER_ORDER.indexOf(playerChar);
-        const next = CHARACTER_ORDER[(idx + 1) % CHARACTER_ORDER.length];
-        soundEngine.unlock();
-        soundEngine.playMenuMove();
-        onSelectPlayer(next);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [onBack, onConfirm, onSelectPlayer, playerChar]);
+interface ProfileProps {
+  id: CharacterId;
+  side: Side;
+  active: boolean;
+  onActivate: () => void;
+}
+
+function Profile({ id, side, active, onActivate }: ProfileProps) {
+  const fighter = CHARACTERS[id];
+  return (
+    <button
+      type="button"
+      className="fighter-profile"
+      data-side={side}
+      data-id={id}
+      aria-label={`Choose ${side} fighter, currently ${fighter.name}`}
+      aria-description={`${fighter.archetype}. ${Object.entries(fighter.stats).map(([key, value]) => key + ' ' + value).join(', ')}`}
+      aria-pressed={active}
+      onClick={onActivate}
+    >
+      <span key={id} className="fighter-bust">
+        <img src={fighter.portraitUrl} alt="" />
+      </span>
+      <span className="fighter-banner">
+        <span>{side}</span>
+        <strong>{fighter.name}</strong>
+      </span>
+      <span className="fighter-stats">
+        <strong>{fighter.archetype}</strong>
+        {Object.entries(fighter.stats).map(([stat, value]) => (
+          <span className="fighter-stat" key={stat}>
+            {stat}
+            <span className="fighter-meter"><span style={{ width: value + '%' }} /></span>
+            <span>{value}</span>
+          </span>
+        ))}
+      </span>
+    </button>
+  );
+}
+
+function MoveList({ id, onClose }: { id: CharacterId; onClose: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const fighter = CHARACTERS[id];
+  useLayoutEffect(() => {
+    const modal = dialog.current!;
+    modal.showModal();
+    return () => modal.close();
+  }, []);
 
   return (
-    <div className="min-h-screen w-full bg-[#0B0D12] text-slate-100 px-6 py-6 md:px-10">
-      <div className="max-w-6xl mx-auto space-y-6">
-        {/* Header Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
-          <div className="flex items-center gap-4">
-            <button
-              type="button"
-              onClick={() => {
-                soundEngine.playMenuBack();
-                onBack();
-              }}
-              className="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium text-slate-300 hover:text-white bg-[#141821] border border-slate-800 rounded-lg cursor-pointer whitespace-nowrap shrink-0"
-            >
-              <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-              Back
-            </button>
-            <div>
-              <h2 className="font-display font-extrabold text-3xl tracking-wide text-white leading-none">
-                SELECT YOUR FIGHTER
-              </h2>
-              <p className="text-xs text-slate-400 mt-1">
-                Difficulty: {difficulty === 'medium' ? 'Normal' : difficulty.charAt(0).toUpperCase() + difficulty.slice(1)} · Use A / D or click a fighter
-              </p>
-            </div>
-          </div>
+    <dialog
+      className="fighter-guide"
+      ref={dialog}
+      aria-labelledby="guide-title"
+      onCancel={onClose}
+      onClick={event => { if (event.target === dialog.current) onClose(); }}
+    >
+      <div className="p-5 md:p-8">
+        <div className="flex items-center justify-between gap-4">
+          <h2 id="guide-title" className="font-display font-extrabold italic uppercase text-3xl">
+            {fighter.name} · Move List
+          </h2>
+          <button type="button" onClick={onClose} className="flex items-center gap-2 cursor-pointer p-2 hover:text-amber-300">
+            Esc <X aria-label="Close" />
+          </button>
+        </div>
+        <p className="text-slate-300 text-sm mt-2 mb-6">{fighter.description}</p>
+        <ControlsReference characterId={id} />
+      </div>
+    </dialog>
+  );
+}
 
-          <button
-            type="button"
-            onClick={() => {
-              soundEngine.unlock();
-              soundEngine.playMenuConfirm();
-              onConfirm();
-            }}
-            className="px-7 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-display font-extrabold text-xl tracking-wide rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            Select Stage (Enter)
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+export function CharacterSelect({
+  playerChar, cpuChar, difficulty, onSelectPlayer, onSelectCpu, onConfirm, onBack,
+}: CharacterSelectProps) {
+  const [side, setSide] = useState<Side>('P1');
+  const [showGuide, setShowGuide] = useState(false);
+  const [locked, setLocked] = useState(false);
+  const [rolling, setRolling] = useState<CharacterId | null>(null);
+  const timer = useRef<number>(undefined);
+  const roster = useRef<HTMLDivElement>(null);
+  const current = side === 'P1' ? playerChar : cpuChar;
+  const busy = locked || rolling !== null;
+  const apply = side === 'P1' ? onSelectPlayer : onSelectCpu;
+
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  function focusFighter(id: CharacterId) {
+    roster.current?.querySelector<HTMLButtonElement>(`[data-id="${id}"]`)?.focus({ preventScroll: true });
+  }
+
+  function select(id: CharacterId) {
+    if (busy) return;
+    soundEngine.unlock();
+    soundEngine.playFighterMove();
+    apply(id);
+  }
+
+  function switchSide(next: Side = side === 'P1' ? 'CPU' : 'P1') {
+    if (busy) return;
+    focusFighter(next === 'P1' ? playerChar : cpuChar);
+    if (next === side) return;
+    soundEngine.unlock();
+    soundEngine.playSideSwitch();
+    setSide(next);
+  }
+
+  function randomize() {
+    if (busy) return;
+    soundEngine.unlock();
+    const result = randomFighter(current);
+    let steps = reducedMotion() ? 0 : CHARACTER_ORDER.length - 1;
+    let cursor = result;
+    function advance() {
+      if (steps === 0) {
+        setRolling(null);
+        apply(result);
+        soundEngine.playMenuConfirm();
+        return;
+      }
+      soundEngine.playMenuMove();
+      cursor = nextFighter(cursor, 1);
+      steps--;
+      setRolling(cursor);
+      timer.current = window.setTimeout(advance, 60 + (CHARACTER_ORDER.length - steps) * 12);
+    }
+    advance();
+  }
+
+  function toggleGuide() {
+    if (busy) return;
+    soundEngine.unlock();
+    if (showGuide) soundEngine.playMenuBack();
+    else soundEngine.playMenuConfirm();
+    setShowGuide(!showGuide);
+  }
+
+  function back() {
+    if (locked) return;
+    window.clearTimeout(timer.current);
+    soundEngine.unlock();
+    soundEngine.playMenuBack();
+    onBack();
+  }
+
+  function confirm() {
+    if (busy) return;
+    soundEngine.unlock();
+    setLocked(true);
+    if (reducedMotion()) {
+      soundEngine.playMenuConfirm();
+      onConfirm();
+    } else {
+      soundEngine.playMatchupConfirm();
+      timer.current = window.setTimeout(onConfirm, 820);
+    }
+  }
+
+  useEffect(() => {
+    function keyDown(event: KeyboardEvent) {
+      if (event.altKey || event.metaKey || event.ctrlKey || event.defaultPrevented) return;
+      const { code } = event;
+      if (showGuide) {
+        if (code === 'KeyM' && !event.repeat) toggleGuide();
+        return;
+      }
+      if (locked) return;
+      const left = code === 'ArrowLeft' || code === 'KeyA';
+      const right = code === 'ArrowRight' || code === 'KeyD';
+      if (left || right) {
+        event.preventDefault();
+        if (busy) return;
+        const next = nextFighter(current, left ? -1 : 1);
+        select(next);
+        focusFighter(next);
+      } else if (code === 'ArrowUp' || code === 'ArrowDown' || code === 'KeyW' || code === 'KeyS') {
+        event.preventDefault();
+        if (!event.repeat) switchSide();
+      } else if (code === 'Enter' || code === 'NumpadEnter') {
+        if (event.target instanceof HTMLButtonElement && !roster.current?.contains(event.target)) return;
+        event.preventDefault();
+        if (!event.repeat) confirm();
+      } else if (code === 'Escape' && !event.repeat) {
+        event.preventDefault();
+        back();
+      } else if (code === 'KeyR' && !event.repeat) {
+        event.preventDefault();
+        randomize();
+      } else if (code === 'KeyM' && !event.repeat) {
+        event.preventDefault();
+        toggleGuide();
+      }
+    }
+    window.addEventListener('keydown', keyDown);
+    return () => window.removeEventListener('keydown', keyDown);
+  });
+
+  const player = side === 'P1' && rolling ? rolling : playerChar;
+  const cpu = side === 'CPU' && rolling ? rolling : cpuChar;
+  return (
+    <main className="arcade-select" aria-label="Character select">
+      <div className="arcade-board character-board" data-active={side} data-locked={locked} inert={locked}>
+        <div className="fighter-scene">
+          <MatchupPreview player={player} cpu={cpu} locked={locked} paused={showGuide} />
+          <span className="fighter-difficulty">
+            Difficulty <strong>{difficulty === 'medium' ? 'Normal' : difficulty}</strong>
+          </span>
+        </div>
+
+        <Profile side="P1" id={player} active={side === 'P1'} onActivate={() => switchSide('P1')} />
+        <Profile side="CPU" id={cpu} active={side === 'CPU'} onActivate={() => switchSide('CPU')} />
+
+        <div ref={roster} className="fighter-roster" role="group" aria-label={`Choose ${side} fighter`}>
+          {CHARACTER_ORDER.map(id => {
+            const fighter = CHARACTERS[id];
+            return (
+              <button
+                type="button"
+                key={id}
+                data-id={id}
+                data-player={player === id}
+                data-cpu={cpu === id}
+                disabled={busy}
+                tabIndex={id === current ? 0 : -1}
+                aria-pressed={id === (rolling ?? current)}
+                onClick={() => select(id)}
+              >
+                <span className="fighter-tile"><img src={fighter.portraitUrl} alt="" /></span>
+                <span className="fighter-label">{fighter.name}</span>
+                {player === id && <span className="fighter-tag">P1</span>}
+                {cpu === id && <span className="fighter-tag cpu-tag">CPU</span>}
+              </button>
+            );
+          })}
+          <button type="button" className="fighter-random" tabIndex={-1} disabled={busy} onClick={randomize}>
+            <span className="fighter-tile" aria-hidden="true">?</span>
+            <span className="fighter-label">Random</span>
           </button>
         </div>
 
-        {/* All Four Fighter Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          {CHARACTER_ORDER.map((id) => {
-            const c = CHARACTERS[id];
-            const isP1 = playerChar === id;
-            const isCpu = cpuChar === id;
-            return (
-              <div
-                key={id}
-                onClick={() => {
-                  soundEngine.unlock();
-                  soundEngine.playMenuMove();
-                  onSelectPlayer(id);
-                }}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.target !== e.currentTarget) return;
-                  if (e.key === 'Enter' && isP1) return;
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    soundEngine.unlock();
-                    soundEngine.playMenuMove();
-                    onSelectPlayer(id);
-                  }
-                }}
-                className={`rounded-xl p-4 flex flex-col gap-3 transition-colors cursor-pointer border ${
-                  isP1
-                    ? 'bg-[#192030]'
-                    : 'bg-[#141821] border-slate-800 hover:border-slate-600'
-                }`}
-                style={{
-                  borderColor: isP1 ? c.accentColor : undefined,
-                  backgroundImage: isP1
-                    ? `radial-gradient(circle at 50% 42%, ${c.accentColor}28 0%, transparent 72%)`
-                    : `radial-gradient(circle at 50% 44%, ${c.accentColor}14 0%, transparent 70%)`,
-                }}
-              >
-                <div className="flex items-center justify-between text-xs font-semibold">
-                  <span style={{ color: isP1 ? c.accentColor : '#94A3B8' }}>
-                    {isP1 ? 'P1 SELECTED' : c.title}
-                  </span>
-                  {isCpu && <span className="text-sky-400">CPU</span>}
-                </div>
-
-                <div className="h-44 flex items-end justify-center overflow-hidden">
-                  <FighterPortrait
-                    charId={id}
-                    className="max-h-full w-auto object-contain drop-shadow-[0_10px_14px_rgba(0,0,0,0.6)]"
-                  />
-                </div>
-
-                <div className="border-t border-slate-800 pt-2.5 space-y-1">
-                  <div className="font-display font-bold text-2xl text-white leading-none">
-                    {c.name}
-                  </div>
-                  <div className="text-xs font-medium text-amber-300/90">{c.archetype}</div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    soundEngine.unlock();
-                    soundEngine.playMenuMove();
-                    onSelectCpu(id);
-                  }}
-                  className={`w-full py-1.5 text-xs font-semibold rounded-md border transition-colors cursor-pointer ${
-                    isCpu
-                      ? 'bg-sky-500/20 border-sky-400 text-sky-200'
-                      : 'bg-[#0E1219] border-slate-800 text-slate-400 hover:text-slate-200'
-                  }`}
-                >
-                  {isCpu ? 'CPU Opponent Active' : 'Set as CPU Opponent'}
-                </button>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Selected Character Profile + Controls */}
-        <div className="bg-[#141821] border border-slate-800 rounded-xl p-6 space-y-6">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-            <div className="lg:col-span-7 space-y-3">
-              <div className="flex flex-wrap items-baseline gap-3">
-                <h3 className="font-display font-extrabold text-3xl text-white">
-                  {selected.name}
-                </h3>
-                <span className="text-sm text-amber-400 font-medium">
-                  {selected.archetype}
-                </span>
-              </div>
-              <p className="text-sm text-slate-300 leading-relaxed">{selected.description}</p>
-            </div>
-
-            <div className="lg:col-span-5 grid grid-cols-2 gap-x-6 gap-y-3">
-              {(
-                [
-                  ['Power', selected.stats.power],
-                  ['Speed', selected.stats.speed],
-                  ['Range', selected.stats.range],
-                  ['Mobility', selected.stats.mobility],
-                ] as const
-              ).map(([label, val]) => (
-                <div key={label} className="space-y-1">
-                  <div className="flex justify-between text-xs">
-                    <span className="text-slate-400">{label}</span>
-                    <span className="font-mono-nums text-slate-200">{val}</span>
-                  </div>
-                  <div className="h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                    <div
-                      className="h-full rounded-full transition-[width] duration-150"
-                      style={{ width: `${val}%`, backgroundColor: selected.accentColor }}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="border-t border-slate-800 pt-5">
-            <ControlsReference characterId={playerChar} />
-          </div>
-        </div>
+        <footer className="arcade-actions fighter-actions">
+          <button type="button" onClick={back}><kbd>Esc</kbd> Back</button>
+          <span className="arcade-arrows fighter-move">
+            <kbd><ArrowLeft /></kbd><kbd><ArrowRight /></kbd> Move
+          </span>
+          <button type="button" className="arcade-arrows" disabled={busy} onClick={() => switchSide()}>
+            <kbd><ArrowUp /></kbd><kbd><ArrowDown /></kbd> P1 / CPU
+          </button>
+          <button type="button" disabled={busy} onClick={randomize}><kbd>R</kbd> Random</button>
+          <button type="button" disabled={busy} onClick={toggleGuide}><kbd>M</kbd> Move List</button>
+          <button type="button" disabled={busy} onClick={confirm}><kbd>Enter</kbd> Select Stage</button>
+        </footer>
+        <span className="sr-only" aria-live="polite">
+          {side} selecting. P1 {CHARACTERS[playerChar].name} versus CPU {CHARACTERS[cpuChar].name}
+        </span>
       </div>
-    </div>
+      {showGuide && <MoveList id={current} onClose={toggleGuide} />}
+    </main>
   );
 }

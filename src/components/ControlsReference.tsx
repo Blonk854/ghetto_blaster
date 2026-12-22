@@ -53,9 +53,9 @@ export function ControlsReference({ characterId }: ControlsReferenceProps) {
                 key={sp.name}
                 className="border border-slate-800 bg-[#11151E] rounded-lg p-3.5 space-y-1"
               >
-                <div className="flex items-baseline justify-between gap-2">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
                   <span className="font-semibold text-slate-100">{sp.name}</span>
-                  <span className="font-mono-nums text-xs text-amber-300 whitespace-nowrap">
+                  <span className="font-mono-nums text-xs text-amber-300">
                     {sp.input}
                   </span>
                 </div>

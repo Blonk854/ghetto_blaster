@@ -287,6 +287,26 @@ class SoundEngine {
     this.playTone(783.99, 783.99, 0.11, 'square', 0.22, 'sfx', 0.06);
   }
 
+  public playFighterMove(): void {
+    if (!this.ensureContext() || this.muted) return;
+    this.playNoise(0.16, 1350, 'lowpass', 0.16, 'sfx');
+    this.playTone(440, 660, 0.065, 'square', 0.14, 'sfx');
+  }
+
+  public playSideSwitch(): void {
+    if (!this.ensureContext() || this.muted) return;
+    this.playNoise(0.055, 3200, 'bandpass', 0.2, 'sfx');
+    this.playTone(280, 125, 0.08, 'triangle', 0.3, 'sfx', 0.035);
+  }
+
+  public playMatchupConfirm(): void {
+    if (!this.ensureContext() || this.muted) return;
+    this.playTone(330, 494, 0.13, 'square', 0.14, 'sfx');
+    this.playTone(494, 659, 0.22, 'triangle', 0.28, 'sfx', 0.08);
+    this.playNoise(0.31, 850, 'lowpass', 0.38, 'sfx', 0.48);
+    this.playTone(172, 36, 0.35, 'sine', 0.48, 'sfx', 0.48);
+  }
+
   public playStageConfirm(): void {
     if (!this.ensureContext() || this.muted) return;
     this.playNoise(0.11, 1600, 'bandpass', 0.15, 'sfx');
