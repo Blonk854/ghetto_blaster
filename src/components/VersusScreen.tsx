@@ -29,6 +29,7 @@ export function VersusScreen({
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.repeat || (e.code === 'Enter' && e.target instanceof HTMLButtonElement)) return;
       if (e.code === 'Enter') {
         e.preventDefault();
         soundEngine.unlock();
@@ -45,7 +46,7 @@ export function VersusScreen({
   }, [onBack, onStartMatch]);
 
   return (
-    <div className="min-h-screen w-full bg-[#0B0D12] text-slate-100 flex flex-col justify-between px-6 py-8 md:px-12">
+    <div className="versus-screen min-h-screen w-full bg-[#0B0D12] text-slate-100 flex flex-col justify-between px-6 py-8 md:px-12">
       <div className="max-w-5xl w-full mx-auto flex items-center justify-between">
         <button
           type="button"
@@ -56,11 +57,11 @@ export function VersusScreen({
           className="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-slate-300 hover:text-white bg-[#141821] border border-slate-800 rounded-lg cursor-pointer whitespace-nowrap shrink-0"
         >
           <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-          Change Fighter
+          Change Stage
         </button>
 
         <div className="text-right text-xs text-slate-400">
-          {isBonusArena(arena) ? 'Bonus Arena' : 'Home Arena'} ·{' '}
+          {isBonusArena(arena) ? 'Bonus Arena' : 'Stage'} ·{' '}
           <span className="text-slate-100 font-semibold">{venue.arenaName}</span> · {venue.arenaSubtitle}
         </div>
       </div>

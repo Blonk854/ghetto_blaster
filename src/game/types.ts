@@ -4,7 +4,7 @@ export type CharacterId = 'soy' | 'damian' | 'dylan' | 'lorena';
 
 export type Difficulty = 'easy' | 'medium' | 'hard';
 
-export type ScreenFlow = 'TITLE' | 'SELECT' | 'VERSUS' | 'MATCH' | 'RESULTS';
+export type ScreenFlow = 'TITLE' | 'SELECT' | 'STAGE_SELECT' | 'VERSUS' | 'MATCH' | 'RESULTS';
 
 export type RyuNormalContext = 'close' | 'crouch' | 'jump' | 'neutral';
 export type RyuNormalAnimation = `ryu_${RyuNormalContext}_${MoveButton}`;

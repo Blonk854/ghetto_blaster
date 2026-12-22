@@ -287,6 +287,14 @@ class SoundEngine {
     this.playTone(783.99, 783.99, 0.11, 'square', 0.22, 'sfx', 0.06);
   }
 
+  public playStageConfirm(): void {
+    if (!this.ensureContext() || this.muted) return;
+    this.playNoise(0.11, 1600, 'bandpass', 0.15, 'sfx');
+    this.playTone(150, 48, 0.2, 'sine', 0.32, 'sfx');
+    this.playTone(392, 523.25, 0.09, 'square', 0.16, 'sfx');
+    this.playTone(783.99, 783.99, 0.18, 'triangle', 0.28, 'sfx', 0.08);
+  }
+
   public playMenuBack(): void {
     if (!this.ensureContext() || this.muted) return;
     this.playTone(440, 260, 0.09, 'triangle', 0.2, 'sfx');

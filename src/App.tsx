@@ -3,6 +3,7 @@ import { CharacterSelect } from './components/CharacterSelect';
 import { LikenessBoard, likenessBoardRequested } from './components/LikenessBoard';
 import { MatchView } from './components/MatchView';
 import { ResultsScreen } from './components/ResultsScreen';
+import { StageSelect } from './components/StageSelect';
 import { TitleScreen } from './components/TitleScreen';
 import { VersusScreen } from './components/VersusScreen';
 import { getNextRival, pickRandomDemoMatchup } from './game/characters';
@@ -15,7 +16,7 @@ import { loadPlazaArena } from './game/rendering/arenas/plazaArena';
 import { loadSoyArena } from './game/rendering/arenas/soyPaintedArena';
 import { loadRollerArena } from './game/rendering/arenas/rollerArena';
 import { loadDetroitArena } from './game/rendering/arenas/detroitArena';
-import { resolveArena, type VenueAvailability, type VenueChoice } from './game/venues';
+import { pickRandomArena, type ArenaId, type VenueAvailability } from './game/venues';
 import {
   CharacterId,
   Difficulty,
@@ -36,9 +37,9 @@ export default function App() {
   const [difficulty, setDifficulty] = useState<Difficulty>('medium');
   const [playerChar, setPlayerChar] = useState<CharacterId>('soy');
   const [cpuChar, setCpuChar] = useState<CharacterId>('damian');
-  const [venue, setVenue] = useState<VenueChoice>('home');
+  const [arena, setArena] = useState<ArenaId>('damian');
   const [availability, setAvailability] = useState<VenueAvailability>({ roller: null, detroit: null });
-  const arena = resolveArena(venue, playerChar, cpuChar);
+  const lastDemoArena = useRef<ArenaId>(undefined);
   const [demoChars, setDemoChars] = useState<[CharacterId, CharacterId]>(['soy', 'damian']);
   const [cpuManuallyPicked, setCpuManuallyPicked] = useState(false);
   const [matchKey, setMatchKey] = useState(1);
@@ -115,11 +116,15 @@ export default function App() {
   const handleLaunchNextDemoMatch = useCallback(() => {
     const nextPair = pickRandomDemoMatchup(lastDemoPairRef.current);
     lastDemoPairRef.current = nextPair;
+    lastDemoArena.current = pickRandomArena(availability, lastDemoArena.current);
+    setArena(lastDemoArena.current);
     setDemoChars(nextPair);
     setMatchMode('demo');
     setMatchKey((k) => k + 1);
     setScreen('MATCH');
-  }, []);
+  }, [availability]);
+
+  const handleChangeStage = useCallback(() => setScreen('STAGE_SELECT'), []);
 
   const handleExitToSelect = useCallback(() => {
     setMatchMode('versus');
@@ -128,7 +133,6 @@ export default function App() {
 
   const handleExitToTitle = useCallback(() => {
     setMatchMode('versus');
-    setVenue('home');
     setScreen('TITLE');
   }, []);
 
@@ -188,17 +192,31 @@ export default function App() {
         <CharacterSelect
           playerChar={playerChar}
           cpuChar={cpuChar}
-          venue={venue}
-          availability={availability}
-          onSelectVenue={setVenue}
           difficulty={difficulty}
           onSelectPlayer={handleSelectPlayer}
           onSelectCpu={handleSelectCpu}
           onConfirm={() => {
             setMatchMode('versus');
-            setScreen('VERSUS');
+            setArena(cpuChar);
+            handleChangeStage();
           }}
           onBack={handleExitToTitle}
+        />
+      );
+
+    case 'STAGE_SELECT':
+      return (
+        <StageSelect
+          playerChar={playerChar}
+          cpuChar={cpuChar}
+          initialArena={arena}
+          assetsReady={assetsReady}
+          availability={availability}
+          onBack={handleExitToSelect}
+          onConfirm={id => {
+            setArena(id);
+            setScreen('VERSUS');
+          }}
         />
       );
 
@@ -214,7 +232,7 @@ export default function App() {
             setMatchKey((k) => k + 1);
             setScreen('MATCH');
           }}
-          onBack={handleExitToSelect}
+          onBack={handleChangeStage}
         />
       );
 
@@ -224,7 +242,7 @@ export default function App() {
           key={matchKey}
           playerChar={matchMode === 'demo' ? demoChars[0] : playerChar}
           cpuChar={matchMode === 'demo' ? demoChars[1] : cpuChar}
-          arena={matchMode === 'demo' ? demoChars[1] : arena}
+          arena={arena}
           difficulty={difficulty}
           mode={matchMode}
           onMatchComplete={handleMatchComplete}
@@ -240,6 +258,7 @@ export default function App() {
           summary={lastResult}
           sessionStreak={sessionStreak}
           onRematch={handleRematch}
+          onChangeStage={handleChangeStage}
           onNextDemoMatch={handleLaunchNextDemoMatch}
           onCharacterSelect={handleExitToSelect}
           onTitle={handleExitToTitle}

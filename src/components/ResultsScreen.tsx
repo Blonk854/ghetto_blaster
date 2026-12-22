@@ -9,6 +9,7 @@ interface ResultsScreenProps {
   summary: MatchResultSummary;
   sessionStreak?: SessionStreak;
   onRematch: () => void;
+  onChangeStage: () => void;
   onNextDemoMatch?: () => void;
   onCharacterSelect: () => void;
   onTitle: () => void;
@@ -20,6 +21,7 @@ export function ResultsScreen({
   summary,
   sessionStreak,
   onRematch,
+  onChangeStage,
   onNextDemoMatch,
   onCharacterSelect,
   onTitle,
@@ -89,7 +91,13 @@ export function ResultsScreen({
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.code === 'Enter') {
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.code === 'KeyS' && !isDemo) {
+        e.preventDefault();
+        soundEngine.unlock();
+        soundEngine.playMenuMove();
+        onChangeStage();
+      } else if (e.code === 'Enter' && !(e.target instanceof HTMLButtonElement)) {
         e.preventDefault();
         soundEngine.unlock();
         soundEngine.playMenuConfirm();
@@ -113,7 +121,7 @@ export function ResultsScreen({
       window.removeEventListener('keydown', onKeyDown);
       soundEngine.stopVictoryMusic();
     };
-  }, [isDemo, onCharacterSelect, onNextDemoMatch, onRematch, onTitle]);
+  }, [isDemo, onChangeStage, onCharacterSelect, onNextDemoMatch, onRematch, onTitle]);
 
   return (
     <div className="min-h-screen w-full bg-[#0B0D12] text-slate-100 flex items-center justify-center px-6 py-10">
@@ -294,6 +302,19 @@ export function ResultsScreen({
                 className="px-6 py-3 bg-amber-400 hover:bg-amber-300 text-slate-950 font-display font-extrabold text-xl tracking-wide rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 Rematch (Enter)
+              </button>
+            )}
+            {!isDemo && (
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.unlock();
+                  soundEngine.playMenuMove();
+                  onChangeStage();
+                }}
+                className="px-5 py-3 bg-[#1C2230] hover:bg-slate-700 border border-slate-700 text-slate-100 font-semibold text-sm rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                Change Stage (S)
               </button>
             )}
             <button
