@@ -12,6 +12,10 @@ const STORAGE_MUSIC_KEY = 'gb2_music_vol';
 const STORAGE_SFX_KEY = 'gb2_sfx_vol';
 const STORAGE_MUTED_KEY = 'gb2_audio_muted';
 
+type DylanSample = 'discGolf' | 'discThrow' | 'dylanHit';
+const DYLAN_SCREAM_CHANCE = 0.2;
+const DYLAN_SCREAM_COOLDOWN_SECONDS = 3;
+
 const PITCH_SPREADS: Partial<Record<AudioCue, number>> = {
   step: 0.14,
   jump: 0.1,
@@ -58,7 +62,8 @@ class SoundEngine {
   private sfxGain: GainNode | null = null;
   private musicGain: GainNode | null = null;
   private noiseBuffer: AudioBuffer | null = null;
-  private discSounds: Partial<Record<'discGolf' | 'discThrow', AudioBuffer>> = {};
+  private dylanSounds: Partial<Record<DylanSample, AudioBuffer>> = {};
+  private nextDylanScreamAt = 0;
   private lastPitchOffsets: Partial<Record<AudioCue, number>> = {};
   private announcer = new AnnouncerSynth();
   private music = new BackgroundMusicEngine();
@@ -101,10 +106,10 @@ class SoundEngine {
     }
   }
 
-  private async loadDiscSound(ctx: AudioContext, cue: 'discGolf' | 'discThrow', file: string) {
+  private async loadDylanSound(ctx: AudioContext, cue: DylanSample, file: string) {
     try {
       const response = await fetch('/assets/audio/dylan/' + file);
-      if (response.ok) this.discSounds[cue] = await ctx.decodeAudioData(await response.arrayBuffer());
+      if (response.ok) this.dylanSounds[cue] = await ctx.decodeAudioData(await response.arrayBuffer());
     } catch {
       // Keep the synthesized cues available if a sample cannot be loaded.
     }
@@ -133,8 +138,9 @@ class SoundEngine {
         data[i] = Math.random() * 2 - 1;
       }
       this.noiseBuffer = buf;
-      void this.loadDiscSound(this.ctx, 'discGolf', 'disc-golf.wav');
-      void this.loadDiscSound(this.ctx, 'discThrow', 'disc-throw.wav');
+      void this.loadDylanSound(this.ctx, 'discGolf', 'disc-golf.wav');
+      void this.loadDylanSound(this.ctx, 'discThrow', 'disc-throw.wav');
+      void this.loadDylanSound(this.ctx, 'dylanHit', 'shriek.wav');
     }
 
     if (this.ctx.state === 'suspended') {
@@ -495,16 +501,26 @@ class SoundEngine {
         this.playNoise(0.06, 2600 * p, 'highpass', 0.2, 'sfx', 0, p);
         break;
       case 'discGolf':
+      case 'dylanHit':
       case 'discThrow': {
-        const buffer = this.discSounds[cue];
+        const buffer = this.dylanSounds[cue];
         if (!buffer || !this.ctx || !this.sfxGain) {
-          this.playCue(cue === 'discGolf' ? 'special' : 'projectile');
+          if (cue !== 'dylanHit') this.playCue(cue === 'discGolf' ? 'special' : 'projectile');
           break;
         }
+        // Keep the random reaction out of combat simulation. The hit sound always plays.
+        const scream = cue === 'dylanHit';
+        if (scream && (this.ctx.currentTime < this.nextDylanScreamAt || Math.random() >= DYLAN_SCREAM_CHANCE)) break;
         const source = this.ctx.createBufferSource();
         source.buffer = buffer;
         source.connect(this.sfxGain);
-        source.start();
+        if (scream) {
+          this.nextDylanScreamAt = this.ctx.currentTime + DYLAN_SCREAM_COOLDOWN_SECONDS;
+          source.playbackRate.value = 0.95 + Math.random() * 0.1;
+          source.start(this.ctx.currentTime + 0.035);
+        } else {
+          source.start();
+        }
         break;
       }
       case 'special':

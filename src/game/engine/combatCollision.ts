@@ -254,6 +254,7 @@ function applyStrikeHit(
     );
     state.audioEvents.push('hitLight');
   }
+  if (defender.charId === 'dylan' && move.damage > 0) state.audioEvents.push('dylanHit');
 }
 
 // From the last active tick through the open-hand release, relative to Soy's floor pivot.

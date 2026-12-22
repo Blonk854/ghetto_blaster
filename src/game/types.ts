@@ -448,6 +448,7 @@ export type AudioCue =
   | 'special'
   | 'discGolf'
   | 'discThrow'
+  | 'dylanHit'
   | 'projectile'
   | 'wallJump'
   | 'ko'

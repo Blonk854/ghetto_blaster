@@ -7,6 +7,28 @@ import { createMatchState, stepMatch } from './simulation';
 
 const empty = createEmptyInput();
 
+test('only clean hits on Dylan request his random scream, from either side', () => {
+  for (const slot of [0, 1] as const) {
+    for (const target of ['dylan', 'soy'] as const) {
+      for (const guard of [false, true]) {
+        const state = createMatchState(slot ? 'lorena' : target, slot ? target : 'lorena', 'medium');
+        for (let i = 0; i < 96; i++) stepMatch(state, empty, empty);
+        state.fighters[0].x = 400;
+        state.fighters[1].x = 500;
+        const defend = { ...empty, left: guard && slot === 0, right: guard && slot === 1 };
+        const cues = [];
+        for (let i = 0; i < 20; i++) {
+          const attack = { ...empty, a1H: i === 0 };
+          stepMatch(state, slot ? attack : defend, slot ? defend : attack);
+          cues.push(...state.audioEvents);
+        }
+        assert.ok(cues.includes(guard ? 'block' : 'hitHeavy'));
+        assert.equal(cues.filter(cue => cue === 'dylanHit').length, target === 'dylan' && !guard ? 1 : 0);
+      }
+    }
+  }
+});
+
 test('Dylan can walk immediately when releasing down during a crouching hit', () => {
   const state = createMatchState('dylan', 'lorena', 'medium');
   for (let i = 0; i < 96; i++) stepMatch(state, empty, empty);
