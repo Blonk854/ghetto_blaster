@@ -1,0 +1,29 @@
+{
+  "character": "Dangerous Damian",
+  "animation": "forwardAttack1L",
+  "tool": "Built-in imagegen",
+  "transparent_background": true,
+  "references": [
+    "public/assets/animations/damian/standing-light-punch.png",
+    "output/damian-forward-light-punch/reference.png"
+  ],
+  "motionReference": {
+    "file": "Zangief.png",
+    "crop": [
+      766,
+      124,
+      310,
+      125
+    ],
+    "enlargement": 5
+  },
+  "prompt": "Make ONE transparent fighting game atlas, four separate full-body drawings of Damian arranged in a neat 2 by 2 grid. Edit the approved fighter in image 1 into the four sequential poses in image 2. Image 1 sets his exact character identity, proportions, costume, clean cartoon linework and restrained cel shading. Image 2 is solely a silhouette and motion guide. Transfer those exact FOUR poses onto Damian, all facing screen RIGHT. The action is a fast downward open-hand chopping strike. The leading hand stays OPEN, flat like a knife edge, four straight fingers held together and thumb tucked, not a fist, for all four frames. No wristbands. \nLock the lower body across all four drawings. Three-quarter frontal view, both feet planted and separated in a medium-wide fighting stance, feet about shoulder and a half width apart, knees flexed, back foot on picture LEFT pointing toward viewer, front foot on picture RIGHT pointing to the right. Maintain near-identical foot placement on the same local baseline. Refer closely to image 2 for poses. Keep both legs from the first drawing unchanged. All movement comes from shoulders, torso and arms. Show the FRONT of his hoodie in all four.\nTOP LEFT, 1 — Windup. Upright bent knees. Arm on SCREEN RIGHT lifted way up, elbow out to the right level with his temple, forearm angled diagonally up and LEFT so the flat chopping hand is HIGH DIRECTLY OVER the top of his curls like a roof, fingertips point upper left. The other arm bent with guarding hand down by his stomach.\nTOP RIGHT, 2 — Swing starts. That same elbow drops to shoulder level and the forearm opens OUT to the RIGHT. Flat straight fingers now point diagonally up and RIGHT, hand just above eye level and way OUT in front of his face. Head tips forward a little. Free hand stays close to his abdomen. Clear change of angle from pose 1 like the second reference silhouette.\nBOTTOM LEFT, 3 — CONTACT, full reach. Torso pitched forward with head lowered and pushed right over leading knee, knees flexed. Same striking arm extended LONG in a straight line diagonally forward and DOWN about 25 degrees from horizontal, flat cutting hand reaches FAR to screen RIGHT at belt level, wrist straight, fingertips angle slightly down-right. Other bent arm drawn back at hip, elbow lifted behind. Match the third silhouette. Entire arm, fingers fully in frame.\nBOTTOM RIGHT, 4 — Follow through. Preserve the low pitched forward body and head position of 3. Chopping arm finishes swinging DOWN past the outside of the leading knee, arm now hanging almost vertically with flat fingers pointing directly down at the floor, fingertips beside and just below knee. Other hand at hip, elbow drawn back. \nKeep same large head, short dark brown curls and faded sides, expressive green eyes, determined brows, smooth youthful face, warm skin. Broad muscular upper body under plain charcoal black hoodie with hood down, two black drawstrings, sage grey cuffed joggers with waist strings, white socks inside black single strap slide sandals. No fingerless gloves. Full height nearly five heads, strong long legs. Consistent body scale in all quadrants. Each pose must be complete and surrounded by transparent breathing room on every side, especially above raised fingers, to the right of the extended hand and below the soles. No extra drawings, other characters, borders, text, floor, shadows, aura or motion trails. True transparent background.",
+  "source": "output/damian-forward-light-punch/source.png",
+  "packer": "output/damian-forward-light-punch/pack.mjs",
+  "poses": [
+    "Raise",
+    "Swing",
+    "Chop",
+    "Follow-through"
+  ]
+}

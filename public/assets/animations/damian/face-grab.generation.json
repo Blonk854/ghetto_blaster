@@ -1,0 +1,27 @@
+{
+  "character": "Dangerous Damian",
+  "animation": "faceGrab",
+  "tool": "Built-in imagegen",
+  "transparent_background": true,
+  "references": [
+    "output/damian-bite-grab/reach.png",
+    "output/damian-face-grab/reference.png"
+  ],
+  "motionReference": {
+    "file": "Zangief.png",
+    "crop": [
+      857,
+      630,
+      183,
+      121
+    ],
+    "enlargement": 6
+  },
+  "poses": [
+    "Reach",
+    "Clamp"
+  ],
+  "prompt": "One wide landscape transparent fighting game sprite strip, two equal side-by-side cells. Draw exactly TWO consecutive full body cels of Damian performing a high two-handed FACE GRAB. Image 1 is the approved Damian model, exact style, proportions and lower body to preserve. Image 2 shows the two motion reference poses. Redraw those two poses as Damian, utterly faithful to the motion reference, in image 1's clean hand-painted game art. No pixel art. Right-facing in both cells. No opponent, his hands grip empty space.\nImportant pose change from image 1: bring his hands CLOSER to his face and HIGHER, at eye level. Both elbows bent, chest more upright. Match reference 2. One thick bent arm clearly visible in foreground, elbow projecting forward at chest height, forearm slanting UP and right, fingers curled over an invisible face. The other sleeve and hand are behind, mostly obscured. Do not join the hands. Keep his face visible and eyes aimed straight ahead to the right, focused stern closed-mouth expression.\nLEFT POSE: in a wide strong staggered stance leaning right, raise the near hand to eye height, wrist vertical and fingers arched forward in an open C-shape, about one head-width beyond his nose. Far hand a little lower, foreshortened. \nRIGHT POSE: SAME stance, feet stay exactly still, head draws back and lifts a little, bent elbow and forearm lift further upward while near wrist rotates forward so his fingers hook DOWN to clamp over an invisible forehead. The two hands draw slightly inward. A short sharp motion in the hands and shoulders. Make this rotation clearly visible as in reference 2. \nBoth drawings show a young adult Damian from curls through soles, same wide stance with weight on bent forward leg screen right and back leg diagonally left like image 1. Precisely match his brown short curly fade, green eyes, warm skin, youthful clean shaven face, broad athletic build, strong shoulders and legs, long-sleeved charcoal black hoodie with hood down and drawstrings, sage grey joggers, white socks and black one-strap slides. Crisp dark outlines, soft cel shaded folds. Human anatomy, clear natural fingers. Two figures exactly same scale, level baseline, clear transparent gap, generous padding around every extremity. True transparent background, no shadow, no floor, no writing, no borders, no effects or objects.",
+  "source": "output/damian-face-grab/source.png",
+  "packer": "output/damian-face-grab/pack.mjs"
+}

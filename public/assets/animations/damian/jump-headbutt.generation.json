@@ -1,0 +1,27 @@
+{
+  "character": "Dangerous Damian",
+  "animation": "jumpHeadbutt",
+  "tool": "Built-in imagegen",
+  "transparent_background": true,
+  "references": [
+    "public/assets/animations/damian/neutral-jump.png",
+    "output/damian-jump-headbutt/reference.png",
+    "public/assets/animations/damian/siberian-splash.png"
+  ],
+  "motionReference": {
+    "file": "Zangief.png",
+    "crop": [
+      1119,
+      502,
+      88,
+      127
+    ],
+    "enlargement": 8
+  },
+  "prompt": "Edit the approved painted fighter Damian from image 1 into ONE new full-body sprite of Damian in the Jump Headbutt pose of image 2. Image 2 is a pose guide only. Image 3 shows Damian's consistent face, hair, clothes, style and clenched fists. Produce a single isolated painted figure on transparent alpha.\nStudy the exact silhouette of image 2. An airborne, nearly upright HEADBUTT facing screen RIGHT, seen from a three-quarter FRONT view. Forehead is the foremost part of the upper body! Hips on the left, round his upper back, hunch his shoulders, thrust his head forward to the right and slightly down with chin tucked firmly into his chest. Head and curls reach clearly out in front of his chest. Strong focused brows, determined green eyes looking right from beneath his brow and gritted teeth. His near shoulder on the left is bunched up almost to ear level. BOTH elbows pulled BACK close along sides and both fists clenched LOW near the waistband. Near elbow sticks out to the left and bent forearm angles inward to a fist at the left side of his abdomen. Far fist drawn back tightly next to his right hip. His face and forehead are unobstructed, both hands are low. No punching, no guard near face. \nHe is suspended in air with a compressed C-shaped silhouette matching the reference, folded at the waist, both knees bent together and thrust slightly forward toward screen right almost like sitting in an invisible chair. Both lower legs dangle BELOW and FORWARD. Near shin drops almost vertically to a dangling foot below the knees, toe pointing down. Far shin slopes diagonally down to the RIGHT ending in a foot extending farther to the right than his forehead, toe pointing right and down. Feet separated clearly, front view of one slide and side view of the other. Keep both knees in front of hips and BOTH feet to the RIGHT of the hips, exactly like the pixel pose. No foot trails behind. Neither foot is touching the ground.\nMatch image 1 precisely in appearance, stature, and rendering, simplified subtle cel shading and crisp dark cartoon outlines. Broad muscular athletic young man with warm skin, green eyes, clean-shaven youthful face, short dense dark brown curls with faded sides, oversized head like image 1. Same plain charcoal black pullover hoodie with hood down and twin dark drawstrings, sage grey cuffed joggers with white drawstring, white socks under black single-strap open slides on both feet. Bare fists. Do not incorporate any features or costume of the wrestler. \nOne full figure, portrait canvas, leave clear breathing room all around, no cropping. Only Damian, no opponent. Real transparent background. No shadows, no ground, no effects, no letters, no title, no other drawings.",
+  "source": "output/damian-jump-headbutt/source.png",
+  "packer": "output/damian-jump-headbutt/pack.mjs",
+  "poses": [
+    "Jump Headbutt"
+  ]
+}

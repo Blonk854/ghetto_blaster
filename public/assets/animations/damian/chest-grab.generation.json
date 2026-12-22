@@ -1,0 +1,28 @@
+{
+  "character": "Dangerous Damian",
+  "animation": "chestGrab",
+  "tool": "Built-in imagegen",
+  "transparent_background": true,
+  "references": [
+    "public/assets/animations/damian/face-grab.png",
+    "public/assets/animations/damian/crouch.png",
+    "output/damian-chest-grab/reference.png"
+  ],
+  "motionReference": {
+    "file": "Zangief.png",
+    "crop": [
+      1041,
+      630,
+      155,
+      121
+    ],
+    "enlargement": 7
+  },
+  "poses": [
+    "Kneeling grip",
+    "Forward press"
+  ],
+  "prompt": "Paint a single transparent horizontal fighting game sprite strip, two equal side-by-side cells. Exactly TWO consecutive full body illustrations of the SAME Damian performing a kneeling Chest Grab. Image 1 is Damian's game model and upper-body grip reference, image 2 is his exact kneeling lower-body reference, image 3 is the requested two-pose motion guide. Repaint the two poses in image 3 entirely as Damian. Clean hand painted high res cel shaded cartoon fighter just like the first two images. Both face RIGHT. Draw Damian alone, hands grabbing empty air, no opponent. \nCRITICAL: In BOTH drawings he is down on ONE knee mid-grapple, torso held tall with a slight forward lean. Follow the legs of the rightmost drawing in image 2. His near knee rests on the floor directly below his hips, near shin trailing back to the left, back foot on its toes, heel up. Other leg bent, knee raised to the right, front foot planted flat just beyond that knee. Compact stance like image 3. Both bodies should be the SAME SCALE and repeat exactly the same kneeling legs and feet on the same baseline in both cells.\nUpper body follows image 3, with the arms like those in image 1 in REVERSE order. One thick bent arm in foreground, elbow pointing forward, hands slightly overlapping at approximately his nose height, far hand behind the near forearm. His green eyes focus on the right, brows set with fierce determination and jaw closed. Create a distinct short grabbing action:\nLEFT frame — Kneeling, back a little more upright. Head slightly pulled back. Bent elbows. Near forearm reaching diagonally upwards, wrist tipped forward, fingers curled down in a gripping hook at nose level, as in the rightmost hands of image 1. Far hand partly visible behind the wrist. Hands separated from his face. \nRIGHT frame — Same anchored kneeling body, now leans a bit farther to the RIGHT with his head and shoulder driving forward. Elbow and forearm push out and down slightly, near hand extends farther forward, wrist turns upright to a vertical C grip, open curved fingers like left hands of image 1. Fingers roughly level with his cheek. \nMatch Damian's exact appearance and proportions. Solid athletic young adult, broad shoulders and strong legs, warm skin, clean shaven youthful face, short rounded brown curls and faded sides, green eyes, solid charcoal black hoodie hood down with black drawstrings, muted sage gray drawstring joggers with cuffs, white socks and simple black single-strap slides. Soft painted clothing folds, crisp dark outlines like reference 1. Natural hands with a thumb and fingers. Complete figures, each fully visible with generous clear margins and a transparent gap between the two. True transparent alpha, no backdrop, no shadow, no floor, no lettering, no border, no effects or props.",
+  "source": "output/damian-chest-grab/source.png",
+  "packer": "output/damian-chest-grab/pack.mjs"
+}

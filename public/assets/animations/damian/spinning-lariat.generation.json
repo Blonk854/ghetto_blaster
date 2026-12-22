@@ -1,0 +1,33 @@
+{
+  "character": "Dangerous Damian",
+  "animation": "spinningLariat",
+  "tool": "Built-in imagegen",
+  "transparent_background": true,
+  "references": [
+    "public/assets/animations/damian/standing-heavy-kick.png",
+    "output/damian-spinning-lariat/reference.png"
+  ],
+  "motionReference": {
+    "file": "Zangief.png",
+    "crop": [
+      1,
+      502,
+      596,
+      127
+    ],
+    "enlargement": 3
+  },
+  "prompt": "Paint one transparent 2-by-2 game sprite atlas with FOUR new full-body drawings of DAMIAN. Edit the character in image 1 (approved Damian designs) to make the four turning poses shown by figures 2, 3, 4 and 5 in image 2, the tiny pixel motion guide. His first stance and repeated poses are already done. Do NOT draw the wrestler or copy his outfit. Keep the exact identity, proportions and art style from image 1. This is one fast Spinning Lariat. His clenched fists sweep horizontally around his upright body, both arms continually OUT to opposite sides but seen FORESHORTENED in profile. The four new drawings are four different views of that action in sequence.\nTOP LEFT = figure 2. Strict side profile facing RIGHT. Both knees slightly bent, feet close but staggered, weight on ball of rear foot, other foot slightly lifted. Shoulders twisted. Near arm extended straight out toward CAMERA so clenched fist is prominent directly over his chest, opposite arm stretches away hidden. Chin tucked, looking right.\nTOP RIGHT = figure 3. Three quarter BACK VIEW with hood hanging on his back. Face turned to the RIGHT looking over his right shoulder, see sliver of cheek. RIGHT arm fully extended horizontally to screen RIGHT with fist, LEFT arm out to the left bent with elbow back and hand foreshortened. Spin with one knee raised and crossing the other leg, right foot tucked back with black sole visible, other leg planted.\nBOTTOM LEFT = figure 4. Strict side profile facing LEFT in mid spin. His closest clenched fist points straight at CAMERA at chest height, foreshortened sleeve, other arm hidden behind. Pitched forward slightly with butt back, bent knees and legs crossing close together, only one foot touches ground on its toes, one tucked just behind it. Focused face.\nBOTTOM RIGHT = figure 5. Dynamic three quarter FRONT view facing toward LEFT. Sweeping arm stretched straight horizontally toward screen LEFT ending in a clenched fist, his other arm wide to the right with a slight bend in elbow, fist foreshortened. Twisting torso, knees bent and feet tucked and crossed tightly on a single toe pivot, only one foot on the floor. Looking left along his swinging fist. \nPreserve his muscular broad shoulders, athletic build and long legs, upright height nearly identical in all four poses. Keep the exact same large head, strong eyebrows, short brown curls with faded sides, green eyes and determined expression, warm skin, charcoal black pullover hoodie with hood DOWN behind neck and two drawstrings, gray sage cuffed joggers, white socks and black single strap slides. Clean dark outlines and simple restrained cartoon cel shading precisely as image 1. Each figure centered in its own quadrant, fully visible from curls to soles. Large margins at ends of fists. No touching or cropping. No extra figures, effects, lines, text, shadows, floor, or guides. Real transparent background.",
+  "source": "output/damian-spinning-lariat/source.png",
+  "packer": "output/damian-spinning-lariat/pack.mjs",
+  "poses": [
+    "Standing heavy kick 1",
+    "Right profile",
+    "Back sweep",
+    "Left profile",
+    "Front sweep",
+    "Repeat 2",
+    "Repeat 3",
+    "Repeat 4"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "character": "Dangerous Damian",
+  "animation": "biteGrab",
+  "tool": "Built-in imagegen",
+  "transparent_background": true,
+  "references": [
+    "output/damian-bite-grab/reach.png",
+    "output/damian-bite-grab/reference.png"
+  ],
+  "motionReference": {
+    "file": "Zangief.png",
+    "crop": [
+      1,
+      630,
+      251,
+      121
+    ],
+    "enlargement": 5
+  },
+  "poses": [
+    "Reach (Dockside Slam cell 0)",
+    "Open jaw",
+    "Bite"
+  ],
+  "prompt": "Create one transparent, landscape 2:1 fighting game sprite strip. Exactly TWO full body drawings of the SAME character Damian, in a single horizontal row evenly spaced with a clean transparent gap and clear margins. Reference 1 is the approved game sprite of Damian and the edit target. It is the first frame of a grab. Draw its next TWO consecutive frames. Reference 2 shows the three poses in order, only as a motion guide. Draw ONLY the last two poses, as Damian. Do not draw the wrestler or any text or setting.\n\nThe two sprites must register like held animation cels. Preserve Damian's exact planted stance and entire lower half from reference 1, down to his wide foot spacing, rightmost knee bent forward, leg stretching diagonally back to screen left, white socks and simple black single strap slides, sage gray drawstring joggers. Same size, angle, position and proportions in both frames. Same flat-waisted solid athletic build, roomy charcoal black hoodie, both sleeves down, dark hood down on his back, his warm skin, clean shaven young adult face, short rounded dark brown curls and faded sides, thick brows, vivid green eyes. Match the game artist's clean dark outlines, soft cel shading and hand-painted folds from reference 1.\nBoth figures face screen RIGHT with head turned into near profile. Body leans forward. He has pulled the grip closer. Both elbows are now BENT DOWN, near elbow at ribs in front of torso, both forearms angle up and forward. Hands curl to firmly grip an invisible opponent at upper chest level, one hand partially obscuring the other, just to the right of his face and below his chin. Like poses 2 and 3 on reference 2.\nLEFT CEL: open jaw. Head tilted slightly UP, neck pulled back slightly, his mouth WIDE OPEN with teeth visible, ready to bite, fierce glare straight right. \nRIGHT CEL: bite snaps SHUT. The same hold and bent arms, exactly the same hands and legs as at left. Just thrust chin and head FORWARD a little farther to screen right over the wrists, slightly down, lips drawn back over clenched closed teeth, jaw firmly CLOSED, scowling brows. This deliberate contrasting jaw action needs to read clearly at small size. \nComplete figures, same baseline and scale, no clipping or overlaps between drawings. True transparent alpha, no checkerboard, no floor or shadow, no opponent, no speed lines, no blood, no lettering, no borders.",
+  "source": "output/damian-bite-grab/source.png",
+  "packer": "output/damian-bite-grab/pack.mjs"
+}

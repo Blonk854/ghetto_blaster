@@ -1,0 +1,28 @@
+{
+  "character": "Dangerous Damian",
+  "animation": "siberianSplash",
+  "tool": "Built-in imagegen",
+  "transparent_background": true,
+  "references": [
+    "public/assets/animations/damian/forward-jumping-heavy-punch.png",
+    "output/damian-siberian-splash/reference.png",
+    "public/assets/animations/damian/standing-light-punch.png"
+  ],
+  "motionReference": {
+    "file": "Zangief.png",
+    "crop": [
+      915,
+      502,
+      203,
+      127
+    ],
+    "enlargement": 6
+  },
+  "prompt": "Edit the approved painted fighter Damian in image 1 into ONE new full-body fighting game sprite of Damian, the SECOND pose of the two-pose Siberian Splash in image 2. Image 1 shows his existing airborne drawings for his body style and clothes, image 2 is the two-pose pixel motion guide ONLY, image 3 shows exact face, front of costume and proportions. Output a SINGLE isolated drawing only, not a sheet. Recreate the silhouette of the RIGHT-HAND pose in image 2 using Damian. A flying chest-first wrestling body splash facing screen RIGHT. The figure is airborne, in a wide, nearly HORIZONTAL arched pose with BOTH elbows bent and arms raised. \nCopy the important silhouette very closely: his two trailing feet are at far LEFT; both knees bent, tucked and dropping below his hips, one knee clearly lower. Near leg's calf angles up-left from knee and its ankle is bent with the toes pointing down-left. Far foot partly visible behind it. Pelvis at lower center, spine arched and chest thrust OUT and downward like a body splash, head and shoulders raised on the RIGHT, fierce airborne exertion with open mouth, eyes focused right and slightly down. Face the viewer in a three-quarter FRONT view, see his chest and the front of the hoodie with drawstrings. His NEAR arm rises ABOVE his upper back on the LEFT of his head with elbow bent and clenched hand cocked up just higher than his curls. His FAR arm is out in FRONT of his chest bent at elbow, forearm angled UP to screen right with a clenched fist at face height just to the RIGHT of his head. BOTH hands high, arms form a wide U around the head, torso leads the impact. No straight punching arm. Do not show his back. Look carefully at the second pose of image 2. No hands or feet touch ground.\nPreserve the exact likeness of Damian from images 1 and 3, warm skin tone, short dense brown curls with faded sides, green eyes, strong brows, smooth youthful face and broad strong athletic body with long muscular legs. Same plain charcoal-black pullover hoodie with hood down and two dark drawstrings, muted sage gray cuffed joggers with white drawstrings, white socks in black single-strap open slide sandals on BOTH feet, bare hands, no accessories. Predominantly flat colors with subtle clean cel shading, dark crisp illustrated outlines like image 1. Landscape sprite composition about 1.8 times wider than tall, entire figure with clear transparent margin past every extremity on all sides. Transparent alpha background. Just one figure, no other characters, no wrestler, no ground, shadows, scenery, guides, text, effects, or other drawings.",
+  "source": "output/damian-siberian-splash/source.png",
+  "packer": "output/damian-siberian-splash/pack.mjs",
+  "poses": [
+    "Forward jumping heavy punch 1",
+    "Chest-first splash"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "character": "Dangerous Damian",
+  "animation": "forwardAirAttack1H",
+  "tool": "Built-in imagegen",
+  "transparent_background": true,
+  "references": [
+    "public/assets/animations/damian/jumping-heavy-punch.png",
+    "output/damian-forward-jumping-heavy-punch/reference.png",
+    "public/assets/animations/damian/standing-light-punch.png"
+  ],
+  "motionReference": {
+    "file": "Zangief.png",
+    "crop": [
+      1217,
+      376,
+      270,
+      125
+    ],
+    "enlargement": 5
+  },
+  "prompt": "Edit the approved painted Damian character sprites from Image 1 into ONE new transparent two-pose game sprite strip. Image 2 is the Forward Jump H. Punch motion guide from a pixel sheet. Image 3 shows Damian's face, body proportions and how his punching shoulder rotates. Paint only the FIRST AND SECOND poses of image 2 because the last one repeats the first. Exactly TWO separate complete full body drawings side by side, both entirely in midair, facing SCREEN RIGHT. Match the two very different silhouettes of the pixel guide as closely as possible. No wrestler or reference sheet elements.\nLEFT drawing: airborne wind-up. Three-quarter front view looking to screen RIGHT, body traveling right, torso tilts forward about 30 degrees, head forward to the right of hips, leading clenched fist on the right tucked in front beneath chin. Near arm on screen left drawn back, elbow raised backwards with fist pulled to ribs preparing to punch. Knees bent loosely hanging below hips, shins swept back toward screen left, feet pointed DOWN in the air, one knee higher than the other. Both white socks and black slides visible. Compact airborne running pose just like the FIRST figure in image 2. No arm over the head.\nRIGHT drawing: horizontal flying heavy punch. Profile view from just behind Damian's punching shoulder. He has pitched his entire torso almost completely horizontal into a flying dive, his hood and broad upper BACK visible, head on the right in right-facing profile with determined eyes looking forward over the shoulder, teeth clenched. His nearest arm drives forcefully forward to the RIGHT and slightly downward, shoulder raised near his cheek, clenched bare fist in front at far RIGHT, knuckles toward the right. Far arm tucked and mostly hidden by torso. Back and hips at nearly same height, both knees flexed as he flies, one knee hanging low under his hips, the trailing shins and feet curl up and BACK TO THE LEFT, heels lifted, both legs BEHIND him. The entire body is stretched LEFT TO RIGHT and well clear of ground. Copy image 2's MIDDLE silhouette; a forward flying punch. Keep his head visible above the leading arm. No hands or feet touching ground. This drawing is much wider and less tall than the first, and takes up more than half the width of the canvas. \nKeep exactly the same head scale and body proportions for both drawings. Preserve the character from images 1 and 3: short dark brown curls with faded sides, green eyes, strong brows, warm skin tone, youthful face, muscular broad torso, strong legs, black charcoal pullover hoodie with hood down and two dark drawstrings, muted sage gray joggers with cuffs, white socks and black single strap open-toe slides on both feet. Bare fists. Same clean dark outlines and restrained cel shading as his existing game sprites. \nWide horizontal composition. Center the poses vertically, with a generous gap between them and clear margin on all four sides so the extremities are complete, especially both feet and the extended fist. Transparent alpha background. Exactly two figures. No floor or shadows, no text, no dividers, no effects, no extra characters.",
+  "source": "output/damian-forward-jumping-heavy-punch/source.png",
+  "packer": "output/damian-forward-jumping-heavy-punch/pack.mjs",
+  "poses": [
+    "Windup",
+    "Flying punch",
+    "Repeat windup"
+  ]
+}

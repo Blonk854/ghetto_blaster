@@ -54,6 +54,7 @@ const ANIMATION_GROUPS: ReadonlyArray<{ label: string; ids: ReadonlyArray<Animat
       'attack1H',
       'forwardAttack1H',
       'attack2L',
+      'forwardAttack2L',
       'attack2M',
       'forwardAttack2M',
       'attack2H',
@@ -86,6 +87,9 @@ const ANIMATION_GROUPS: ReadonlyArray<{ label: string; ids: ReadonlyArray<Animat
       'forwardAirAttack1',
       'forwardAirAttack1M',
       'forwardAirAttack1H',
+      'siberianSplash',
+      'jumpHeadbutt',
+      'kneeDrop',
       'airAttack2',
       'airAttack2M',
       'airAttack2H',
@@ -115,7 +119,13 @@ const ANIMATION_GROUPS: ReadonlyArray<{ label: string; ids: ReadonlyArray<Animat
   },
   {
     label: 'Specials & Defense',
-    ids: ['special1', 'special2', 'special3', 'shoulderThrow', 'airBodyToss', 'hipThrow', 'blockStand', 'blockCrouch', 'hitstun', 'closeAbdomenHit', 'closeHeadHit', 'crouchingHit', 'knockdown', 'wakeup'],
+    ids: [
+      'special1', 'special2', 'special3', 'spinningLariat', 'spinningClothesline',
+      'biteGrab', 'suplex', 'faceGrab', 'chestGrab', 'grounder',
+      'atomicDrop', 'aerialShoulderToss', 'doubleRussianSuplex',
+      'shoulderThrow', 'airBodyToss', 'hipThrow', 'blockStand', 'blockCrouch', 'hitstun',
+      'closeAbdomenHit', 'closeHeadHit', 'crouchingHit', 'knockdown', 'wakeup',
+    ],
   },
   {
     label: 'Match Flow',
@@ -227,10 +237,17 @@ export function LikenessBoard({ onBackToGame }: { onBackToGame?: () => void }) {
   }, [clampedFrame, selectedAnim, selectedChar, showRigOverlay]);
 
   const isAnimVisible = (charId: CharacterId, id: AnimationId) => {
-    if (id === 'knockout' || id === 'victory2') return charId === 'damian';
+    if (id === 'knockout' || id === 'victory2' || id === 'spinningLariat' ||
+        id === 'spinningClothesline' || id === 'biteGrab' || id === 'suplex' || id === 'faceGrab' ||
+        id === 'chestGrab' || id === 'grounder' || id === 'atomicDrop' ||
+        id === 'aerialShoulderToss' || id === 'doubleRussianSuplex' || id === 'forwardAttack2L' ||
+        id === 'siberianSplash' || id === 'jumpHeadbutt' || id === 'kneeDrop') {
+      return charId === 'damian';
+    }
     if ((id === 'crouchAttack1M' || id === 'crouchAttack1H') && charId !== 'dylan' && charId !== 'damian') return false;
     if ((id === 'airAttack1M' || id === 'airAttack1H') && charId !== 'dylan' && charId !== 'damian') return false;
-    if ((id === 'forwardAirAttack1M' || id === 'forwardAirAttack1H') && charId !== 'dylan') return false;
+    if (id === 'forwardAirAttack1M') return charId === 'dylan';
+    if (id === 'forwardAirAttack1H') return charId === 'dylan' || charId === 'damian';
     if (id === 'airAttack2M' && charId !== 'dylan' && charId !== 'damian') return false;
     if (id === 'forwardAirAttack2M' && charId !== 'dylan') return false;
     if (id.startsWith('ryu_') && charId !== 'soy') return false;

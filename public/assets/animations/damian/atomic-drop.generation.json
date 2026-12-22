@@ -1,0 +1,37 @@
+{
+  "character": "Dangerous Damian",
+  "animation": "atomicDrop",
+  "tool": "Built-in imagegen",
+  "transparent_background": true,
+  "references": [
+    "output/damian-atomic-drop/model.png",
+    "output/damian-atomic-drop/middle.png"
+  ],
+  "motionReference": {
+    "file": "Zangief.png",
+    "crop": [
+      1,
+      874,
+      985,
+      135
+    ],
+    "enlargement": 2
+  },
+  "poses": [
+    "Windup (Spinning Piledriver cell 0)",
+    "Step in (Spinning Piledriver cell 1)",
+    "Reach (Dockside Slam cell 0)",
+    "Scoop (Dockside Slam cell 1)",
+    "Lift (Suplex cell 2)",
+    "Brace",
+    "Launch",
+    "Tuck",
+    "Dive",
+    "Hand plant (Jumping Light Kick cell 4)",
+    "Rebound (Siberian Splash cell 0)",
+    "Recover (Neutral Jump cell 2)"
+  ],
+  "prompt": "Create ONE square transparent fighting game sprite sheet with FOUR distinct full-body painted drawings of the same Damian, evenly spaced in a 2 by 2 grid. This is the middle of his Atomic Drop wrestling move. Reference image 1 shows Damian's approved GAME MODEL AND STYLE. Reference image 2 shows the FOUR EXACT POSES to draw in the same positions. Repaint image 2 with Damian replacing the wrestler completely. Match the body angles and limb placements of image 2, and all appearance, clothing, proportions, linework and shading of image 1. No pixel art. Damian alone in each cell. Hands gripping an invisible opponent, no other person or object. Face RIGHT throughout. The character swings down and dives forward, rotating clockwise through these four poses. \nTOP LEFT — WIDE planted staggered legs spread apart, bent knees, torso nearly vertical in three quarter view facing right. Like first reference top left stance but both hands CLASPED TOGETHER just above and in front of his forehead, forearms upright together in front of his face, elbows bent close to chest. Chin up, looking at his clasped hands.\nTOP RIGHT — Leaping forward, torso pitched forward to right, head looking down-right. Both knees bent underneath, one ankle trailing higher behind, feet left of hips, toes down, both shoes off the floor. Hands clasped together projecting forward and downward at waist height to his right, elbows slightly bent. \nBOTTOM LEFT — Now HORIZONTAL midair, belly facing down, head on RIGHT, both feet trailing LEFT. Head ducks, chin tucked and face hidden behind bent arms. Forearms cradle his head in front of his brow, hands clasped just to the right of his curls. Back parallel to ground, hips high, bent knees hanging down and both feet trail down-left at two different heights, exactly like lower left pose reference 2. \nBOTTOM RIGHT — Descending at a sharp diagonal 40 degrees downward toward bottom right. Head low, turned to the right with stern expression, hands gripping together down and forward just past his face, closest to bottom right corner. Both feet HIGH behind him in the air splayed upward to the LEFT, one leg higher and straighter than the other, as in lower right pose reference 2. \nDamian has a strong athletic broad build and flat waist, short rounded dark brown curls with faded sides, young clean shaven face, green eyes and expressive brows. Same long-sleeved charcoal black pullover hoodie, hood down, two drawstrings, grey sage joggers with cuffs, white socks and black single-strap slides. Defined clean dark outlines, soft cel shading, hand-painted fabric folds as in image 1. Same relative body size in all four, transparent padding around each sprite, strong clear gaps between the four cells, curls, hands and toes all fully in frame, no overlaps. No shadows, no text or grid lines, no effects or floor, no background, true transparent alpha.",
+  "source": "output/damian-atomic-drop/source.png",
+  "packer": "output/damian-atomic-drop/pack.mjs"
+}

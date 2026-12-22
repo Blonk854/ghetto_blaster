@@ -75,12 +75,14 @@ test('Lorena Spinning Bird Kick (special3) metadata matches the 33-frame 2x PNG 
   assert.equal(soy.frameCount, 12);
   assert.equal(soy.frameWidth, 192);
   assert.equal(soy.frameHeight, 272);
-  for (const other of ['damian', 'dylan'] as const) {
-    const otherMeta = animationFor(other, 'special3');
-    assert.equal(otherMeta.frameCount, 6);
-    assert.equal(otherMeta.frameWidth, 192);
-    assert.equal(otherMeta.frameHeight, 200);
-  }
+  const damian = animationFor('damian', 'special3');
+  assert.equal(damian.frameCount, 10);
+  assert.equal(damian.frameWidth, 256);
+  assert.equal(damian.frameHeight, 256);
+  const dylan = animationFor('dylan', 'special3');
+  assert.equal(dylan.frameCount, 6);
+  assert.equal(dylan.frameWidth, 192);
+  assert.equal(dylan.frameHeight, 200);
 });
 
 test('QCF + L/M/H Kick holds position on startup, glides through all eight spin angles and lands in guard', () => {

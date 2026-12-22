@@ -1,0 +1,65 @@
+{
+  "character": "Dangerous Damian",
+  "animation": "doubleRussianSuplex",
+  "tool": "Built-in imagegen",
+  "transparent_background": true,
+  "motionReference": {
+    "file": "Zangief.png",
+    "crop": [
+      1,
+      1010,
+      1369,
+      135
+    ],
+    "enlargement": 2
+  },
+  "poses": [
+    "Step in (Atomic Drop 2)",
+    "Reach (Atomic Drop 3)",
+    "Turn",
+    "Scoop",
+    "Lift",
+    "Arch",
+    "Bridge",
+    "Roll",
+    "Invert",
+    "Spring (mirrored Jumping Light Kick 5)",
+    "Scoop (4)",
+    "Airborne arch (6)",
+    "Airborne roll (8)",
+    "Invert (9)",
+    "Handstand (Jumping Light Kick 4)",
+    "Spring (Jumping Light Kick 5)",
+    "Recover (Neutral Jump 3)"
+  ],
+  "artwork": [
+    {
+      "frames": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "references": [
+        "output/damian-double-russian-suplex/model.png",
+        "output/damian-double-russian-suplex/turn.png"
+      ],
+      "source": "output/damian-double-russian-suplex/turn-source.png",
+      "prompt": "Create a polished transparent fighting game animation sprite sheet. Image 1 is the character model reference ONLY. The little wrestler sprites in image 2 are the EXACT pose and layout guide. Replace the pixel wrestler entirely with Damian and his full costume in the positions of image 2. No pixel art in the result. No opponent. This is one continuous backwards wrestling throw. Preserve Damian's appearance from reference 1 across all poses: sturdy athletic young man, short rounded dark brown curls with a faded cut, warm skin, clean shaven face, green eyes and determined expression, strong shoulders, charcoal-black long-sleeved pullover hoodie with a loose hood down on his back, drawstrings, sage grey joggers, cuffs, white socks, black single band slides. Same body proportions, clean inked outlines, soft cel shading and rich fabric folds as image 1. Fixed side view camera. Draw only the one thrower once per cell, motion implied with poses only, both hands gripping an invisible opponent. EXACTLY FOUR full-body drawings in a square 2 by 2 grid. Match the silhouette and direction of each pose of image 2, which differ substantially from the models in image 1. He turns away from the viewer to face screen LEFT and swings backwards toward the RIGHT.\nTOP LEFT: He is STANDING with his BACK to us, turning to the left, mostly the back of his head visible. Broad shoulders, elbows out, forearms bent in front, hands hidden. Legs spread, one foot planted right, the other stepping out toward screen left, heel raised. Rear view from head through soles. \nTOP RIGHT: now a low crouch facing screen LEFT in three-quarter rear view, his back and side visible, his face visible in left profile. Chest leans forward to left, buttocks back at the right, both knees bent toward the left, hands clasped together reaching diagonally down to the LEFT at knee height. He is scooping up an invisible opponent. \nBOTTOM LEFT: SIDE view looking LEFT, both hands clasped in front of his chest toward screen LEFT, chin lifts toward the sky as he leans back toward the RIGHT, bends both knees and thrusts hips forward left. Knees facing left, one heel raised, powerful rising pose with planted feet. \nBOTTOM RIGHT: Still side view facing left, he is now bent WAY BACK, with his feet and bent knees on the LEFT and his head far to the RIGHT lower than the hips. Back deeply arched backwards with chest facing sky. Hands clasped extending diagonally toward upper RIGHT, overhead above his face. Nose points up. Both knees bent, one foot grounded to the left, second just off ground behind it. A beautiful explosive back arch. Look closely at lower right pose in image 2 and keep orientation. All cells have the same relative character scale. Natural anatomy. Every drawing complete and separate from every other one, with generous transparent margins around fingers, curls and both feet. Zero cropping or overlapping. True transparent alpha, no shadows or floor, no text, no dividers, no props, no effects."
+    },
+    {
+      "frames": [
+        7,
+        8,
+        9
+      ],
+      "references": [
+        "output/damian-double-russian-suplex/model.png",
+        "output/damian-double-russian-suplex/roll.png"
+      ],
+      "source": "output/damian-double-russian-suplex/roll-source.png",
+      "prompt": "Create a polished transparent fighting game animation sprite sheet. Image 1 is the character model reference ONLY. The little wrestler sprites in image 2 are the EXACT pose and layout guide. Replace the pixel wrestler entirely with Damian and his full costume in the positions of image 2. No pixel art in the result. No opponent. This is one continuous backwards wrestling throw. Preserve Damian's appearance from reference 1 across all poses: sturdy athletic young man, short rounded dark brown curls with a faded cut, warm skin, clean shaven face, green eyes and determined expression, strong shoulders, charcoal-black long-sleeved pullover hoodie with a loose hood down on his back, drawstrings, sage grey joggers, cuffs, white socks, black single band slides. Same body proportions, clean inked outlines, soft cel shading and rich fabric folds as image 1. Fixed side view camera. Draw only the one thrower once per cell, motion implied with poses only, both hands gripping an invisible opponent. EXACTLY THREE full-body drawings on a wide 2.6:1 landscape strip side by side in a single horizontal row, like image 2. All THREE drawings are upside down in different ways. Follow image 2 closely. His feet swing clockwise from the ground on the LEFT up into the air. Keep his head at the BOTTOM of each cell. His hands will finally take his weight. The three very different silhouettes are:\nLEFT — A very LOW, WIDE wrestler's neck bridge at bottom of frame with much empty space above. Both feet PLANTED on left, knees bent upward and hips arched UP. His back forms a strong horizontal arch. Head to the RIGHT, upside down, curls at ground level, face pointing right. Both arms stretch PAST his head to screen RIGHT, hands clasped together near the ground just beyond the head, as he completes a back suplex. Weight on feet and top of head. \nMIDDLE — Tucked inverted backward roll. His upside down head is low just above floor, facing RIGHT. Hips HIGH directly above head. Both bent legs kicked up into the AIR, knees pointing LEFT, shoes at UPPER LEFT well above hips. The near arm reaches almost horizontally to the RIGHT, above his head at shoulder height, hands clasped together at far RIGHT. Match the exact silhouette of middle pose in reference 2. \nRIGHT — Fully upside down vertical handstand, face down toward the ground, weight bearing on a straight arm, hand planted on floor at the bottom, curls near the hand, other arm tucked in. Torso upright inverted, hips above shoulders, legs thrown upward and slightly right, knees slightly bent with socked feet and black slides close together pointing diagonally up-right at the very top. Tall narrow silhouette.  All cells have the same relative character scale. Natural anatomy. Every drawing complete and separate from every other one, with generous transparent margins around fingers, curls and both feet. Zero cropping or overlapping. True transparent alpha, no shadows or floor, no text, no dividers, no props, no effects."
+    }
+  ],
+  "packer": "output/damian-double-russian-suplex/pack.mjs"
+}

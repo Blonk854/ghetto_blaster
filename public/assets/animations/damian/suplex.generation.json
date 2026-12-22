@@ -1,0 +1,32 @@
+{
+  "character": "Dangerous Damian",
+  "animation": "suplex",
+  "tool": "Built-in imagegen",
+  "transparent_background": true,
+  "references": [
+    "output/damian-suplex/model.png",
+    "output/damian-suplex/arc.png"
+  ],
+  "motionReference": {
+    "file": "Zangief.png",
+    "crop": [
+      253,
+      630,
+      603,
+      121
+    ],
+    "enlargement": 3
+  },
+  "poses": [
+    "Reach (Dockside Slam cell 0)",
+    "Scoop (Dockside Slam cell 1)",
+    "Lift",
+    "Back arch",
+    "Airborne throw",
+    "Brace (Knockdown cell 5)",
+    "Recover (Knockdown cell 6)"
+  ],
+  "prompt": "Create a single wide 2.5:1 landscape TRANSPARENT fighting-game animation sprite strip with exactly THREE full-body drawings of the same Damian, one horizontal row, each completely separate. Image 1 is the character model and exact hand-drawn style to reproduce. Image 2 is the exact motion and composition guide. Redraw image 2 replacing the wrestler entirely with Damian in his normal full outfit from image 1. No pixel art. These are the three middle frames of a backward wrestling suplex. Draw the thrower only, his hands clasped together around an invisible waist. Three different degrees of backward rotation from almost standing to lying flat in midair. Right-facing side profile throughout. Study image 2 closely for silhouettes, bends, leg directions, and changing heights.\nLEFT: Damian thrusts up tall on his toes, knees bent slightly forward and both feet close together pointing right. Powerful slight backward arch in spine, head and shoulders left of waist. Head tipped back looking skyward with gritted teeth. Both arms lift high in front of him, bent elbows, hands locked together above forehead, straight up toward sky. Narrow vertical silhouette.\nMIDDLE: Arching dramatically backward, balancing on ONE planted bent leg with slide flat on ground and other bent leg raised up and forward to screen RIGHT. Torso tilted back 52 degrees, hips pushed to right, head much farther LEFT than hips, face looks straight up. Both arms reach up and over his own forehead toward upper LEFT, hands still clasped together throwing something behind him. Diagonal silhouette as in middle reference. Keep his feet apart. \nRIGHT: HORIZONTAL airborne backward fall. His entire back now parallel with ground, face looking straight up to sky. Head on far LEFT. Arms bent over and behind his head, clasped hands to LEFT of his curls. Hips and two bent knees on right, feet flying up on far RIGHT, one foot higher than the other. Very clear broad horizontal silhouette. Both feet well off the ground. \nPreserve Damian's SAME relative body size across all three. Strong solid young man, brown short curly fade, clean shaven, green eyes, expressive brows, warm skin. Same charcoal hoodie, hood down, drawstrings, sage gray joggers with cuffs, white socks, black single band slides. Smooth cel shaded clothing, soft hand-painted tones, crisp dark ink outline, polished exactly like image 1. Full body in each, with clean clear transparent margins above hands and underneath shoes and BETWEEN figures, zero clipping. No opponent, no standalone objects, no lettering, no shadows, no floor, no background, no border or effects.",
+  "source": "output/damian-suplex/source.png",
+  "packer": "output/damian-suplex/pack.mjs"
+}

@@ -1,10 +1,192 @@
 # Dangerous Damian painted sprite plan
 
-**December 21, 2026 · All 46 current animation IDs painted and approved**
+**64 animation IDs approved · Double Russian Suplex artwork approved**
 
 Review one move at a time. Only mark a box after the in-game comparison is approved.
 
 Use the supplied [Zangief sheet](file:///C:/Users/s_sme/Documents/Zangief.png) for pose order, weight shifts and points of contact. Use [Damian's approved model](DAMIAN_MODEL.md) and [portrait](../public/assets/aistudio/Damian_6334dde1.png) for every drawing. The sheet gives no frame durations. Keep current combat timing, inputs and balance unless a gameplay change is approved.
+
+## Double Russian Suplex artwork approved
+
+[Seventeen poses side by side](../output/damian-double-russian-suplex/comparison.png) · [Quarter-speed comparison](../output/damian-double-russian-suplex/damian-vs-zangief.gif) · [Staged arena preview](../output/damian-double-russian-suplex/arena.gif) · [Both throws](../output/damian-double-russian-suplex/checks.png)
+
+- [x] Damian’s **Specials & Defense → doubleRussianSuplex** artwork approved.
+
+The [painted strip](../public/assets/animations/damian/double-russian-suplex.png) follows the [seventeen Double Russian Suplex poses](../output/damian-double-russian-suplex/reference.png). Frames 3–9 use seven new drawings for the pivot, scoop, lift, arch, bridge, roll and handstand. Frames 11–14 repeat the scoop, arch, roll and handstand, with the second arch and roll raised by 96 and 120 pixels. The remaining six frames reuse existing paintings. Each 480 × 544 cell has a (240, 512) pivot. See the [generation notes](../public/assets/animations/damian/double-russian-suplex.generation.json).
+
+The [comparison](../output/damian-double-russian-suplex/review.mjs) checks both facings and the inspector. The [arena preview](../output/damian-double-russian-suplex/pair.mjs) stages Big Soy’s reactions and uses a proposed 75-tick sequence followed by Damian’s existing landing. Live combat remains unchanged.
+
+## Aerial Shoulder Toss artwork approved
+
+[Three poses side by side](../output/damian-aerial-shoulder-toss/comparison.png) · [Quarter-speed comparison](../output/damian-aerial-shoulder-toss/damian-vs-zangief.gif) · [Staged arena preview](../output/damian-aerial-shoulder-toss/arena.gif) · [Catch, release and landing](../output/damian-aerial-shoulder-toss/checks.png)
+
+- [x] Damian’s **Specials & Defense → aerialShoulderToss** artwork approved.
+
+The [painted strip](../public/assets/animations/damian/aerial-shoulder-toss.png) follows the [three Aerial Shoulder Toss poses](../output/damian-aerial-shoulder-toss/reference.png). The catch mirrors the seventh Atomic Drop drawing. The two new poses show Damian raising his grip to shoulder height, then swinging it overhead. All three cells share the 512 × 512 dimensions and (256, 480) pivot of Atomic Drop. See the [generation notes](../public/assets/animations/damian/aerial-shoulder-toss.generation.json).
+
+The [comparison](../output/damian-aerial-shoulder-toss/review.mjs) checks both facings and the inspector. The proposed holds are 5, 5 and 7 ticks. The [arena preview](../output/damian-aerial-shoulder-toss/pair.mjs) stages the catch, release and Big Soy’s fall using Damian’s existing jump and landing. Live combat remains unchanged.
+
+## Grounder artwork approved
+
+[Two poses side by side](../output/damian-grounder/comparison.png) · [Quarter-speed comparison](../output/damian-grounder/damian-vs-zangief.gif) · [Staged arena preview](../output/damian-grounder/arena.gif) · [Throw and landing](../output/damian-grounder/checks.png)
+
+- [x] Damian’s **Specials & Defense → grounder** artwork approved.
+
+The [painted strip](../public/assets/animations/damian/grounder.png) follows the [two Grounder poses](../output/damian-grounder/reference.png). Damian winds up with one arm across his chest and the other supporting the opponent, then turns into a deep squat and drives his hand down. Both 512 × 512 cells use the Atomic Drop pivot at (256, 480). See the [generation notes](../public/assets/animations/damian/grounder.generation.json).
+
+The [comparison](../output/damian-grounder/review.mjs) checks the inspector and both facings. The proposed holds are 8 ticks for the windup and 12 for the slam. The [arena preview](../output/damian-grounder/pair.mjs) stages Big Soy’s trip over Damian’s shoulder and uses Damian’s existing crouch recovery. Live combat remains unchanged.
+
+## Atomic Drop artwork approved
+
+[Twelve poses side by side](../output/damian-atomic-drop/comparison.png) · [Quarter-speed comparison](../output/damian-atomic-drop/damian-vs-zangief.gif) · [Staged arena preview](../output/damian-atomic-drop/arena.gif) · [Contact and landing](../output/damian-atomic-drop/checks.png)
+
+- [x] Damian’s **Specials & Defense → atomicDrop** artwork approved.
+
+The [painted strip](../public/assets/animations/damian/atomic-drop.png) follows the [twelve Atomic Drop poses](../output/damian-atomic-drop/reference.png). The first five use the Spinning Piledriver opening and Suplex lift. Poses 6–9 are new drawings of Damian bracing with his hands high, launching forward, tucking and diving. He plants his hands, rebounds and recovers using the end of Jumping Light Kick, the first Siberian Splash pose and the last Neutral Jump pose. All cells use the Spinning Piledriver dimensions of 512 × 512 and pivot at (256, 480). See the [generation notes](../public/assets/animations/damian/atomic-drop.generation.json).
+
+The [comparison](../output/damian-atomic-drop/review.mjs) checks both facings and the inspector. The proposed holds are 6, 5, 4, 6, 5, 5, 4, 4, 4, 6, 4 and 5 ticks. The [arena preview](../output/damian-atomic-drop/pair.mjs) stages the forward travel and Big Soy’s fall, then uses Damian’s existing landing. Live throw controls, movement, hit detection and damage remain unchanged.
+
+## Chest Grab artwork approved
+
+[Two poses side by side](../output/damian-chest-grab/comparison.png) · [Quarter-speed comparison](../output/damian-chest-grab/damian-vs-zangief.gif) · [Staged arena preview](../output/damian-chest-grab/arena.gif) · [Both facings](../output/damian-chest-grab/checks.png)
+
+- [x] Damian’s **Specials & Defense → chestGrab** artwork approved.
+
+The [two painted poses](../public/assets/animations/damian/chest-grab.png) follow the [Chest Grab reference](../output/damian-chest-grab/reference.png). Damian kneels, hooks his fingers at the collar, then drives his shoulder forward and presses into the chest. His knee and feet stay planted. The 448 × 448 cells share the Dockside Slam pivot at (192, 416). See the [generation notes](../public/assets/animations/damian/chest-grab.generation.json).
+
+The [comparison](../output/damian-chest-grab/review.mjs) checks the inspector and both facings. The proposed timing gives the grip 8 ticks and the press 12 ticks. The [arena preview](../output/damian-chest-grab/pair.mjs) uses Damian’s existing crouch for the entry and release and stages Big Soy’s recoil. Live combat remains unchanged.
+
+## Face Grab artwork approved
+
+[Two poses side by side](../output/damian-face-grab/comparison.png) · [Quarter-speed comparison](../output/damian-face-grab/damian-vs-zangief.gif) · [Staged arena preview](../output/damian-face-grab/arena.gif) · [Both facings](../output/damian-face-grab/checks.png)
+
+- [x] Damian’s **Specials & Defense → faceGrab** artwork approved.
+
+The [two painted poses](../public/assets/animations/damian/face-grab.png) follow the [Face Grab reference](../output/damian-face-grab/reference.png). Damian reaches at eye level, then raises his elbow and curls his fingers over the forehead. Both feet stay planted. The 448 × 448 cells share the Dockside Slam pivot at (192, 416). See the [generation notes](../public/assets/animations/damian/face-grab.generation.json).
+
+The [comparison](../output/damian-face-grab/review.mjs) checks the inspector and both facings. The proposed timing gives the reach 8 ticks and the clamp 12 ticks. The [arena preview](../output/damian-face-grab/pair.mjs) stages a slight lift and release with Big Soy. Live throw controls, hit detection and damage remain unchanged.
+
+## Suplex artwork approved
+
+[Seven poses side by side](../output/damian-suplex/comparison.png) · [Quarter-speed comparison](../output/damian-suplex/damian-vs-zangief.gif) · [Staged arena preview](../output/damian-suplex/arena.gif) · [Throw and landing](../output/damian-suplex/checks.png)
+
+- [x] Damian’s **Specials & Defense → suplex** artwork approved.
+
+The [painted strip](../public/assets/animations/damian/suplex.png) follows the [seven Suplex poses](../output/damian-suplex/reference.png). Damian starts with the reach and scoop from Dockside Slam, then lifts, arches back on one leg and throws his opponent overhead. The last two drawings reuse the kneeling recovery from Knockdown. The 512 × 512 cells share the Spinning Piledriver pivot at (256, 480). See the [generation notes](../public/assets/animations/damian/suplex.generation.json).
+
+The [comparison](../output/damian-suplex/review.mjs) checks both facings and the inspector. The proposed holds are 6, 6, 5, 4, 6, 7 and 6 ticks. The [arena preview with Big Soy](../output/damian-suplex/pair.mjs) stages the backward travel, grip, release and turn after recovery. Live combat remains unchanged.
+
+## Bite Grab artwork approved
+
+[Three poses side by side](../output/damian-bite-grab/comparison.png) · [Quarter-speed comparison](../output/damian-bite-grab/damian-vs-zangief.gif) · [Staged arena preview](../output/damian-bite-grab/arena.gif) · [Both facings](../output/damian-bite-grab/checks.png)
+
+- [x] Damian’s **Specials & Defense → biteGrab** artwork approved.
+
+The [painted strip](../public/assets/animations/damian/bite-grab.png) follows the [three Bite Grab poses](../output/damian-bite-grab/reference.png). Damian starts with the approved Dockside Slam reach, draws his hands in and opens his jaw, then snaps his head forward to bite. All three 448 × 448 cells use the same pivot at (192, 416). See the [generation notes](../public/assets/animations/damian/bite-grab.generation.json).
+
+The inspector plays each pose once for 10, 8 and 10 ticks respectively. The [comparison](../output/damian-bite-grab/review.mjs) and [arena preview with Big Soy](../output/damian-bite-grab/pair.mjs) repeat the last two poses for three bites total. The timing, opponent positioning and release are staged for review. Live throw controls, hit detection and damage remain unchanged.
+
+## Knee Drop artwork approved
+
+[Side-by-side pose](../output/damian-knee-drop/comparison.png) · [Staged jump at one-quarter speed](../output/damian-knee-drop/damian-vs-zangief.gif) · [Arena preview](../output/damian-knee-drop/arena.gif) · [Both facings](../output/damian-knee-drop/checks.png)
+
+- [x] Damian’s **Crouch & Air → kneeDrop** artwork approved.
+
+Damian’s [painted sprite](../public/assets/animations/damian/knee-drop.png) follows the single [Knee Drop pose](../output/damian-knee-drop/reference.png). He spreads his elbows, folds both feet back and drops one knee below the other. The 416 × 432 cell shares the jump pivot at (192, 400). See the [generation notes](../public/assets/animations/damian/knee-drop.generation.json).
+
+The [review script](../output/damian-knee-drop/review.mjs) checks the inspector and both game facings. The comparison uses each fighter’s existing rise and apex drawings. For the preview, Damian holds the knee drop for the final 14 airborne ticks (0.23 seconds) before his usual landing. Live inputs, movement, hitboxes and damage remain unchanged.
+
+## Jump Headbutt artwork approved
+
+[Side-by-side pose](../output/damian-jump-headbutt/comparison.png) · [Staged jump at one-quarter speed](../output/damian-jump-headbutt/damian-vs-zangief.gif) · [Arena preview](../output/damian-jump-headbutt/arena.gif) · [Both facings](../output/damian-jump-headbutt/checks.png)
+
+- [x] Damian’s **Crouch & Air → jumpHeadbutt** artwork approved.
+
+The [painted sprite](../public/assets/animations/damian/jump-headbutt.png) follows the single [Jump Headbutt pose](../output/damian-jump-headbutt/reference.png). Damian leads with his forehead, tucks his chin and keeps both fists near his waist. The 416 × 432 cell shares the jump pivot at (192, 400). See the [generation notes](../public/assets/animations/damian/jump-headbutt.generation.json).
+
+The [review script](../output/damian-jump-headbutt/review.mjs) checks the inspector and both game facings. The staged comparison uses each fighter’s existing rise and descent drawings around the new pose. The arena preview holds the headbutt for 12 ticks (0.2 seconds) near the apex of Damian’s forward jump and keeps his usual landing. Live inputs, movement, hitboxes and damage remain unchanged.
+
+## Siberian Splash artwork approved
+
+[Side-by-side comparison at one-quarter speed](../output/damian-siberian-splash/damian-vs-zangief.gif) · [Both poses](../output/damian-siberian-splash/sequence.png) · [Arena preview](../output/damian-siberian-splash/arena.gif) · [Both facings](../output/damian-siberian-splash/checks.png)
+
+- [x] Damian’s **Crouch & Air → siberianSplash**.
+
+The [Siberian Splash row](../output/damian-siberian-splash/reference.png) opens with the same windup as Forward Jump H. Punch. The [painted sheet](../public/assets/animations/damian/siberian-splash.png) reuses Damian’s approved windup and adds a chest-first dive with raised fists and trailing feet. Both cells measure 576 × 432 and share the forward punch pivot at (256, 400). See the [generation notes](../public/assets/animations/damian/siberian-splash.generation.json).
+
+The [review script](../output/damian-siberian-splash/review.mjs) verifies the shared opening, inspector and both game facings. The proposed timing holds the windup for five ticks and the splash for seventeen ticks at 60 Hz. The arena preview stages the artwork on Damian’s forward jump through the last airborne tick, followed by his usual landing. Live controls, hitboxes, movement and damage remain unchanged.
+
+## Forward Jumping Heavy Punch artwork approved
+
+[Side-by-side comparison at one-quarter speed](../output/damian-forward-jumping-heavy-punch/damian-vs-zangief.gif) · [Three poses](../output/damian-forward-jumping-heavy-punch/sequence.png) · [Arena preview](../output/damian-forward-jumping-heavy-punch/arena.gif) · [Both facings](../output/damian-forward-jumping-heavy-punch/checks.png)
+
+- [x] Damian’s **Crouch & Air → forwardAirAttack1H**.
+
+The [painted sheet](../public/assets/animations/damian/forward-jumping-heavy-punch.png) follows the three [Forward Jump H. Punch poses](../output/damian-forward-jumping-heavy-punch/reference.png). Damian pulls his fist back, rotates his shoulder into a horizontal punch and returns to the first drawing. The first and third poses match exactly on both sheets. The 576 × 432 cells use a pivot at (256, 400) to leave space for the trailing feet and extended fist. See the [generation notes](../public/assets/animations/damian/forward-jumping-heavy-punch.generation.json).
+
+The [review script](../output/damian-forward-jumping-heavy-punch/review.mjs) checks the inspector and both game facings. The arena preview uses the existing forward jump and substitutes the new artwork during Jumping Fist’s five ticks of windup, eight of extension and nine of recovery. The normal descent and landing follow. Live matches still use the regular jumping heavy punch, with no changes to inputs, movement, hitboxes or damage.
+
+## Forward Heavy Kick artwork approved
+
+[Side-by-side comparison at one-quarter speed](../output/damian-forward-heavy-kick/damian-vs-zangief.gif) · [Six poses](../output/damian-forward-heavy-kick/sequence.png) · [Arena preview](../output/damian-forward-heavy-kick/arena.gif) · [Both facings](../output/damian-forward-heavy-kick/checks.png)
+
+- [x] Damian’s **Standing Attacks → forwardAttack2H**.
+
+The [painted sheet](../public/assets/animations/damian/forward-heavy-kick.png) follows the six [Forward H. Kick poses](../output/damian-forward-heavy-kick/reference.png). Poses 1, 3 and 6 reuse the second forward walk drawing, first jumping heavy kick drawing and full crouch. The knee lift sits 36 atlas pixels higher to match the reference. Poses 2, 4 and 5 are the newly painted pivot, high kick and airborne tuck. Each 512 × 512 cell uses a floor pivot at (256, 480). See the [generation notes](../public/assets/animations/damian/forward-heavy-kick.generation.json).
+
+The preview uses the standing heavy kick’s 40 ticks at 60 Hz. The first four drawings each hold for five ticks, followed by six ticks for the tuck and fourteen for the landing. The [review script](../output/damian-forward-heavy-kick/review.mjs) checks the reused drawings, inspector and both game facings. It stages a 112-pixel advance and uses the existing crouch rise to return to guard. Live controls, movement, hitboxes and damage remain unchanged.
+
+## Forward Light Kick artwork approved
+
+[Side-by-side comparison at one-sixth speed](../output/damian-forward-light-kick/damian-vs-zangief.gif) · [Three poses](../output/damian-forward-light-kick/sequence.png) · [Arena preview](../output/damian-forward-light-kick/arena.gif) · [Both facings](../output/damian-forward-light-kick/checks.png)
+
+- [x] Damian’s **Standing Attacks → forwardAttack2L**.
+
+The [Forward L. Kick row](../output/damian-forward-light-kick/reference.png) repeats the three Jump drawings with floor shadows. The [review script](../output/damian-forward-light-kick/review.mjs) checks those source pixels and verifies the inspector and both game facings against Damian’s [approved jump sheet](../public/assets/animations/damian/neutral-jump.png).
+
+The preview uses the standing light kick’s 20 ticks at 60 Hz. Damian lifts off for eight ticks, tucks his knees for four and descends for eight. The arena preview stages an 80-pixel advance with a 30-pixel rise. Live inputs, travel, hitboxes and damage remain unchanged.
+
+## Forward Light Punch artwork approved
+
+[Side-by-side comparison at one-sixth speed](../output/damian-forward-light-punch/damian-vs-zangief.gif) · [Four poses](../output/damian-forward-light-punch/sequence.png) · [Arena preview](../output/damian-forward-light-punch/arena.gif) · [Both facings](../output/damian-forward-light-punch/checks.png)
+
+- [x] Damian’s **Standing Attacks → forwardAttack1L**.
+
+The [painted sheet](../public/assets/animations/damian/forward-light-punch.png) follows the four [Forward L. Punch poses](../output/damian-forward-light-punch/reference.png). Damian raises his open hand above his curls, swings forward, chops down at waist height and follows through beside his front knee. Each 448 × 480 cell uses a floor pivot at (192, 448). The [generation notes](../public/assets/animations/damian/forward-light-punch.generation.json) include the prompt and references.
+
+The preview uses the standing jab’s 17 ticks at 60 Hz. It holds the raise for four ticks, swing for three, chop for three and follow-through for seven. The [review script](../output/damian-forward-light-punch/review.mjs) checks the inspector, both game facings and the floor line. The arena preview stages the animation between idle poses. Forward plus light punch still uses the existing jab in live matches.
+
+## Spinning Clothesline artwork approved
+
+[Side-by-side comparison at one-fifth speed](../output/damian-spinning-clothesline/damian-vs-zangief.gif) · [Four added poses](../output/damian-spinning-clothesline/added-poses.png) · [All twelve poses](../output/damian-spinning-clothesline/sequence.png) · [Arena preview](../output/damian-spinning-clothesline/arena.gif)
+
+- [x] Damian’s **Specials & Defense → spinningClothesline**.
+
+The [four poses after the divider](../output/damian-spinning-clothesline/reference.png) match Lariat poses 5–8 pixel for pixel. Damian starts with all eight approved [Lariat drawings](../public/assets/animations/damian/spinning-lariat.png), then repeats the front sweep, right profile, back sweep and left profile. Both clips share the same sheet and floor pivot. The [review script](../output/damian-spinning-clothesline/review.mjs) verifies the source poses, inspector output and [both game facings](../output/damian-spinning-clothesline/checks.png).
+
+The proposed animation holds guard for six ticks and each turning pose for three ticks at 60 Hz. The extra turn starts on tick 27 and adds 12 ticks, bringing the full clip to 39 ticks (0.65 seconds). The arena preview stages the sequence between idle poses. Live commands, hitboxes and balance are unchanged.
+
+## Spinning Lariat artwork approved
+
+[Side-by-side comparison at one-fifth speed](../output/damian-spinning-lariat/damian-vs-zangief.gif) · [Eight poses](../output/damian-spinning-lariat/sequence.png) · [Arena preview at proposed speed](../output/damian-spinning-lariat/arena.gif) · [Both facings](../output/damian-spinning-lariat/checks.png)
+
+- [x] Spinning Lariat in Damian’s **Specials & Defense → spinningLariat**.
+
+The [painted sheet](../public/assets/animations/damian/spinning-lariat.png) follows the eight poses before the dashed divider in the [supplied reference](../output/damian-spinning-lariat/reference.png). Pose 1 reuses the opening guard from standing heavy kick. Four new drawings show the right profile, back sweep, left profile and front sweep. Poses 6–8 repeat poses 2–4 exactly. Each 512 × 448 cell has its floor pivot at (256, 416). The [generation notes](../public/assets/animations/damian/spinning-lariat.generation.json) include the art prompt and references.
+
+The preview holds guard for six ticks and each turning pose for three ticks at 60 Hz, for a total of 27 ticks. The [review script](../output/damian-spinning-lariat/review.mjs) checks the inspector, both game facings, the floor line and repeated cells. The arena preview stages the move between idle poses. Live commands, hitboxes and combat timing remain unchanged.
+
+## Spinning Piledriver artwork approved
+
+[Side-by-side comparison in slow motion](../output/damian-spinning-piledriver/damian-vs-zangief.gif) · [Ten poses](../output/damian-spinning-piledriver/sequence.png) · [Staged throw with Big Soy](../output/damian-spinning-piledriver/paired-preview.gif) · [Both facings across the roster](../output/damian-spinning-piledriver/turns.png)
+
+- [x] Damian’s Spinning Piledriver animation in **Specials & Defense → special3**.
+
+The [painted sheet](../public/assets/animations/damian/spinning-piledriver.png) follows the ten drawings on the supplied sheet. Poses 1, 2, 6 and 8 are new. Dockside Slam supplies the grab, scoop, right profile, impact and rebound. Pose 7 mirrors the right profile. Each 512 × 512 cell uses a floor pivot at (256, 480). See the [generation notes](../public/assets/animations/damian/spinning-piledriver.generation.json).
+
+The inspector plays one rotation with holds of 6, 5, 4, 6, 3, 3, 3, 3, 6 and 8 ticks at 60 Hz. The [paired preview](../output/damian-spinning-piledriver/pair.mjs) stages two rotations by repeating poses 5–8. It pauses on the catch, lands on animation tick 45 and releases on tick 51. The [comparison](../output/damian-spinning-piledriver/review.mjs) slows both fighters for review. All timing is proposed.
+
+The throw has no live command yet. The proposed input is half-circle back plus punch, with priority over Bouncer Barge if both motions are buffered. Dockside Slam keeps quarter-circle back plus kick. Confirm the input, spin count and balance before adding combat and CPU behavior.
 
 ## Results sequence approved December 21, 2026
 
@@ -399,12 +581,12 @@ These need separate gameplay decisions. The order below prioritizes the two move
 
 | Priority | Sheet rows | Proposed use |
 | --- | --- | --- |
-| 1 | Spinning Piledriver | Review the straight Dockside Slam first. A rotating version would need its own input, spin count and release timing. |
-| 2 | Spinning Lariat, Spinning Clothesline | Add a distinct rotating special. Reuse front, side and back poses for the loop. Define input, spin count, active arm positions and recovery before painting. |
-| 3 | Forward L. Punch, Forward L. Kick, Forward H. Kick | Add directional normals. Decide separately whether standing H. Kick should become a high kick. |
-| 4 | Forward Jump H. Punch, Siberian Splash, Jump Headbutt, Knee Drop | Add airborne variants selected by direction and button. Define landing behavior and which side each move can hit. |
-| 5 | Suplex, Face Grab, Chest Grab, Bite Grab, Grounder | Build close throws and repeatable holds on the paired throw system. Set a release rule for each hold. |
-| 6 | Atomic Drop, Aerial Shoulder Toss, Double Russian Suplex | Add longer throws once grip tracking, airborne catches, camera framing and impact timing work. |
+| 1 | Spinning Piledriver | [Animation approved](#spinning-piledriver-artwork-approved). Gameplay decisions pending. |
+| 2 | Spinning Lariat, Spinning Clothesline | [Lariat artwork approved](#spinning-lariat-artwork-approved). [Clothesline artwork approved](#spinning-clothesline-artwork-approved). Decide input, active arm positions and recovery before enabling the moves in combat. |
+| 3 | Forward L. Punch, Forward L. Kick, Forward H. Kick | [Forward Light Punch](#forward-light-punch-artwork-approved), [Forward Light Kick](#forward-light-kick-artwork-approved) and [Forward Heavy Kick](#forward-heavy-kick-artwork-approved) artwork approved. Decide separately whether standing H. Kick should become a high kick. |
+| 4 | Forward Jump H. Punch, Siberian Splash, Jump Headbutt, Knee Drop | [Forward Jumping Heavy Punch](#forward-jumping-heavy-punch-artwork-approved), [Siberian Splash](#siberian-splash-artwork-approved), [Jump Headbutt](#jump-headbutt-artwork-approved) and [Knee Drop](#knee-drop-artwork-approved) artwork approved. Define landing behavior and which side each move can hit. |
+| 5 | Suplex, Face Grab, Chest Grab, Bite Grab, Grounder | [Bite Grab artwork approved](#bite-grab-artwork-approved). [Suplex artwork approved](#suplex-artwork-approved). [Face Grab artwork approved](#face-grab-artwork-approved). [Chest Grab artwork approved](#chest-grab-artwork-approved). [Grounder artwork approved](#grounder-artwork-approved). Build close throws and repeatable holds on the paired throw system. Set a release rule for each hold. |
+| 6 | Atomic Drop, Aerial Shoulder Toss, Double Russian Suplex | [Atomic Drop artwork approved](#atomic-drop-artwork-approved). [Aerial Shoulder Toss artwork approved](#aerial-shoulder-toss-artwork-approved). [Double Russian Suplex artwork approved](#double-russian-suplex-artwork-approved). Add longer throws once grip tracking, airborne catches, camera framing and impact timing work. |
 
 For each new command, document how it wins or loses against existing inputs, add controls and CPU support, and test selection, damage and recovery. Portraits and alternate palettes are outside move coverage.
 
@@ -416,4 +598,4 @@ For each new command, document how it wins or loses against existing inputs, add
 4. **Verify.** Compare every cell with the overlay-off inspector and baked game output in both facings. Check alpha edges, clipping, scale, floor contact and transitions. Test hit, block where applicable, miss, interrupt and recovery with hitboxes visible. Run focused engine tests, the full engine suite, `npm.cmd run lint` and `npm.cmd run build` for implementation changes.
 5. **Review and stop.** Save a labeled reference strip, looping comparison and true-speed gameplay capture in `output/damian-<move>/`. Label any slowed playback or invented transitions. Record approval and corrections here before beginning the next authorized move.
 
-**Completion check** — The [coverage script](../output/damian-results/coverage.mjs) checks all 166 frames across 46 IDs against the painted sheets. The count includes the full `neutralJump` clip as well as its three individual phases.
+**Completion check** — The [coverage script](../output/damian-double-russian-suplex/coverage.mjs) checks 264 frames across 64 IDs against the painted sheets. It counts shared drawings each time they appear in a clip, including the shared reach for Dockside Slam, Bite Grab, Suplex and Atomic Drop.

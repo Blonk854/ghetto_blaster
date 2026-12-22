@@ -1,0 +1,27 @@
+{
+  "character": "Dangerous Damian",
+  "animation": "kneeDrop",
+  "tool": "Built-in imagegen",
+  "transparent_background": true,
+  "references": [
+    "public/assets/animations/damian/neutral-jump.png",
+    "output/damian-knee-drop/reference.png",
+    "public/assets/animations/damian/jump-headbutt.png"
+  ],
+  "motionReference": {
+    "file": "Zangief.png",
+    "crop": [
+      1208,
+      502,
+      81,
+      127
+    ],
+    "enlargement": 8
+  },
+  "prompt": "Edit the approved Damian jump art from image 1 into ONE new full-body painted cartoon fighting game sprite of Damian in a jumping KNEE DROP pose. Image 2 is the exact pixel pose guide ONLY. Image 3 shows the same fighter Damian for identity, coloring, outfit and rendering. Draw ONLY one isolated complete figure. Keep the upper body from the MIDDLE figure of image 1, and unfold his thighs DOWN to reproduce the kneeling-in-midair pose from image 2.\nPrecisely match this silhouette: airborne, three-quarter FRONT view facing screen RIGHT, shoulders broad, elbows flared way OUT to both sides, two clenched bare fists turned down, head slightly tucked between shoulders, eyes looking intently down and right. The leftmost fist is slightly lower than the one at screen right. His back is arched, torso nearly upright and pitched a little forward. Show the front of his hoodie. Lower body is key: he is dropping onto his KNEES. Hips just below waist. Both thick thighs angle DOWN and slightly toward the RIGHT. Both legs bent very tightly at knees so calves are folded completely back underneath his thighs and his feet are tucked up BEHIND him toward screen LEFT. The big rounded near knee is pointing DOWN, directly below his head, and forms the VERY LOWEST POINT of the figure. Far knee on screen RIGHT is a bit higher and slightly farther forward. Both shins trail back LEFT away from the knees. White socked ankles with black slide sandals curl back behind hips on picture left and overlap, with one sandal largely hiding the other. No foot below the bottom of the striking knee. No leg sticking out straight. No squat, no feet hanging down. Follow the second image, especially the downward pointing leading knee. Character is falling from a jump, suspended in empty air. \nExactly match Damian's appearance as in image 1 and image 3. Athletic muscular build, strong broad shoulders, short dense brown curls with faded sides, large expressive green eyes, determined strong eyebrows, warm skin, clean-shaven youthful face with clenched teeth. Plain charcoal black hoodie with hood down behind neck, two dark drawstrings, sage grey cuffed joggers with white drawstrings, white socks and black single-strap open slide sandals. Crisp dark illustrated outlines and restrained cartoon cel shading. No wrestler, no bare limbs except hands and face. Square composition. Leave clear transparent margins past fists, hair, feet and knees. Only Damian, one figure centered on a genuinely transparent background. No ground, shadow, text, borders, prop, motion streaks, opponent or extra poses.",
+  "source": "output/damian-knee-drop/source.png",
+  "packer": "output/damian-knee-drop/pack.mjs",
+  "poses": [
+    "Knee Drop"
+  ]
+}

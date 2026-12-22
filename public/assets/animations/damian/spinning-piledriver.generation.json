@@ -1,0 +1,36 @@
+{
+  "character": "Dangerous Damian",
+  "animation": "special3",
+  "tool": "Built-in imagegen",
+  "transparent_background": true,
+  "references": [
+    "public/assets/animations/damian/dockside-slam.png",
+    "output/damian-spinning-piledriver/reference.png",
+    "public/assets/aistudio/Damian_6334dde1.png"
+  ],
+  "motionReference": {
+    "file": "Zangief.png",
+    "crop": [
+      403,
+      752,
+      682,
+      121
+    ],
+    "enlargement": 3
+  },
+  "prompt": "Paint a transparent sprite atlas, FOUR separate full body illustrations of Dangerous Damian in a 2 by 2 grid. Portrait canvas approximately 4:5 ratio, four equal rectangular quadrants. High fidelity 2D fighting game artwork. Image 1 is Damian's existing approved Dockside Slam sprites. COPY THAT CHARACTER AND DESIGN EXACTLY. Image 2 is the pixel motion guide for the ten-frame spinning piledriver. Draw ONLY the four missing frames 1, 2, 6 and 8 as detailed below. Image 3 is Damian's character model. Only Damian performing an invisible throw. No opponent, objects, effects, ground, shadow, labels, borders or background. Clear transparent gaps, all fingers, hair and shoes in frame, centered in each quadrant.\nPreserve his build, colors and style from image 1. Consistent large head, warm tan complexion, green eyes, strong eyebrows, short tight dark brown curls faded at the sides, clean-shaven youthful jaw. Muscular strong arms and shoulders and thick athletic legs inside his clothes. Plain charcoal-black pullover hoodie with hood DOWN bunched behind neck, pair of black drawstrings, small white undershirt at neck. Muted sage gray joggers with gray drawstrings, gathered cuffs, white socks, BLACK SINGLE STRAP SLIDE SANDALS on BOTH FEET at all times, white socked toes visible. Clean dark ink contours, simple cel shading, flat local colors. Same head and limb scale for all drawings. Fixed game camera.\nTOP LEFT, pose 1 of pixel guide. Starting the command grab with a fierce roar. Three-quarter profile facing RIGHT. Staggered braced stance, leftmost leg almost straight reaching back onto its toe at screen left, forward leg bent and foot flat on screen right. His chest leans a little forward, BOTH long arms raised HIGH in a V, elbows slightly bent and flared apart, both open hands above head level with spread curved fingers ready to snatch. Head and face visible between arms.\nTOP RIGHT, pose 2. Same leg stance and angle. He lunges slightly further toward screen RIGHT and swings both elbows down into a high bear-hug reach. Both forearms pulled in, his two curved hands in front of him at shoulder height in a ready-to-grab position. Slightly bent knees, head forward, looking intently toward the right. Intermediate pose BEFORE the first frame of reference 1.\nBOTTOM LEFT, pose 6. Perfectly straight REAR VIEW of Damian in midair. Entire BACK of head, hoodie hood resting on upper back, absolutely no face visible. Vertical torso, both elbows bent in front, upper arms visible along the sides. Holding an invisible opponent in front of chest so his hands hidden. Legs bent in a tight airborne seated squat, thighs lifted forward AWAY FROM THE VIEWER, knees wide apart, shins fold back under, feet dangling close together below his hips with heels lifted toward viewer and the two BLACK SOLES visible from behind. Match rear view between the dotted lines exactly. No shadow.\nBOTTOM RIGHT, pose 8. Same airborne bent-leg squat now seen absolutely STRAIGHT FROM THE FRONT. Intense sharp determined expression, facing viewer. Both bent elbows out a little, both hands gripping together in front of chest with rounded arms holding an invisible opponent. Knees lifted high and spread wide apart either side of hips, seen foreshortened coming directly toward the viewer. Shins hanging down below knees and white socked feet angled down and tucked inward close together, both black slide straps visible. No floor. The bottom poses are two opposite camera views of precisely the same position, the airborne clinch turn of the third drawing of image 1.\nExactly four full-body poses. Two across, two down. No cropped limbs or touching. Transparent alpha.",
+  "source": "output/damian-spinning-piledriver/source.png",
+  "packer": "output/damian-spinning-piledriver/pack.mjs",
+  "poses": [
+    "New raised arms",
+    "New closing hands",
+    "Dockside Slam 1",
+    "Dockside Slam 2",
+    "Dockside Slam 3",
+    "New back view",
+    "Dockside Slam 3 mirrored",
+    "New front view",
+    "Dockside Slam 4",
+    "Dockside Slam 5"
+  ]
+}

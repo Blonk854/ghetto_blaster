@@ -1,0 +1,28 @@
+{
+  "character": "Dangerous Damian",
+  "animation": "grounder",
+  "tool": "Built-in imagegen",
+  "transparent_background": true,
+  "references": [
+    "public/assets/animations/damian/victory-2.png",
+    "public/assets/animations/damian/chest-grab.png",
+    "output/damian-grounder/reference.png"
+  ],
+  "motionReference": {
+    "file": "Zangief.png",
+    "crop": [
+      987,
+      874,
+      130,
+      135
+    ],
+    "enlargement": 7
+  },
+  "poses": [
+    "Windup",
+    "Slam"
+  ],
+  "prompt": "One transparent wide fighting game sprite strip. TWO full-body drawings of Damian in exactly the two Grounder wrestling throw poses shown in the THIRD image, side by side on a common ground line. Images 1 and 2 are approved painted sprites for Damian's face, proportions, costume and clean inked finish only. Repaint image 3's two pixel-art poses as this Damian in the polished hand-painted style of image 1. No pixel art in result. Isolated thrower only, grappling an invisible opponent. Separate these two frames with a generous clear gap. Critical: BOTH drawings represent the same size person and head, but the SECOND is much more compact and only about TWO THIRDS the height of the FIRST. There should be abundant blank space above the second.\nLEFT frame — Tall winding twist, body toward camera, almost front-facing. Narrow staggered stance directly beneath the hips, both knees slightly bent, near leg forward and planted slightly left of center, far heel lifted a little. Torso twisting to screen LEFT, stern face looks to viewer LEFT. Asymmetric arms exactly like the left wrestler of image 3. The arm from the screen RIGHT shoulder sweeps across the front of the upper chest, forearm angled up-left across the body finishing with a large open grasping hand just above and to the LEFT of his hair, curled fingers. Leave his face visible. His other elbow bends low by his waist on screen LEFT, palm open turned upwards and out to screen LEFT by his ribs to support an imaginary weight. Both hands on the LEFT SIDE at different heights, one above his head and one near his ribs. No fists.\nRIGHT frame — He has twisted hard the other way and dropped into a very deep compact squat facing screen RIGHT, upper body pitched forward, looking downward-right with determination. Both knees bent deeply and close together, both feet under the body, butt low and to the left. The large near shoulder leads into a strong near arm sweeping diagonally DOWN to the RIGHT, reaching out beyond the knees with open curled fingers pointing DOWN at knee height, driving an invisible opponent to the ground. Other elbow tucked back, other arm trailing behind the back, mostly hidden. Match right hand pose of image 3. \nDamian is an athletic muscular young man, strong shoulders and legs, short rounded brown curls faded on the sides, green eyes, youthful clean shaven face with expressive brows, warm skin tone, identical charcoal-black long sleeve hoodie, hood down with drawstrings, sage grey joggers, cuffs, white socks, plain black single-strap slides. Precise dark outlines, soft cel shaded clothing like the first two images. Whole body each with natural hands, curls and both slides, uncut, small empty padding around all edges. True transparent alpha. No opponent, no other person or objects, no shadows, no ground, no effects, no text, no border or dividers.",
+  "source": "output/damian-grounder/source.png",
+  "packer": "output/damian-grounder/pack.mjs"
+}

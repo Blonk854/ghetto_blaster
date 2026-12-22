@@ -57,6 +57,16 @@ const karateAnimations = Object.fromEntries(
 export const SPRITE_ANIMATIONS = {
   ...karateAnimations,
   special3: anim('special3', 6, 4, false),
+  spinningLariat: anim('spinningLariat', 1, 4, false),
+  spinningClothesline: anim('spinningClothesline', 1, 4, false),
+  biteGrab: anim('biteGrab', 1, 4, false),
+  suplex: anim('suplex', 1, 4, false),
+  faceGrab: anim('faceGrab', 1, 4, false),
+  chestGrab: anim('chestGrab', 1, 4, false),
+  atomicDrop: anim('atomicDrop', 1, 4, false),
+  grounder: anim('grounder', 1, 4, false),
+  aerialShoulderToss: anim('aerialShoulderToss', 1, 4, false),
+  doubleRussianSuplex: anim('doubleRussianSuplex', 1, 4, false),
   shoulderThrow: anim('shoulderThrow', 5, 5, false),
   airBodyToss: anim('airBodyToss', 4, 5, false),
   hipThrow: anim('hipThrow', 5, 5, false),
@@ -82,6 +92,7 @@ export const SPRITE_ANIMATIONS = {
   attack1H: anim('attack1H', 6, 4, false),
   forwardAttack1H: anim('forwardAttack1H', 3, 4, false),
   attack2L: anim('attack2L', 4, 3, false),
+  forwardAttack2L: anim('forwardAttack2L', 1, 4, false),
   attack2M: anim('attack2M', 5, 4, false),
   forwardAttack2M: anim('forwardAttack2M', 5, 4, false),
   attack2H: anim('attack2H', 6, 5, false),
@@ -98,6 +109,9 @@ export const SPRITE_ANIMATIONS = {
   forwardAirAttack1: anim('forwardAirAttack1', 3, 4, false),
   forwardAirAttack1M: anim('forwardAirAttack1M', 5, 4, false),
   forwardAirAttack1H: anim('forwardAirAttack1H', 6, 4, false),
+  siberianSplash: anim('siberianSplash', 1, 4, false),
+  jumpHeadbutt: anim('jumpHeadbutt', 1, 4, false),
+  kneeDrop: anim('kneeDrop', 1, 4, false),
   airAttack2: anim('airAttack2', 4, 4, false),
   airAttack2M: anim('airAttack2M', 5, 4, false),
   airAttack2H: anim('airAttack2H', 6, 4, false),
@@ -512,8 +526,16 @@ const dylanStances: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
 
 const damianStanceCell = { frameWidth: 208, frameHeight: 216, footPivotY: 200 };
 const damianTallCell = { ...damianStanceCell, frameHeight: 240, footPivotY: 224 };
+const damianDiveCell = { ...damianStanceCell, frameWidth: 288, footPivotX: 128 };
 const damianResultCell = { ...damianStanceCell, frameHeight: 256, footPivotY: 240 };
 const damianFallCell = { ...damianStanceCell, frameWidth: 224, footPivotX: 112 };
+const damianLightKick = { ...anim('attack2L', 3, 8, false), ...damianStanceCell, frameDurations: [8, 4, 8] };
+const damianLariat = {
+  ...anim('spinningLariat', 8, 3, false), frameWidth: 256, frameHeight: 224, footPivotX: 128, footPivotY: 208,
+  frameDurations: [6, 3, 3, 3, 3, 3, 3, 3],
+};
+// The four poses after the sheet divider repeat the final Lariat turn.
+export const DAMIAN_CLOTHESLINE_CELLS = [0, 1, 2, 3, 4, 5, 6, 7, 4, 5, 6, 7] as const;
 export const DOCKSIDE_SLAM = { scoop: 11, lift: 17, impact: 23, release: 29, end: 37 };
 const { scoop, lift, impact, release, end } = DOCKSIDE_SLAM;
 const damianAnimations: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
@@ -581,13 +603,20 @@ const damianAnimations: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
   blockStand: { ...SPRITE_ANIMATIONS.blockStand, ...damianStanceCell, frameCount: 1 },
   blockCrouch: { ...SPRITE_ANIMATIONS.blockCrouch, ...damianStanceCell, frameCount: 1 },
   attack1L: { ...anim('attack1L', 3, 7, false), ...damianStanceCell, frameDurations: [7, 3, 7] },
+  // Split the jab's seven startup ticks between raising the hand and swinging forward.
+  forwardAttack1L: {
+    ...anim('forwardAttack1L', 4, 3, false), ...damianTallCell, frameWidth: 224,
+    frameDurations: [4, 3, 3, 7],
+  },
   attack1M: { ...anim('attack1M', 3, 10, false), ...damianStanceCell, frameDurations: [10, 4, 12] },
   // Only the first extension connects. The last three drawings retrace the swing.
   attack1H: {
     ...anim('attack1H', 7, 5, false), frameWidth: 240, frameHeight: 216, footPivotX: 100, footPivotY: 200,
     frameDurations: [6, 7, 5, 5, 3, 6, 6],
   },
-  attack2L: { ...anim('attack2L', 3, 8, false), ...damianStanceCell, frameDurations: [8, 4, 8] },
+  attack2L: damianLightKick,
+  // The forward kick uses the three jump drawings at the standing light kick's pace.
+  forwardAttack2L: { ...damianLightKick, id: 'forwardAttack2L' },
   attack2M: {
     ...anim('attack2M', 5, 6, false), ...damianStanceCell, frameWidth: 232,
     frameDurations: [5, 6, 4, 6, 7],
@@ -595,6 +624,11 @@ const damianAnimations: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
   attack2H: {
     ...anim('attack2H', 3, 5, false), frameWidth: 240, frameHeight: 224, footPivotX: 100, footPivotY: 208,
     frameDurations: [15, 5, 20],
+  },
+  // Step, pivot and chamber lead into the high kick, tuck and crouching landing.
+  forwardAttack2H: {
+    ...anim('forwardAttack2H', 6, 5, false), frameWidth: 256, frameHeight: 256, footPivotX: 128, footPivotY: 240,
+    frameDurations: [5, 5, 5, 5, 6, 14],
   },
   crouchAttack1: { ...anim('crouchAttack1', 3, 7, false), ...damianStanceCell, frameDurations: [7, 4, 8] },
   crouchAttack1M: {
@@ -621,6 +655,17 @@ const damianAnimations: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
   airAttack1H: {
     ...anim('airAttack1H', 3, 5, false), ...damianStanceCell, frameDurations: [5, 8, 9],
   },
+  // Extra room on both sides for the trailing slides and outstretched fist.
+  forwardAirAttack1H: {
+    ...anim('forwardAirAttack1H', 3, 5, false), ...damianDiveCell,
+    frameDurations: [5, 8, 9],
+  },
+  // The splash shares the forward punch windup, then holds the chest-first pose.
+  siberianSplash: {
+    ...anim('siberianSplash', 2, 5, false), ...damianDiveCell, frameDurations: [5, 17],
+  },
+  jumpHeadbutt: { ...anim('jumpHeadbutt', 1, 12, false), ...damianStanceCell },
+  kneeDrop: { ...anim('kneeDrop', 1, 14, false), ...damianStanceCell },
   // The double kick occupies the entire active window. The flip is recovery.
   airAttack2: {
     ...anim('airAttack2', 5, 6, false), frameWidth: 240, frameHeight: 256, footPivotX: 128, footPivotY: 240,
@@ -642,6 +687,48 @@ const damianAnimations: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
   special2: {
     ...anim('special2', 5, 6, false), frameWidth: 224, frameHeight: 224, footPivotY: 208,
     frameDurations: [scoop, lift - scoop, impact - lift, release - impact, end - release],
+  },
+  // Spinning Piledriver. The inspector shows one complete turn in sheet order.
+  special3: {
+    ...anim('special3', 10, 6, false), frameWidth: 256, frameHeight: 256, footPivotX: 128, footPivotY: 240,
+    frameDurations: [6, 5, 4, 6, 3, 3, 3, 3, 6, 8],
+  },
+  spinningLariat: damianLariat,
+  biteGrab: {
+    ...anim('biteGrab', 3, 8, false), frameWidth: 224, frameHeight: 224, footPivotY: 208,
+    frameDurations: [10, 8, 10],
+  },
+  suplex: {
+    ...anim('suplex', 7, 5, false), frameWidth: 256, frameHeight: 256, footPivotX: 128, footPivotY: 240,
+    frameDurations: [6, 6, 5, 4, 6, 7, 6],
+  },
+  faceGrab: {
+    ...anim('faceGrab', 2, 8, false), frameWidth: 224, frameHeight: 224, footPivotY: 208,
+    frameDurations: [8, 12],
+  },
+  chestGrab: {
+    ...anim('chestGrab', 2, 8, false), frameWidth: 224, frameHeight: 224, footPivotY: 208,
+    frameDurations: [8, 12],
+  },
+  atomicDrop: {
+    ...anim('atomicDrop', 12, 5, false), frameWidth: 256, frameHeight: 256, footPivotX: 128, footPivotY: 240,
+    frameDurations: [6, 5, 4, 6, 5, 5, 4, 4, 4, 6, 4, 5],
+  },
+  grounder: {
+    ...anim('grounder', 2, 8, false), frameWidth: 256, frameHeight: 256, footPivotX: 128, footPivotY: 240,
+    frameDurations: [8, 12],
+  },
+  aerialShoulderToss: {
+    ...anim('aerialShoulderToss', 3, 5, false), frameWidth: 256, frameHeight: 256, footPivotX: 128, footPivotY: 240,
+    frameDurations: [5, 5, 7],
+  },
+  doubleRussianSuplex: {
+    ...anim('doubleRussianSuplex', 17, 4, false), frameWidth: 240, frameHeight: 272, footPivotX: 120, footPivotY: 256,
+    frameDurations: [5, 4, 4, 5, 5, 4, 6, 3, 3, 4, 6, 5, 4, 5, 3, 4, 5],
+  },
+  spinningClothesline: {
+    ...damianLariat, id: 'spinningClothesline', frameCount: DAMIAN_CLOTHESLINE_CELLS.length,
+    frameDurations: DAMIAN_CLOTHESLINE_CELLS.map(cell => damianLariat.frameDurations[cell]),
   },
 };
 

@@ -1,0 +1,28 @@
+{
+  "character": "Dangerous Damian",
+  "animation": "aerialShoulderToss",
+  "tool": "Built-in imagegen",
+  "transparent_background": true,
+  "references": [
+    "output/damian-aerial-shoulder-toss/catch.png",
+    "output/damian-aerial-shoulder-toss/swing.png"
+  ],
+  "motionReference": {
+    "file": "Zangief.png",
+    "crop": [
+      1118,
+      874,
+      216,
+      135
+    ],
+    "enlargement": 6
+  },
+  "poses": [
+    "Catch (mirrored Atomic Drop cell 6)",
+    "Lift",
+    "Toss"
+  ],
+  "prompt": "Create one transparent wide landscape fighting game sprite strip. Exactly TWO separate full-body drawings of Damian in a horizontal row with wide clear margins. Image 1 is a painted reference for character identity, art style and costume. It shows his preceding airborne catch. Draw the NEXT TWO poses ONLY, identical to the two poses shown in image 2. Repaint image 2's two wrestler sprites as Damian, replacing the wrestler entirely. Closely follow each pose silhouette of image 2 with image 1's exact hand-inked cel shaded art and proportions. NOT pixel art. He is alone in midair performing the arc of an aerial shoulder toss, hands together around an invisible opponent. Critically, both heads face LEFT and slightly UP. NO ground contact. Keep each sprite's entire body visible. Use equal scale and align the lowest toes. \nLEFT CEL: Midair lift. Torso tilts diagonally to screen LEFT from hips, head looking up and left above his arms, chin raised in effort. Both arms thrust out together at shoulder height horizontally LEFT, fingers interlocked firmly in one clasp like image 1 at far left, almost straight elbows, near arm obscures much of the other. Knees bent beneath him, BOTH lower legs kicking back toward the RIGHT with toes pointed down, one foot lower, other farther back. See exact left pose of image 2.\nRIGHT CEL: Overhead toss. Upper body now upright and arched back, twisting slightly away from camera, head tips back to look skyward toward upper LEFT. Arms swing up high OVER HIS HEAD: elbow on screen left bent sharply above his brow, forearms extend diagonally up toward the RIGHT above him, both hands together OVER and slightly BEHIND his head at the highest point. His face is still visible partially beneath those arms looking UP, jaw gritted. Both feet off ground with legs splayed and bent like running mid-stride, one knee forward toward screen left with its toes straight down and the other leg bent back to the right with heel kicked up. Match the second silhouette in image 2 carefully.\nSame young muscular Damian in BOTH frames: warm skin, youthful clean shaven features, green eyes, short rounded dark brown curls with faded sides, charcoal-black pullover hoodie with hood down behind his neck, full sleeves and drawstrings, sage-gray joggers with ankle cuffs, white socks, plain black single strap slides. Match the clean dark outlines, face, hand-painted soft fabric shading and strong proportions from first image. Natural hands, no extra limbs. Keep a wide transparent gap between the figures. The clasp, curls, knees, socks and toes must all be fully inside the canvas. No opponent or other person, no ground, no shadows, no words, no dividers, no effects. True transparent background.",
+  "source": "output/damian-aerial-shoulder-toss/source.png",
+  "packer": "output/damian-aerial-shoulder-toss/pack.mjs"
+}

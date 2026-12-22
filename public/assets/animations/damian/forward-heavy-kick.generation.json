@@ -1,0 +1,32 @@
+{
+  "character": "Dangerous Damian",
+  "animation": "forwardAttack2H",
+  "tool": "Built-in imagegen",
+  "transparent_background": true,
+  "references": [
+    "output/damian-forward-heavy-kick/approved.png",
+    "output/damian-forward-heavy-kick/reference.png"
+  ],
+  "referenceBuilder": "output/damian-forward-heavy-kick/approved.mjs",
+  "motionReference": {
+    "file": "Zangief.png",
+    "crop": [
+      811,
+      250,
+      430,
+      125
+    ],
+    "enlargement": 4
+  },
+  "prompt": "Edit the character artwork in IMAGE 1 into one new transparent fighting game sprite strip, with exactly THREE new full-body drawings of DAMIAN in a single wide horizontal row. IMAGE 1 is Damian's approved painted sprite style, physique and costume. IMAGE 2 is a tiny six-pose pixel motion guide ONLY. We already have poses 1, 3 and 6. Paint ONLY the missing three poses, corresponding to the SECOND, FOURTH and FIFTH silhouettes of image 2, in that order from left to right. They are part of a spinning high kick towards screen right. \nLEFT drawing = pose 2, PIVOT AWAY. Three-quarter BACK view turned toward the LEFT, almost in profile, showing back and folded-down hood, hips oriented away from camera. Slightly hunched torso, head bowed looking LEFT, a little cheek in profile. Both arms gathered in close, hands together in front at waist height on screen left. Standing on one weight-bearing bent leg on the right, grounded heel raised as he pivots, other bent knee is raised out to screen LEFT and its foot kicks back toward camera so the dark sole of the slide is visible. A compact winding up turn from the walk.\nCENTER drawing = pose 4, explosive nearly VERTICAL HIGH KICK! Faithfully extend the leg of the center painting of image 1: exactly the same diagonally tilted front-facing torso leaning far to screen LEFT, leftmost arm bends against his ribs in a fist, the other fist punches diagonally UP and to the right. Head on the left looks to the RIGHT with teeth clenched. Bottom leg long and straight pointing diagonally DOWN RIGHT with toes pointed down as in image 1. The raised knee on screen right has now snapped open and the kicking leg reaches UPWARD very high and slightly right, foot much higher than his head and higher than raised fist, toes toward upper RIGHT, leg nearly upright with slight bend in knee. Two legs make an open sideways V. Follow the distinct outline of figure FOUR of image 2. Keep the top foot clear of the fist. \nRIGHT drawing = pose 5, airborne follow-through. Copy the FIFTH silhouette of the pixel strip. A compact curled sideways flying pose, entire body nearly HORIZONTAL above the ground, head to the LEFT, both legs on the RIGHT. Front visible, chin tucked, eyes looking down and RIGHT. Curled torso with his nearer arm wrapping LOW across stomach toward the lower thigh, hand near the thigh. Upper kicking leg bent and folded back up with a foot at head height on the right. Other knee bent and thigh sticks out almost horizontally toward the right, shin angled down toward screen right with foot pointing to the right. He is twisting and tucking both legs over to land. Keep the same head scale as other drawings, this one is half as tall due to being sideways. No contact with ground, no hands touching floor.\nStrictly match IMAGE 1 for identity and clothing. Strong broad shoulders, athletic youthful build, long powerful legs, short brown curls with faded sides, expressive green eyes, warm skin. Plain charcoal-black pullover hoodie with hood down and two dark drawstrings, sage gray cuffed joggers with white drawstring, white socks in black SINGLE-STRAP open slide sandals on BOTH feet. No shoes, boots or bare toes. Crisp clean linework with simple cartoon cel shading, same face, head size and proportions. \nWide landscape sprite sheet, THREE separate drawings in ONE row, no overlap, generous clear margins especially above high foot and under soles. All three figures are complete. Transparent alpha background. No other characters, duplicates, guides, lettering, words, borders, shadows, ground or effects.",
+  "source": "output/damian-forward-heavy-kick/source.png",
+  "packer": "output/damian-forward-heavy-kick/pack.mjs",
+  "poses": [
+    "Walk forward 2",
+    "New pivot",
+    "Jumping heavy kick 1, raised 36 pixels",
+    "New high kick",
+    "New airborne tuck",
+    "Crouch 2"
+  ]
+}
