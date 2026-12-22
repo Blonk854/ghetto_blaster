@@ -31,7 +31,7 @@ interface MatchViewProps {
   cpuChar: CharacterId;
   arena: ArenaId;
   difficulty: Difficulty;
-  mode?: 'versus' | 'demo';
+  mode?: 'versus' | 'demo' | 'attract';
   onMatchComplete: (summary: MatchResultSummary) => void;
   onExitToSelect: () => void;
   onSkipDemoMatch?: () => void;
@@ -52,7 +52,8 @@ export function MatchView({
   onSkipDemoMatch,
   onExitDemoToTitle,
 }: MatchViewProps) {
-  const isDemo = mode === 'demo';
+  const isDemo = mode !== 'versus';
+  const attract = mode === 'attract';
   const musicStage = isBonusArena(arena) ? cpuChar : arena;
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const inputMgrRef = useRef<KeyboardInputManager | null>(null);
@@ -103,6 +104,23 @@ export function MatchView({
   }, [cpuChar, difficulty, isDemo, musicStage, playerChar]);
 
   useEffect(() => {
+    if (attract && onExitDemoToTitle) {
+      // The first input belongs to the cabinet, never to the incoming menu.
+      function dismiss(event: Event) {
+        if (event.cancelable) event.preventDefault();
+        event.stopPropagation();
+        onExitDemoToTitle?.();
+      }
+      const events = ['keydown', 'pointerdown', 'pointermove', 'wheel'];
+      for (const type of events) window.addEventListener(type, dismiss, { capture: true, passive: false });
+      document.addEventListener('visibilitychange', onExitDemoToTitle);
+      const timer = window.setTimeout(onExitDemoToTitle, 24000);
+      return () => {
+        for (const type of events) window.removeEventListener(type, dismiss, true);
+        document.removeEventListener('visibilitychange', onExitDemoToTitle);
+        window.clearTimeout(timer);
+      };
+    }
     if (!isDemo) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.code === 'Enter' && !pausedRef.current && !completedRef.current) {
@@ -116,7 +134,7 @@ export function MatchView({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isDemo, onExitToSelect]);
+  }, [attract, isDemo, onExitDemoToTitle, onExitToSelect]);
 
   useEffect(() => {
     const seed = Date.now() & 0xffff;
@@ -136,8 +154,13 @@ export function MatchView({
     });
     mgr.setGameplayFocus(!isDemo);
 
-    soundEngine.unlock();
-    soundEngine.startBattleMusic(musicStage, { forceNewTrack: true });
+    // Before the first user gesture, avoid queuing a whole demo's cues on
+    // a suspended AudioContext that could resume when the user returns.
+    const audible = !attract || navigator.userActivation?.hasBeenActive;
+    if (audible) {
+      soundEngine.unlock();
+      soundEngine.startBattleMusic(musicStage, { forceNewTrack: true });
+    }
 
     let rafId = 0;
     let lastTime = performance.now();
@@ -178,12 +201,12 @@ export function MatchView({
             stepMatchCamera(cameraRef.current, matchRef.current);
           }
 
-          for (const cue of matchRef.current.audioEvents) {
-            soundEngine.playCue(cue);
+          if (audible) {
+            for (const cue of matchRef.current.audioEvents) soundEngine.playCue(cue);
           }
 
           if (matchRef.current.phase === 'MATCH_OVER' && !completedRef.current) {
-            if (!winTransitionedRef.current) {
+            if (audible && !winTransitionedRef.current) {
               winTransitionedRef.current = true;
               soundEngine.transitionToVictoryMusic(
                 cpuChar,
@@ -240,15 +263,27 @@ export function MatchView({
     return () => {
       window.cancelAnimationFrame(rafId);
       detach();
-      if (!completedRef.current) {
+      if (attract) soundEngine.stopAnnouncer();
+      if (attract || !completedRef.current) {
         soundEngine.stopAllMusic();
       }
       screenShake.reset();
     };
-  }, [arena, cpuChar, difficulty, isDemo, musicStage, onMatchComplete, playerChar, setPauseState]);
+  }, [arena, attract, cpuChar, difficulty, isDemo, musicStage, onMatchComplete, playerChar, setPauseState]);
 
   const p1Info = CHARACTERS[playerChar];
   const cpuInfo = CHARACTERS[cpuChar];
+
+  if (attract) {
+    return (
+      <main className="arcade-select" aria-label="Attract mode">
+        <div className="arcade-board title-attract">
+          <canvas ref={canvasRef} width={STAGE_WIDTH} height={STAGE_HEIGHT} className="w-full h-full" />
+          <p>Demo <span>·</span> Press any key or tap to return</p>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <div className="h-screen w-screen bg-[#07080C] flex flex-col items-center justify-center overflow-hidden select-none p-2 sm:p-4">

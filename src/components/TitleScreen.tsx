@@ -1,233 +1,217 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Volume2, VolumeX } from 'lucide-react';
-import { CHARACTER_ORDER, CHARACTERS } from '../game/characters';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { ArrowDown, ArrowUp, VolumeX, X } from 'lucide-react';
 import { soundEngine } from '../game/audio/soundEngine';
-import { Difficulty } from '../game/types';
+import type { Difficulty } from '../game/types';
 import { ControlsReference } from './ControlsReference';
-import { FighterPortrait } from './FighterPortrait';
+import { TitleArt } from './TitleArt';
 import { VolumeControls } from './VolumeControls';
+import './ArcadeSelect.css';
+import './TitleScreen.css';
 
 interface TitleScreenProps {
   difficulty: Difficulty;
   onChangeDifficulty: (d: Difficulty) => void;
   onStart: () => void;
   onStartDemo: () => void;
+  onAttract?: () => void;
   onOpenRigInspector?: () => void;
 }
 
-const DIFFICULTIES: Array<{ id: Difficulty; label: string }> = [
-  { id: 'easy', label: 'Easy' },
-  { id: 'medium', label: 'Normal' },
-  { id: 'hard', label: 'Hard' },
-];
+const difficulties = { easy: 'Easy', medium: 'Normal', hard: 'Hard' };
+const levels = Object.keys(difficulties) as Difficulty[];
+const options = ['Start Game', 'Demo Mode', 'Controls & Audio'];
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function Guide({ close }: { close: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useLayoutEffect(() => {
+    const modal = ref.current!;
+    modal.showModal();
+    return () => modal.close();
+  }, []);
+  return (
+    <dialog className="fighter-guide" aria-labelledby="title-help" ref={ref} onCancel={close}
+      onClick={e => { if (e.target === ref.current) close(); }}>
+      <div className="p-5 md:p-8 space-y-5">
+        <div className="flex justify-between items-center">
+          <h2 id="title-help" className="font-display text-3xl font-extrabold uppercase italic">Controls & Audio</h2>
+          <button type="button" className="flex gap-2 p-2 cursor-pointer hover:text-amber-300" onClick={close}>
+            Esc <X aria-label="Close" />
+          </button>
+        </div>
+        <ControlsReference />
+        <VolumeControls />
+      </div>
+    </dialog>
+  );
+}
+
+// A background tab, an open guide or an unfinished asset load never launches a match.
+function useAttract(onAttract?: () => void) {
+  useEffect(() => {
+    if (!onAttract) return;
+    let timer: number;
+    const reset = () => {
+      window.clearTimeout(timer);
+      if (!document.hidden) timer = window.setTimeout(onAttract, 30000);
+    };
+    const events = ['keydown', 'pointerdown', 'pointermove', 'wheel', 'focusin'];
+    reset();
+    for (const type of events) window.addEventListener(type, reset);
+    document.addEventListener('visibilitychange', reset);
+    return () => {
+      window.clearTimeout(timer);
+      for (const type of events) window.removeEventListener(type, reset);
+      document.removeEventListener('visibilitychange', reset);
+    };
+  }, [onAttract]);
+}
 
 export function TitleScreen({
-  difficulty,
-  onChangeDifficulty,
-  onStart,
-  onStartDemo,
-  onOpenRigInspector,
+  difficulty, onChangeDifficulty, onStart, onStartDemo, onAttract, onOpenRigInspector,
 }: TitleScreenProps) {
+  const [selected, setSelected] = useState(0);
   const [showGuide, setShowGuide] = useState(false);
   const [muted, setMuted] = useState(() => soundEngine.isMuted());
+  const [intro, setIntro] = useState(() => !reducedMotion());
+  const [leaving, setLeaving] = useState(false);
+  const exit = useRef<number>(undefined);
+  const menu = useRef<HTMLDivElement>(null);
+  useAttract(showGuide || leaving ? undefined : onAttract);
 
   useEffect(() => {
-    return soundEngine.subscribe(() => {
-      setMuted(soundEngine.isMuted());
-    });
+    const unsubscribe = soundEngine.subscribe(() => setMuted(soundEngine.isMuted()));
+    const start = () => {
+      if (document.hidden) soundEngine.stopTitleMusic();
+      else if (navigator.userActivation?.hasBeenActive) soundEngine.startTitleMusic(reducedMotion());
+    };
+    start();
+    document.addEventListener('visibilitychange', start);
+    return () => {
+      document.removeEventListener('visibilitychange', start);
+      unsubscribe();
+      window.clearTimeout(exit.current);
+      soundEngine.stopTitleMusic();
+    };
   }, []);
 
-  const handleToggleMute = useCallback(() => {
-    soundEngine.unlock();
-    const nextMuted = soundEngine.toggleMuted();
-    if (!nextMuted) {
+  useEffect(() => {
+    if (!intro) return;
+    const timers = [
+      window.setTimeout(() => soundEngine.playTitleHit(false), 890),
+      window.setTimeout(() => soundEngine.playTitleHit(true), 1260),
+      window.setTimeout(() => setIntro(false), 1800),
+    ];
+    return () => timers.forEach(timer => window.clearTimeout(timer));
+  }, [intro]);
+
+  function toggleMute() {
+    if (!soundEngine.toggleMuted()) {
+      soundEngine.startTitleMusic(true);
       soundEngine.playMenuMove();
     }
-  }, []);
+  }
+
+  function changeLevel(delta: number) {
+    const next = (levels.indexOf(difficulty) + delta + levels.length) % levels.length;
+    onChangeDifficulty(levels[next]);
+    soundEngine.playMenuMove();
+  }
+
+  function activate(index: number) {
+    if (leaving) return;
+    soundEngine.unlock();
+    soundEngine.playMenuConfirm();
+    if (index === 2) {
+      setShowGuide(true);
+      return;
+    }
+    const go = index === 0 ? onStart : onStartDemo;
+    if (intro || reducedMotion()) return go();
+    soundEngine.stopTitleMusic();
+    setLeaving(true);
+    exit.current = window.setTimeout(go, 320);
+  }
 
   useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.code === 'Enter') {
-        e.preventDefault();
-        soundEngine.unlock();
-        soundEngine.playMenuConfirm();
-        onStart();
-      } else if (e.code === 'Escape' && showGuide) {
-        e.preventDefault();
-        soundEngine.playMenuBack();
-        setShowGuide(false);
-      } else if (
-        e.code === 'KeyM' &&
-        !e.ctrlKey &&
-        !e.metaKey &&
-        !e.altKey &&
-        !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)
-      ) {
-        e.preventDefault();
-        handleToggleMute();
+    function keyDown(event: KeyboardEvent) {
+      if (leaving || event.altKey || event.metaKey || event.ctrlKey || event.defaultPrevented) return;
+      const { code } = event;
+      if (code === 'KeyM') {
+        event.preventDefault();
+        if (!event.repeat) toggleMute();
+        return;
       }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleToggleMute, onStart, showGuide]);
+      if (showGuide) return;
+      soundEngine.startTitleMusic(true);
+      setIntro(false);
+      if (code === 'ArrowUp' || code === 'KeyW' || code === 'ArrowDown' || code === 'KeyS') {
+        event.preventDefault();
+        const direction = code === 'ArrowUp' || code === 'KeyW' ? -1 : 1;
+        const next = (selected + direction + options.length) % options.length;
+        setSelected(next);
+        soundEngine.playMenuMove();
+        menu.current?.querySelectorAll('button')[next].focus({ preventScroll: true });
+      } else if (code === 'ArrowLeft' || code === 'KeyA' || code === 'ArrowRight' || code === 'KeyD') {
+        event.preventDefault();
+        changeLevel(code === 'ArrowLeft' || code === 'KeyA' ? -1 : 1);
+      } else if (code === 'Enter' || code === 'NumpadEnter' || code === 'Space') {
+        if (event.target instanceof HTMLButtonElement && !menu.current?.contains(event.target) && !event.repeat) return;
+        event.preventDefault();
+        if (!event.repeat) activate(selected);
+      }
+    }
+    window.addEventListener('keydown', keyDown);
+    return () => window.removeEventListener('keydown', keyDown);
+  });
 
   return (
-    <div className="min-h-screen w-full bg-[#0B0D12] text-slate-100 flex flex-col justify-between px-6 py-8 md:px-12">
-      <div className="max-w-6xl w-full mx-auto flex items-center justify-end gap-2 pb-4">
+    <main className="arcade-select overflow-clip" aria-label="GhettoBrawler II"
+      onPointerDown={() => {
+        if (leaving) return;
+        soundEngine.startTitleMusic(true);
+        if (intro) setIntro(false);
+      }}>
+      <div className="arcade-board title-board" data-intro={intro} data-leaving={leaving} inert={leaving}>
+        <h1 className="sr-only">GhettoBrawler II</h1>
+        <TitleArt />
+        <div className="title-controls">
+          <div className="title-menu" ref={menu}>
+            {options.map((label, i) => (
+              <button key={label} type="button" data-selected={i === selected}
+                onFocus={() => setSelected(i)}
+                onPointerEnter={e => {
+                  if (e.pointerType === 'mouse' && selected !== i) {
+                    setSelected(i);
+                    if (soundEngine.getMusicMode() === 'title') soundEngine.playMenuMove();
+                  }
+                }}
+                onClick={() => activate(i)}>
+                <span>{label}</span>
+              </button>
+            ))}
+          </div>
+          <div className="title-level" role="group" aria-label="CPU difficulty">
+            Difficulty
+            <button type="button" aria-label="Previous difficulty" onClick={() => changeLevel(-1)}>◀</button>
+            <strong aria-live="polite">{difficulties[difficulty]}</strong>
+            <button type="button" aria-label="Next difficulty" onClick={() => changeLevel(1)}>▶</button>
+          </div>
+          <footer className="title-footer">
+            <span><kbd><ArrowUp /></kbd><kbd><ArrowDown /></kbd> Select</span>
+            <span><kbd>Enter</kbd> Confirm</span>
+            <button type="button" aria-pressed={muted} aria-label={muted ? 'Unmute audio' : 'Mute audio'} onClick={toggleMute}>
+              <kbd>M</kbd> {muted && <VolumeX />} {muted ? 'Muted' : 'Audio'}
+            </button>
+          </footer>
+        </div>
         {import.meta.env.DEV && onOpenRigInspector && (
-          <button
-            type="button"
-            onClick={onOpenRigInspector}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold border bg-[#141821] hover:bg-[#1C2230] border-sky-500/40 text-sky-200 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-          >
+          <button className="absolute top-1 left-1 bg-slate-950/80 px-2 py-1 text-xs" onClick={onOpenRigInspector}>
             Rig & Likeness
           </button>
         )}
-        <button
-          type="button"
-          onClick={handleToggleMute}
-          aria-pressed={muted}
-          aria-label={muted ? 'Unmute synthesized arcade audio' : 'Mute synthesized arcade audio'}
-          className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold border transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400 ${
-            muted
-              ? 'bg-rose-950/40 hover:bg-rose-950/60 border-rose-500/50 text-rose-200'
-              : 'bg-[#141821] hover:bg-[#1C2230] border-slate-700 text-slate-200'
-          }`}
-        >
-          {muted ? (
-            <VolumeX className="w-4 h-4 text-rose-400" aria-hidden="true" />
-          ) : (
-            <Volume2 className="w-4 h-4 text-amber-400" aria-hidden="true" />
-          )}
-          <span>{muted ? 'Audio Muted (M)' : 'Audio On (M)'}</span>
-        </button>
       </div>
-
-      <div className="max-w-6xl w-full mx-auto flex-1 flex flex-col justify-center gap-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          {/* Left Hero Column */}
-          <div className="lg:col-span-6 space-y-6">
-            <div className="space-y-2">
-              <p className="text-xs font-semibold tracking-widest uppercase text-amber-400">
-                1P Versus CPU · Best of 3 Rounds · 60 Hz Arcade Engine
-              </p>
-              <h1 className="font-display italic font-extrabold text-6xl sm:text-7xl tracking-tight text-white leading-[0.95] [text-wrap:balance]">
-                GHETTOBRAWLER II
-              </h1>
-              <p className="text-slate-300 text-base max-w-lg leading-relaxed pt-1">
-                Four neighborhood rivals, four distinct fighting styles, and frame-by-frame arcade combat across city streets and rooftops.
-              </p>
-            </div>
-
-            {/* Difficulty Segmented Control */}
-            <div className="space-y-2">
-              <span className="text-xs font-medium text-slate-400 block">CPU Difficulty</span>
-              <div className="inline-flex p-1 bg-[#141821] border border-slate-800 rounded-lg gap-1">
-                {DIFFICULTIES.map((d) => (
-                  <button
-                    key={d.id}
-                    type="button"
-                    onClick={() => {
-                      soundEngine.unlock();
-                      soundEngine.playMenuMove();
-                      onChangeDifficulty(d.id);
-                    }}
-                    className={`px-4 py-2 text-sm font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                      difficulty === d.id
-                        ? 'bg-amber-400 text-slate-950'
-                        : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
-                    }`}
-                  >
-                    {d.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Primary CTA */}
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <button
-                type="button"
-                onClick={() => {
-                  soundEngine.unlock();
-                  soundEngine.playMenuConfirm();
-                  onStart();
-                }}
-                className="px-7 py-3.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-display font-extrabold text-2xl tracking-wide rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
-              >
-                Select Fighter (Enter)
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  soundEngine.unlock();
-                  soundEngine.playMenuConfirm();
-                  onStartDemo();
-                }}
-                className="px-5 py-3.5 bg-[#19202D] hover:bg-[#232D3F] border border-sky-500/40 text-sky-200 font-semibold text-sm rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                Demo Mode (CPU vs CPU)
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  soundEngine.unlock();
-                  soundEngine.playMenuMove();
-                  setShowGuide((v) => !v);
-                }}
-                className="px-5 py-3.5 bg-[#141821] hover:bg-[#1C2230] border border-slate-700 text-slate-200 font-semibold text-sm rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                {showGuide ? 'Hide Controls' : 'Controls & Audio'}
-              </button>
-            </div>
-          </div>
-
-          {/* Right Roster Lineup */}
-          <div className="lg:col-span-6 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-4">
-            {CHARACTER_ORDER.map((id) => {
-              const c = CHARACTERS[id];
-              return (
-                <div
-                  key={id}
-                  className="bg-[#141821] border border-slate-800/90 rounded-xl p-3 flex flex-col items-center justify-between gap-2 relative overflow-hidden"
-                  style={{
-                    backgroundImage: `radial-gradient(circle at 50% 38%, ${c.accentColor}1C 0%, transparent 68%)`,
-                  }}
-                >
-                  <div className="w-full h-44 flex items-end justify-center overflow-hidden">
-                    <FighterPortrait
-                      charId={id}
-                      className="max-h-full w-auto object-contain drop-shadow-[0_10px_14px_rgba(0,0,0,0.6)]"
-                    />
-                  </div>
-                  <div className="text-center w-full border-t border-slate-800 pt-2">
-                    <div className="font-display font-bold text-lg text-white leading-tight">
-                      {c.name}
-                    </div>
-                    <div className="text-xs text-slate-400 truncate">{c.archetype}</div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Collapsible Controls + Volume Panel */}
-        {showGuide && (
-          <div className="bg-[#141821] border border-slate-800 rounded-xl p-6 space-y-6">
-            <ControlsReference />
-            <div className="border-t border-slate-800 pt-5">
-              <VolumeControls />
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Quiet Bottom Keyboard Summary */}
-      <div className="max-w-6xl w-full mx-auto pt-6 border-t border-slate-800/70 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-400">
-        <span>Move: A / D · Jump: W · Crouch: S · Punches: J / K / L · Kicks: U / I / O</span>
-        <span>Press Enter to advance · Esc to pause during match</span>
-      </div>
-    </div>
+      {showGuide && <Guide close={() => { soundEngine.playMenuBack(); setShowGuide(false); }} />}
+    </main>
   );
 }

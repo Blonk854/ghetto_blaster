@@ -1,7 +1,7 @@
 import { CharacterId } from '../types';
 
 export type VictoryOutcome = 0 | 1 | 'DRAW';
-export type MusicMode = 'idle' | 'battle' | 'paused' | 'victory';
+export type MusicMode = 'idle' | 'title' | 'battle' | 'paused' | 'victory';
 export type DrumKitStyle = 'boombap' | 'industrial' | 'synthwave' | 'taiko' | 'mariachi';
 
 export interface ChordHit {
@@ -10,10 +10,13 @@ export interface ChordHit {
   durationSteps: number;
 }
 
-export interface StageTrack {
+export interface StageTrack extends LoopTrack {
+  stageId: CharacterId;
+}
+
+interface LoopTrack {
   id: string;
   title: string;
-  stageId: CharacterId;
   bpm: number;
   steps: number;
   swing: number;
@@ -639,6 +642,51 @@ export const STAGE_TRACKS: Record<CharacterId, StageTrack[]> = {
 // Victory Transition Themes (played immediately on MATCH_OVER into ResultsScreen)
 // ============================================================================
 
+// Four bars of call and response in F minor. The stereo meters follow this clock.
+export const TITLE_TRACK = {
+  id: 'rooftop_radio',
+  title: 'Rooftop Radio',
+  bpm: 96,
+  steps: 64,
+  swing: 0.16,
+  drumKit: 'boombap',
+  bassTone: { wave: 'sawtooth', cutoff: 370, resonance: 2.1, gain: 0.41, decay: 0.31 },
+  leadTone: { wave: 'sawtooth', cutoff: 1700, detuneCents: 9, gain: 0.17, decay: 0.24 },
+  arpTone: { wave: 'triangle', cutoff: 2200, gain: 0.14, decay: 0.2 },
+  padGain: 0.16,
+  bass: seq([
+    'F2','-','-','F2','-','-','Ab2','-','C3','-','Eb3','-','-','C3','-','G2',
+    'F2','-','-','-','-','F2','-','Eb2','F2','-','-','Ab2','-','-','C3','-',
+    'Db2','-','-','Db3','-','-','Ab2','-','Db2','-','Eb2','-','-','F2','-','-',
+    'C2','-','-','G2','-','Bb2','-','C3','-','-','G2','-','-','-','E2','-',
+  ]),
+  lead: seq([
+    'C5','-','-','Ab4','-','-','F4','-','-','-','-','-','-','-','-','-',
+    '-','-','-','-','-','-','-','-','Eb4','-','F4','-','-','-','G4','-',
+    'Ab4','-','-','C5','-','-','Eb5','-','-','-','-','-','-','-','-','-',
+    'D5','-','-','C5','-','-','G4','-','-','-','-','-','-','-','-','-',
+  ]),
+  leadHarmony: seq([
+    'Ab4','-','-','F4','-','-','C4','-','-','-','-','-','-','-','-','-',
+    '-','-','-','-','-','-','-','-','C4','-','C4','-','-','-','Eb4','-',
+    'F4','-','-','Ab4','-','-','C5','-','-','-','-','-','-','-','-','-',
+    'Bb4','-','-','G4','-','-','E4','-','-','-','-','-','-','-','-','-',
+  ]),
+  arp: seq(['-','-','-','-','-','-','-','-','-','C5','-','Ab4','-','Eb5','-','C5',
+            '-','-','F4','-','-','Ab4','-','-','-','-','-','-','-','-','-','-']),
+  chords: [
+    { step: 0, notes: seq(['Ab3','C4','Eb4','G4']), durationSteps: 6 },
+    { step: 14, notes: seq(['Ab3','C4','Eb4']), durationSteps: 3 },
+    { step: 24, notes: seq(['G3','Bb3','Eb4']), durationSteps: 3 },
+    { step: 32, notes: seq(['F3','Ab3','C4','Eb4']), durationSteps: 7 },
+    { step: 46, notes: seq(['F3','Ab3','C4']), durationSteps: 2 },
+    { step: 48, notes: seq(['E3','Bb3','D4','G4']), durationSteps: 7 },
+  ],
+  kickSteps:  [1,0,0,1,0,0,0,0,1,0,1,0,0,0,0,0, 1,0,0,0,0,1,0,1,0,0,1,0,0,0,0,0],
+  snareSteps: [0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0],
+  hatSteps:   [1,0,1,0,1,0,1,1,1,0,2,0,1,0,1,0],
+} satisfies LoopTrack;
+
 const VICTORY_TRACKS: Record<VictoryOutcome, VictoryTrack> = {
   0: {
     id: 'victory_player_triumph',
@@ -750,7 +798,7 @@ export class BackgroundMusicEngine {
 
   private mode: MusicMode = 'idle';
   private activeStage: CharacterId | null = null;
-  private currentTrack: StageTrack | null = null;
+  private currentTrack: StageTrack | typeof TITLE_TRACK | null = null;
   private lastTrackByStage: Partial<Record<CharacterId, string>> = {};
   private arrangementVariant = 0;
 
@@ -820,13 +868,27 @@ export class BackgroundMusicEngine {
   }
 
   public getCurrentTrack(): StageTrack | null {
-    return this.currentTrack;
+    return this.currentTrack && 'stageId' in this.currentTrack ? this.currentTrack : null;
+  }
+
+  public startTitleMusic(ctx: AudioContext, noise: AudioBuffer | null, output: AudioNode) {
+    if (this.mode === 'title') return;
+    this.ensureAudioGraph(ctx, noise, output);
+    this.startLoop(ctx, TITLE_TRACK, null);
+  }
+
+  public getTitleBeat() {
+    if (this.mode === 'title' && !this.musicMuted) return this.loopBeat();
+  }
+
+  public getBattleBeat() {
+    if (this.mode === 'battle') return this.loopBeat();
   }
 
   // The scheduler queues sixteenth notes ahead of playback. Subtract that
   // lead so visual cues follow the audible beat, including after a resume.
-  public getBattleBeat(): number | undefined {
-    if (this.mode !== 'battle' || !this.currentTrack || this.ctx?.state !== 'running') return;
+  private loopBeat(): number | undefined {
+    if (!this.currentTrack || this.ctx?.state !== 'running') return;
     const steps = this.battleLoopCount * this.currentTrack.steps + this.battleStep;
     const lead = this.nextBattleNoteTime - this.ctx.currentTime;
     return Math.max(0, steps / 4 - lead * this.currentTrack.bpm / 60);
@@ -852,7 +914,7 @@ export class BackgroundMusicEngine {
       this.activeStage === stageId &&
       this.currentTrack !== null;
 
-    if (canResumeSameTrack && this.currentTrack) {
+    if (canResumeSameTrack && this.currentTrack && 'stageId' in this.currentTrack) {
       this.mode = 'battle';
       this.rampBus(this.victoryBus, 0, 0.08);
       this.rampBus(this.battleBus, 1, 0.035);
@@ -865,19 +927,23 @@ export class BackgroundMusicEngine {
     const track = pickRandomTrackForStage(stageId, avoidId);
     this.lastTrackByStage[stageId] = track.id;
 
+    this.startLoop(ctx, track, stageId);
+    return track;
+  }
+
+  private startLoop(ctx: AudioContext, track: StageTrack | typeof TITLE_TRACK, stageId: CharacterId | null) {
     this.activeStage = stageId;
     this.currentTrack = track;
     this.arrangementVariant = Math.floor(Math.random() * 3);
     this.battleStep = 0;
     this.battleLoopCount = 0;
     this.victoryTrack = null;
-    this.mode = 'battle';
+    this.mode = stageId ? 'battle' : 'title';
 
     this.rampBus(this.victoryBus, 0, 0.16);
     this.rampBus(this.battleBus, 1, 0.04);
     this.nextBattleNoteTime = ctx.currentTime + 0.035;
     this.ensureSchedulerRunning();
-    return track;
   }
 
   public pauseBattleMusic(): void {
@@ -975,7 +1041,7 @@ export class BackgroundMusicEngine {
 
   public syncClockOnUnlock(): void {
     if (!this.ctx || this.ctx.state !== 'running') return;
-    if (this.mode === 'battle' && this.nextBattleNoteTime < this.ctx.currentTime - 0.12) {
+    if ((this.mode === 'battle' || this.mode === 'title') && this.nextBattleNoteTime < this.ctx.currentTime - 0.12) {
       this.nextBattleNoteTime = this.ctx.currentTime + 0.025;
     }
     if (this.mode === 'victory' && this.nextVictoryNoteTime < this.ctx.currentTime - 0.12) {
@@ -1009,7 +1075,7 @@ export class BackgroundMusicEngine {
     if (!this.ctx || this.ctx.state !== 'running') return;
     const now = this.ctx.currentTime;
 
-    if (this.mode === 'battle' && this.currentTrack && this.battleBus) {
+    if ((this.mode === 'battle' || this.mode === 'title') && this.currentTrack && this.battleBus) {
       if (this.nextBattleNoteTime < now - 0.2) {
         this.nextBattleNoteTime = now + 0.02;
       }
@@ -1065,12 +1131,29 @@ export class BackgroundMusicEngine {
   private scheduleBattleStep(
     ctx: AudioContext,
     bus: AudioNode,
-    track: StageTrack,
+    track: LoopTrack,
     step: number,
     loopCount: number,
     time: number,
     stepDur: number
   ): void {
+    // Short backspin before the title loop turns around.
+    if (track === TITLE_TRACK && (step === 58 || step === 60) && this.noiseBuffer) {
+      const scratch = ctx.createBufferSource();
+      scratch.buffer = this.noiseBuffer;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.Q.value = 5;
+      filter.frequency.setValueAtTime(680, time);
+      filter.frequency.exponentialRampToValueAtTime(3900, time + 0.085);
+      filter.frequency.exponentialRampToValueAtTime(450, time + 0.23);
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.24, time);
+      gain.gain.linearRampToValueAtTime(0, time + 0.25);
+      scratch.connect(filter).connect(gain).connect(bus);
+      scratch.start(time, 0, 0.25);
+    }
+
     // 1. Bassline
     const bassMidi = track.bass[step % track.bass.length];
     if (bassMidi > 0) {

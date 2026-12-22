@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { BackgroundMusicEngine } from './musicEngine';
+import { BackgroundMusicEngine, TITLE_TRACK } from './musicEngine';
 
-test('battle beat follows playback through scheduling, looping and a pause', (t) => {
-  t.mock.timers.enable({ apis: ['setInterval'] });
+function makeClock() {
   const clock = {
     state: 'running',
     currentTime: 0,
@@ -19,6 +18,36 @@ test('battle beat follows playback through scheduling, looping and a pause', (t)
   const destination = {} as AudioNode;
   const music = new BackgroundMusicEngine();
   music.setMuted(true);
+  return { music, ctx, clock, destination };
+}
+
+test('title music follows its own beat, ignores repeated starts and yields to battle music', t => {
+  t.mock.timers.enable({ apis: ['setInterval'] });
+  const { music, ctx, clock, destination } = makeClock();
+  music.startTitleMusic(ctx, null, destination);
+  assert.equal(music.getMode(), 'title');
+  assert.equal(music.getActiveStage(), null);
+  assert.equal(music.getBattleBeat(), undefined);
+  assert.equal(music.getTitleBeat(), undefined);
+  const beat = 60 / TITLE_TRACK.bpm;
+  for (let tick = 1; tick <= 220; tick++) {
+    clock.currentTime = 0.035 + tick * 0.05;
+    t.mock.timers.tick(50);
+  }
+  music.setMuted(false);
+  music.startTitleMusic(ctx, null, destination);
+  assert.ok(Math.abs(music.getTitleBeat()! - 11 / beat) < 1e-8);
+  music.setMuted(true);
+  music.startBattleMusic(ctx, null, destination, 'lorena');
+  assert.equal(music.getTitleBeat(), undefined);
+  assert.equal(music.getCurrentTrack()?.stageId, 'lorena');
+  music.stopAll();
+  assert.equal(music.getMode(), 'idle');
+});
+
+test('battle beat follows playback through scheduling, looping and a pause', (t) => {
+  t.mock.timers.enable({ apis: ['setInterval'] });
+  const { music, ctx, clock, destination } = makeClock();
   assert.equal(music.getBattleBeat(), undefined);
   const track = music.startBattleMusic(ctx, null, destination, 'soy');
   const beatDuration = 60 / track.bpm;

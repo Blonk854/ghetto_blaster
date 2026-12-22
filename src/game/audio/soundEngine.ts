@@ -60,6 +60,9 @@ class SoundEngine {
   private lastPitchOffsets: Partial<Record<AudioCue, number>> = {};
   private announcer = new AnnouncerSynth();
   private music = new BackgroundMusicEngine();
+  private titleCall?: Promise<AudioBuffer | undefined>;
+  private titleVoice?: AudioBufferSourceNode;
+  private titleAnnounced = false;
 
   private musicVolume = loadVol(STORAGE_MUSIC_KEY, 0.45);
   private sfxVolume = loadVol(STORAGE_SFX_KEY, 0.7);
@@ -160,6 +163,7 @@ class SoundEngine {
     }
     if (this.muted) {
       this.announcer.stop();
+      this.titleVoice?.stop();
     }
     this.applyGainTargets();
     this.notify();
@@ -289,6 +293,51 @@ class SoundEngine {
   public playMenuMove(): void {
     if (!this.ensureContext() || this.muted) return;
     this.playTone(540, 680, 0.055, 'square', 0.16, 'sfx');
+  }
+
+  public startTitleMusic(announce = false): void {
+    if (!this.ensureContext() || !this.ctx || !this.musicGain) return;
+    const ctx = this.ctx;
+    this.music.startTitleMusic(ctx, this.noiseBuffer, this.musicGain);
+    this.titleCall ??= fetch('/assets/title/announcer.wav')
+      .then(response => response.arrayBuffer())
+      .then(bytes => ctx.decodeAudioData(bytes))
+      .catch(() => undefined);
+    if (announce) this.announceTitle();
+  }
+
+  public getTitleBeat() {
+    return this.music.getTitleBeat();
+  }
+
+  public playTitleHit(final: boolean) {
+    const ctx = this.ctx;
+    if (!ctx || ctx.state !== 'running' || this.muted || this.music.getMode() !== 'title') return;
+    this.playNoise(0.25, final ? 3200 : 850, 'bandpass', 0.36, 'sfx');
+    this.playTone(final ? 210 : 125, 33, 0.36, 'sine', 0.45, 'sfx');
+    if (final) this.announceTitle();
+  }
+
+  // The first user gesture may come well after the visual logo hit.
+  private announceTitle() {
+    const ctx = this.ctx;
+    if (!ctx || this.titleAnnounced || this.muted || !this.sfxVolume) return;
+    this.titleAnnounced = true;
+    void this.titleCall?.then(buffer => {
+      if (!buffer || this.muted || !this.sfxGain || this.music.getMode() !== 'title') return;
+      const voice = ctx.createBufferSource();
+      voice.buffer = buffer;
+      voice.connect(this.sfxGain);
+      voice.start();
+      this.titleVoice = voice;
+    });
+  }
+
+  public stopTitleMusic() {
+    this.titleVoice?.stop();
+    this.titleVoice = undefined;
+    this.titleAnnounced = false;
+    if (this.music.getMode() === 'title') this.music.stopAll();
   }
 
   public playMenuConfirm(): void {
