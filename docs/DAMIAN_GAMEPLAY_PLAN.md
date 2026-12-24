@@ -1,6 +1,6 @@
 # Damian gameplay integration
 
-**10 moves approved · Knee Drop ready for gameplay review · 7 moves pending**
+**11 moves approved · 7 moves pending**
 
 The [artwork checklist](DAMIAN_PAINTED_SPRITE_PLAN.md) covers 64 animation IDs. Integrate and review one move at a time. The live values below are for playtesting. The remaining moves are proposals.
 
@@ -26,7 +26,7 @@ The silent [capture](../output/damian-bite-grab/gameplay.mjs) uses scripted inpu
 
 ## Knee Drop gameplay review
 
-- [ ] Review the [60 fps gameplay video](../output/damian-knee-drop/gameplay.mp4), [guard comparison](../output/damian-knee-drop/guard-comparison.gif), [one-sixth-speed replay](../output/damian-knee-drop/slow.gif) and [contact overlay](../output/damian-knee-drop/contact.png).
+- [x] Gameplay approved after review of the [60 fps gameplay video](../output/damian-knee-drop/gameplay.mp4), [guard comparison](../output/damian-knee-drop/guard-comparison.gif), [one-sixth-speed replay](../output/damian-knee-drop/slow.gif) and [contact overlay](../output/damian-knee-drop/contact.png).
 
 After Damian starts falling, hold down and tap heavy kick (S + O on the keyboard). This works on forward, neutral and backward jumps. Pressing too early gives his regular jumping heavy kick. The CPU can use the same command on a short approach.
 
