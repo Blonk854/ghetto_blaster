@@ -62,8 +62,8 @@ export function isSuplex(f: FighterRuntime): boolean {
   return f.charId === 'damian' && f.state === 'ATTACK' && f.currentMove?.anim === 'suplex';
 }
 
-/** Airborne drawing for each opponent, with the belt relative to its pivot and the tilt that levels it. */
-export const suplexHold: Record<CharacterId, { frame: number; x: number; belt: number; tilt: number }> = {
+/** Belly-up drawing for each opponent, with the belt relative to its pivot and the tilt that levels it. */
+export const bellyUp: Record<CharacterId, { frame: number; x: number; belt: number; tilt: number }> = {
   soy: { frame: 1, x: -15, belt: 107, tilt: 0 },
   damian: { frame: 2, x: 12, belt: 80, tilt: 0 },
   lorena: { frame: 1, x: -17, belt: 112, tilt: -42 },
@@ -71,19 +71,22 @@ export const suplexHold: Record<CharacterId, { frame: number; x: number; belt: n
 };
 
 // The opponent's belt follows the clasped hands: tick, distance in front, height and rotation.
-const suplexGrip = [
+type Grip = readonly (readonly [tick: number, x: number, height: number, degrees: number])[];
+const suplexGrip: Grip = [
   [12, 14, 262, 26], [13, 7, 276, 20], [16, -6, 274, 0],
   [17, -94, 222, -14], [20, -102, 212, -32],
   [21, -123, 130, -42], [22, -126, 127, -46], [23, -131, 116, -50], [24, -137, 100, -53], [25, -146, 88, -56],
-] as const;
+];
 
-export function suplexPose(tick: number): { x: number; height: number; degrees: number } {
+function gripAt(grip: Grip, tick: number): { x: number; height: number; degrees: number } {
   let i = 1;
-  while (i < suplexGrip.length - 1 && suplexGrip[i][0] < tick) i++;
-  const a = suplexGrip[i - 1], b = suplexGrip[i];
+  while (i < grip.length - 1 && grip[i][0] < tick) i++;
+  const a = grip[i - 1], b = grip[i];
   const t = Math.max(0, Math.min(1, (tick - a[0]) / (b[0] - a[0])));
   return { x: a[1] + t * (b[1] - a[1]), height: a[2] + t * (b[2] - a[2]), degrees: a[3] + t * (b[3] - a[3]) };
 }
+
+export const suplexPose = (tick: number) => gripAt(suplexGrip, tick);
 
 /** The painted fall hovers above the pivot. Drop the drawing until his back meets the floor. */
 export function suplexDrop(f: FighterRuntime): number {
@@ -110,7 +113,7 @@ export function carrySuplex(thrower: FighterRuntime, target: FighterRuntime, cat
   const dx = face * (held ? suplexPose(tick).x : reach + (88 - reach) * pull);
   target.x = Math.max(ARENA_LEFT, Math.min(ARENA_RIGHT, thrower.x + dx));
   thrower.x = target.x - dx;
-  const height = held ? suplexPose(tick).height - suplexHold[target.charId].belt : suplexScoop[tick - scoop] ?? 0;
+  const height = held ? suplexPose(tick).height - bellyUp[target.charId].belt : suplexScoop[tick - scoop] ?? 0;
   target.y = GROUND_Y - Math.max(1, height);
   // He is upright facing Damian, then belly up with his head behind Damian through the landing.
   target.facing = held ? face : face === 1 ? -1 : 1;
@@ -118,6 +121,68 @@ export function carrySuplex(thrower: FighterRuntime, target: FighterRuntime, cat
   const release = tick === impact - 1;
   target.vx = release ? -32 * face : 0;
   target.vy = release ? 8 : 0;
+}
+
+// Catch by the collar, hoist straight up and slam down in front. The windup holds until the impact.
+export const GROUNDER = { lift: 6, slam: 11, impact: 14, end: 26 } as const;
+
+export const grounder: MoveData = {
+  id: 'a2M', name: 'Grounder', anim: 'grounder',
+  startup: 3, active: 3, recovery: 20, // A miss. A catch commits to the full throw.
+  damage: 105, chipDamage: 0, hitstop: 7, hitstun: 24, blockstun: 0,
+  knockbackX: 6, knockbackY: 0, knockdown: true,
+  hitLevel: 'mid', isCommandGrab: true, cancelable: false,
+  hitbox: { x: 8, y: -124, w: 48, h: 92 },
+};
+
+export function isGrounder(f: FighterRuntime): boolean {
+  return f.charId === 'damian' && f.state === 'ATTACK' && f.currentMove?.anim === 'grounder';
+}
+
+export function grounderSheetTick(tick: number): number {
+  return tick < GROUNDER.impact ? Math.min(tick, 7) : 8 + tick - GROUNDER.impact;
+}
+
+// Upright in both hands through the hoist, then tipped onto his back.
+const hoist = [12, 36, 64, 86, 96];
+const grounderGrip: Grip = [[11, 78, 196, 42], [12, 98, 158, 14], [13, 118, 108, -8]];
+export const grounderPose = (tick: number) => gripAt(grounderGrip, tick);
+
+export function carryGrounder(thrower: FighterRuntime, target: FighterRuntime, catchDx: number): void {
+  const { lift, slam, impact } = GROUNDER;
+  const tick = thrower.stateFrame;
+  const face = thrower.facing;
+  const tipped = tick >= slam;
+  const reach = Math.abs(catchDx);
+  const pull = Math.max(0, Math.min(1, (tick - lift + 1) / (slam - lift)));
+  const dx = face * (tipped ? grounderPose(tick).x : reach + (72 - reach) * pull);
+  // Step back from a wall in front so his head stays in view on the way down.
+  const margin = Math.min(48, Math.max(0, tick - lift + 1) * 6);
+  target.x = Math.max(ARENA_LEFT + margin, Math.min(ARENA_RIGHT - margin, thrower.x + dx));
+  thrower.x = target.x - dx;
+  const height = tipped ? grounderPose(tick).height - bellyUp[target.charId].belt : hoist[tick - lift] ?? 0;
+  target.y = GROUND_Y - Math.max(1, height);
+  target.facing = face === 1 ? -1 : 1;
+  const release = tick === impact - 1;
+  target.vx = release ? 10 * face : 0;
+  target.vy = release ? 40 : 0;
+}
+
+/** Throws in which Damian stays low after the impact and gets up on his own clock. */
+export function isGroundedThrow(f: FighterRuntime): boolean {
+  return isSuplex(f) || isGrounder(f);
+}
+
+export const groundedThrow = (f: FighterRuntime) => isSuplex(f) ? SUPLEX : GROUNDER;
+
+/** Belly-up pose while Damian holds the opponent by the belt or slams him down. */
+export function tippedPose(thrower: FighterRuntime): { height: number; degrees: number; facing: 1 | -1 } | null {
+  const tick = thrower.stateFrame;
+  if (isSuplex(thrower) && tick >= SUPLEX.lift) return { ...suplexPose(tick), facing: thrower.facing };
+  if (isGrounder(thrower) && tick >= GROUNDER.slam) {
+    return { ...grounderPose(tick), facing: thrower.facing === 1 ? -1 : 1 };
+  }
+  return null;
 }
 
 // Attack ticks exclude hitstop. Only the live throw repeats cells 5–8.

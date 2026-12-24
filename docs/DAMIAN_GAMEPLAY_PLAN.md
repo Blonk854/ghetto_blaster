@@ -1,8 +1,37 @@
 # Damian gameplay integration
 
-**12 moves approved · 6 moves pending**
+**13 moves approved · 5 moves pending**
 
 The [artwork checklist](DAMIAN_PAINTED_SPRITE_PLAN.md) covers 64 animation IDs. Integrate and review one move at a time. The live values below are for playtesting. The remaining moves are proposals.
+
+## Grounder gameplay review
+
+- [x] Gameplay approved after review of the [60 fps gameplay video](../output/damian-grounder/gameplay.mp4), [one-sixth-speed replay](../output/damian-grounder/slow.gif), [contact overlay](../output/damian-grounder/contact.png) and [grip on all four opponents](../output/damian-grounder/align.png).
+
+Stand within 85 pixels of a grounded opponent, hold toward them and tap medium kick (D + I on the keyboard facing right). Farther out the same input gives the regular medium kick. Spinning Lariat’s quarter-circle takes priority.
+
+Damian grabs on ticks 3–5 and deals 105 damage once, on the catch. He hoists the opponent from tick 6 and slams them down in front on tick 14. He holds the squat until tick 26, when he can act. If left idle, he rises over three ticks. The opponent lands 128 pixels away and can act on tick 53. Timings exclude seven ticks of hitstop on the catch, or fourteen on a knockout.
+
+The windup drawing reaches behind Damian’s back. The live throw mirrors it so both hands hold the opponent in front, and he finishes on the side he started. Both drawings are the approved artwork. The inspector still plays the original strip.
+
+Guarding loses to the throw. Jumping or stepping out of range before it connects avoids it, and Damian stays open until tick 26. It cannot catch an opponent in hitstun, blockstun, landing or wakeup. A projectile that hits Damian breaks the throw and drops the opponent. The CPU mixes Grounder with Bite Grab and Suplex up close.
+
+| Throw | Damage | Damian acts before the opponent by | Opponent finishes |
+| --- | --- | --- | --- |
+| Grounder | 105 | 27 ticks | On the floor in front |
+| Bite Grab | 120 | −6 ticks | Standing in front |
+| Suplex | 130 | 33 ticks | On the floor behind |
+
+| Match capture | Result |
+| --- | --- |
+| [Standing catch](../output/damian-grounder/hit.gif) | Damian hoists Big Soy and slams him down in front. |
+| [Low guard](../output/damian-grounder/guard.gif) | Facing left, Damian catches Dylan holding down-back. |
+| [Corner](../output/damian-grounder/corner.gif) | Damian steps back to make room and keeps Lorena in the corner. |
+| [Jump escape](../output/damian-grounder/escape.gif) | Big Soy jumps on tick 2 and takes no damage. |
+| [Out of range](../output/damian-grounder/range.gif) | At 106 pixels Damian throws his regular medium kick. |
+| [Knockout](../output/damian-grounder/ko.gif) | The KO banner waits for the impact. Damian rises from the squat before he celebrates. |
+
+The silent [capture](../output/damian-grounder/gameplay.mjs) uses scripted inputs with the match simulation, camera and renderer. Gold marks the grab box and cyan marks the opponent’s hurtbox. The [gameplay tests](../src/game/engine/damianGrounder.test.ts) cover both player slots, all four opponents, both walls, every catch tick, competing inputs, escapes, recovery, CPU use, projectile interruptions, knockouts and timeouts.
 
 ## Suplex gameplay review
 
@@ -14,7 +43,7 @@ Damian grabs on ticks 3–5 and deals 130 damage once, on the catch. He scoops o
 
 With a wall behind him, Damian shuffles out during the scoop and lift to make room, then leaves the opponent in the corner. Guarding loses to the throw. Jumping or stepping out of range before it connects avoids it, and Damian stays open until tick 26. It cannot catch an opponent in hitstun, blockstun, landing or wakeup. A projectile that hits Damian breaks the throw and drops the opponent.
 
-The CPU picks between Suplex and Bite Grab up close, and always chooses Suplex when its back is near a wall.
+The CPU mixes its close throws, and always chooses Suplex when its back is near a wall.
 
 | Match capture | Result |
 | --- | --- |

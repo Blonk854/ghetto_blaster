@@ -73,6 +73,10 @@ export function ControlsReference({ characterId }: ControlsReferenceProps) {
                 <span className="text-slate-300">Suplex</span>
                 <span className="font-mono-nums text-xs text-amber-300">Away + L up close</span>
               </div>
+              <div className="flex items-center justify-between px-3.5 py-2.5">
+                <span className="text-slate-300">Grounder</span>
+                <span className="font-mono-nums text-xs text-amber-300">Toward + I up close</span>
+              </div>
             </>
           )}
           <div className="flex items-center justify-between px-3.5 py-2.5">

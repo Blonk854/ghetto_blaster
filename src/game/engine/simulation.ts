@@ -1,5 +1,5 @@
 import { CHARACTERS } from '../characters';
-import { isSuplex } from '../damianThrows';
+import { isGroundedThrow } from '../damianThrows';
 import { animationFor, frameTicks } from '../sprites/spriteMetadata';
 import { CharacterId, Difficulty, FighterRuntime, InputState, MatchState, RoundOutcome } from '../types';
 import { resolveCombatCollisions, resolvePushboxesAndBounds } from './combatCollision';
@@ -347,8 +347,8 @@ export function stepMatch(state: MatchState, p1Input: InputState, p2Input: Input
   if (state.phase === 'ROUND_END') {
     state.phaseFrame += 1;
     const tossed = state.fighters.find(f => f.bodyToss);
-    // Damian gets up from a finishing suplex before he celebrates.
-    const rising = tossed ? undefined : state.fighters.find(f => isSuplex(f) && f.moveHasHit && f.health > 0);
+    // Damian gets up from a finishing Suplex or Grounder before he celebrates.
+    const rising = tossed ? undefined : state.fighters.find(f => isGroundedThrow(f) && f.moveHasHit && f.health > 0);
     if (tossed) {
       const bite = tossed.bodyToss?.bite;
       const winner = state.fighters[1 - tossed.slot];
@@ -364,14 +364,14 @@ export function stepMatch(state: MatchState, p1Input: InputState, p2Input: Input
           tossed.y = GROUND_Y - 1;
           enterKnockout(tossed);
         }
-        if (!isSuplex(winner)) {
+        if (!isGroundedThrow(winner)) {
           winner.currentMove = null;
           enterVictory(winner, state.roundNumber);
         }
       }
     } else if (rising) {
       stepFighterControl(state, rising, state.fighters[1 - rising.slot], createEmptyInput());
-      if (!isSuplex(rising)) enterVictory(rising, state.roundNumber);
+      if (!isGroundedThrow(rising)) enterVictory(rising, state.roundNumber);
     }
     // Let falling KO fighter land on ground and slide naturally
     for (const f of state.fighters) {

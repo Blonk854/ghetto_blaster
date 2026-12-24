@@ -1,6 +1,7 @@
 import { CHARACTERS } from '../characters';
 import {
-  BITE, biteSheetTick, canCloseGrab, carryBiteGrab, carryPiledriver, carrySuplex, isPiledriver, isSuplex, PILEDRIVER, SUPLEX,
+  BITE, biteSheetTick, canCloseGrab, carryBiteGrab, carryGrounder, carryPiledriver, carrySuplex, groundedThrow,
+  isGroundedThrow, isPiledriver, isSuplex, PILEDRIVER,
 } from '../damianThrows';
 import { CLOTHESLINE_END, CLOTHESLINE_TURN, isDamianSpin, lariatArms } from '../damianSpins';
 import { carryDylanThrow, startDylanThrow } from '../dylanThrows';
@@ -201,12 +202,12 @@ function applyStrikeHit(
 
   if (airborneKnockdown) {
     defender.vy = move.knockbackY < 0 ? move.knockbackY : -6.2;
-    const suplexed = move.anim === 'suplex';
-    const slam = attacker.charId === 'damian' && move.isCommandGrab && !suplexed;
+    const grounded = isGroundedThrow(attacker);
+    const slam = attacker.charId === 'damian' && move.isCommandGrab && !grounded;
     const bodyToss = attacker.charId === 'lorena' && move.isCommandGrab;
     // Start the lift off the floor so grounded knockdown friction doesn't cancel it.
     if ((clotheslineFinish && defender.y >= GROUND_Y) ||
-        (defender.charId === 'lorena' && defender.y >= GROUND_Y && !bodyToss && !slam && !suplexed) ||
+        (defender.charId === 'lorena' && defender.y >= GROUND_Y && !bodyToss && !slam && !grounded) ||
         (attacker.charId === 'soy' && (move.anim === 'shoulderThrow' || move.anim === 'hipThrow'))) {
       defender.y = GROUND_Y - 1;
     }
@@ -225,10 +226,11 @@ function applyStrikeHit(
         slamImpactTick,
         releaseTick: timing.release - 1 - attacker.stateFrame,
       };
-    } else if (suplexed) {
+    } else if (grounded) {
+      defender.stunFrames = move.hitstun;
       defender.vy = 0;
       defender.bodyToss = {
-        dx: defender.x - attacker.x, dy: 0, releaseTick: SUPLEX.impact - 1 - attacker.stateFrame,
+        dx: defender.x - attacker.x, dy: 0, releaseTick: groundedThrow(attacker).impact - 1 - attacker.stateFrame,
       };
     } else if (attacker.charId === 'dylan' && move.isCommandGrab &&
         (move.anim === 'hipThrow' || move.anim === 'shoulderThrow' || move.anim === 'airBodyToss')) {
@@ -381,8 +383,8 @@ function carryBodyToss(state: MatchState, thrower: FighterRuntime, target: Fight
     target.vy = 0;
     return false;
   }
-  if (isSuplex(thrower)) {
-    carrySuplex(thrower, target, toss.dx);
+  if (isGroundedThrow(thrower)) {
+    (isSuplex(thrower) ? carrySuplex : carryGrounder)(thrower, target, toss.dx);
     return true;
   }
   if (toss.slamImpactTick !== undefined) {
@@ -528,7 +530,7 @@ export function resolveCombatCollisions(state: MatchState, inputs: [InputState, 
     // Projectile moves spawn a projectile instead of hitting via melee unless close? Let's keep projectile clean!
     if (m.projectile) continue;
     if (m.isCommandGrab) {
-      if ((m.anim === 'biteGrab' || m.anim === 'suplex') && !canCloseGrab(attacker, defender)) continue;
+      if ((m.anim === 'biteGrab' || isGroundedThrow(attacker)) && !canCloseGrab(attacker, defender)) continue;
       if (isPiledriver(attacker) && (defender.bodyToss || defender.state === 'HITSTUN' ||
           defender.state === 'BLOCK_STAND' || defender.state === 'BLOCK_CROUCH' ||
           defender.state === 'WAKEUP' || (defender.x - attacker.x) * attacker.facing <= 0)) continue;

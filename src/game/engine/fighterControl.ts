@@ -1,6 +1,8 @@
 import { CHARACTERS } from '../characters';
 import { AIR_TOSS_RELEASE } from '../dylanThrows';
-import { BITE, isPiledriver, isSuplex, PILEDRIVER, piledriverHeight, SUPLEX } from '../damianThrows';
+import {
+  BITE, groundedThrow, isGrounder, isGroundedThrow, isPiledriver, isSuplex, PILEDRIVER, piledriverHeight, SUPLEX,
+} from '../damianThrows';
 import { shoryukenFlightTicks } from '../soyMoves';
 import { animationFor, frameTicks, LORENA_FLIP_GUARD, SPRITE_BAKE_SCALE } from '../sprites/spriteMetadata';
 import { CharacterConfig, FighterRuntime, InputState, MatchState } from '../types';
@@ -33,7 +35,8 @@ function stepAttackState(
   const driving = isPiledriver(f) && f.moveHasHit;
   const biting = m.anim === 'biteGrab' && f.moveHasHit;
   const falling = isSuplex(f) && f.moveHasHit;
-  const total = driving ? PILEDRIVER.end : biting ? BITE.end : falling ? SUPLEX.end
+  const slamming = isGrounder(f) && f.moveHasHit;
+  const total = driving ? PILEDRIVER.end : biting ? BITE.end : isGroundedThrow(f) && f.moveHasHit ? groundedThrow(f).end
     : m.startup + m.active + m.recovery;
   if (biting && f.stateFrame === BITE.release) setAnim(f, 'idle');
   const shoryuken = f.charId === 'soy' && m.id === 'special3';
@@ -218,7 +221,7 @@ function stepAttackState(
       f.vx = 0;
       f.state = input.down ? 'CROUCH' : 'IDLE';
       f.stateFrame = 0;
-      setAnim(f, input.down ? 'crouchIdle' : overhead ? 'crouchUp' : 'idle', true);
+      setAnim(f, input.down ? 'crouchIdle' : overhead || slamming ? 'crouchUp' : 'idle', true);
       if (overhead && !input.down) f.animFrame = 1;
     }
     return false;
@@ -441,7 +444,7 @@ function stepGroundedNeutral(
 
   // Idle
   f.vx = 0;
-  // The kick ends in a full crouch. Show the rise without delaying movement or guard.
+  // The kick and the Grounder end in a full crouch. Show the rise without delaying movement or guard.
   if (f.charId === 'damian' && f.state === 'IDLE' && f.animId === 'crouchUp' && f.stateFrame < 3) return;
   // Rise from a crouching hit or wakeup without delaying movement or guard.
   if ((f.charId === 'lorena' || f.charId === 'dylan') && f.state === 'IDLE' && f.animId === 'crouchUp' &&

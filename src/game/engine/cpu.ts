@@ -264,12 +264,14 @@ export class CpuController {
       if (cpu.charId === 'damian' && (cpu.state === 'IDLE' || cpu.state === 'WALK_FWD') &&
           obs.dist < BITE.range && (obs.playerX - cpu.x) * cpu.facing > 0 && !obs.playerAirborne &&
           (obs.playerState === 'CROUCH' || obs.playerState === 'WALK_BACK' || obs.playerState === 'IDLE') &&
-          roll >= 0.5 && roll < 0.5 + params.aggression * 0.22) {
-        // Trade places when his back is near the wall. Otherwise mix the bite and suplex evenly.
+          roll >= 0.5 && roll < 0.5 + params.aggression * 0.24) {
+        // Trade places when his back is near the wall. Otherwise mix the three throws evenly.
         const behind = cpu.facing > 0 ? cpu.x - ARENA_LEFT : ARENA_RIGHT - cpu.x;
-        const suplexing = behind < 160 || roll >= 0.5 + params.aggression * 0.11;
+        const pick = Math.floor((roll - 0.5) / (params.aggression * 0.08));
+        const suplexing = behind < 160 || pick === 1;
         this.currentHold = createEmptyInput();
         this.decisionCooldown = 26;
+        if (!suplexing && pick === 2) return { ...this.dirToInput(cpu.facing, 1), a2M: true };
         return { ...this.dirToInput(cpu.facing, suplexing ? -1 : 1), a1H: true };
       }
       if (cpu.charId === 'damian' && roll < params.specialRate * 0.65) {

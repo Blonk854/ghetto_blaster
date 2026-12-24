@@ -1,5 +1,7 @@
 import { CHARACTERS } from '../characters';
-import { isPiledriver, isSuplex, PILEDRIVER, SUPLEX, suplexDrop, suplexHold, suplexPose } from '../damianThrows';
+import {
+  bellyUp, groundedThrow, isGrounder, isGroundedThrow, isPiledriver, PILEDRIVER, suplexDrop, tippedPose,
+} from '../damianThrows';
 import { applyCameraToContext, isOverheadVictory, MatchCameraState } from '../engine/camera';
 import { applyScreenShakeToContext, screenShake } from '../engine/screenShake';
 import { GROUND_Y, STAGE_HEIGHT, STAGE_WIDTH } from '../engine/simulation';
@@ -568,7 +570,9 @@ export function renderMatchScene(
     // The painted throw turns back. Mirror the pivot for forward throws without reversing inputs.
     const forwardThrow = f.charId === 'soy' && (f.animId === 'shoulderThrow' || f.animId === 'hipThrow') &&
       f.animFrame >= 2 && f.currentMove && f.currentMove.knockbackX > 0;
-    const spriteFacing = forwardThrow ? (f.facing === 1 ? -1 : 1) : f.facing;
+    // The windup reaches behind his back. Mirror it so both hands hold the opponent in front.
+    const windup = isGrounder(f) && f.animId === 'grounder' && f.animFrame === 0;
+    const spriteFacing = forwardThrow || windup ? (f.facing === 1 ? -1 : 1) : f.facing;
     const shakeX =
       f.hitShakeFrames > 0
         ? (f.hitShakeFrames % 2 === 0 ? 1 : -1) * Math.min(5, Math.ceil(f.hitShakeFrames * 0.6))
@@ -601,19 +605,19 @@ export function renderMatchScene(
       continue;
     }
 
-    // Hang the opponent by the belt from Damian's clasped hands as he falls back.
-    if (f.bodyToss && isSuplex(thrower) && thrower.stateFrame >= SUPLEX.lift) {
-      const hold = suplexHold[f.charId];
-      const pose = suplexPose(thrower.stateFrame);
+    // Turn the opponent at the belt while Damian lifts or slams him. He is upright until then.
+    const pose = f.bodyToss && tippedPose(thrower);
+    if (pose) {
+      const hold = bellyUp[f.charId];
       ctx.save();
       ctx.translate(f.x, GROUND_Y - pose.height);
-      ctx.rotate(thrower.facing * (pose.degrees + hold.tilt) * Math.PI / 180);
+      ctx.rotate(pose.facing * (pose.degrees + hold.tilt) * Math.PI / 180);
       spriteRegistry.drawSpriteFrame(ctx, f.charId, 'knockdown', hold.frame,
-        -hold.x * thrower.facing, hold.belt, thrower.facing, cfg.spriteScale);
+        -hold.x * pose.facing, hold.belt, pose.facing, cfg.spriteScale);
       ctx.restore();
       continue;
     }
-    if (f.bodyToss && isSuplex(thrower)) {
+    if (f.bodyToss && isGroundedThrow(thrower)) {
       spriteRegistry.drawSpriteFrame(ctx, f.charId, 'hitstun', 0,
         f.x + shakeX, f.y, f.facing, cfg.spriteScale, flash);
       continue;
@@ -743,7 +747,7 @@ export function renderMatchScene(
       const loser = state.fighters[1 - o.winner];
       // Keep the inverted fighter visible through both spins before announcing the slam.
       if (isPiledriver(winner) && winner.stateFrame < PILEDRIVER.impact) return;
-      if (isSuplex(winner) && winner.stateFrame < SUPLEX.impact) return;
+      if (isGroundedThrow(winner) && winner.stateFrame < groundedThrow(winner).impact) return;
       const winName = CHARACTERS[winner.charId].name.toUpperCase();
       ctx.save();
       if (overheadVictory && loser.charId === 'lorena' && winner.charId !== 'lorena' && winner.charId !== 'damian') {

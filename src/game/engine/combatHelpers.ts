@@ -1,6 +1,6 @@
 import { CHARACTERS } from '../characters';
 import { CLOTHESLINE_END } from '../damianSpins';
-import { biteSheetTick, isPiledriver, piledriverSheetTick } from '../damianThrows';
+import { biteSheetTick, grounderSheetTick, isGrounder, isPiledriver, piledriverSheetTick } from '../damianThrows';
 import { hurricaneFrame, shoryukenFrame } from '../soyMoves';
 import { animationFor, frameTicks, LORENA_FLIP_DIVE, type SpriteAnimationMeta } from '../sprites/spriteMetadata';
 import { AnimationId, Box, FighterRuntime, MatchState, MoveData } from '../types';
@@ -283,7 +283,8 @@ export function advanceAnimation(f: FighterRuntime): boolean {
     // Settle into the opening pose after a blocked or missed Clothesline.
     const recovering = f.animId === 'spinningClothesline' && f.stateFrame >= CLOTHESLINE_END;
     const tick = isPiledriver(f) ? piledriverSheetTick(f.stateFrame)
-      : f.animId === 'biteGrab' ? biteSheetTick(f.stateFrame) : f.stateFrame;
+      : f.animId === 'biteGrab' ? biteSheetTick(f.stateFrame)
+      : isGrounder(f) && f.moveHasHit ? grounderSheetTick(f.stateFrame) : f.stateFrame;
     const frame = recovering ? 0 : frameAtTick(meta, tick);
     // A missed grab returns to guard visually. The full recovery still locks controls.
     if (f.currentMove.isCommandGrab && !f.moveHasHit &&

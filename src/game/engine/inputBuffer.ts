@@ -1,7 +1,7 @@
 import { SOY_CLOSE_RANGE, soyNormal, soySpecial, soyThrow } from '../soyMoves';
 import { CHARACTERS } from '../characters';
 import { isDamianSpin } from '../damianSpins';
-import { biteGrab, canCloseGrab, suplex } from '../damianThrows';
+import { biteGrab, canCloseGrab, grounder, suplex } from '../damianThrows';
 import { dylanThrow } from '../dylanThrows';
 import {
   BufferedMoveIntent,
@@ -687,10 +687,13 @@ export function consumeBufferedNormal(
 
   const cfg = CHARACTERS[f.charId];
   const crouching = norm.crouching || input.down;
-  if (f.charId === 'damian' && !airborne && !crouching && norm.button === 'a1H' &&
-      (norm.direction === 6 || norm.direction === 4) &&
+  if (f.charId === 'damian' && !airborne && !crouching &&
       (f.state === 'IDLE' || f.state === 'WALK_FWD' || f.state === 'WALK_BACK') &&
-      opponent && canCloseGrab(f, opponent)) return norm.direction === 6 ? biteGrab : suplex;
+      opponent && canCloseGrab(f, opponent)) {
+    if (norm.button === 'a1H' && norm.direction === 6) return biteGrab;
+    if (norm.button === 'a1H' && norm.direction === 4) return suplex;
+    if (norm.button === 'a2M' && norm.direction === 6) return grounder;
+  }
   if (f.charId === 'damian' && airborne && f.vy > 0 && norm.button === 'a2H' && norm.crouching) {
     return {
       ...cfg.moves.airA2,

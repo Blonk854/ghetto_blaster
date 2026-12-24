@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { animationFor, SPRITE_BAKE_SCALE } from '../sprites/spriteMetadata';
-import { SUPLEX, suplexDrop, suplexHold, suplexPose } from '../damianThrows';
+import { bellyUp, SUPLEX, suplexDrop, suplexPose } from '../damianThrows';
 import type { CharacterId } from '../types';
 import { createMatchCamera, stepMatchCamera } from './camera';
 import { frameAtTick } from './combatHelpers';
@@ -120,7 +120,7 @@ test('The belt stays on the clasped hands until the throw and Damian’s back re
     assert.ok(Math.abs(pose.x - x * scale) < 14, `${tick}: ${pose.x}`);
     assert.ok(Math.abs(pose.height - height * scale) < 9, `${tick}: ${pose.height}`);
   }
-  for (const id of roster) assert.ok(animationFor(id, 'knockdown').frameCount > suplexHold[id].frame);
+  for (const id of roster) assert.ok(animationFor(id, 'knockdown').frameCount > bellyUp[id].frame);
   const { a, grab, step } = match();
   let last = 0;
   for (let t = 0; t <= 60; t++) {
