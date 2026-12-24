@@ -1,7 +1,7 @@
 import { CHARACTERS } from '../characters';
 import {
-  BITE, biteSheetTick, canCloseGrab, carryBiteGrab, carryFaceGrab, carryGrounder, carryPiledriver, carrySuplex, groundedThrow,
-  FACE_GRAB, faceHold, isFaceGrab, isGroundedThrow, isPiledriver, isStandingThrow, isSuplex, PILEDRIVER,
+  BITE, biteSheetTick, canCloseGrab, carryBiteGrab, carryFaceGrab, carryGroundedThrow, carryPiledriver, CHEST_GRAB,
+  FACE_GRAB, faceHold, groundedThrow, isChestGrab, isFaceGrab, isGroundedThrow, isPiledriver, isStandingThrow, PILEDRIVER,
 } from '../damianThrows';
 import { CLOTHESLINE_END, CLOTHESLINE_TURN, isDamianSpin, lariatArms } from '../damianSpins';
 import { carryDylanThrow, startDylanThrow } from '../dylanThrows';
@@ -404,7 +404,15 @@ function carryBodyToss(state: MatchState, thrower: FighterRuntime, target: Fight
     return false;
   }
   if (isGroundedThrow(thrower)) {
-    (isSuplex(thrower) ? carrySuplex : carryGrounder)(thrower, target, toss.dx);
+    carryGroundedThrow(thrower, target, toss.dx);
+    if (isChestGrab(thrower) && thrower.stateFrame === CHEST_GRAB.press) {
+      // The palm is at (345, 180) in the second painted cell.
+      const scale = CHARACTERS.damian.spriteScale / SPRITE_BAKE_SCALE;
+      spawnHitsparkBurst(state, 'light', thrower.x + 153 * scale * thrower.facing,
+        thrower.y - 236 * scale, thrower.facing, '#FFCE62');
+      triggerCombatShake(state, 'light', thrower.facing);
+      state.audioEvents.push('hitLight');
+    }
     return true;
   }
   if (toss.slamImpactTick !== undefined) {
@@ -526,6 +534,7 @@ const damianContact: Partial<Record<FighterRuntime['animId'], readonly [number, 
   airAttack1M: [158, 129],
   jumpHeadbutt: [108, 308],
   faceGrab: [96, 321],
+  chestGrab: [98, 281],
   airAttack1H: [158, 117],
   airAttack2: [160, 115],
   airAttack2M: [160, 103],

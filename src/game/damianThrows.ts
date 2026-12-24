@@ -230,15 +230,75 @@ export function carryGrounder(thrower: FighterRuntime, target: FighterRuntime, c
   target.vy = release ? 40 : 0;
 }
 
+// Kneel and hook the collar, drive into the chest, then drop the opponent beside the raised knee.
+export const CHEST_GRAB = { press: 10, topple: 19, impact: 22, crouch: 26, end: 34 } as const;
+
+export const chestGrab: MoveData = {
+  id: 'a1M', name: 'Chest Grab', anim: 'chestGrab',
+  startup: 3, active: 3, recovery: 20, // A miss. A catch commits to the full throw.
+  damage: 110, chipDamage: 0, hitstop: 6, hitstun: 22, blockstun: 0,
+  knockbackX: 6, knockbackY: 0, knockdown: true,
+  hitLevel: 'mid', isCommandGrab: true, cancelable: false,
+  hitbox: { x: 8, y: -124, w: 48, h: 92 },
+};
+
+export function isChestGrab(f: FighterRuntime): boolean {
+  return f.charId === 'damian' && f.state === 'ATTACK' && f.currentMove?.anim === 'chestGrab';
+}
+
+export function chestGrabSheetTick(tick: number): number {
+  return tick < CHEST_GRAB.press ? Math.min(tick, 7) : 8;
+}
+
+/** Recoil drawings, and the spacing and lift that put each collar and chest in Damian's hands. */
+type ChestHold = { frame: number; gap: number; lift: number };
+export const chestHold: Record<CharacterId, { grip: ChestHold; press: ChestHold }> = {
+  soy: { grip: { frame: 1, gap: 24, lift: 0 }, press: { frame: 2, gap: 48, lift: 0 } },
+  damian: { grip: { frame: 1, gap: 44, lift: 0 }, press: { frame: 2, gap: 80, lift: 0 } },
+  lorena: { grip: { frame: 1, gap: 41, lift: 30 }, press: { frame: 0, gap: 68, lift: 20 } },
+  dylan: { grip: { frame: 0, gap: 68, lift: 40 }, press: { frame: 1, gap: 83, lift: 35 } },
+};
+
+export const chestPhase = (tick: number) => tick < CHEST_GRAB.press ? 'grip' as const : 'press' as const;
+
+const chestDrop: Grip = [[19, 82, 118, 46], [20, 88, 92, 20], [21, 92, 62, 0]];
+export const chestPose = (tick: number) => gripAt(chestDrop, tick);
+
+export function carryChestGrab(thrower: FighterRuntime, target: FighterRuntime, catchDx: number): void {
+  const { press, topple, impact } = CHEST_GRAB;
+  const tick = thrower.stateFrame;
+  const face = thrower.facing;
+  const hold = chestHold[target.charId];
+  const reach = Math.abs(catchDx);
+  const pull = Math.max(0, Math.min(1, (tick - 5) / 3));
+  const push = tick < press ? 0 : tick === press ? 0.6 : 1;
+  const grip = reach + (hold.grip.gap - reach) * pull;
+  const dx = face * (tick >= topple ? chestPose(tick).x : grip + (hold.press.gap - grip) * push);
+  // Step back from a wall in front so his head stays in view as he drops.
+  const margin = Math.min(48, Math.max(0, tick - press + 1) * 6);
+  target.x = Math.max(ARENA_LEFT + margin, Math.min(ARENA_RIGHT - margin, thrower.x + dx));
+  thrower.x = target.x - dx;
+  const lift = hold.grip.lift * pull + (hold.press.lift - hold.grip.lift) * push;
+  target.y = GROUND_Y - Math.max(1, tick >= topple ? 1 : lift);
+  target.facing = face === 1 ? -1 : 1;
+  target.vx = 0;
+  target.vy = tick === impact - 1 ? 8 : 0;
+}
+
 /** Throws in which Damian stays low after the impact and gets up on his own clock. */
 export function isGroundedThrow(f: FighterRuntime): boolean {
-  return isSuplex(f) || isGrounder(f);
+  return isSuplex(f) || isGrounder(f) || isChestGrab(f);
 }
 
 /** Throws with a recovery worth finishing before a knockout celebration. */
 export const playsOut = (f: FighterRuntime) => isGroundedThrow(f) || isFaceGrab(f);
 
-export const groundedThrow = (f: FighterRuntime) => isSuplex(f) ? SUPLEX : GROUNDER;
+export const groundedThrow = (f: FighterRuntime) => isSuplex(f) ? SUPLEX : isGrounder(f) ? GROUNDER : CHEST_GRAB;
+
+export function carryGroundedThrow(thrower: FighterRuntime, target: FighterRuntime, catchDx: number): void {
+  const carry = isSuplex(thrower) ? carrySuplex : isGrounder(thrower) ? carryGrounder : carryChestGrab;
+  carry(thrower, target, catchDx);
+}
 
 /** Belly-up pose while Damian holds the opponent by the belt or slams him down. */
 export function tippedPose(thrower: FighterRuntime): { height: number; degrees: number; facing: 1 | -1 } | null {
@@ -246,6 +306,9 @@ export function tippedPose(thrower: FighterRuntime): { height: number; degrees: 
   if (isSuplex(thrower) && tick >= SUPLEX.lift) return { ...suplexPose(tick), facing: thrower.facing };
   if (isGrounder(thrower) && tick >= GROUNDER.slam) {
     return { ...grounderPose(tick), facing: thrower.facing === 1 ? -1 : 1 };
+  }
+  if (isChestGrab(thrower) && tick >= CHEST_GRAB.topple) {
+    return { ...chestPose(tick), facing: thrower.facing === 1 ? -1 : 1 };
   }
   return null;
 }

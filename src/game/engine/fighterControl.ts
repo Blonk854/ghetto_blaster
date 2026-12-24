@@ -1,7 +1,7 @@
 import { CHARACTERS } from '../characters';
 import { AIR_TOSS_RELEASE } from '../dylanThrows';
 import {
-  BITE, FACE_GRAB, groundedThrow, isFaceGrab, isGrounder, isGroundedThrow, isPiledriver, isSuplex, PILEDRIVER, piledriverHeight, SUPLEX,
+  BITE, CHEST_GRAB, FACE_GRAB, groundedThrow, isChestGrab, isFaceGrab, isGrounder, isGroundedThrow, isPiledriver, isSuplex, PILEDRIVER, piledriverHeight, SUPLEX,
 } from '../damianThrows';
 import { shoryukenFlightTicks } from '../soyMoves';
 import { animationFor, frameTicks, LORENA_FLIP_GUARD, SPRITE_BAKE_SCALE } from '../sprites/spriteMetadata';
@@ -35,12 +35,13 @@ function stepAttackState(
   const driving = isPiledriver(f) && f.moveHasHit;
   const biting = m.anim === 'biteGrab' && f.moveHasHit;
   const falling = isSuplex(f) && f.moveHasHit;
-  const slamming = isGrounder(f) && f.moveHasHit;
+  const slamming = (isGrounder(f) || isChestGrab(f)) && f.moveHasHit;
   const total = driving ? PILEDRIVER.end : biting ? BITE.end : isFaceGrab(f) && f.moveHasHit ? FACE_GRAB.end
     : isGroundedThrow(f) && f.moveHasHit ? groundedThrow(f).end
     : m.startup + m.active + m.recovery;
   if (biting && f.stateFrame === BITE.release) setAnim(f, 'idle');
   if (isFaceGrab(f) && f.moveHasHit && f.stateFrame === FACE_GRAB.release) setAnim(f, 'idle');
+  if (isChestGrab(f) && f.moveHasHit && f.stateFrame === CHEST_GRAB.crouch) setAnim(f, 'crouchIdle');
   const shoryuken = f.charId === 'soy' && m.id === 'special3';
   const overhead = f.charId === 'damian' && m.anim === 'forwardAttack2H';
 
@@ -446,7 +447,7 @@ function stepGroundedNeutral(
 
   // Idle
   f.vx = 0;
-  // The kick and the Grounder end in a full crouch. Show the rise without delaying movement or guard.
+  // The kick and the low throws end in a full crouch. Show the rise without delaying movement or guard.
   if (f.charId === 'damian' && f.state === 'IDLE' && f.animId === 'crouchUp' && f.stateFrame < 3) return;
   // Rise from a crouching hit or wakeup without delaying movement or guard.
   if ((f.charId === 'lorena' || f.charId === 'dylan') && f.state === 'IDLE' && f.animId === 'crouchUp' &&

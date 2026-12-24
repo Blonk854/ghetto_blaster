@@ -1,8 +1,31 @@
 # Damian gameplay integration
 
-**14 moves approved · 4 moves pending**
+**15 moves approved · 3 moves pending**
 
 The [artwork checklist](DAMIAN_PAINTED_SPRITE_PLAN.md) covers 64 animation IDs. Integrate and review one move at a time. The live values below are for playtesting. The remaining moves are proposals.
+
+## Chest Grab gameplay review
+
+- [x] Gameplay approved after review of the [60 fps gameplay video](../output/damian-chest-grab/gameplay.mp4), [one-sixth-speed replay](../output/damian-chest-grab/slow.gif), [contact overlay](../output/damian-chest-grab/contact.png) and [grip on all four opponents](../output/damian-chest-grab/align.png).
+
+Stand within 85 pixels of a grounded opponent, hold away from them and tap medium punch (A + K on the keyboard facing right). Farther out the same input gives the regular medium punch. Spinning Piledriver’s half-circle takes priority.
+
+Damian kneels, grabs on ticks 3–5 and deals 110 damage once, on the catch. He pulls the opponent in by the collar, drives into the chest on tick 10 and tips them back on tick 19. They land on tick 22, 92 pixels in front. Damian lowers his hands on tick 26 and can act on tick 34. If left idle, he rises over three ticks. The opponent can act on tick 59, seven pixels outside close throw range. Timings exclude six ticks of hitstop on the catch, or fourteen on a knockout.
+
+Each opponent has their own recoil drawings, spacing and lift so the hands meet the collar and then the chest. Lorena and Dylan are pulled off their feet. The staged preview ended with a standing recoil. The live throw finishes with the drop.
+
+Guarding loses to the throw. Jumping or stepping out of range before it connects avoids it, and Damian stays open until tick 26. It cannot catch an opponent in hitstun, blockstun, landing or wakeup. A projectile that hits Damian breaks the throw and drops the opponent. The CPU picks evenly between its five close throws, and still chooses Suplex when its back is near a wall.
+
+| Match capture | Result |
+| --- | --- |
+| [Standing catch](../output/damian-chest-grab/hit.gif) | Damian pulls Big Soy in, drives into his chest and drops him by the raised knee. |
+| [Low guard](../output/damian-chest-grab/guard.gif) | Facing left, Damian catches Dylan holding down-back. |
+| [Corner](../output/damian-chest-grab/corner.gif) | Damian makes room and keeps Lorena in the corner. |
+| [Jump escape](../output/damian-chest-grab/escape.gif) | Big Soy jumps on tick 2 and takes no damage. |
+| [Out of range](../output/damian-chest-grab/range.gif) | At 106 pixels Damian throws his regular medium punch. |
+| [Knockout](../output/damian-chest-grab/ko.gif) | The KO banner waits for the impact. Damian gets up before he celebrates. |
+
+The silent [capture](../output/damian-chest-grab/gameplay.mjs) uses scripted inputs with the match simulation, camera and renderer. Gold marks the grab box and cyan marks the opponent’s hurtbox. The [gameplay tests](../src/game/engine/damianChestGrab.test.ts) cover both player slots, all four opponents, both walls, every catch tick, hand alignment, competing inputs, escapes, recovery, CPU use, projectile interruptions, knockouts and timeouts.
 
 ## Face Grab gameplay review
 
@@ -14,7 +37,7 @@ Damian grabs on ticks 3–5 and deals 95 damage once, on the catch. He clamps th
 
 Each opponent has their own spacing and lift so the forehead sits under Damian’s fingers. Big Soy rises 14 pixels, Damian 39, Lorena 60 and Dylan 64. The lift only moves the drawing. The opponent counts as grounded throughout. A cornered opponent stays at the wall and the shove sends Damian back instead.
 
-Guarding loses to the grab. Jumping or stepping out of range before it connects avoids it, and Damian stays open until tick 26. It cannot catch an opponent in hitstun, blockstun, landing or wakeup. A projectile that hits Damian breaks the hold. The CPU picks evenly between its four close throws, and still chooses Suplex when its back is near a wall.
+Guarding loses to the grab. Jumping or stepping out of range before it connects avoids it, and Damian stays open until tick 26. It cannot catch an opponent in hitstun, blockstun, landing or wakeup. A projectile that hits Damian breaks the hold. The CPU picks evenly between its close throws, and still chooses Suplex when its back is near a wall.
 
 | Match capture | Result |
 | --- | --- |
@@ -45,6 +68,7 @@ Guarding loses to the throw. Jumping or stepping out of range before it connects
 | Bite Grab | 120 | −6 ticks | Standing in front |
 | Suplex | 130 | 33 ticks | On the floor behind |
 | Face Grab | 95 | 4 ticks | Standing 168 pixels away |
+| Chest Grab | 110 | 25 ticks | On the floor, 92 pixels in front |
 
 | Match capture | Result |
 | --- | --- |

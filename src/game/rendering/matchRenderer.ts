@@ -1,6 +1,6 @@
 import { CHARACTERS } from '../characters';
 import {
-  bellyUp, FACE_GRAB, faceGrabLift, groundedThrow, isFaceGrab, isGrounder, isGroundedThrow, isPiledriver, PILEDRIVER, suplexDrop, tippedPose,
+  bellyUp, chestHold, chestPhase, FACE_GRAB, faceGrabLift, groundedThrow, isChestGrab, isFaceGrab, isGrounder, isGroundedThrow, isPiledriver, PILEDRIVER, suplexDrop, tippedPose,
 } from '../damianThrows';
 import { applyCameraToContext, isOverheadVictory, MatchCameraState } from '../engine/camera';
 import { applyScreenShakeToContext, screenShake } from '../engine/screenShake';
@@ -618,7 +618,9 @@ export function renderMatchScene(
       continue;
     }
     if (f.bodyToss && isGroundedThrow(thrower)) {
-      spriteRegistry.drawSpriteFrame(ctx, f.charId, 'hitstun', 0,
+      const recoil = isChestGrab(thrower) && thrower.stateFrame >= 6;
+      spriteRegistry.drawSpriteFrame(ctx, f.charId, recoil ? 'closeHeadHit' : 'hitstun',
+        recoil ? chestHold[f.charId][chestPhase(thrower.stateFrame)].frame : 0,
         f.x + shakeX, f.y, f.facing, cfg.spriteScale, flash);
       continue;
     }

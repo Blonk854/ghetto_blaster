@@ -52,7 +52,7 @@ test('Only standing toward + K up close grabs. Range, direction and motions keep
       [84, grab, 'faceGrab'],
       [85, grab, 'attack1M'],
       [78, { ...empty, a1M: true }, 'attack1M'],
-      [78, { ...back, a1M: true }, 'attack1M'],
+      [78, { ...back, a1M: true }, 'chestGrab'],
       [78, { ...grab, down: true }, 'crouchAttack1M'],
       [78, { ...forward, a1L: true }, 'forwardAttack1L'],
       [78, { ...forward, a1H: true }, 'biteGrab'],

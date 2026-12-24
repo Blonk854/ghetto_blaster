@@ -81,6 +81,10 @@ export function ControlsReference({ characterId }: ControlsReferenceProps) {
                 <span className="text-slate-300">Face Grab</span>
                 <span className="font-mono-nums text-xs text-amber-300">Toward + K up close</span>
               </div>
+              <div className="flex items-center justify-between px-3.5 py-2.5">
+                <span className="text-slate-300">Chest Grab</span>
+                <span className="font-mono-nums text-xs text-amber-300">Away + K up close</span>
+              </div>
             </>
           )}
           <div className="flex items-center justify-between px-3.5 py-2.5">

@@ -54,7 +54,7 @@ test('Only standing back + L up close throws. Range, direction and motions keep 
       [78, { ...forward, a1H: true }, 'biteGrab'],
       [78, { ...empty, a1H: true }, 'attack1H'],
       [78, { ...grab, down: true }, 'crouchAttack1H'],
-      [78, { ...back, a1M: true }, 'attack1M'],
+      [78, { ...back, a1M: true }, 'chestGrab'],
     ] as const) {
       const { a, step } = match(face, distance);
       step(input);

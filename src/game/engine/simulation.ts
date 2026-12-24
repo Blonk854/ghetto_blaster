@@ -347,7 +347,7 @@ export function stepMatch(state: MatchState, p1Input: InputState, p2Input: Input
   if (state.phase === 'ROUND_END') {
     state.phaseFrame += 1;
     const tossed = state.fighters.find(f => f.bodyToss);
-    // Damian finishes a Suplex, Grounder or Face Grab before he celebrates.
+    // Damian finishes his close throws before he celebrates.
     const rising = tossed ? undefined : state.fighters.find(f => playsOut(f) && f.moveHasHit && f.health > 0);
     if (tossed) {
       const standing = tossed.bodyToss?.standing;
