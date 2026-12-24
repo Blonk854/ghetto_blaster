@@ -1,5 +1,5 @@
 import { CHARACTERS } from '../characters';
-import { isPiledriver, PILEDRIVER } from '../damianThrows';
+import { isPiledriver, isSuplex, PILEDRIVER, SUPLEX, suplexDrop, suplexHold, suplexPose } from '../damianThrows';
 import { applyCameraToContext, isOverheadVictory, MatchCameraState } from '../engine/camera';
 import { applyScreenShakeToContext, screenShake } from '../engine/screenShake';
 import { GROUND_Y, STAGE_HEIGHT, STAGE_WIDTH } from '../engine/simulation';
@@ -601,6 +601,24 @@ export function renderMatchScene(
       continue;
     }
 
+    // Hang the opponent by the belt from Damian's clasped hands as he falls back.
+    if (f.bodyToss && isSuplex(thrower) && thrower.stateFrame >= SUPLEX.lift) {
+      const hold = suplexHold[f.charId];
+      const pose = suplexPose(thrower.stateFrame);
+      ctx.save();
+      ctx.translate(f.x, GROUND_Y - pose.height);
+      ctx.rotate(thrower.facing * (pose.degrees + hold.tilt) * Math.PI / 180);
+      spriteRegistry.drawSpriteFrame(ctx, f.charId, 'knockdown', hold.frame,
+        -hold.x * thrower.facing, hold.belt, thrower.facing, cfg.spriteScale);
+      ctx.restore();
+      continue;
+    }
+    if (f.bodyToss && isSuplex(thrower)) {
+      spriteRegistry.drawSpriteFrame(ctx, f.charId, 'hitstun', 0,
+        f.x + shakeX, f.y, f.facing, cfg.spriteScale, flash);
+      continue;
+    }
+
     // Rotate the caught fighter around the belt until Dylan's throw hits the floor.
     if (f.bodyToss?.dylanRotation !== undefined) {
       const hips = 64 * cfg.spriteScale;
@@ -636,7 +654,7 @@ export function renderMatchScene(
         f.animId,
         f.animFrame,
         fighterDrawX(f) + shakeX,
-        f.y,
+        f.y + suplexDrop(f),
         spriteFacing,
         cfg.spriteScale,
         flash
@@ -725,6 +743,7 @@ export function renderMatchScene(
       const loser = state.fighters[1 - o.winner];
       // Keep the inverted fighter visible through both spins before announcing the slam.
       if (isPiledriver(winner) && winner.stateFrame < PILEDRIVER.impact) return;
+      if (isSuplex(winner) && winner.stateFrame < SUPLEX.impact) return;
       const winName = CHARACTERS[winner.charId].name.toUpperCase();
       ctx.save();
       if (overheadVictory && loser.charId === 'lorena' && winner.charId !== 'lorena' && winner.charId !== 'damian') {

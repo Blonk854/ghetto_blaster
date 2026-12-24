@@ -1,5 +1,7 @@
 import { CHARACTERS } from '../characters';
-import { BITE, biteSheetTick, canBiteGrab, carryBiteGrab, carryPiledriver, isPiledriver, PILEDRIVER } from '../damianThrows';
+import {
+  BITE, biteSheetTick, canCloseGrab, carryBiteGrab, carryPiledriver, carrySuplex, isPiledriver, isSuplex, PILEDRIVER, SUPLEX,
+} from '../damianThrows';
 import { CLOTHESLINE_END, CLOTHESLINE_TURN, isDamianSpin, lariatArms } from '../damianSpins';
 import { carryDylanThrow, startDylanThrow } from '../dylanThrows';
 import { animationFor, DAMIAN_CLOTHESLINE_CELLS, DOCKSIDE_SLAM, frameTicks, SPRITE_BAKE_SCALE } from '../sprites/spriteMetadata';
@@ -199,11 +201,12 @@ function applyStrikeHit(
 
   if (airborneKnockdown) {
     defender.vy = move.knockbackY < 0 ? move.knockbackY : -6.2;
-    const slam = attacker.charId === 'damian' && move.isCommandGrab;
+    const suplexed = move.anim === 'suplex';
+    const slam = attacker.charId === 'damian' && move.isCommandGrab && !suplexed;
     const bodyToss = attacker.charId === 'lorena' && move.isCommandGrab;
     // Start the lift off the floor so grounded knockdown friction doesn't cancel it.
     if ((clotheslineFinish && defender.y >= GROUND_Y) ||
-        (defender.charId === 'lorena' && defender.y >= GROUND_Y && !bodyToss && !slam) ||
+        (defender.charId === 'lorena' && defender.y >= GROUND_Y && !bodyToss && !slam && !suplexed) ||
         (attacker.charId === 'soy' && (move.anim === 'shoulderThrow' || move.anim === 'hipThrow'))) {
       defender.y = GROUND_Y - 1;
     }
@@ -221,6 +224,11 @@ function applyStrikeHit(
         dx: defender.x - attacker.x, dy: 0,
         slamImpactTick,
         releaseTick: timing.release - 1 - attacker.stateFrame,
+      };
+    } else if (suplexed) {
+      defender.vy = 0;
+      defender.bodyToss = {
+        dx: defender.x - attacker.x, dy: 0, releaseTick: SUPLEX.impact - 1 - attacker.stateFrame,
       };
     } else if (attacker.charId === 'dylan' && move.isCommandGrab &&
         (move.anim === 'hipThrow' || move.anim === 'shoulderThrow' || move.anim === 'airBodyToss')) {
@@ -373,6 +381,10 @@ function carryBodyToss(state: MatchState, thrower: FighterRuntime, target: Fight
     target.vy = 0;
     return false;
   }
+  if (isSuplex(thrower)) {
+    carrySuplex(thrower, target, toss.dx);
+    return true;
+  }
   if (toss.slamImpactTick !== undefined) {
     if (isPiledriver(thrower)) {
       carryPiledriver(thrower, target, toss.dx);
@@ -516,7 +528,7 @@ export function resolveCombatCollisions(state: MatchState, inputs: [InputState, 
     // Projectile moves spawn a projectile instead of hitting via melee unless close? Let's keep projectile clean!
     if (m.projectile) continue;
     if (m.isCommandGrab) {
-      if (m.anim === 'biteGrab' && !canBiteGrab(attacker, defender)) continue;
+      if ((m.anim === 'biteGrab' || m.anim === 'suplex') && !canCloseGrab(attacker, defender)) continue;
       if (isPiledriver(attacker) && (defender.bodyToss || defender.state === 'HITSTUN' ||
           defender.state === 'BLOCK_STAND' || defender.state === 'BLOCK_CROUCH' ||
           defender.state === 'WAKEUP' || (defender.x - attacker.x) * attacker.facing <= 0)) continue;

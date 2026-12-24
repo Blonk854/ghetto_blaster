@@ -1,6 +1,6 @@
 import { CHARACTERS } from '../characters';
 import { AIR_TOSS_RELEASE } from '../dylanThrows';
-import { BITE, isPiledriver, PILEDRIVER, piledriverHeight } from '../damianThrows';
+import { BITE, isPiledriver, isSuplex, PILEDRIVER, piledriverHeight, SUPLEX } from '../damianThrows';
 import { shoryukenFlightTicks } from '../soyMoves';
 import { animationFor, frameTicks, LORENA_FLIP_GUARD, SPRITE_BAKE_SCALE } from '../sprites/spriteMetadata';
 import { CharacterConfig, FighterRuntime, InputState, MatchState } from '../types';
@@ -32,7 +32,9 @@ function stepAttackState(
   const m = f.currentMove!;
   const driving = isPiledriver(f) && f.moveHasHit;
   const biting = m.anim === 'biteGrab' && f.moveHasHit;
-  const total = driving ? PILEDRIVER.end : biting ? BITE.end : m.startup + m.active + m.recovery;
+  const falling = isSuplex(f) && f.moveHasHit;
+  const total = driving ? PILEDRIVER.end : biting ? BITE.end : falling ? SUPLEX.end
+    : m.startup + m.active + m.recovery;
   if (biting && f.stateFrame === BITE.release) setAnim(f, 'idle');
   const shoryuken = f.charId === 'soy' && m.id === 'special3';
   const overhead = f.charId === 'damian' && m.anim === 'forwardAttack2H';
@@ -97,7 +99,10 @@ function stepAttackState(
     f.vx = (m.velocityX ?? 0) * f.facing;
   }
   // Airborne or forward-moving attack physics
-  if (driving) {
+  if (falling) {
+    // Carried back by the throw until his own back is down.
+    if (f.stateFrame > SUPLEX.fall && f.stateFrame <= SUPLEX.impact + 1) f.x -= 7 * f.facing;
+  } else if (driving) {
     f.y = GROUND_Y - piledriverHeight(f.stateFrame);
   } else if (overhead || (f.charId === 'damian' && m.anim === 'forwardAttack2L')) {
     if (overhead) {

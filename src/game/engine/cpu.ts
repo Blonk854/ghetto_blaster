@@ -264,10 +264,13 @@ export class CpuController {
       if (cpu.charId === 'damian' && (cpu.state === 'IDLE' || cpu.state === 'WALK_FWD') &&
           obs.dist < BITE.range && (obs.playerX - cpu.x) * cpu.facing > 0 && !obs.playerAirborne &&
           (obs.playerState === 'CROUCH' || obs.playerState === 'WALK_BACK' || obs.playerState === 'IDLE') &&
-          roll >= 0.5 && roll < 0.5 + params.aggression * 0.15) {
+          roll >= 0.5 && roll < 0.5 + params.aggression * 0.22) {
+        // Trade places when his back is near the wall. Otherwise mix the bite and suplex evenly.
+        const behind = cpu.facing > 0 ? cpu.x - ARENA_LEFT : ARENA_RIGHT - cpu.x;
+        const suplexing = behind < 160 || roll >= 0.5 + params.aggression * 0.11;
         this.currentHold = createEmptyInput();
         this.decisionCooldown = 26;
-        return { ...this.dirToInput(cpu.facing, 1), a1H: true };
+        return { ...this.dirToInput(cpu.facing, suplexing ? -1 : 1), a1H: true };
       }
       if (cpu.charId === 'damian' && roll < params.specialRate * 0.65) {
         // Finish the same five directions as the player. Keep Dockside for longer reaches.

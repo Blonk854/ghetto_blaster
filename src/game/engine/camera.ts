@@ -1,6 +1,6 @@
 import { CHARACTERS } from '../characters';
 import { isDamianSpin } from '../damianSpins';
-import { isPiledriver, PILEDRIVER } from '../damianThrows';
+import { isPiledriver, isSuplex, PILEDRIVER, SUPLEX } from '../damianThrows';
 import { FighterRuntime, MatchState } from '../types';
 import { GROUND_Y, STAGE_HEIGHT, STAGE_WIDTH } from './constants';
 
@@ -42,6 +42,8 @@ function fighterTop(f: FighterRuntime, opponent: FighterRuntime): number {
   if (isOverheadVictory(f)) return f.y - 320 - 96;
   // Leave space under the timer for Damian's raised boot before it reaches full height.
   if (f.charId === 'damian' && f.animId === 'forwardAttack2H' && f.stateFrame < 20) return f.y - 286 - 96;
+  // Make room for the opponent held overhead from the catch, before the lift.
+  if (isSuplex(f) && f.moveHasHit && f.stateFrame < SUPLEX.fall) return f.y - 414;
   // Frame jumping opponents from takeoff, including a neutral jump into a headbutt.
   if (f.charId === 'damian' && ((f.state === 'JUMP' && (f.vx * f.facing > 0 || opponent.y < GROUND_Y)) ||
       f.animId === 'forwardAirAttack1H' || f.animId === 'siberianSplash' ||

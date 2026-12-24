@@ -1,4 +1,4 @@
-import type { FighterRuntime, MoveData } from './types';
+import type { CharacterId, FighterRuntime, MoveData } from './types';
 import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from './engine/constants';
 
 // Reach once, then repeat the eight-tick windup and ten-tick bite three times.
@@ -15,7 +15,8 @@ export const biteGrab: MoveData = {
   hitbox: { x: 8, y: -124, w: 48, h: 92 },
 };
 
-export function canBiteGrab(f: FighterRuntime, target: FighterRuntime): boolean {
+// Shared by the standing throws on toward and back + heavy punch.
+export function canCloseGrab(f: FighterRuntime, target: FighterRuntime): boolean {
   const distance = (target.x - f.x) * f.facing;
   return distance > 0 && distance < BITE.range && target.y === GROUND_Y &&
     !target.bodyToss && target.invulnFrames === 0 &&
@@ -43,6 +44,80 @@ export function carryBiteGrab(thrower: FighterRuntime, target: FighterRuntime, c
   thrower.x = target.x - dx;
   target.facing = thrower.facing === 1 ? -1 : 1;
   target.vx = target.vy = 0;
+}
+
+// Reach, scoop, lift overhead and fall back. Both backs hit the floor on the impact tick.
+export const SUPLEX = { scoop: 6, lift: 12, arch: 17, fall: 21, impact: 26, end: 40 } as const;
+
+export const suplex: MoveData = {
+  id: 'a1H', name: 'Suplex', anim: 'suplex',
+  startup: 3, active: 3, recovery: 20, // A miss. A catch commits to the full throw.
+  damage: 130, chipDamage: 0, hitstop: 8, hitstun: 32, blockstun: 0,
+  knockbackX: -6, knockbackY: 0, knockdown: true,
+  hitLevel: 'mid', isCommandGrab: true, cancelable: false,
+  hitbox: { x: 8, y: -124, w: 48, h: 92 },
+};
+
+export function isSuplex(f: FighterRuntime): boolean {
+  return f.charId === 'damian' && f.state === 'ATTACK' && f.currentMove?.anim === 'suplex';
+}
+
+/** Airborne drawing for each opponent, with the belt relative to its pivot and the tilt that levels it. */
+export const suplexHold: Record<CharacterId, { frame: number; x: number; belt: number; tilt: number }> = {
+  soy: { frame: 1, x: -15, belt: 107, tilt: 0 },
+  damian: { frame: 2, x: 12, belt: 80, tilt: 0 },
+  lorena: { frame: 1, x: -17, belt: 112, tilt: -42 },
+  dylan: { frame: 0, x: 2, belt: 103, tilt: -55 },
+};
+
+// The opponent's belt follows the clasped hands: tick, distance in front, height and rotation.
+const suplexGrip = [
+  [12, 14, 262, 26], [13, 7, 276, 20], [16, -6, 274, 0],
+  [17, -94, 222, -14], [20, -102, 212, -32],
+  [21, -123, 130, -42], [22, -126, 127, -46], [23, -131, 116, -50], [24, -137, 100, -53], [25, -146, 88, -56],
+] as const;
+
+export function suplexPose(tick: number): { x: number; height: number; degrees: number } {
+  let i = 1;
+  while (i < suplexGrip.length - 1 && suplexGrip[i][0] < tick) i++;
+  const a = suplexGrip[i - 1], b = suplexGrip[i];
+  const t = Math.max(0, Math.min(1, (tick - a[0]) / (b[0] - a[0])));
+  return { x: a[1] + t * (b[1] - a[1]), height: a[2] + t * (b[2] - a[2]), degrees: a[3] + t * (b[3] - a[3]) };
+}
+
+/** The painted fall hovers above the pivot. Drop the drawing until his back meets the floor. */
+export function suplexDrop(f: FighterRuntime): number {
+  const { fall, impact } = SUPLEX;
+  if (!isSuplex(f) || !f.moveHasHit || f.stateFrame < fall || f.stateFrame > impact) return 0;
+  return 3.3 * (f.stateFrame - fall) ** 2;
+}
+
+const suplexScoop = [0, 0, 2, 7, 16, 30];
+const SUPLEX_ROOM = 200;
+
+export function carrySuplex(thrower: FighterRuntime, target: FighterRuntime, catchDx: number): void {
+  const { scoop, lift, impact } = SUPLEX;
+  const tick = thrower.stateFrame;
+  const face = thrower.facing;
+  // Shuffle away from a wall behind Damian so the throw always lands on the far side.
+  if (tick >= scoop && tick < lift + 5) {
+    const room = Math.min(SUPLEX_ROOM, (tick - scoop + 1) * 20);
+    thrower.x = Math.max(ARENA_LEFT + (face > 0 ? room : 0), Math.min(ARENA_RIGHT - (face < 0 ? room : 0), thrower.x));
+  }
+  const held = tick >= lift;
+  const reach = Math.abs(catchDx);
+  const pull = Math.max(0, Math.min(1, (tick - scoop + 1) / (lift - scoop)));
+  const dx = face * (held ? suplexPose(tick).x : reach + (88 - reach) * pull);
+  target.x = Math.max(ARENA_LEFT, Math.min(ARENA_RIGHT, thrower.x + dx));
+  thrower.x = target.x - dx;
+  const height = held ? suplexPose(tick).height - suplexHold[target.charId].belt : suplexScoop[tick - scoop] ?? 0;
+  target.y = GROUND_Y - Math.max(1, height);
+  // He is upright facing Damian, then belly up with his head behind Damian through the landing.
+  target.facing = held ? face : face === 1 ? -1 : 1;
+  // On release he leaves the hands and lands on the next tick, clear of Damian's head.
+  const release = tick === impact - 1;
+  target.vx = release ? -32 * face : 0;
+  target.vy = release ? 8 : 0;
 }
 
 // Attack ticks exclude hitstop. Only the live throw repeats cells 5–8.

@@ -1,8 +1,31 @@
 # Damian gameplay integration
 
-**11 moves approved · 7 moves pending**
+**12 moves approved · 6 moves pending**
 
 The [artwork checklist](DAMIAN_PAINTED_SPRITE_PLAN.md) covers 64 animation IDs. Integrate and review one move at a time. The live values below are for playtesting. The remaining moves are proposals.
+
+## Suplex gameplay review
+
+- [x] Gameplay approved after review of the [60 fps gameplay video](../output/damian-suplex/gameplay.mp4), [one-sixth-speed replay](../output/damian-suplex/slow.gif), [contact overlay](../output/damian-suplex/contact.png) and [grip on all four opponents](../output/damian-suplex/align.png).
+
+Stand within 85 pixels of a grounded opponent, hold away from them and tap heavy punch (A + L on the keyboard facing right). Farther out the same input gives the regular heavy punch. Spinning Piledriver’s half-circle takes priority. Toward + L still gives Bite Grab.
+
+Damian grabs on ticks 3–5 and deals 130 damage once, on the catch. He scoops on tick 6, lifts the opponent overhead on 12, arches back on 17 and falls from 21. Both backs hit the floor on tick 26, with the opponent now behind him. Damian kneels, rises and turns to face them on tick 40, when he can act. The opponent can act on tick 73, 158–164 pixels away. The same timing applies to all four. Timings exclude eight ticks of hitstop on the catch, or fourteen on a knockout.
+
+With a wall behind him, Damian shuffles out during the scoop and lift to make room, then leaves the opponent in the corner. Guarding loses to the throw. Jumping or stepping out of range before it connects avoids it, and Damian stays open until tick 26. It cannot catch an opponent in hitstun, blockstun, landing or wakeup. A projectile that hits Damian breaks the throw and drops the opponent.
+
+The CPU picks between Suplex and Bite Grab up close, and always chooses Suplex when its back is near a wall.
+
+| Match capture | Result |
+| --- | --- |
+| [Standing catch](../output/damian-suplex/hit.gif) | Damian throws Big Soy behind him and turns to face him. |
+| [Low guard](../output/damian-suplex/guard.gif) | Facing left, Damian catches Dylan holding down-back. |
+| [Out of the corner](../output/damian-suplex/wall.gif) | Damian starts with his back to the wall and trades places with Lorena. |
+| [Jump escape](../output/damian-suplex/escape.gif) | Big Soy jumps on tick 2 and takes no damage. |
+| [Out of range](../output/damian-suplex/range.gif) | At 106 pixels Damian throws his regular heavy punch. |
+| [Knockout](../output/damian-suplex/ko.gif) | The KO banner waits for the impact. Damian gets up and turns around before he celebrates. |
+
+The silent [capture](../output/damian-suplex/gameplay.mjs) uses scripted inputs with the match simulation, camera and renderer. Gold marks the grab box and cyan marks the opponent’s hurtbox. The [gameplay tests](../src/game/engine/damianSuplex.test.ts) cover both player slots, all four opponents, both walls, every catch tick, hand alignment, competing inputs, escapes, CPU use, projectile interruptions, knockouts and timeouts.
 
 ## Bite Grab gameplay review
 

@@ -57,7 +57,7 @@ test('Only standing toward + L up close bites. Range, direction and motions keep
       [84, grab, 'biteGrab'],
       [85, grab, 'attack1H'],
       [78, { ...empty, a1H: true }, 'attack1H'],
-      [78, { ...back, a1H: true }, 'attack1H'],
+      [78, { ...back, a1H: true }, 'suplex'],
       [78, { ...grab, down: true }, 'crouchAttack1H'],
       [78, { ...forward, a1M: true }, 'attack1M'],
       [78, { ...forward, a1L: true }, 'forwardAttack1L'],

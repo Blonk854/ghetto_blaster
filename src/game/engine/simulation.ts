@@ -1,4 +1,5 @@
 import { CHARACTERS } from '../characters';
+import { isSuplex } from '../damianThrows';
 import { animationFor, frameTicks } from '../sprites/spriteMetadata';
 import { CharacterId, Difficulty, FighterRuntime, InputState, MatchState, RoundOutcome } from '../types';
 import { resolveCombatCollisions, resolvePushboxesAndBounds } from './combatCollision';
@@ -346,6 +347,8 @@ export function stepMatch(state: MatchState, p1Input: InputState, p2Input: Input
   if (state.phase === 'ROUND_END') {
     state.phaseFrame += 1;
     const tossed = state.fighters.find(f => f.bodyToss);
+    // Damian gets up from a finishing suplex before he celebrates.
+    const rising = tossed ? undefined : state.fighters.find(f => isSuplex(f) && f.moveHasHit && f.health > 0);
     if (tossed) {
       const bite = tossed.bodyToss?.bite;
       const winner = state.fighters[1 - tossed.slot];
@@ -361,9 +364,14 @@ export function stepMatch(state: MatchState, p1Input: InputState, p2Input: Input
           tossed.y = GROUND_Y - 1;
           enterKnockout(tossed);
         }
-        winner.currentMove = null;
-        enterVictory(winner, state.roundNumber);
+        if (!isSuplex(winner)) {
+          winner.currentMove = null;
+          enterVictory(winner, state.roundNumber);
+        }
       }
+    } else if (rising) {
+      stepFighterControl(state, rising, state.fighters[1 - rising.slot], createEmptyInput());
+      if (!isSuplex(rising)) enterVictory(rising, state.roundNumber);
     }
     // Let falling KO fighter land on ground and slide naturally
     for (const f of state.fighters) {
@@ -409,7 +417,7 @@ export function stepMatch(state: MatchState, p1Input: InputState, p2Input: Input
     const finishingSalute = !state.isMatchWinningFinish && state.fighters.some(f =>
       f.charId === 'lorena' && f.state === 'VICTORY' &&
       (f.animId === 'jumpLand' || f.animId === 'victory' || (f.animId === 'victoryHold' && f.animFrame === 0)));
-    if (state.phaseFrame >= targetRoundEndFrames && !tossed && !stillFalling && !finishingSalute) {
+    if (state.phaseFrame >= targetRoundEndFrames && !tossed && !rising && !stillFalling && !finishingSalute) {
       // Best of 3 (first to 2), cap at 4 rounds if repeated draws
       if (state.p1Rounds >= 2) {
         state.phase = 'MATCH_OVER';
