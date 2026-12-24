@@ -172,6 +172,8 @@ function finalizeRoundOutcome(state: MatchState, outcome: RoundOutcome): void {
   // Keep a finishing throw on screen until impact. The result and KO
   // hitstop still take effect on the catch, just like other winning blows.
   if (outcome.kind !== 'KO') {
+    if (f1.bodyToss?.bite) f2.currentMove = null;
+    if (f2.bodyToss?.bite) f1.currentMove = null;
     f1.bodyToss = f2.bodyToss = undefined;
   }
   if (outcome.kind === 'KO' || outcome.kind === 'TIME_OVER') {
@@ -183,7 +185,8 @@ function finalizeRoundOutcome(state: MatchState, outcome: RoundOutcome): void {
     else state.p2Rounds += 1;
     if (!loser.bodyToss) enterVictory(winner, state.roundNumber);
     if (outcome.kind === 'KO') {
-      enterKnockout(loser);
+      // Keep the standing reaction through all three bites before the KO fall.
+      if (!loser.bodyToss?.bite) enterKnockout(loser);
     } else {
       enterTimeOver(loser);
     }
@@ -223,10 +226,10 @@ function finalizeRoundOutcome(state: MatchState, outcome: RoundOutcome): void {
       const winner = state.fighters[outcome.winner];
       const loser = state.fighters[outcome.winner === 0 ? 1 : 0];
       // Ensure even light/projectile match-deciding blows launch into a clear slow-mo arc
-      if (loser.y >= GROUND_Y && loser.vy >= 0) {
+      if (!loser.bodyToss?.bite && loser.y >= GROUND_Y && loser.vy >= 0) {
         loser.vy = -5.4;
       }
-      if (Math.abs(loser.vx) < 4.5) {
+      if (!loser.bodyToss?.bite && Math.abs(loser.vx) < 4.5) {
         loser.vx = winner.facing * 5.8;
       }
     }
@@ -344,12 +347,20 @@ export function stepMatch(state: MatchState, p1Input: InputState, p2Input: Input
     state.phaseFrame += 1;
     const tossed = state.fighters.find(f => f.bodyToss);
     if (tossed) {
+      const bite = tossed.bodyToss?.bite;
       const winner = state.fighters[1 - tossed.slot];
       const neutral = createEmptyInput();
       stepFighterControl(state, winner, tossed, neutral);
       stepFighterControl(state, tossed, winner, neutral);
       resolvePushboxesAndBounds(state);
       if (!tossed.bodyToss) {
+        if (bite) {
+          tossed.stateFrame = 0;
+          tossed.vx = winner.facing * 4;
+          tossed.vy = -5.4;
+          tossed.y = GROUND_Y - 1;
+          enterKnockout(tossed);
+        }
         winner.currentMove = null;
         enterVictory(winner, state.roundNumber);
       }
@@ -391,14 +402,14 @@ export function stepMatch(state: MatchState, p1Input: InputState, p2Input: Input
 
     // MATCH_OVER advances drawings without physics. Finish even a high aerial KO or timeout first.
     const stillFalling = state.fighters.some(f =>
-      f.y < GROUND_Y && f.charId !== 'soy' &&
+      f.y < GROUND_Y && (f.charId !== 'soy' || f.state === 'KNOCKDOWN') &&
       (f.state === 'KNOCKDOWN' || f.state === 'DEFEAT' || f.state === 'VICTORY'));
     // An airborne win can spend the first part of ROUND_END finishing a jump.
     // MATCH_OVER keeps animating, but a round reset would cut off the salute.
     const finishingSalute = !state.isMatchWinningFinish && state.fighters.some(f =>
       f.charId === 'lorena' && f.state === 'VICTORY' &&
       (f.animId === 'jumpLand' || f.animId === 'victory' || (f.animId === 'victoryHold' && f.animFrame === 0)));
-    if (state.phaseFrame >= targetRoundEndFrames && !stillFalling && !finishingSalute) {
+    if (state.phaseFrame >= targetRoundEndFrames && !tossed && !stillFalling && !finishingSalute) {
       // Best of 3 (first to 2), cap at 4 rounds if repeated draws
       if (state.p1Rounds >= 2) {
         state.phase = 'MATCH_OVER';

@@ -1,6 +1,50 @@
 import type { FighterRuntime, MoveData } from './types';
 import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from './engine/constants';
 
+// Reach once, then repeat the eight-tick windup and ten-tick bite three times.
+export const BITE = {
+  range: 85, pull: 10, first: 18, period: 18, release: 64, defenderFree: 70, end: 76,
+} as const;
+
+export const biteGrab: MoveData = {
+  id: 'a1H', name: 'Bite Grab', anim: 'biteGrab',
+  startup: 3, active: 3, recovery: 20, // A miss. A catch uses the full hold.
+  damage: 120, chipDamage: 0, hitstop: 5, hitstun: 6, blockstun: 0,
+  knockbackX: 0, knockbackY: 0, knockdown: false,
+  hitLevel: 'mid', isCommandGrab: true, cancelable: false,
+  hitbox: { x: 8, y: -124, w: 48, h: 92 },
+};
+
+export function canBiteGrab(f: FighterRuntime, target: FighterRuntime): boolean {
+  const distance = (target.x - f.x) * f.facing;
+  return distance > 0 && distance < BITE.range && target.y === GROUND_Y &&
+    !target.bodyToss && target.invulnFrames === 0 &&
+    target.state !== 'HITSTUN' && target.state !== 'BLOCK_STAND' && target.state !== 'BLOCK_CROUCH' &&
+    target.state !== 'LAND' && target.state !== 'KNOCKDOWN' && target.state !== 'WAKEUP' &&
+    target.state !== 'JUMP' && target.state !== 'WALL_JUMP';
+}
+
+export function biteSheetTick(tick: number): number {
+  return tick < BITE.pull ? tick : BITE.pull + (tick - BITE.pull) % BITE.period;
+}
+
+export function carryBiteGrab(thrower: FighterRuntime, target: FighterRuntime, catchDx: number): void {
+  const tick = thrower.stateFrame;
+  const pose = biteSheetTick(tick);
+  // Close the gap as the jaw snaps shut, then separate over the last four ticks.
+  const open = target.charId === 'dylan' ? 100 : target.charId === 'damian' ? 92 : 84;
+  const reach = Math.abs(catchDx);
+  const separation = tick >= BITE.release - 4 ? [94, 102, 108, 112][tick - (BITE.release - 4)]
+    : pose < BITE.pull ? reach + (open - reach) * Math.max(0, tick - 5) / 5
+    : pose < BITE.first ? open : open - 10;
+  const dx = thrower.facing * separation;
+  const margin = Math.min(18, Math.max(0, tick - 5) * 3);
+  target.x = Math.max(ARENA_LEFT + margin, Math.min(ARENA_RIGHT - margin, thrower.x + dx));
+  thrower.x = target.x - dx;
+  target.facing = thrower.facing === 1 ? -1 : 1;
+  target.vx = target.vy = 0;
+}
+
 // Attack ticks exclude hitstop. Only the live throw repeats cells 5–8.
 export const PILEDRIVER = {
   scoop: 15, lift: 21, turn: 12, impact: 45, release: 51, end: 59,

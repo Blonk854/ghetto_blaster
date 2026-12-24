@@ -88,12 +88,13 @@ export function tryStartCancelMove(
 export function tryStartAttack(
   f: FighterRuntime,
   input: InputState,
-  airborne: boolean
+  airborne: boolean,
+  opponent?: FighterRuntime
 ): MoveData | null {
   const special = consumeBufferedSpecial(f, airborne);
   if (special) return special;
 
-  return consumeBufferedNormal(f, input, airborne);
+  return consumeBufferedNormal(f, input, airborne, opponent);
 }
 
 export function beginMove(state: MatchState, f: FighterRuntime, move: MoveData): void {

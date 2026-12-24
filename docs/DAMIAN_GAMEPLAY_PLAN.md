@@ -1,14 +1,70 @@
 # Damian gameplay integration
 
-**6 moves approved · Forward Jumping Heavy Punch ready for gameplay review · 11 moves pending**
+**9 moves approved · Knee Drop ready for gameplay review · 8 moves pending**
 
 The [artwork checklist](DAMIAN_PAINTED_SPRITE_PLAN.md) covers 64 animation IDs. Integrate and review one move at a time. The live values below are for playtesting. The remaining moves are proposals.
 
+## Knee Drop gameplay review
+
+- [ ] Review the [60 fps gameplay video](../output/damian-knee-drop/gameplay.mp4), [guard comparison](../output/damian-knee-drop/guard-comparison.gif), [one-sixth-speed replay](../output/damian-knee-drop/slow.gif) and [contact overlay](../output/damian-knee-drop/contact.png).
+
+After Damian starts falling, hold down and tap heavy kick (S + O on the keyboard). This works on forward, neutral and backward jumps. Pressing too early gives his regular jumping heavy kick. The CPU can use the same command on a short approach.
+
+The knee has three ticks of startup and can hit once on ticks 3–13 for 99 damage. Only the leading knee hits. Stand and hold away to block without chip damage. A crouching guard loses to the overhead, and an airborne opponent gets knocked down. Damian keeps his jump arc and cannot attack again before landing. The pose lasts up to 14 ticks, ending on touchdown at the latest. Damian lands on jump tick 35 and regains control on tick 40. Timings exclude seven ticks of hitstop on hit or five on block.
+
+| Match capture | Result |
+| --- | --- |
+| [Forward jump](../output/damian-knee-drop/hit.gif) | Damian presses on jump tick 21 and hits Big Soy on tick 26. Big Soy recovers on tick 46. |
+| [Low guard](../output/damian-knee-drop/low.gif) | Dylan takes 99 damage on tick 24 and recovers on tick 44. |
+| [Standing guard](../output/damian-knee-drop/block.gif) | At the same starting distance Dylan blocks on tick 24 and can act on tick 38. |
+| [Airborne hit](../output/damian-knee-drop/air.gif) | Facing left, Damian knocks Lorena out of her jump. |
+| [Late contact](../output/damian-knee-drop/late.gif) | Damian reaches Big Soy on tick 34, just before landing. Big Soy recovers on tick 54. |
+| [Miss](../output/damian-knee-drop/miss.gif) | Big Soy stays beyond the knee’s reach. |
+
+The silent [capture](../output/damian-knee-drop/gameplay.mjs) uses scripted inputs with the match simulation, camera and renderer. The [gameplay tests](../src/game/engine/damianKneeDrop.test.ts) cover both player slots, all four opponents, both walls, input timing, CPU use, guard, landing, projectile interruptions, knockouts and timeouts.
+
+## Jump Headbutt gameplay review
+
+- [x] Gameplay approved after review of the [60 fps gameplay video](../output/damian-jump-headbutt/gameplay.mp4), [one-sixth-speed replay](../output/damian-jump-headbutt/slow.gif) and [contact overlay](../output/damian-jump-headbutt/contact.png).
+
+During any jump, hold down and tap medium punch (S + K on the keyboard). Aim to meet an airborne opponent in front of Damian near the top of his jump. K alone still gives the regular jumping medium punch. Down + L still gives Siberian Splash.
+
+The painted pose lasts 12 ticks. After three ticks of startup, the forehead can connect on ticks 3–7. One hit deals 83 damage, freezes both fighters for six ticks and knocks the opponent down. Recovery takes four ticks. Damian keeps his jump momentum throughout. Touchdown ends the attack and starts his usual five-tick landing.
+
+| Match capture | Result |
+| --- | --- |
+| [Forward jump](../output/damian-jump-headbutt/hit.gif) | Damian starts on jump tick 11 and catches Big Soy on tick 14, the first active tick. |
+| [Neutral jump](../output/damian-jump-headbutt/intercept.gif) | Facing left, Damian jumps straight up to intercept Lorena. |
+| [Late contact](../output/damian-jump-headbutt/late.gif) | Damian reaches Dylan on jump tick 18, the last active tick. |
+| [Grounded opponent](../output/damian-jump-headbutt/ground.gif) | Big Soy stays on his feet and takes no damage. |
+| [Miss](../output/damian-jump-headbutt/miss.gif) | Dylan jumps beyond Damian’s reach. |
+
+The silent [capture](../output/damian-jump-headbutt/gameplay.mjs) uses scripted inputs with the match simulation, camera and renderer. The [gameplay tests](../src/game/engine/damianJumpHeadbutt.test.ts) cover all four opponents, both facings, CPU use, landing, projectile interruptions, corner knockouts and timeouts.
+
+## Siberian Splash gameplay review
+
+- [x] Gameplay approved after review of the [60 fps gameplay video](../output/damian-siberian-splash/gameplay.mp4), [cross-up guard comparison](../output/damian-siberian-splash/guard-comparison.gif), [one-sixth-speed replay](../output/damian-siberian-splash/slow.gif) and [contact overlay](../output/damian-siberian-splash/contact.png).
+
+During any jump, hold down and tap L. On the keyboard use S + L after takeoff. Down takes priority over Forward Jumping Heavy Punch. A forward jump gives Damian the momentum to cross over a nearby opponent. To block, stand and hold away from Damian’s position at contact. A defender pinned to the wall keeps the original guard direction.
+
+Damian winds up for five ticks. His chest and trailing legs share one attack box on ticks 5–21, dealing 83 damage once. He keeps his jump arc and faces the opponent on landing. An early Splash returns to the descent pose when its attack window ends. A late Splash ends on touchdown. Damian cannot attack again until jump tick 40, after landing on tick 35. Timings exclude six ticks of hitstop on hit or four on block.
+
+| Match capture | Result |
+| --- | --- |
+| [Front hit](../output/damian-siberian-splash/hit.gif) | Damian starts on jump tick 13 and hits on tick 26. Big Soy recovers on tick 43. |
+| [Cross-up](../output/damian-siberian-splash/cross.gif) | Big Soy walks under Damian, then holds the original guard direction and gets hit. |
+| [Cross-up blocked](../output/damian-siberian-splash/cross-block.gif) | Holding away from the new side blocks the dive without chip damage. Big Soy can act on tick 38. |
+| [Low guard](../output/damian-siberian-splash/crouch.gif) | The overhead catches Dylan on tick 32. |
+| [Air-to-air hit](../output/damian-siberian-splash/air.gif) | An earlier Splash knocks Lorena out of the air. |
+| [Miss](../output/damian-siberian-splash/miss.gif) | Damian finishes his jump out of range. |
+
+The silent [capture](../output/damian-siberian-splash/gameplay.mjs) uses scripted inputs in the match simulation, camera and renderer. Gold marks Damian’s attack box and cyan marks the opponent’s hurtbox. The [gameplay tests](../src/game/engine/damianSiberianSplash.test.ts) cover both player slots, corner spacing, guard changes, landing, CPU use and interruptions.
+
 ## Forward Jumping Heavy Punch gameplay review
 
-- [ ] Review the [60 fps gameplay video](../output/damian-forward-jumping-heavy-punch/gameplay.mp4), [one-sixth-speed replay](../output/damian-forward-jumping-heavy-punch/slow.gif) and [contact overlay](../output/damian-forward-jumping-heavy-punch/contact.png).
+- [x] Gameplay approved after review of the [60 fps gameplay video](../output/damian-forward-jumping-heavy-punch/gameplay.mp4), [one-sixth-speed replay](../output/damian-forward-jumping-heavy-punch/slow.gif) and [contact overlay](../output/damian-forward-jumping-heavy-punch/contact.png).
 
-Jump toward the opponent and tap L once airborne. The direction comes from Damian’s jump velocity at takeoff. Releasing forward or holding back during flight keeps the horizontal punch. Neutral and backward jumps retain their regular heavy punch. Down + L keeps the original attack until Siberian Splash is integrated.
+Jump toward the opponent and tap L once airborne. The direction comes from Damian’s jump velocity at takeoff. Releasing forward or holding back during flight keeps the horizontal punch. Neutral and backward jumps retain their regular heavy punch. Down + L selects Siberian Splash.
 
 The punch has five ticks of windup, eight of extension and nine of recovery. Only the forward arm hits on ticks 5–12, dealing 83 damage once. It knocks down an airborne opponent and beats crouch guard on a late jump-in. Standing guard takes no damage. Damian follows his normal jump arc even on an early miss. Touchdown ends the attack on jump tick 35. He can act again on tick 40, after his usual five-tick landing.
 
@@ -163,8 +219,8 @@ Stop travel against the opponent or wall. The hop uses its own arc and returns t
 | --- | --- | --- |
 | Forward Jumping Heavy Punch | L during a forward jump | Horizontal fist with 5/8/9 timing. Use takeoff direction even if the player releases forward. Neutral and backward jumps keep the old heavy punch. |
 | Siberian Splash | ↓ + L | Five-tick windup, then a chest-first dive. Allow a single cross-up as Damian passes over the opponent. End contact on landing. |
-| Jump Headbutt | ↓ + K | Short forward air-to-air strike near the apex. Start with a 12-tick pose and a narrow forehead box. |
-| Knee Drop | ↓ + O while descending | Steep jump-in with up to 14 ticks of knee extension. Before descent, use regular jumping heavy kick. |
+| Jump Headbutt | ↓ + K | Short forward air-to-air strike near the apex. The forehead hits once on ticks 3–7 of the 12-tick pose. |
+| Knee Drop | ↓ + O while descending | Overhead with three ticks of startup and up to eleven active ticks. Before descent, use the regular jumping heavy kick. |
 
 Keep normal jump momentum through recovery and use Damian’s five-tick landing. Only Splash can hit behind Damian. Check guard direction at contact, lock the side for hitstop, and remove attack boxes on touchdown. Start with standing guard required for jump-ins against grounded targets.
 

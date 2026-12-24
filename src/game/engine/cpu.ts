@@ -1,4 +1,5 @@
 import { CHARACTERS } from '../characters';
+import { BITE } from '../damianThrows';
 import {
   CharacterId,
   Difficulty,
@@ -169,6 +170,32 @@ export class CpuController {
       return whiff;
     }
 
+    // Intercept a nearby jumper before committing to a splash or a flying punch.
+    if (cpu.charId === 'damian' && cpu.state === 'JUMP' && obs.playerAirborne &&
+        cpu.stateFrame >= 6 && cpu.stateFrame <= 23 && obs.dist < 155 &&
+        (obs.playerX - cpu.x) * cpu.facing > 0) {
+      this.currentHold = createEmptyInput();
+      this.decisionCooldown = 12;
+      return { ...this.currentHold, down: true, a1M: true };
+    }
+
+    // Start the splash near the apex when the opponent is within body range.
+    if (cpu.charId === 'damian' && cpu.state === 'JUMP' && cpu.vx * cpu.facing > 0 &&
+        cpu.stateFrame === 12 && obs.dist < 210) {
+      this.currentHold = createEmptyInput();
+      this.decisionCooldown = 26;
+      return { ...this.currentHold, down: true, a1H: true };
+    }
+
+    // Commit to the shorter knee only if the opponent is still in front on descent.
+    if (cpu.charId === 'damian' && cpu.state === 'JUMP' && cpu.vy > 0 &&
+        cpu.stateFrame <= 29 && !obs.playerAirborne &&
+        (obs.playerX - cpu.x) * cpu.facing > 0 && Math.abs(obs.playerX - cpu.x) < 130) {
+      this.currentHold = createEmptyInput();
+      this.decisionCooldown = 18;
+      return { ...this.currentHold, down: true, a2H: true };
+    }
+
     // Time the flying punch so the fist is still extended on the way down.
     if (cpu.charId === 'damian' && cpu.state === 'JUMP' && cpu.vx * cpu.facing > 0 &&
         cpu.stateFrame >= 21 && cpu.stateFrame < 29 && obs.dist < 238) {
@@ -234,6 +261,14 @@ export class CpuController {
     // 6. Close-range combat (< 124px)
     if (obs.dist < 124) {
       const roll = this.rand();
+      if (cpu.charId === 'damian' && (cpu.state === 'IDLE' || cpu.state === 'WALK_FWD') &&
+          obs.dist < BITE.range && (obs.playerX - cpu.x) * cpu.facing > 0 && !obs.playerAirborne &&
+          (obs.playerState === 'CROUCH' || obs.playerState === 'WALK_BACK' || obs.playerState === 'IDLE') &&
+          roll >= 0.5 && roll < 0.5 + params.aggression * 0.15) {
+        this.currentHold = createEmptyInput();
+        this.decisionCooldown = 26;
+        return { ...this.dirToInput(cpu.facing, 1), a1H: true };
+      }
       if (cpu.charId === 'damian' && roll < params.specialRate * 0.65) {
         // Finish the same five directions as the player. Keep Dockside for longer reaches.
         if (obs.dist < 92 && !obs.playerAirborne && roll < params.specialRate * 0.3) {
@@ -277,11 +312,11 @@ export class CpuController {
     // 7. Mid-range (124 - 275px)
     if (obs.dist < 275) {
       const roll = this.rand();
-      // Jump into punching range, then reassess on descent in case the jump was interrupted.
-      if (cpu.charId === 'damian' && cpu.y >= GROUND_Y && obs.dist >= 210 &&
+      // Wait for descent at knee or punch range. Use the earlier splash in between.
+      if (cpu.charId === 'damian' && cpu.y >= GROUND_Y && obs.dist >= 175 &&
           !obs.playerAirborne && obs.playerState !== 'WALK_FWD' && roll < params.aggression * 0.4) {
         this.currentHold = createEmptyInput();
-        this.decisionCooldown = 21;
+        this.decisionCooldown = obs.dist >= 185 && obs.dist < 210 ? 12 : 21;
         return this.dirToInput(cpu.facing, 1, false, true);
       }
       // Reach a low guard beyond the chop with the advancing overhead.

@@ -37,13 +37,15 @@ function isWallFlip(f: FighterRuntime): boolean {
   return f.charId === 'lorena' && f.wallJumpUsed && (f.animId === 'wallJump' || f.animId === 'forwardJump');
 }
 
-function fighterTop(f: FighterRuntime): number {
+function fighterTop(f: FighterRuntime, opponent: FighterRuntime): number {
   // Reserve the overhead reach from the start so the camera settles before the raise.
   if (isOverheadVictory(f)) return f.y - 320 - 96;
   // Leave space under the timer for Damian's raised boot before it reaches full height.
   if (f.charId === 'damian' && f.animId === 'forwardAttack2H' && f.stateFrame < 20) return f.y - 286 - 96;
-  // Frame the forward jump from takeoff so a flying punch and its target both clear the HUD.
-  if (f.charId === 'damian' && ((f.state === 'JUMP' && f.vx * f.facing > 0) || f.animId === 'forwardAirAttack1H')) {
+  // Frame jumping opponents from takeoff, including a neutral jump into a headbutt.
+  if (f.charId === 'damian' && ((f.state === 'JUMP' && (f.vx * f.facing > 0 || opponent.y < GROUND_Y)) ||
+      f.animId === 'forwardAirAttack1H' || f.animId === 'siberianSplash' ||
+      f.animId === 'jumpHeadbutt' || f.animId === 'kneeDrop')) {
     const rise = Math.min(0, f.vy) ** 2 / (2 * CHARACTERS.damian.gravity);
     return f.y - rise - 245 - 112;
   }
@@ -155,7 +157,7 @@ function computeCameraTargets(state: MatchState): {
   // Leave space above the spinning arms for the incoming jumper and knockback arc.
   const antiAirSpin = (isDamianSpin(f1.animId) && f2.y < GROUND_Y) ||
     (isDamianSpin(f2.animId) && f1.y < GROUND_Y);
-  const topNeeded = Math.min(fighterTop(f1), fighterTop(f2), antiAirSpin ? -32 : Infinity);
+  const topNeeded = Math.min(fighterTop(f1, f2), fighterTop(f2, f1), antiAirSpin ? -32 : Infinity);
   const wallFlip = isWallFlip(f1) || isWallFlip(f2);
   const bottomNeeded = wallFlip ? GROUND_Y + 24 :
     topNeeded < 0 ? GROUND_Y + 56 : Math.min(STAGE_HEIGHT, Math.max(f1.y, f2.y) + 56);

@@ -1,6 +1,6 @@
 import { CHARACTERS } from '../characters';
 import { AIR_TOSS_RELEASE } from '../dylanThrows';
-import { isPiledriver, PILEDRIVER, piledriverHeight } from '../damianThrows';
+import { BITE, isPiledriver, PILEDRIVER, piledriverHeight } from '../damianThrows';
 import { shoryukenFlightTicks } from '../soyMoves';
 import { animationFor, frameTicks, LORENA_FLIP_GUARD, SPRITE_BAKE_SCALE } from '../sprites/spriteMetadata';
 import { CharacterConfig, FighterRuntime, InputState, MatchState } from '../types';
@@ -31,12 +31,26 @@ function stepAttackState(
 ): boolean {
   const m = f.currentMove!;
   const driving = isPiledriver(f) && f.moveHasHit;
-  const total = driving ? PILEDRIVER.end : m.startup + m.active + m.recovery;
+  const biting = m.anim === 'biteGrab' && f.moveHasHit;
+  const total = driving ? PILEDRIVER.end : biting ? BITE.end : m.startup + m.active + m.recovery;
+  if (biting && f.stateFrame === BITE.release) setAnim(f, 'idle');
   const shoryuken = f.charId === 'soy' && m.id === 'special3';
   const overhead = f.charId === 'damian' && m.anim === 'forwardAttack2H';
 
-  // Keep normal jump momentum after the punch recovers, advancing physics once per tick.
-  if (f.charId === 'damian' && m.anim === 'forwardAirAttack1H') {
+  // An early dive can finish before touchdown. Recover on the descent
+  // with no second attack, and turn toward the opponent when the feet plant.
+  if (m.anim === 'siberianSplash' || m.anim === 'kneeDrop') {
+    stepJumpFlight(state, f, cfg);
+    if (f.y === GROUND_Y) {
+      f.facing = opp.x >= f.x ? 1 : -1;
+    } else if (f.stateFrame >= total) {
+      setAnim(f, 'jumpDescent');
+    }
+    return true;
+  }
+
+  // Return to the same jump arc after recovery, advancing physics once per tick.
+  if (f.charId === 'damian' && (m.anim === 'forwardAirAttack1H' || m.anim === 'jumpHeadbutt')) {
     if (f.stateFrame < total) {
       stepJumpFlight(state, f, cfg);
       return true;
@@ -241,7 +255,10 @@ function stepAirborneState(
   const airMove = tryStartAttack(f, input, true);
   if (airMove) {
     beginMove(state, f, airMove);
-    if (f.charId === 'damian' && airMove.anim === 'forwardAirAttack1H') stepJumpFlight(state, f, cfg);
+    if (f.charId === 'damian' && (airMove.anim === 'forwardAirAttack1H' ||
+        airMove.anim === 'siberianSplash' || airMove.anim === 'jumpHeadbutt' || airMove.anim === 'kneeDrop')) {
+      stepJumpFlight(state, f, cfg);
+    }
     return;
   }
 
@@ -351,7 +368,7 @@ function stepGroundedNeutral(
   f.facing = desiredFacing;
 
   // Check attack start
-  const move = tryStartAttack(f, input, false);
+  const move = tryStartAttack(f, input, false, opp);
   if (move) {
     beginMove(state, f, move);
     return;

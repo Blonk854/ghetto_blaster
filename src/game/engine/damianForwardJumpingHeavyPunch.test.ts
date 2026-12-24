@@ -47,7 +47,7 @@ test('Takeoff direction selects the punch after release or reversal without chan
     for (const [launch, stick, button, expected] of [
       [jump, empty, 'a1H', 'forwardAirAttack1H'],
       [jump, back, 'a1H', 'forwardAirAttack1H'],
-      [jump, { ...empty, down: true }, 'a1H', 'airAttack1H'],
+      [jump, { ...empty, down: true }, 'a1H', 'siberianSplash'],
       [{ ...back, up: true }, forward, 'a1H', 'airAttack1H'],
       [{ ...empty, up: true }, forward, 'a1H', 'airAttack1H'],
       [jump, empty, 'a1L', 'airAttack1'],

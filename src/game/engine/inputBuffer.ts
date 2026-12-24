@@ -1,6 +1,7 @@
 import { SOY_CLOSE_RANGE, soyNormal, soySpecial, soyThrow } from '../soyMoves';
 import { CHARACTERS } from '../characters';
 import { isDamianSpin } from '../damianSpins';
+import { biteGrab, canBiteGrab } from '../damianThrows';
 import { dylanThrow } from '../dylanThrows';
 import {
   BufferedMoveIntent,
@@ -678,15 +679,52 @@ function resolveDylanCommandNormal(
 export function consumeBufferedNormal(
   f: FighterRuntime,
   input: InputState,
-  airborne: boolean
+  airborne: boolean,
+  opponent?: FighterRuntime
 ): MoveData | null {
   const norm = f.inputBuffer.normal;
   if (!norm || norm.ttl <= 0) return null;
 
   const cfg = CHARACTERS[f.charId];
   const crouching = norm.crouching || input.down;
+  if (f.charId === 'damian' && !airborne && !crouching && norm.direction === 6 && norm.button === 'a1H' &&
+      (f.state === 'IDLE' || f.state === 'WALK_FWD' || f.state === 'WALK_BACK') &&
+      opponent && canBiteGrab(f, opponent)) return biteGrab;
+  if (f.charId === 'damian' && airborne && f.vy > 0 && norm.button === 'a2H' && norm.crouching) {
+    return {
+      ...cfg.moves.airA2,
+      name: 'Knee Drop',
+      anim: 'kneeDrop',
+      startup: 3,
+      active: 11,
+      recovery: 0,
+      hitbox: { x: 16, y: -53, w: 37, h: 42 },
+    };
+  }
+  if (f.charId === 'damian' && airborne && norm.button === 'a1M' && norm.crouching) {
+    return {
+      ...cfg.moves.airA1,
+      name: 'Jump Headbutt',
+      anim: 'jumpHeadbutt',
+      startup: 3,
+      active: 5,
+      recovery: 4,
+      hitbox: { x: 38, y: -190, w: 29, h: 36 },
+    };
+  }
+  if (f.charId === 'damian' && airborne && norm.button === 'a1H' && norm.crouching) {
+    // The chest and trailing legs share one hit, even when the jump changes sides.
+    return {
+      ...cfg.moves.airA1,
+      name: 'Siberian Splash',
+      anim: 'siberianSplash',
+      active: 17,
+      recovery: 0,
+      hitbox: { x: -78, y: -126, w: 182, h: 64 },
+    };
+  }
   // Damian's velocity and facing are fixed at takeoff, even after releasing forward.
-  if (f.charId === 'damian' && airborne && f.vx * f.facing > 0 && norm.button === 'a1H' && !crouching) {
+  if (f.charId === 'damian' && airborne && f.vx * f.facing > 0 && norm.button === 'a1H') {
     return {
       ...cfg.moves.airA1,
       name: 'Forward Jumping Heavy Punch',

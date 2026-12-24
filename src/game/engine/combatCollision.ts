@@ -1,5 +1,5 @@
 import { CHARACTERS } from '../characters';
-import { carryPiledriver, isPiledriver, PILEDRIVER } from '../damianThrows';
+import { BITE, biteSheetTick, canBiteGrab, carryBiteGrab, carryPiledriver, isPiledriver, PILEDRIVER } from '../damianThrows';
 import { CLOTHESLINE_END, CLOTHESLINE_TURN, isDamianSpin, lariatArms } from '../damianSpins';
 import { carryDylanThrow, startDylanThrow } from '../dylanThrows';
 import { animationFor, DAMIAN_CLOTHESLINE_CELLS, DOCKSIDE_SLAM, frameTicks, SPRITE_BAKE_SCALE } from '../sprites/spriteMetadata';
@@ -16,6 +16,7 @@ import {
   spawnEffect,
   spinningBirdKickFrame,
   triggerCombatDamageShake,
+  triggerCombatShake,
 } from './combatHelpers';
 import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y, STAGE_WIDTH } from './constants';
 import { spawnHitsparkBurst } from './hitsparks';
@@ -26,12 +27,14 @@ import type { DamageShakeCategory } from './screenShake';
 function isBlockingMove(
   defender: FighterRuntime,
   moveHitLevel: MoveData['hitLevel'],
-  defenderInput: InputState
+  defenderInput: InputState,
+  facing = defender.facing
 ): boolean {
   if (defender.y < GROUND_Y) return false; // No air blocking
   if (
     defender.state !== 'IDLE' &&
     defender.state !== 'WALK_BACK' &&
+    !(defender.state === 'WALK_FWD' && facing !== defender.facing) &&
     defender.state !== 'CROUCH' &&
     defender.state !== 'CROUCH_DOWN' &&
     defender.state !== 'BLOCK_STAND' &&
@@ -40,7 +43,7 @@ function isBlockingMove(
     return false;
   }
 
-  const dir = toRelativeNumpad(defenderInput, defender.facing);
+  const dir = toRelativeNumpad(defenderInput, facing);
   const holdingBack = dir === 4 || dir === 1 || dir === 7;
   if (!holdingBack) return false;
 
@@ -72,8 +75,9 @@ function applyStrikeHit(
   contactY: number,
   reaction: StrikeReaction = 'hitstun'
 ): void {
-  // A rear sweep pushes the target away without turning Damian mid-spin.
-  const strikeFacing = isDamianSpin(move.id) && defender.x !== attacker.x
+  // A rear sweep or splash pushes away from the contact side without turning Damian.
+  const splash = move.anim === 'siberianSplash';
+  const strikeFacing = (isDamianSpin(move.id) || splash) && defender.x !== attacker.x
     ? (defender.x > attacker.x ? 1 : -1) : attacker.facing;
   // Check armor on defender
   if (
@@ -98,7 +102,10 @@ function applyStrikeHit(
     return;
   }
 
-  const blocked = !move.isCommandGrab && isBlockingMove(defender, move.hitLevel, defenderInput);
+  // Both fighters have moved now. A defender who stepped first may still face the old side.
+  const guardFacing = splash && defender.y >= GROUND_Y ? (strikeFacing === 1 ? -1 : 1) : defender.facing;
+  const blocked = !move.isCommandGrab && isBlockingMove(defender, move.hitLevel, defenderInput, guardFacing);
+  if (splash) defender.facing = guardFacing;
 
   if (blocked) {
     defender.health = Math.max(0, defender.health - move.chipDamage);
@@ -170,7 +177,10 @@ function applyStrikeHit(
   defender.health = Math.max(0, defender.health - move.damage);
   const isKO = defender.health <= 0;
   // A projectile already in flight can break the grip after the catch.
-  if (isPiledriver(defender) && attacker.bodyToss) {
+  if (attacker.bodyToss?.bite) {
+    attacker.bodyToss = undefined;
+    attacker.stunFrames = Math.min(4, attacker.stunFrames);
+  } else if (isPiledriver(defender) && attacker.bodyToss) {
     attacker.bodyToss = undefined;
     attacker.stunFrames = Math.min(32, attacker.stunFrames);
     attacker.vy = 0;
@@ -228,7 +238,21 @@ function applyStrikeHit(
     defender.state = 'HITSTUN';
     defender.stateFrame = 0;
     defender.stunFrames = move.hitstun;
+    if (move.anim === 'biteGrab') {
+      // One damage award on catch. Keep both clocks aligned even on a late catch.
+      defender.bodyToss = {
+        bite: true, dx: defender.x - attacker.x, dy: 0,
+        releaseTick: BITE.release - attacker.stateFrame,
+      };
+      defender.stunFrames = BITE.defenderFree - attacker.stateFrame;
+      defender.vy = 0;
+      reaction = 'hitstun';
+    }
     setAnim(defender, reaction, true);
+    // Use a planted, upright reaction so the jaw meets the head on each snap.
+    if (move.anim === 'biteGrab' && (defender.charId === 'lorena' || defender.charId === 'damian')) {
+      defender.animFrame = 2;
+    }
     // Light hits start on the smaller recoil, including on a re-hit during recovery.
     if (defender.charId === 'lorena' && !isHeavy) defender.animFrame = 1;
   }
@@ -320,9 +344,27 @@ function carrySoyThrow(soy: FighterRuntime, target: FighterRuntime): boolean {
 // Vertical distance from the floor, starting with the scoop and ending just before impact.
 const docksideLift = [0, 4, 12, 22, 38, 58, 78, 86, 86, 78, 60, 32] as const;
 
-function carryBodyToss(thrower: FighterRuntime, target: FighterRuntime): boolean {
+function carryBodyToss(state: MatchState, thrower: FighterRuntime, target: FighterRuntime): boolean {
   const toss = target.bodyToss;
   if (!toss || target.stateFrame > toss.releaseTick) return false;
+  if (toss.bite) {
+    if (target.stateFrame === toss.releaseTick || thrower.currentMove?.anim !== 'biteGrab') {
+      target.bodyToss = undefined;
+      return false;
+    }
+    carryBiteGrab(thrower, target, toss.dx);
+    if (biteSheetTick(thrower.stateFrame) === BITE.first) {
+      // The jaw is at (274, 142) in the painted contact cell.
+      const scale = CHARACTERS.damian.spriteScale / SPRITE_BAKE_SCALE;
+      spawnHitsparkBurst(state, 'light', thrower.x + 82 * scale * thrower.facing,
+        thrower.y - 274 * scale, thrower.facing, '#FFCE62');
+      target.hitShakeFrames = 3;
+      target.hitFlashFrames = 2;
+      triggerCombatShake(state, 'light', thrower.facing);
+      state.audioEvents.push('hitLight');
+    }
+    return true;
+  }
   if (thrower.state !== 'ATTACK' || !thrower.currentMove?.isCommandGrab) {
     // A projectile interrupted the grip. Let gravity take over immediately.
     toss.releaseTick = target.stateFrame;
@@ -385,14 +427,24 @@ export function resolvePushboxesAndBounds(state: MatchState): void {
   f1.x = Math.max(ARENA_LEFT, Math.min(ARENA_RIGHT, f1.x));
   f2.x = Math.max(ARENA_LEFT, Math.min(ARENA_RIGHT, f2.x));
 
-  if (carryBodyToss(f1, f2) || carryBodyToss(f2, f1)) return;
+  if (carryBodyToss(state, f1, f2) || carryBodyToss(state, f2, f1)) return;
   if (carrySoyThrow(f1, f2) || carrySoyThrow(f2, f1)) return;
 
   // Only separate if vertical ranges overlap
   const vOverlap = Math.abs(f1.y - f2.y) < 128;
   if (!vOverlap) return;
 
-  const minSep = (cfg1.pushWidth + cfg2.pushWidth) * 0.5;
+  let minSep = (cfg1.pushWidth + cfg2.pushWidth) * 0.5;
+  // Allow the horizontal dive to clear a grounded fighter. Restore space as the feet come down.
+  const splash = f1.currentMove?.anim === 'siberianSplash' ? f1 : f2.currentMove?.anim === 'siberianSplash' ? f2 : null;
+  const target = splash === f1 ? f2 : f1;
+  if (splash && target.y === GROUND_Y) {
+    // Never swap sides by pinning both pivots against the same wall.
+    const room = Math.min(target.x - ARENA_LEFT, ARENA_RIGHT - target.x);
+    const height = GROUND_Y - splash.y;
+    minSep -= Math.min(room, minSep * Math.min(1, height / 76));
+    if (height < 76) minSep = Math.max(6, minSep);
+  }
   const dx = f2.x - f1.x;
   const absDx = Math.abs(dx);
 
@@ -438,10 +490,12 @@ const damianContact: Partial<Record<FighterRuntime['animId'], readonly [number, 
   crouchAttack2: [202, 26],
   airAttack1: [158, 160],
   airAttack1M: [158, 129],
+  jumpHeadbutt: [108, 308],
   airAttack1H: [158, 117],
   airAttack2: [160, 115],
   airAttack2M: [160, 103],
   airAttack2H: [160, 98],
+  kneeDrop: [91, 60],
 };
 
 export function resolveCombatCollisions(state: MatchState, inputs: [InputState, InputState]): void {
@@ -462,6 +516,7 @@ export function resolveCombatCollisions(state: MatchState, inputs: [InputState, 
     // Projectile moves spawn a projectile instead of hitting via melee unless close? Let's keep projectile clean!
     if (m.projectile) continue;
     if (m.isCommandGrab) {
+      if (m.anim === 'biteGrab' && !canBiteGrab(attacker, defender)) continue;
       if (isPiledriver(attacker) && (defender.bodyToss || defender.state === 'HITSTUN' ||
           defender.state === 'BLOCK_STAND' || defender.state === 'BLOCK_CROUCH' ||
           defender.state === 'WAKEUP' || (defender.x - attacker.x) * attacker.facing <= 0)) continue;
@@ -474,6 +529,7 @@ export function resolveCombatCollisions(state: MatchState, inputs: [InputState, 
 
     if (attacker.stateFrame >= m.startup && attacker.stateFrame < m.startup + m.active) {
       if (defender.invulnFrames > 0 || defender.state === 'KNOCKDOWN') continue;
+      if (m.anim === 'jumpHeadbutt' && defender.y >= GROUND_Y) continue;
 
       let box = m.hitbox;
       let sweepCell: number | undefined;
@@ -495,7 +551,7 @@ export function resolveCombatCollisions(state: MatchState, inputs: [InputState, 
         box = shoryukenHitbox(attacker.stateFrame, m, CHARACTERS.soy.gravity);
       }
       const hb = getWorldBox(attacker, box);
-      const hurt = getFighterHurtbox(defender);
+      const hurt = getFighterHurtbox(defender, m.anim);
       if (boxesOverlap(hb, hurt)) {
         const hitIdx = attacker.moveHitCount;
         attacker.moveHitCount += 1;
@@ -546,6 +602,10 @@ export function resolveCombatCollisions(state: MatchState, inputs: [InputState, 
           const scale = CHARACTERS.damian.spriteScale / SPRITE_BAKE_SCALE;
           impactX = attacker.x + attacker.facing * reach * scale;
           impactY = attacker.y - height * scale;
+        } else if (m.anim === 'siberianSplash') {
+          // The underside slopes from the trailing knee to the chest on the painted cell.
+          const reach = (impactX - attacker.x) * attacker.facing;
+          impactY = attacker.y - Math.max(73, 83 + 0.22 * reach);
         } else if (attacker.charId === 'damian' && m.anim === 'forwardAirAttack1H') {
           // Follow the sleeve at close range and cap the spark at the painted knuckles.
           const scale = CHARACTERS.damian.spriteScale / SPRITE_BAKE_SCALE;

@@ -1,6 +1,6 @@
 import { CHARACTERS } from '../characters';
 import { CLOTHESLINE_END } from '../damianSpins';
-import { isPiledriver, piledriverSheetTick } from '../damianThrows';
+import { biteSheetTick, isPiledriver, piledriverSheetTick } from '../damianThrows';
 import { hurricaneFrame, shoryukenFrame } from '../soyMoves';
 import { animationFor, frameTicks, LORENA_FLIP_DIVE, type SpriteAnimationMeta } from '../sprites/spriteMetadata';
 import { AnimationId, Box, FighterRuntime, MatchState, MoveData } from '../types';
@@ -200,6 +200,7 @@ export function advanceAnimation(f: FighterRuntime): boolean {
     f.animFrame = frame;
     return changed;
   }
+  if (f.bodyToss?.bite) return false;
   if (f.state === 'HITSTUN' && (
     ((f.charId === 'soy' || f.charId === 'dylan' || f.charId === 'damian') && f.animId === 'hitstun') ||
     f.animId === 'closeAbdomenHit' || f.animId === 'closeHeadHit' || f.animId === 'crouchingHit'
@@ -281,7 +282,9 @@ export function advanceAnimation(f: FighterRuntime): boolean {
   if (f.charId === 'damian' && f.state === 'ATTACK' && meta.frameDurations && f.animId === f.currentMove?.anim) {
     // Settle into the opening pose after a blocked or missed Clothesline.
     const recovering = f.animId === 'spinningClothesline' && f.stateFrame >= CLOTHESLINE_END;
-    const frame = recovering ? 0 : frameAtTick(meta, isPiledriver(f) ? piledriverSheetTick(f.stateFrame) : f.stateFrame);
+    const tick = isPiledriver(f) ? piledriverSheetTick(f.stateFrame)
+      : f.animId === 'biteGrab' ? biteSheetTick(f.stateFrame) : f.stateFrame;
+    const frame = recovering ? 0 : frameAtTick(meta, tick);
     // A missed grab returns to guard visually. The full recovery still locks controls.
     if (f.currentMove.isCommandGrab && !f.moveHasHit &&
         f.stateFrame >= f.currentMove.startup + f.currentMove.active) {
@@ -610,15 +613,18 @@ export function hasCrouchingHurtbox(f: FighterRuntime): boolean {
 }
 
 export function getFighterHurtbox(
-  f: FighterRuntime
+  f: FighterRuntime,
+  incoming?: AnimationId
 ): { left: number; right: number; top: number; bottom: number } {
   const cfg = CHARACTERS[f.charId];
   const h = hasCrouchingHurtbox(f) ? Math.round(cfg.pushHeight * 0.68) : cfg.pushHeight;
+  // The normal body box ends at the shoulders. Include the head for the air-to-air headbutt.
+  const head = incoming === 'jumpHeadbutt' && f.y < GROUND_Y ? 44 : 0;
   const w = cfg.pushWidth + 8;
   return {
     left: f.x - w / 2,
     right: f.x + w / 2,
-    top: f.y - h,
+    top: f.y - h - head,
     bottom: f.y,
   };
 }

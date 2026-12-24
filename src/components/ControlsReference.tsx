@@ -53,6 +53,22 @@ export function ControlsReference({ characterId }: ControlsReferenceProps) {
                 <span className="text-slate-300">Forward Jumping Heavy Punch</span>
                 <span className="font-mono-nums text-xs text-amber-300">L during forward jump</span>
               </div>
+              <div className="flex items-center justify-between px-3.5 py-2.5">
+                <span className="text-slate-300">Siberian Splash</span>
+                <span className="font-mono-nums text-xs text-amber-300">S + L in air</span>
+              </div>
+              <div className="flex items-center justify-between px-3.5 py-2.5">
+                <span className="text-slate-300">Jump Headbutt</span>
+                <span className="font-mono-nums text-xs text-amber-300">S + K in air</span>
+              </div>
+              <div className="flex items-center justify-between px-3.5 py-2.5">
+                <span className="text-slate-300">Knee Drop</span>
+                <span className="font-mono-nums text-xs text-amber-300">S + O while descending</span>
+              </div>
+              <div className="flex items-center justify-between px-3.5 py-2.5">
+                <span className="text-slate-300">Bite Grab</span>
+                <span className="font-mono-nums text-xs text-amber-300">Toward + L up close</span>
+              </div>
             </>
           )}
           <div className="flex items-center justify-between px-3.5 py-2.5">
