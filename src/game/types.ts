@@ -285,7 +285,7 @@ export type FighterStateKind =
 
 export interface FighterRuntime {
   /** Defender's offset at the catch, and the tick of release relative to that catch. */
-  bodyToss?: { dx: number; dy: number; releaseTick: number; slamImpactTick?: number; dylanRotation?: number; standing?: boolean };
+  bodyToss?: { dx: number; dy: number; releaseTick: number; slamImpactTick?: number; dylanRotation?: number; standing?: boolean; flight?: number };
   opponentDistance?: number;
   opponentGrounded?: boolean;
   opponentInAirGrabRange?: boolean;

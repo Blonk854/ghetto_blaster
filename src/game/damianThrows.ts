@@ -313,6 +313,95 @@ export function tippedPose(thrower: FighterRuntime): { height: number; degrees: 
   return null;
 }
 
+// Catch a jumper, lift to the shoulder and throw overhead. The opponent flies behind Damian.
+export const AIR_TOSS = { lift: 8, release: 13, end: 20 } as const;
+
+export const aerialShoulderToss: MoveData = {
+  id: 'airA1', name: 'Aerial Shoulder Toss', anim: 'aerialShoulderToss',
+  startup: 3, active: 4, recovery: 6, // A miss. A catch commits to the full toss.
+  damage: 120, chipDamage: 0, hitstop: 8, hitstun: 32, blockstun: 0,
+  knockbackX: -8, knockbackY: 0, knockdown: true,
+  hitLevel: 'mid', isCommandGrab: true, isAirGrab: true, cancelable: false,
+  hitbox: { x: -8, y: -150, w: 84, h: 150 },
+};
+
+export function isAirToss(f: FighterRuntime): boolean {
+  return f.charId === 'damian' && f.state === 'ATTACK' && f.currentMove?.anim === 'aerialShoulderToss';
+}
+
+export function canAirCatch(f: FighterRuntime, target: FighterRuntime): boolean {
+  const distance = (target.x - f.x) * f.facing;
+  return f.y < GROUND_Y && target.y < GROUND_Y && distance > 0 && distance < BITE.range &&
+    Math.abs(target.y - f.y) < 110 && !target.bodyToss && target.invulnFrames === 0 &&
+    target.state !== 'HITSTUN' && target.state !== 'KNOCKDOWN';
+}
+
+export function airTossSheetTick(tick: number): number {
+  const { lift, release } = AIR_TOSS;
+  return tick < lift ? Math.min(tick, 4) : tick < release ? Math.min(5 + tick - lift, 9) : 10 + tick - release;
+}
+
+/** Belt height of the upright drawing, used while Damian holds the opponent in front. */
+export const standingBelt: Record<CharacterId, number> = { soy: 107, damian: 120, lorena: 100, dylan: 93 };
+
+// Belt relative to Damian. Positive degrees lean the opponent's head toward him.
+const airGrip: Grip = [
+  [7, 104, 136, 4], [8, 111, 168, 10], [9, 117, 190, 16], [11, 112, 198, 32], [12, 60, 236, 62], [13, -33, 261, 0],
+];
+export const airTossPose = (tick: number) => gripAt(airGrip, tick);
+
+export function startAirToss(thrower: FighterRuntime, target: FighterRuntime, gravity: number): void {
+  target.bodyToss = {
+    dx: target.x - thrower.x, dy: target.y - thrower.y, releaseTick: AIR_TOSS.release - thrower.stateFrame,
+  };
+  target.vx = target.vy = 0;
+  // Keep forward momentum only, so he never drifts back under the opponent he throws.
+  if (thrower.vx * thrower.facing < 0) thrower.vx = 0;
+  // A low catch gets just enough lift to finish the toss before landing.
+  const ticks = AIR_TOSS.end - thrower.stateFrame;
+  const height = GROUND_Y - thrower.y;
+  thrower.vy = Math.min(thrower.vy, (height - 4 - gravity * ticks * (ticks + 1) / 2) / ticks);
+}
+
+export function carryAirToss(thrower: FighterRuntime, target: FighterRuntime, gravity: number): void {
+  const toss = target.bodyToss!;
+  const { release } = AIR_TOSS;
+  const tick = thrower.stateFrame;
+  const caught = tick - target.stateFrame;
+  const face = thrower.facing;
+  // Leave room between Damian and a wall behind him for the landing.
+  const room = Math.min(80, Math.max(0, tick - 3) * 8);
+  thrower.x = Math.max(ARENA_LEFT + (face > 0 ? room : 0), Math.min(ARENA_RIGHT - (face < 0 ? room : 0), thrower.x));
+  const thrown = tick === release;
+  const belt = (thrown ? bellyUp[target.charId].belt : standingBelt[target.charId]);
+  const pose = airTossPose(tick);
+  // Pull from the actual catch point into the hands.
+  const pull = Math.min(1, (tick - caught) / Math.max(1, 7 - caught));
+  const dx = toss.dx + (pose.x * face - toss.dx) * pull;
+  target.x = Math.max(ARENA_LEFT, Math.min(ARENA_RIGHT, thrower.x + dx));
+  thrower.x = target.x - dx;
+  target.y = Math.min(GROUND_Y - 1, thrower.y + toss.dy + (belt - pose.height - toss.dy) * pull);
+  target.facing = thrown ? face : face === 1 ? -1 : 1;
+  target.vx = thrown ? -8 * face : 0;
+  target.vy = thrown ? 6 : 0;
+  if (!thrown) return;
+  // Time the turn in the air to the landing.
+  let { y, vy } = target;
+  let flight = 0;
+  while (y < GROUND_Y) {
+    vy += gravity;
+    y += vy;
+    flight++;
+  }
+  toss.flight = flight;
+}
+
+/** Head-down turn after the release, ending level for the landing. */
+export function airTossTurn(target: FighterRuntime): number {
+  const { flight, releaseTick } = target.bodyToss!;
+  return -54 * Math.sin(Math.PI * Math.min(1, (target.stateFrame - releaseTick) / flight!));
+}
+
 // Attack ticks exclude hitstop. Only the live throw repeats cells 5–8.
 export const PILEDRIVER = {
   scoop: 15, lift: 21, turn: 12, impact: 45, release: 51, end: 59,

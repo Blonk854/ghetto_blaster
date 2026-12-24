@@ -1,7 +1,7 @@
 import { CHARACTERS } from '../characters';
 import { AIR_TOSS_RELEASE } from '../dylanThrows';
 import {
-  BITE, CHEST_GRAB, FACE_GRAB, groundedThrow, isChestGrab, isFaceGrab, isGrounder, isGroundedThrow, isPiledriver, isSuplex, PILEDRIVER, piledriverHeight, SUPLEX,
+  AIR_TOSS, BITE, CHEST_GRAB, FACE_GRAB, groundedThrow, isAirToss, isChestGrab, isFaceGrab, isGrounder, isGroundedThrow, isPiledriver, isSuplex, PILEDRIVER, piledriverHeight, SUPLEX,
 } from '../damianThrows';
 import { shoryukenFlightTicks } from '../soyMoves';
 import { animationFor, frameTicks, LORENA_FLIP_GUARD, SPRITE_BAKE_SCALE } from '../sprites/spriteMetadata';
@@ -55,6 +55,19 @@ function stepAttackState(
       setAnim(f, 'jumpDescent');
     }
     return true;
+  }
+
+  if (isAirToss(f)) {
+    if (f.stateFrame < (f.moveHasHit ? AIR_TOSS.end : total)) {
+      stepJumpFlight(state, f, cfg);
+      return true;
+    }
+    // Come down facing the opponent he just threw over his head.
+    if (f.moveHasHit) f.facing = opp.x >= f.x ? 1 : -1;
+    f.currentMove = null;
+    f.state = 'JUMP';
+    f.stateFrame = 0;
+    return false;
   }
 
   // Return to the same jump arc after recovery, advancing physics once per tick.
@@ -246,6 +259,7 @@ function spawnWallDust(state: MatchState, f: FighterRuntime, cfg: CharacterConfi
 function stepAirborneState(
   state: MatchState,
   f: FighterRuntime,
+  opp: FighterRuntime,
   cfg: CharacterConfig,
   input: InputState
 ): void {
@@ -263,11 +277,12 @@ function stepAirborneState(
     spawnWallDust(state, f, cfg);
   }
 
-  const airMove = tryStartAttack(f, input, true);
+  const airMove = tryStartAttack(f, input, true, opp);
   if (airMove) {
     beginMove(state, f, airMove);
     if (f.charId === 'damian' && (airMove.anim === 'forwardAirAttack1H' ||
-        airMove.anim === 'siberianSplash' || airMove.anim === 'jumpHeadbutt' || airMove.anim === 'kneeDrop')) {
+        airMove.anim === 'siberianSplash' || airMove.anim === 'jumpHeadbutt' || airMove.anim === 'kneeDrop' ||
+        airMove.anim === 'aerialShoulderToss')) {
       stepJumpFlight(state, f, cfg);
     }
     return;
@@ -606,7 +621,7 @@ export function stepFighterControl(
 
   const nowAirborne = f.y < GROUND_Y;
   if (nowAirborne || f.state === 'JUMP' || f.state === 'WALL_JUMP') {
-    stepAirborneState(state, f, cfg, input);
+    stepAirborneState(state, f, opp, cfg, input);
     return;
   }
 

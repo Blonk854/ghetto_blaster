@@ -1,7 +1,8 @@
 import { CHARACTERS } from '../characters';
 import {
-  BITE, biteSheetTick, canCloseGrab, carryBiteGrab, carryFaceGrab, carryGroundedThrow, carryPiledriver, CHEST_GRAB,
+  BITE, biteSheetTick, canAirCatch, canCloseGrab, carryAirToss, carryBiteGrab, carryFaceGrab, carryGroundedThrow, carryPiledriver, CHEST_GRAB,
   FACE_GRAB, faceHold, groundedThrow, isChestGrab, isFaceGrab, isGroundedThrow, isPiledriver, isStandingThrow, PILEDRIVER,
+  isAirToss, startAirToss,
 } from '../damianThrows';
 import { CLOTHESLINE_END, CLOTHESLINE_TURN, isDamianSpin, lariatArms } from '../damianSpins';
 import { carryDylanThrow, startDylanThrow } from '../dylanThrows';
@@ -203,7 +204,7 @@ function applyStrikeHit(
   if (airborneKnockdown) {
     defender.vy = move.knockbackY < 0 ? move.knockbackY : -6.2;
     const grounded = isGroundedThrow(attacker);
-    const slam = attacker.charId === 'damian' && move.isCommandGrab && !grounded;
+    const slam = attacker.charId === 'damian' && move.isCommandGrab && !grounded && !move.isAirGrab;
     const bodyToss = attacker.charId === 'lorena' && move.isCommandGrab;
     // Start the lift off the floor so grounded knockdown friction doesn't cancel it.
     if ((clotheslineFinish && defender.y >= GROUND_Y) ||
@@ -226,6 +227,8 @@ function applyStrikeHit(
         slamImpactTick,
         releaseTick: timing.release - 1 - attacker.stateFrame,
       };
+    } else if (isAirToss(attacker)) {
+      startAirToss(attacker, defender, CHARACTERS.damian.gravity);
     } else if (grounded) {
       defender.stunFrames = move.hitstun;
       defender.vy = 0;
@@ -403,6 +406,10 @@ function carryBodyToss(state: MatchState, thrower: FighterRuntime, target: Fight
     target.vy = 0;
     return false;
   }
+  if (isAirToss(thrower)) {
+    carryAirToss(thrower, target, CHARACTERS[target.charId].gravity);
+    return true;
+  }
   if (isGroundedThrow(thrower)) {
     carryGroundedThrow(thrower, target, toss.dx);
     if (isChestGrab(thrower) && thrower.stateFrame === CHEST_GRAB.press) {
@@ -535,6 +542,7 @@ const damianContact: Partial<Record<FighterRuntime['animId'], readonly [number, 
   jumpHeadbutt: [108, 308],
   faceGrab: [96, 321],
   chestGrab: [98, 281],
+  aerialShoulderToss: [141, 210],
   airAttack1H: [158, 117],
   airAttack2: [160, 115],
   airAttack2M: [160, 103],
@@ -564,6 +572,7 @@ export function resolveCombatCollisions(state: MatchState, inputs: [InputState, 
       if (isPiledriver(attacker) && (defender.bodyToss || defender.state === 'HITSTUN' ||
           defender.state === 'BLOCK_STAND' || defender.state === 'BLOCK_CROUCH' ||
           defender.state === 'WAKEUP' || (defender.x - attacker.x) * attacker.facing <= 0)) continue;
+      if (isAirToss(attacker) && !canAirCatch(attacker, defender)) continue;
       if (m.isAirGrab) {
         if (defender.y >= GROUND_Y) continue;
       } else if (defender.y < GROUND_Y || defender.state === 'LAND') {

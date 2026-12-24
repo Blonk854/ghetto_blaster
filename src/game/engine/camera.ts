@@ -1,6 +1,6 @@
 import { CHARACTERS } from '../characters';
 import { isDamianSpin } from '../damianSpins';
-import { GROUNDER, isGrounder, isPiledriver, isSuplex, PILEDRIVER, SUPLEX } from '../damianThrows';
+import { AIR_TOSS, GROUNDER, isAirToss, isGrounder, isPiledriver, isSuplex, PILEDRIVER, SUPLEX } from '../damianThrows';
 import { FighterRuntime, MatchState } from '../types';
 import { GROUND_Y, STAGE_HEIGHT, STAGE_WIDTH } from './constants';
 
@@ -45,6 +45,8 @@ function fighterTop(f: FighterRuntime, opponent: FighterRuntime): number {
   // Make room for the opponent held overhead from the catch, before the lift.
   if (f.moveHasHit && ((isSuplex(f) && f.stateFrame < SUPLEX.fall) ||
       (isGrounder(f) && f.stateFrame < GROUNDER.slam))) return f.y - 414;
+  // The toss lifts the opponent far above a jump. Start easing up from the catch.
+  if (isAirToss(f) && f.moveHasHit && f.stateFrame <= AIR_TOSS.release) return f.y - 261 - 60 - 96;
   // Frame jumping opponents from takeoff, including a neutral jump into a headbutt.
   if (f.charId === 'damian' && ((f.state === 'JUMP' && (f.vx * f.facing > 0 || opponent.y < GROUND_Y)) ||
       f.animId === 'forwardAirAttack1H' || f.animId === 'siberianSplash' ||

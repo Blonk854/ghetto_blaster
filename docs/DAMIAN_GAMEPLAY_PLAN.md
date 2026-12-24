@@ -1,8 +1,31 @@
 # Damian gameplay integration
 
-**15 moves approved · 3 moves pending**
+**16 moves approved · 2 moves pending**
 
 The [artwork checklist](DAMIAN_PAINTED_SPRITE_PLAN.md) covers 64 animation IDs. Integrate and review one move at a time. The live values below are for playtesting. The remaining moves are proposals.
+
+## Aerial Shoulder Toss gameplay review
+
+- [x] Gameplay approved after review of the [60 fps gameplay video](../output/damian-aerial-shoulder-toss/gameplay.mp4), [one-sixth-speed replay](../output/damian-aerial-shoulder-toss/slow.gif), [contact overlay](../output/damian-aerial-shoulder-toss/contact.png) and [grip on all four opponents](../output/damian-aerial-shoulder-toss/align.png).
+
+While airborne, hold toward an airborne opponent and tap medium punch (D + K on the keyboard facing right). The opponent must be in front, within 85 pixels across and 110 pixels up or down. Otherwise the same input gives the regular jumping medium punch. Down + K still gives Jump Headbutt.
+
+Damian reaches on ticks 3–6 and deals 120 damage once, on the catch. He grips the belt, lifts from tick 8 and releases overhead on tick 13. The opponent turns head-down in flight and lands behind him on ticks 31–34. Damian finishes the toss on tick 20, turns to face them and lands from his own jump. Depending on the height of the catch, he can act on ticks 26–34 and the opponent on ticks 78–81, 177–201 pixels away. Timings exclude eight ticks of hitstop on the catch, or fourteen on a knockout.
+
+A catch near the top of the jump keeps Damian’s normal arc and landing. A low catch lifts him just enough to finish the toss before touchdown. With a wall behind him, he shifts forward to make room. The artwork reaches left, so the live move mirrors it toward the opponent.
+
+A grounded opponent cannot be caught. A miss does no damage. Damian stays in the same jump and cannot attack again until tick 13. A projectile that hits Damian breaks the hold. After the release it no longer matters. The CPU sometimes waits for an approaching jumper and catches them in place of a headbutt.
+
+| Match capture | Result |
+| --- | --- |
+| [Neutral jumps](../output/damian-aerial-shoulder-toss/hit.gif) | Damian catches Big Soy near the top and throws him over his head. |
+| [Jumping in](../output/damian-aerial-shoulder-toss/chase.gif) | Facing left, Damian jumps toward Dylan and catches him on the way. |
+| [Low catch](../output/damian-aerial-shoulder-toss/low.gif) | Damian catches Lorena on his way down and still completes the toss. |
+| [Out of the corner](../output/damian-aerial-shoulder-toss/wall.gif) | Damian starts at the wall and leaves Big Soy there. |
+| [Out of range](../output/damian-aerial-shoulder-toss/miss.gif) | At 150 pixels Damian throws his regular jumping medium punch. |
+| [Knockout](../output/damian-aerial-shoulder-toss/ko.gif) | The KO banner and celebration wait for the landing. |
+
+The silent [capture](../output/damian-aerial-shoulder-toss/gameplay.mjs) uses scripted inputs with the match simulation, camera and renderer. Gold marks the grab box and cyan marks the opponent’s hurtbox. The [gameplay tests](../src/game/engine/damianAerialShoulderToss.test.ts) cover both player slots, all four opponents, both walls, every catch tick, high and low catches, hand alignment, competing inputs, misses, CPU use, projectile interruptions, knockouts and timeouts.
 
 ## Chest Grab gameplay review
 

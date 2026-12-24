@@ -1,7 +1,7 @@
 import { CHARACTERS } from '../characters';
 import { CLOTHESLINE_END } from '../damianSpins';
 import {
-  biteSheetTick, chestGrabSheetTick, faceGrabSheetTick, grounderSheetTick, isChestGrab, isFaceGrab, isGrounder, isPiledriver, piledriverSheetTick,
+  airTossSheetTick, biteSheetTick, chestGrabSheetTick, faceGrabSheetTick, grounderSheetTick, isAirToss, isChestGrab, isFaceGrab, isGrounder, isPiledriver, piledriverSheetTick,
 } from '../damianThrows';
 import { hurricaneFrame, shoryukenFrame } from '../soyMoves';
 import { animationFor, frameTicks, LORENA_FLIP_DIVE, type SpriteAnimationMeta } from '../sprites/spriteMetadata';
@@ -287,13 +287,14 @@ export function advanceAnimation(f: FighterRuntime): boolean {
     const tick = isPiledriver(f) ? piledriverSheetTick(f.stateFrame)
       : f.animId === 'biteGrab' ? biteSheetTick(f.stateFrame)
       : isFaceGrab(f) && f.moveHasHit ? faceGrabSheetTick(f.stateFrame)
+      : isAirToss(f) ? airTossSheetTick(f.stateFrame)
       : isChestGrab(f) && f.moveHasHit ? chestGrabSheetTick(f.stateFrame)
       : isGrounder(f) && f.moveHasHit ? grounderSheetTick(f.stateFrame) : f.stateFrame;
     const frame = recovering ? 0 : frameAtTick(meta, tick);
-    // A missed grab returns to guard visually. The full recovery still locks controls.
+    // A missed grab returns to guard or the jump visually. The full recovery still locks controls.
     if (f.currentMove.isCommandGrab && !f.moveHasHit &&
         f.stateFrame >= f.currentMove.startup + f.currentMove.active) {
-      setAnim(f, 'idle');
+      setAnim(f, !f.currentMove.isAirGrab ? 'idle' : f.vy <= 2.2 ? 'jumpApex' : 'jumpDescent');
       return true;
     }
     const changed = frame !== f.animFrame;

@@ -1,6 +1,7 @@
 import { CHARACTERS } from '../characters';
 import {
-  bellyUp, chestHold, chestPhase, FACE_GRAB, faceGrabLift, groundedThrow, isChestGrab, isFaceGrab, isGrounder, isGroundedThrow, isPiledriver, PILEDRIVER, suplexDrop, tippedPose,
+  airTossPose, airTossTurn, bellyUp, chestHold, chestPhase, FACE_GRAB, faceGrabLift, groundedThrow, isAirToss, isChestGrab, isFaceGrab, isGrounder, isGroundedThrow, isPiledriver, PILEDRIVER, standingBelt, suplexDrop,
+  tippedPose,
 } from '../damianThrows';
 import { applyCameraToContext, isOverheadVictory, MatchCameraState } from '../engine/camera';
 import { applyScreenShakeToContext, screenShake } from '../engine/screenShake';
@@ -572,7 +573,9 @@ export function renderMatchScene(
       f.animFrame >= 2 && f.currentMove && f.currentMove.knockbackX > 0;
     // The windup reaches behind his back. Mirror it so both hands hold the opponent in front.
     const windup = isGrounder(f) && f.animId === 'grounder' && f.animFrame === 0;
-    const spriteFacing = forwardThrow || windup ? (f.facing === 1 ? -1 : 1) : f.facing;
+    // The toss was painted reaching left, toward an opponent on that side.
+    const tossing = f.animId === 'aerialShoulderToss';
+    const spriteFacing = forwardThrow || windup || tossing ? (f.facing === 1 ? -1 : 1) : f.facing;
     const shakeX =
       f.hitShakeFrames > 0
         ? (f.hitShakeFrames % 2 === 0 ? 1 : -1) * Math.min(5, Math.ceil(f.hitShakeFrames * 0.6))
@@ -602,6 +605,22 @@ export function renderMatchScene(
         0, 0, center, reversed ? thrower.facing : thrower.facing === 1 ? -1 : 1, cfg.spriteScale);
       ctx.restore();
       if (spinning && thrower.animFrame === 7) drawPiledriverGrip(ctx, thrower);
+      continue;
+    }
+
+    // Hang from the belt through an air catch, then turn over in flight after the release.
+    if (f.bodyToss && (f.bodyToss.flight !== undefined || isAirToss(thrower))) {
+      const flying = f.bodyToss.flight !== undefined;
+      const hold = bellyUp[f.charId];
+      const belt = flying ? hold.belt : standingBelt[f.charId];
+      const degrees = flying ? airTossTurn(f) + hold.tilt
+        : airTossPose(thrower.stateFrame).degrees * Math.min(1, f.stateFrame / 3);
+      ctx.save();
+      ctx.translate(f.x + shakeX, f.y - belt);
+      ctx.rotate(f.facing * degrees * Math.PI / 180);
+      spriteRegistry.drawSpriteFrame(ctx, f.charId, flying ? 'knockdown' : 'hitstun', flying ? hold.frame : 0,
+        flying ? -hold.x * f.facing : 0, belt, f.facing, cfg.spriteScale, flash);
+      ctx.restore();
       continue;
     }
 
@@ -751,6 +770,7 @@ export function renderMatchScene(
       if (isPiledriver(winner) && winner.stateFrame < PILEDRIVER.impact) return;
       if (isGroundedThrow(winner) && winner.stateFrame < groundedThrow(winner).impact) return;
       if (isFaceGrab(winner) && winner.stateFrame < FACE_GRAB.shove) return;
+      if (loser.bodyToss && (isAirToss(winner) || loser.bodyToss.flight !== undefined)) return;
       const winName = CHARACTERS[winner.charId].name.toUpperCase();
       ctx.save();
       if (overheadVictory && loser.charId === 'lorena' && winner.charId !== 'lorena' && winner.charId !== 'damian') {

@@ -85,6 +85,10 @@ export function ControlsReference({ characterId }: ControlsReferenceProps) {
                 <span className="text-slate-300">Chest Grab</span>
                 <span className="font-mono-nums text-xs text-amber-300">Away + K up close</span>
               </div>
+              <div className="flex items-center justify-between px-3.5 py-2.5">
+                <span className="text-slate-300">Aerial Shoulder Toss</span>
+                <span className="font-mono-nums text-xs text-amber-300">Toward + K in air near a jumper</span>
+              </div>
             </>
           )}
           <div className="flex items-center justify-between px-3.5 py-2.5">

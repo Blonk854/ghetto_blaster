@@ -1,7 +1,7 @@
 import { SOY_CLOSE_RANGE, soyNormal, soySpecial, soyThrow } from '../soyMoves';
 import { CHARACTERS } from '../characters';
 import { isDamianSpin } from '../damianSpins';
-import { biteGrab, canCloseGrab, chestGrab, faceGrab, grounder, suplex } from '../damianThrows';
+import { aerialShoulderToss, biteGrab, canAirCatch, canCloseGrab, chestGrab, faceGrab, grounder, suplex } from '../damianThrows';
 import { dylanThrow } from '../dylanThrows';
 import {
   BufferedMoveIntent,
@@ -729,6 +729,8 @@ export function consumeBufferedNormal(
       hitbox: { x: -78, y: -126, w: 182, h: 64 },
     };
   }
+  if (f.charId === 'damian' && airborne && !crouching && norm.button === 'a1M' && norm.direction === 6 &&
+      opponent && canAirCatch(f, opponent)) return aerialShoulderToss;
   // Damian's velocity and facing are fixed at takeoff, even after releasing forward.
   if (f.charId === 'damian' && airborne && f.vx * f.facing > 0 && norm.button === 'a1H') {
     return {

@@ -170,11 +170,25 @@ export class CpuController {
       return whiff;
     }
 
+    // Catch most jumpers within arm's reach. Headbutt the rest.
+    if (cpu.charId === 'damian' && cpu.state === 'JUMP' && obs.playerAirborne && cpu.y < GROUND_Y - 40 &&
+        obs.dist < BITE.range && Math.abs(obs.playerY - cpu.y) < 90 && (obs.playerX - cpu.x) * cpu.facing > 0 &&
+        this.rand() < 0.75) {
+      this.currentHold = createEmptyInput();
+      this.decisionCooldown = 20;
+      return { ...this.dirToInput(cpu.facing, 1), a1M: true };
+    }
+
     // Intercept a nearby jumper before committing to a splash or a flying punch.
     if (cpu.charId === 'damian' && cpu.state === 'JUMP' && obs.playerAirborne &&
         cpu.stateFrame >= 6 && cpu.stateFrame <= 23 && obs.dist < 155 &&
         (obs.playerX - cpu.x) * cpu.facing > 0) {
       this.currentHold = createEmptyInput();
+      // Sometimes let the opponent drift into range for the catch instead.
+      if (obs.dist >= BITE.range && cpu.stateFrame <= 14 && this.rand() < 0.45) {
+        this.decisionCooldown = 5;
+        return { ...this.currentHold };
+      }
       this.decisionCooldown = 12;
       return { ...this.currentHold, down: true, a1M: true };
     }
