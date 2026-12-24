@@ -1,6 +1,7 @@
 import { CHARACTERS } from '../characters';
 import {
   BITE, biteSheetTick, canAirCatch, canCloseGrab, carryAirToss, carryBiteGrab, carryFaceGrab, carryGroundedThrow, carryPiledriver, CHEST_GRAB,
+  DOUBLE_SUPLEX, isDoubleSuplex,
   FACE_GRAB, faceHold, groundedThrow, isChestGrab, isFaceGrab, isGroundedThrow, isPiledriver, isStandingThrow, PILEDRIVER,
   isAirToss, startAirToss,
 } from '../damianThrows';
@@ -412,6 +413,12 @@ function carryBodyToss(state: MatchState, thrower: FighterRuntime, target: Fight
   }
   if (isGroundedThrow(thrower)) {
     carryGroundedThrow(thrower, target, toss.dx);
+    if (isDoubleSuplex(thrower) && thrower.stateFrame === DOUBLE_SUPLEX.slam) {
+      // The first back slam. All of the damage was dealt on the catch.
+      triggerCombatShake(state, 'groundSlam', thrower.facing);
+      spawnEffect(state, 'dust', target.x, GROUND_Y, '#CBD5E1', thrower.facing);
+      state.audioEvents.push('land');
+    }
     if (isChestGrab(thrower) && thrower.stateFrame === CHEST_GRAB.press) {
       // The palm is at (345, 180) in the second painted cell.
       const scale = CHARACTERS.damian.spriteScale / SPRITE_BAKE_SCALE;

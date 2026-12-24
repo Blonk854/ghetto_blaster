@@ -1,6 +1,6 @@
 import { CHARACTERS } from '../characters';
 import {
-  airTossPose, airTossTurn, bellyUp, chestHold, chestPhase, FACE_GRAB, faceGrabLift, groundedThrow, isAirToss, isChestGrab, isFaceGrab, isGrounder, isGroundedThrow, isPiledriver, PILEDRIVER, standingBelt, suplexDrop,
+  airTossPose, airTossTurn, bellyUp, chestHold, chestPhase, DOUBLE_SUPLEX, doubleSuplexPose, downedFrames, FACE_GRAB, faceGrabLift, groundedThrow, isAirToss, isChestGrab, isDoubleSuplex, isFaceGrab, isGrounder, isGroundedThrow, isPiledriver, PILEDRIVER, standingBelt, suplexDrop,
   tippedPose,
 } from '../damianThrows';
 import { applyCameraToContext, isOverheadVictory, MatchCameraState } from '../engine/camera';
@@ -633,6 +633,24 @@ export function renderMatchScene(
       ctx.rotate(pose.facing * (pose.degrees + hold.tilt) * Math.PI / 180);
       spriteRegistry.drawSpriteFrame(ctx, f.charId, 'knockdown', hold.frame,
         -hold.x * pose.facing, hold.belt, pose.facing, cfg.spriteScale);
+      ctx.restore();
+      continue;
+    }
+    if (f.bodyToss && isDoubleSuplex(thrower) && thrower.stateFrame >= DOUBLE_SUPLEX.turn) {
+      const hold = doubleSuplexPose(thrower.stateFrame, thrower.facing);
+      ctx.save();
+      ctx.translate(f.x, GROUND_Y);
+      if (hold.kind === 'down') {
+        const [impact, flat] = downedFrames[f.charId];
+        spriteRegistry.drawSpriteFrame(ctx, f.charId, 'knockdown',
+          thrower.stateFrame < DOUBLE_SUPLEX.slam + 6 ? impact : flat, 0, 0, f.facing, cfg.spriteScale);
+      } else {
+        // Lean over Damian's shoulder from the waist on the way up.
+        const belt = standingBelt[f.charId];
+        ctx.translate(0, -hold.height - belt);
+        ctx.rotate(f.facing * hold.degrees * Math.PI / 180);
+        spriteRegistry.drawSpriteFrame(ctx, f.charId, 'hitstun', 0, 0, belt, f.facing, cfg.spriteScale);
+      }
       ctx.restore();
       continue;
     }

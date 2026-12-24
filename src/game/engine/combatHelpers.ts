@@ -1,7 +1,7 @@
 import { CHARACTERS } from '../characters';
 import { CLOTHESLINE_END } from '../damianSpins';
 import {
-  airTossSheetTick, biteSheetTick, chestGrabSheetTick, faceGrabSheetTick, grounderSheetTick, isAirToss, isChestGrab, isFaceGrab, isGrounder, isPiledriver, piledriverSheetTick,
+  airTossSheetTick, biteSheetTick, chestGrabSheetTick, doubleSuplexSheetTick, faceGrabSheetTick, grounderSheetTick, isAirToss, isChestGrab, isDoubleSuplex, isFaceGrab, isGrounder, isPiledriver, piledriverSheetTick,
 } from '../damianThrows';
 import { hurricaneFrame, shoryukenFrame } from '../soyMoves';
 import { animationFor, frameTicks, LORENA_FLIP_DIVE, type SpriteAnimationMeta } from '../sprites/spriteMetadata';
@@ -287,6 +287,7 @@ export function advanceAnimation(f: FighterRuntime): boolean {
     const tick = isPiledriver(f) ? piledriverSheetTick(f.stateFrame)
       : f.animId === 'biteGrab' ? biteSheetTick(f.stateFrame)
       : isFaceGrab(f) && f.moveHasHit ? faceGrabSheetTick(f.stateFrame)
+      : isDoubleSuplex(f) ? doubleSuplexSheetTick(f.stateFrame)
       : isAirToss(f) ? airTossSheetTick(f.stateFrame)
       : isChestGrab(f) && f.moveHasHit ? chestGrabSheetTick(f.stateFrame)
       : isGrounder(f) && f.moveHasHit ? grounderSheetTick(f.stateFrame) : f.stateFrame;

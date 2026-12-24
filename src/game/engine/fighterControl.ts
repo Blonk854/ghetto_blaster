@@ -1,7 +1,7 @@
 import { CHARACTERS } from '../characters';
 import { AIR_TOSS_RELEASE } from '../dylanThrows';
 import {
-  AIR_TOSS, atomicDropHeight, atomicDropTravel, BITE, CHEST_GRAB, FACE_GRAB, groundedThrow, isAirToss, isAtomicDrop, isChestGrab, isFaceGrab, isGrounder, isGroundedThrow, isPiledriver, isSuplex, PILEDRIVER, piledriverHeight, SUPLEX,
+  AIR_TOSS, atomicDropHeight, atomicDropTravel, BITE, doubleSuplexTravel, CHEST_GRAB, FACE_GRAB, groundedThrow, isAirToss, isAtomicDrop, isChestGrab, isDoubleSuplex, isFaceGrab, isGrounder, isGroundedThrow, isPiledriver, isSuplex, PILEDRIVER, piledriverHeight, SUPLEX,
 } from '../damianThrows';
 import { shoryukenFlightTicks } from '../soyMoves';
 import { animationFor, frameTicks, LORENA_FLIP_GUARD, SPRITE_BAKE_SCALE } from '../sprites/spriteMetadata';
@@ -119,7 +119,10 @@ function stepAttackState(
     f.vx = (m.velocityX ?? 0) * f.facing;
   }
   // Airborne or forward-moving attack physics
-  if (dropping) {
+  if (isDoubleSuplex(f)) {
+    // The painted cells include the height of the second throw.
+    if (f.moveHasHit) f.x += doubleSuplexTravel(f.stateFrame) * f.facing;
+  } else if (dropping) {
     const travel = atomicDropTravel(f.stateFrame, f.moveHasHit);
     if (f.moveHasHit) f.x += travel * f.facing;
     else advanceKick(f, opp, travel);
@@ -201,7 +204,7 @@ function stepAttackState(
   if (f.stateFrame >= total && !(m.launchOnActive && f.y < GROUND_Y)) {
     const prevVx = f.vx;
     f.currentMove = null;
-    if (dropping && f.moveHasHit) {
+    if ((m.id === 'atomicDrop' || m.id === 'doubleRussianSuplex') && f.moveHasHit) {
       // Land from the hop with his usual five-tick crouch.
       f.y = GROUND_Y;
       f.vx = f.vy = f.stunFrames = 0;

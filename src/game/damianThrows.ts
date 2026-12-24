@@ -351,20 +351,126 @@ export function carryAtomicDrop(thrower: FighterRuntime, target: FighterRuntime,
   target.vy = release ? 40 : 0;
 }
 
+// Step around the opponent, suplex, roll over them through a handstand and suplex again in the air.
+// The reach holds seven ticks longer than the painted preview, so every later pose starts seven ticks later.
+const RUSSIAN_DELAY = 7;
+export const DOUBLE_SUPLEX = {
+  turn: 16, lift: 25, arch: 30, slam: 34, pickup: 50, leap: 56, impact: 65, end: 82,
+} as const;
+
+export const doubleRussianSuplex: MoveData = {
+  id: 'doubleRussianSuplex', name: 'Double Russian Suplex', anim: 'doubleRussianSuplex',
+  startup: 13, active: 3, recovery: 36, // A miss. A catch commits to both throws.
+  damage: 230, chipDamage: 0, hitstop: 12, hitstun: 32, blockstun: 0,
+  knockbackX: 8, knockbackY: 0, knockdown: true,
+  hitLevel: 'mid', isSpecial: true, isCommandGrab: true, cancelable: false,
+  hitbox: { x: 8, y: -124, w: 48, h: 92 },
+};
+
+export function isDoubleSuplex(f: FighterRuntime): boolean {
+  return f.charId === 'damian' && f.state === 'ATTACK' && f.currentMove?.id === 'doubleRussianSuplex';
+}
+
+export function doubleSuplexSheetTick(tick: number): number {
+  return tick < 9 ? Math.min(tick, 4) : tick < DOUBLE_SUPLEX.turn ? Math.min(tick - 4, 8) : tick - RUSSIAN_DELAY;
+}
+
+type Path = readonly (readonly [tick: number, value: number])[];
+function follow(path: Path, tick: number): number {
+  if (tick <= path[0][0]) return path[0][1];
+  for (let i = 1; i < path.length; i++) {
+    const [at, value] = path[i];
+    if (tick <= at) return path[i - 1][1] + (value - path[i - 1][1]) * (tick - path[i - 1][0]) / (at - path[i - 1][0]);
+  }
+  return path[path.length - 1][1];
+}
+
+// Damian's position after the catch, always forward of the last until the final handstand.
+const russianSteps: Path = [
+  [15, 0], [20, 109], [25, 125], [30, 148], [34, 160], [40, 193], [43, 241], [46, 293], [50, 349],
+  [56, 344], [61, 329], [65, 293], [70, 268], [73, 255], [77, 249],
+];
+export function doubleSuplexTravel(tick: number): number {
+  return follow(russianSteps, tick) - follow(russianSteps, tick - 1);
+}
+
+type RussianPose = {
+  /** Upright and lifted, belly up in the hands, or down between the two throws. */
+  kind: 'up' | 'tipped' | 'down';
+  x: number; height: number; degrees: number; facing: 1 | -1;
+};
+// Belt relative to Damian. Negative x is behind the painted turn, where he scoops from.
+const russianLift: Grip = [[24, -72, 0, 0], [25, -46, 0, 10], [27, -20, 0, 26], [29, 12, 0, 43]];
+const russianLiftHeight: Path = [[21, 0], [23, 14], [24, 34], [25, 62], [27, 90], [29, 107]];
+const firstArch: Grip = [[30, 88, 211, 29], [31, 106, 186, 11], [32, 114, 146, -7], [33, 118, 84, -22]];
+const secondArch: Grip = [
+  [56, 88, 262, 29], [57, 104, 264, 18], [60, 110, 238, -8],
+  [61, 102, 160, -23], [62, 104, 128, -18], [63, 108, 96, -12], [64, 112, 64, -8],
+];
+const rollover: Path = [[34, 115], [40, 82], [43, 34], [46, -18], [50, -74]];
+const pickup: Grip = [[50, -74, 40, 16], [51, -76, 72, 44], [52, -76, 98, 66]];
+const secondRise: Path = [[52, 0], [53, 6], [54, 30], [55, 62]];
+
+export function doubleSuplexPose(tick: number, face: 1 | -1): RussianPose {
+  const { lift, arch, slam, pickup: grab, leap } = DOUBLE_SUPLEX;
+  const away: 1 | -1 = face === 1 ? -1 : 1;
+  if (tick < arch) {
+    const pose = gripAt(russianLift, Math.max(24, tick));
+    const x = tick < lift ? -74 : pose.x;
+    return { kind: 'up', x, height: follow(russianLiftHeight, tick), degrees: tick < lift ? 0 : pose.degrees, facing: face };
+  }
+  if (tick < slam) return { kind: 'tipped', ...gripAt(firstArch, tick), facing: away };
+  if (tick < grab) return { kind: 'down', x: follow(rollover, tick), height: 0, degrees: 0, facing: away };
+  if (tick < 53) return { kind: 'tipped', ...gripAt(pickup, tick), facing: away };
+  if (tick < leap) {
+    return { kind: 'up', x: follow([[53, -74], [55, -52]], tick), height: follow(secondRise, tick), degrees: (tick - 53) * 10, facing: face };
+  }
+  return { kind: 'tipped', ...gripAt(secondArch, tick), facing: away };
+}
+
+/** Impact and flat drawings for the moment between the throws. */
+export const downedFrames: Record<CharacterId, readonly [number, number]> = {
+  soy: [2, 5], damian: [3, 3], lorena: [3, 6], dylan: [3, 6],
+};
+
+export function carryDoubleSuplex(thrower: FighterRuntime, target: FighterRuntime, catchDx: number): void {
+  const { turn, impact } = DOUBLE_SUPLEX;
+  const tick = thrower.stateFrame;
+  const face = thrower.facing;
+  const pose = doubleSuplexPose(tick, face);
+  // Damian steps past while the opponent stays put, then takes hold from the far side.
+  const passing = Math.max(0, Math.min(1, (tick - turn + 1) / 5));
+  const reach = Math.abs(catchDx);
+  const dx = face * (tick < 21 ? reach + (-74 - reach) * passing : pose.x);
+  // Slide the pair back from either wall together, whichever of them is nearer to it.
+  const margin = Math.min(48, Math.max(0, tick - turn) * 4);
+  let x = thrower.x;
+  x += Math.max(0, ARENA_LEFT + margin - Math.min(x, x + dx));
+  x -= Math.max(0, Math.max(x, x + dx) - (ARENA_RIGHT - margin));
+  thrower.x = x;
+  target.x = x + dx;
+  const belt = pose.kind === 'tipped' ? bellyUp[target.charId].belt : 0;
+  target.y = GROUND_Y - Math.max(1, pose.height - belt);
+  target.facing = tick < 21 && dx * face > 0 ? (face === 1 ? -1 : 1) : pose.facing;
+  const release = tick === impact - 1;
+  target.vx = release ? 12 * face : 0;
+  target.vy = release ? 40 : 0;
+}
+
 /** Throws in which Damian stays low after the impact and gets up on his own clock. */
 export function isGroundedThrow(f: FighterRuntime): boolean {
-  return isSuplex(f) || isGrounder(f) || isChestGrab(f) || isAtomicDrop(f);
+  return isSuplex(f) || isGrounder(f) || isChestGrab(f) || isAtomicDrop(f) || isDoubleSuplex(f);
 }
 
 /** Throws with a recovery worth finishing before a knockout celebration. */
 export const playsOut = (f: FighterRuntime) => isGroundedThrow(f) || isFaceGrab(f);
 
 export const groundedThrow = (f: FighterRuntime) => isSuplex(f) ? SUPLEX : isGrounder(f) ? GROUNDER
-  : isAtomicDrop(f) ? ATOMIC_DROP : CHEST_GRAB;
+  : isAtomicDrop(f) ? ATOMIC_DROP : isDoubleSuplex(f) ? DOUBLE_SUPLEX : CHEST_GRAB;
 
 export function carryGroundedThrow(thrower: FighterRuntime, target: FighterRuntime, catchDx: number): void {
   const carry = isSuplex(thrower) ? carrySuplex : isGrounder(thrower) ? carryGrounder
-    : isAtomicDrop(thrower) ? carryAtomicDrop : carryChestGrab;
+    : isAtomicDrop(thrower) ? carryAtomicDrop : isDoubleSuplex(thrower) ? carryDoubleSuplex : carryChestGrab;
   carry(thrower, target, catchDx);
 }
 
@@ -374,6 +480,10 @@ export function tippedPose(thrower: FighterRuntime): { height: number; degrees: 
   if (isSuplex(thrower) && tick >= SUPLEX.lift) return { ...suplexPose(tick), facing: thrower.facing };
   if (isGrounder(thrower) && tick >= GROUNDER.slam) {
     return { ...grounderPose(tick), facing: thrower.facing === 1 ? -1 : 1 };
+  }
+  if (isDoubleSuplex(thrower) && tick >= DOUBLE_SUPLEX.arch) {
+    const pose = doubleSuplexPose(tick, thrower.facing);
+    return pose.kind === 'tipped' ? pose : null;
   }
   if (isAtomicDrop(thrower) && tick >= ATOMIC_DROP.lift) {
     return { ...atomicDropPose(tick), facing: thrower.facing === 1 ? -1 : 1 };

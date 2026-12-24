@@ -299,10 +299,11 @@ export class CpuController {
           this.decisionCooldown = 60;
           return this.activeScript.shift()!;
         }
-        // Drive a close opponent toward the wall in front with a half-circle forward.
-        if (obs.dist < 105 && !obs.playerAirborne && roll < params.specialRate * 0.42) {
+        // Half-circle forward: the double suplex at point-blank range, or drive them toward the wall in front.
+        const pointBlank = obs.dist < 82 && roll >= params.specialRate * 0.42;
+        if (obs.dist < 105 && !obs.playerAirborne && roll < params.specialRate * (pointBlank ? 0.52 : 0.42)) {
           this.activeScript.push(this.dirToInput(cpu.facing, -1), this.dirToInput(cpu.facing, -1, true));
-          this.queueQuarterCircle(cpu.facing, true, 'a2M');
+          this.queueQuarterCircle(cpu.facing, true, pointBlank ? 'a2H' : 'a2M');
           this.currentHold = createEmptyInput();
           this.decisionCooldown = 50;
           return this.activeScript.shift()!;

@@ -1,6 +1,6 @@
 import { CHARACTERS } from '../characters';
 import { isDamianSpin } from '../damianSpins';
-import { AIR_TOSS, ATOMIC_DROP, GROUNDER, isAirToss, isAtomicDrop, isGrounder, isPiledriver, isSuplex, PILEDRIVER, SUPLEX } from '../damianThrows';
+import { AIR_TOSS, ATOMIC_DROP, DOUBLE_SUPLEX, GROUNDER, isAirToss, isAtomicDrop, isDoubleSuplex, isGrounder, isPiledriver, isSuplex, PILEDRIVER, SUPLEX } from '../damianThrows';
 import { FighterRuntime, MatchState } from '../types';
 import { GROUND_Y, STAGE_HEIGHT, STAGE_WIDTH } from './constants';
 
@@ -46,7 +46,8 @@ function fighterTop(f: FighterRuntime, opponent: FighterRuntime): number {
   if (f.moveHasHit && ((isSuplex(f) && f.stateFrame < SUPLEX.fall) ||
       (isGrounder(f) && f.stateFrame < GROUNDER.slam))) return f.y - 414;
   // Hold one height through the lift and leap so the camera does not bob with his feet.
-  if (isAtomicDrop(f) && f.moveHasHit && f.stateFrame < ATOMIC_DROP.dive) return GROUND_Y - 414;
+  if (f.moveHasHit && ((isAtomicDrop(f) && f.stateFrame < ATOMIC_DROP.dive) ||
+      (isDoubleSuplex(f) && f.stateFrame < DOUBLE_SUPLEX.impact))) return GROUND_Y - 414;
   // The toss lifts the opponent far above a jump. Start easing up from the catch.
   if (isAirToss(f) && f.moveHasHit && f.stateFrame <= AIR_TOSS.release) return f.y - 261 - 60 - 96;
   // Frame jumping opponents from takeoff, including a neutral jump into a headbutt.

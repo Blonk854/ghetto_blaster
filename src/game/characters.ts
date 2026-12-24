@@ -1,5 +1,5 @@
 import { configureSoy } from './soyMoves';
-import { atomicDrop, spinningPiledriver } from './damianThrows';
+import { atomicDrop, doubleRussianSuplex, spinningPiledriver } from './damianThrows';
 import { spinningClothesline, spinningLariat } from './damianSpins';
 import { CharacterConfig, CharacterId, ExtraSpecialId, MoveData, MoveId } from './types';
 
@@ -414,6 +414,11 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
         summary: 'Half-circle forward up close. Lift, leap and dive on top to carry them toward the corner. A miss leaves Damian open.',
       },
       {
+        name: doubleRussianSuplex.name,
+        input: 'A → S+A → S → S+D → D + Heavy Kick (O)',
+        summary: 'Half-circle forward at point-blank range. Two suplexes from one catch, his strongest throw. A miss leaves Damian wide open.',
+      },
+      {
         name: spinningLariat.name,
         input: 'S → S+D → D + Light or Medium Kick (U/I)',
         summary: 'Spin to knock down jumpers on either side. Crouching opponents can sweep under the arms.',
@@ -439,7 +444,7 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
       {
         pDamage: 1.22,
         kDamage: 1.15,
-        extraSpecials: { special3: spinningPiledriver, spinningLariat, spinningClothesline, atomicDrop },
+        extraSpecials: { special3: spinningPiledriver, spinningLariat, spinningClothesline, atomicDrop, doubleRussianSuplex },
         reach: 1.16,
         speedBonus: -2,
         special1: {

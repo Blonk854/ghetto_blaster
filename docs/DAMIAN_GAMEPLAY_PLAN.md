@@ -1,14 +1,39 @@
 # Damian gameplay integration
 
-**17 moves approved · 1 move pending**
+**18 moves approved**
 
-The [artwork checklist](DAMIAN_PAINTED_SPRITE_PLAN.md) covers 64 animation IDs. Integrate and review one move at a time. The live values below are for playtesting. The remaining moves are proposals.
+The [artwork checklist](DAMIAN_PAINTED_SPRITE_PLAN.md) covers 64 animation IDs. Integrate and review one move at a time. The live values below are for playtesting.
+
+## Double Russian Suplex gameplay review
+
+- [x] Gameplay approved after review of the [60 fps gameplay video](../output/damian-double-russian-suplex/gameplay.mp4), [one-sixth-speed replay](../output/damian-double-russian-suplex/slow.gif), [contact overlay](../output/damian-double-russian-suplex/contact.png) and [grip on all four opponents](../output/damian-double-russian-suplex/align.png).
+
+While grounded, roll ← ↙ ↓ ↘ → and press O within the 20-tick motion window. Mirror the directions when facing left. Both back directions are required. A plain ↓ ↘ → with O still gives Spinning Clothesline, including from a backward walk. U or I on the half-circle gives Atomic Drop. The throw cannot cancel a normal.
+
+This is Damian’s strongest throw, with his slowest grab and shortest reach. He grabs on ticks 13–15 within 85 pixels, without stepping in, and deals 230 damage once, on the catch. The slams add no damage.
+
+He steps around the opponent on tick 16, lifts on 25 and slams them behind his new stance on 34. He rolls over them through a handstand while they lie on the floor, picks them up from tick 50 and leaps into the second suplex on 56. The second slam lands on tick 65. He recovers through another handstand and lands on 82. He can act on tick 87 and the opponent on tick 112, 177 pixels away. Timings exclude twelve ticks of hitstop on the catch, or fourteen on a knockout.
+
+The reach holds seven ticks longer than the staged preview to make the grab slower. Every pose after it keeps its proposed length. The staged path moves the opponent about 340 pixels forward in open space. Near a wall the pair slides back together so both throws finish inside the arena.
+
+Guarding loses to the throw. Jumping or walking back out of reach avoids it, and Damian stays open until tick 52. It cannot catch an opponent in hitstun, blockstun, landing or wakeup. A projectile that hits Damian breaks either throw. The CPU uses it only at point-blank range.
+
+| Match capture | Result |
+| --- | --- |
+| [Close catch](../output/damian-double-russian-suplex/hit.gif) | Damian suplexes Big Soy, rolls over him and suplexes him again. |
+| [Low guard](../output/damian-double-russian-suplex/guard.gif) | Facing left, Damian catches Dylan holding down-back. |
+| [From the wall](../output/damian-double-russian-suplex/wall.gif) | Damian starts at the wall and drives Big Soy back across the arena. |
+| [Corner](../output/damian-double-russian-suplex/corner.gif) | Both slams finish with Lorena in the corner. |
+| [Jump escape](../output/damian-double-russian-suplex/escape.gif) | Big Soy jumps on tick 7 and Damian misses. |
+| [Knockout](../output/damian-double-russian-suplex/ko.gif) | Both slams play out before the KO banner. Damian lands on his feet before he celebrates. |
+
+The silent [capture](../output/damian-double-russian-suplex/gameplay.mjs) uses scripted inputs with the match simulation, camera and renderer. Gold marks the grab box and cyan marks the opponent’s hurtbox. The [gameplay tests](../src/game/engine/damianDoubleRussianSuplex.test.ts) cover both player slots, all four opponents, both walls, every catch tick, competing motions, pose order, hand alignment, misses, cancels, CPU use, projectile interruptions, knockouts and timeouts.
 
 ## Atomic Drop gameplay review
 
 - [x] Gameplay approved after review of the [60 fps gameplay video](../output/damian-atomic-drop/gameplay.mp4), [one-sixth-speed replay](../output/damian-atomic-drop/slow.gif), [contact overlay](../output/damian-atomic-drop/contact.png) and [grip on all four opponents](../output/damian-atomic-drop/align.png).
 
-While grounded, roll ← ↙ ↓ ↘ → and press U or I within the 20-tick motion window. Mirror the directions when facing left. Both back directions are required. Walking back into ↓ ↘ → or skipping the back diagonal still gives Spinning Lariat. The half-circle with O still gives Spinning Clothesline, and rolling back again gives Dockside Slam. The throw cannot cancel a normal.
+While grounded, roll ← ↙ ↓ ↘ → and press U or I within the 20-tick motion window. Mirror the directions when facing left. Both back directions are required. Walking back into ↓ ↘ → or skipping the back diagonal still gives Spinning Lariat. The half-circle with O gives [Double Russian Suplex](#double-russian-suplex-gameplay-review), and rolling back again gives Dockside Slam. The throw cannot cancel a normal.
 
 Damian steps in up to 30 pixels, reaching opponents up to 114 pixels away. He grabs on ticks 11–14 and deals 180 damage once, on the catch. He scoops on tick 15, lifts on 21, leaps on 31 and dives from 39. Both hit the floor on tick 43. He plants his hands, hops back from tick 49 and lands on 58. He can act on tick 63 and the opponent on tick 90, 205 pixels away. The live timing matches the approved holds. Timings exclude ten ticks of hitstop on the catch, or fourteen on a knockout.
 
@@ -20,7 +45,8 @@ Guarding loses to the throw. Jumping or staying out of reach avoids it, and Dami
 | --- | --- | --- | --- |
 | Dockside Slam | 175 | 17 ticks | Fastest of the three, with 7 ticks of startup |
 | Atomic Drop | 180 | 27 ticks | Carries the opponent 211–227 pixels forward |
-| Spinning Piledriver | 210 | 33 ticks | Shortest reach and 32 recovery ticks on a miss |
+| Spinning Piledriver | 210 | 33 ticks | Two spins in place and 32 recovery ticks on a miss |
+| Double Russian Suplex | 230 | 25 ticks | Slowest grab, shortest reach and the longest carry at about 340 pixels |
 
 | Match capture | Result |
 | --- | --- |

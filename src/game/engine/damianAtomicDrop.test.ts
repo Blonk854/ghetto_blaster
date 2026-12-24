@@ -69,7 +69,7 @@ test('A full half-circle forward with U or I throws. Partial and older motions k
       [halfCircle, 'a2M', 'atomicDrop'],
       [[4, 4, 4, 1, 1, 2, 2, 3, 3, 6, 6], 'a2M', 'atomicDrop'],
       [[...halfCircle, 5], 'a2M', 'atomicDrop'],
-      [halfCircle, 'a2H', 'spinningClothesline'],
+      [halfCircle, 'a2H', 'doubleRussianSuplex'],
       [halfCircle, 'a1M', 'special1'],
       [[2, 3, 6], 'a2L', 'spinningLariat'],
       [[2, 3, 6], 'a2M', 'spinningLariat'],
