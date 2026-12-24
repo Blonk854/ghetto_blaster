@@ -278,21 +278,21 @@ test('CPU Damian mixes in the suplex and always uses it to leave the corner', ()
   for (const face of faces) for (const corner of [false, true]) {
     let throws = 0;
     let bites = 0;
-    for (let seed = 1; seed <= 60; seed++) {
+    for (let seed = 1; seed <= 200; seed++) {
       const { state, a, b, forward, step } = match(face, 78);
       if (corner) {
         a.x = face > 0 ? ARENA_LEFT : ARENA_RIGHT;
         b.x = a.x + face * 78;
       }
       const cpu = new CpuController(0);
-      cpu.reset(seed);
+      cpu.reset(seed * 7919); // Neighboring seeds make the same choices.
       for (let t = 0; t < 24 && a.animId !== 'suplex' && a.animId !== 'biteGrab'; t++) {
         step(cpu.sampleInput(state), { ...forward, down: true });
       }
       if (a.animId === 'biteGrab') bites++;
       if (a.animId === 'suplex') throws++;
     }
-    assert.ok(throws > 0 && throws + bites < 30, `${throws} suplexes, ${bites} bites`);
+    assert.ok(throws > 0 && throws + bites < 100, `${throws} suplexes, ${bites} bites`);
     assert.equal(bites > 0, !corner);
   }
 });

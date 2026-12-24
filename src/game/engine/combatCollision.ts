@@ -1,7 +1,7 @@
 import { CHARACTERS } from '../characters';
 import {
-  BITE, biteSheetTick, canCloseGrab, carryBiteGrab, carryGrounder, carryPiledriver, carrySuplex, groundedThrow,
-  isGroundedThrow, isPiledriver, isSuplex, PILEDRIVER,
+  BITE, biteSheetTick, canCloseGrab, carryBiteGrab, carryFaceGrab, carryGrounder, carryPiledriver, carrySuplex, groundedThrow,
+  FACE_GRAB, faceHold, isFaceGrab, isGroundedThrow, isPiledriver, isStandingThrow, isSuplex, PILEDRIVER,
 } from '../damianThrows';
 import { CLOTHESLINE_END, CLOTHESLINE_TURN, isDamianSpin, lariatArms } from '../damianSpins';
 import { carryDylanThrow, startDylanThrow } from '../dylanThrows';
@@ -180,7 +180,7 @@ function applyStrikeHit(
   defender.health = Math.max(0, defender.health - move.damage);
   const isKO = defender.health <= 0;
   // A projectile already in flight can break the grip after the catch.
-  if (attacker.bodyToss?.bite) {
+  if (attacker.bodyToss?.standing) {
     attacker.bodyToss = undefined;
     attacker.stunFrames = Math.min(4, attacker.stunFrames);
   } else if (isPiledriver(defender) && attacker.bodyToss) {
@@ -251,14 +251,24 @@ function applyStrikeHit(
     if (move.anim === 'biteGrab') {
       // One damage award on catch. Keep both clocks aligned even on a late catch.
       defender.bodyToss = {
-        bite: true, dx: defender.x - attacker.x, dy: 0,
+        standing: true, dx: defender.x - attacker.x, dy: 0,
         releaseTick: BITE.release - attacker.stateFrame,
       };
       defender.stunFrames = BITE.defenderFree - attacker.stateFrame;
       defender.vy = 0;
       reaction = 'hitstun';
+    } else if (move.anim === 'faceGrab') {
+      // A finishing grab drops the opponent as the shove begins.
+      defender.bodyToss = {
+        standing: true, dx: defender.x - attacker.x, dy: 0,
+        releaseTick: (isKO ? FACE_GRAB.shove : FACE_GRAB.release) - attacker.stateFrame,
+      };
+      defender.stunFrames = FACE_GRAB.defenderFree - attacker.stateFrame;
+      defender.vy = 0;
+      reaction = 'hitstun';
     }
     setAnim(defender, reaction, true);
+    if (move.anim === 'faceGrab') defender.animFrame = faceHold[defender.charId].frame;
     // Use a planted, upright reaction so the jaw meets the head on each snap.
     if (move.anim === 'biteGrab' && (defender.charId === 'lorena' || defender.charId === 'damian')) {
       defender.animFrame = 2;
@@ -357,10 +367,20 @@ const docksideLift = [0, 4, 12, 22, 38, 58, 78, 86, 86, 78, 60, 32] as const;
 function carryBodyToss(state: MatchState, thrower: FighterRuntime, target: FighterRuntime): boolean {
   const toss = target.bodyToss;
   if (!toss || target.stateFrame > toss.releaseTick) return false;
-  if (toss.bite) {
-    if (target.stateFrame === toss.releaseTick || thrower.currentMove?.anim !== 'biteGrab') {
+  if (toss.standing) {
+    if (target.stateFrame === toss.releaseTick || !isStandingThrow(thrower)) {
       target.bodyToss = undefined;
       return false;
+    }
+    if (isFaceGrab(thrower)) {
+      carryFaceGrab(thrower, target, toss.dx);
+      if (thrower.stateFrame === FACE_GRAB.shove) {
+        setAnim(target, 'closeHeadHit', true);
+        target.animFrame = faceHold[target.charId].shoved;
+        triggerCombatShake(state, 'light', thrower.facing);
+        state.audioEvents.push('hitLight');
+      }
+      return true;
     }
     carryBiteGrab(thrower, target, toss.dx);
     if (biteSheetTick(thrower.stateFrame) === BITE.first) {
@@ -505,6 +525,7 @@ const damianContact: Partial<Record<FighterRuntime['animId'], readonly [number, 
   airAttack1: [158, 160],
   airAttack1M: [158, 129],
   jumpHeadbutt: [108, 308],
+  faceGrab: [96, 321],
   airAttack1H: [158, 117],
   airAttack2: [160, 115],
   airAttack2M: [160, 103],
@@ -530,7 +551,7 @@ export function resolveCombatCollisions(state: MatchState, inputs: [InputState, 
     // Projectile moves spawn a projectile instead of hitting via melee unless close? Let's keep projectile clean!
     if (m.projectile) continue;
     if (m.isCommandGrab) {
-      if ((m.anim === 'biteGrab' || isGroundedThrow(attacker)) && !canCloseGrab(attacker, defender)) continue;
+      if ((isStandingThrow(attacker) || isGroundedThrow(attacker)) && !canCloseGrab(attacker, defender)) continue;
       if (isPiledriver(attacker) && (defender.bodyToss || defender.state === 'HITSTUN' ||
           defender.state === 'BLOCK_STAND' || defender.state === 'BLOCK_CROUCH' ||
           defender.state === 'WAKEUP' || (defender.x - attacker.x) * attacker.facing <= 0)) continue;

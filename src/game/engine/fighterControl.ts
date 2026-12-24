@@ -1,7 +1,7 @@
 import { CHARACTERS } from '../characters';
 import { AIR_TOSS_RELEASE } from '../dylanThrows';
 import {
-  BITE, groundedThrow, isGrounder, isGroundedThrow, isPiledriver, isSuplex, PILEDRIVER, piledriverHeight, SUPLEX,
+  BITE, FACE_GRAB, groundedThrow, isFaceGrab, isGrounder, isGroundedThrow, isPiledriver, isSuplex, PILEDRIVER, piledriverHeight, SUPLEX,
 } from '../damianThrows';
 import { shoryukenFlightTicks } from '../soyMoves';
 import { animationFor, frameTicks, LORENA_FLIP_GUARD, SPRITE_BAKE_SCALE } from '../sprites/spriteMetadata';
@@ -36,9 +36,11 @@ function stepAttackState(
   const biting = m.anim === 'biteGrab' && f.moveHasHit;
   const falling = isSuplex(f) && f.moveHasHit;
   const slamming = isGrounder(f) && f.moveHasHit;
-  const total = driving ? PILEDRIVER.end : biting ? BITE.end : isGroundedThrow(f) && f.moveHasHit ? groundedThrow(f).end
+  const total = driving ? PILEDRIVER.end : biting ? BITE.end : isFaceGrab(f) && f.moveHasHit ? FACE_GRAB.end
+    : isGroundedThrow(f) && f.moveHasHit ? groundedThrow(f).end
     : m.startup + m.active + m.recovery;
   if (biting && f.stateFrame === BITE.release) setAnim(f, 'idle');
+  if (isFaceGrab(f) && f.moveHasHit && f.stateFrame === FACE_GRAB.release) setAnim(f, 'idle');
   const shoryuken = f.charId === 'soy' && m.id === 'special3';
   const overhead = f.charId === 'damian' && m.anim === 'forwardAttack2H';
 

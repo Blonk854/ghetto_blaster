@@ -1,8 +1,31 @@
 # Damian gameplay integration
 
-**13 moves approved · 5 moves pending**
+**14 moves approved · 4 moves pending**
 
 The [artwork checklist](DAMIAN_PAINTED_SPRITE_PLAN.md) covers 64 animation IDs. Integrate and review one move at a time. The live values below are for playtesting. The remaining moves are proposals.
+
+## Face Grab gameplay review
+
+- [x] Gameplay approved after review of the [60 fps gameplay video](../output/damian-face-grab/gameplay.mp4), [one-sixth-speed replay](../output/damian-face-grab/slow.gif), [contact overlay](../output/damian-face-grab/contact.png) and [grip on all four opponents](../output/damian-face-grab/align.png).
+
+Stand within 85 pixels of a grounded opponent, hold toward them and tap medium punch (D + K on the keyboard facing right). Farther out the same input gives the regular medium punch. Bouncer Barge’s quarter-circle takes priority. Jumping medium punch and Jump Headbutt are unchanged.
+
+Damian grabs on ticks 3–5 and deals 95 damage once, on the catch. He clamps the face on tick 8 and lifts the opponent off their feet, then shoves them away on tick 20. The shove reuses the reaching drawing. It pushes them to 168 pixels by tick 25 and leaves them standing. Damian can act on tick 30 and the opponent on tick 34. Holding or mashing the command cannot grab again from that distance. Timings exclude five ticks of hitstop on the catch, or fourteen on a knockout.
+
+Each opponent has their own spacing and lift so the forehead sits under Damian’s fingers. Big Soy rises 14 pixels, Damian 39, Lorena 60 and Dylan 64. The lift only moves the drawing. The opponent counts as grounded throughout. A cornered opponent stays at the wall and the shove sends Damian back instead.
+
+Guarding loses to the grab. Jumping or stepping out of range before it connects avoids it, and Damian stays open until tick 26. It cannot catch an opponent in hitstun, blockstun, landing or wakeup. A projectile that hits Damian breaks the hold. The CPU picks evenly between its four close throws, and still chooses Suplex when its back is near a wall.
+
+| Match capture | Result |
+| --- | --- |
+| [Standing catch](../output/damian-face-grab/hit.gif) | Damian clamps Big Soy’s face, lifts him and shoves him away. |
+| [Low guard](../output/damian-face-grab/guard.gif) | Facing left, Damian catches Dylan holding down-back and lifts him by the face. |
+| [Corner](../output/damian-face-grab/corner.gif) | Lorena stays at the wall and Damian slides back. |
+| [Jump escape](../output/damian-face-grab/escape.gif) | Big Soy jumps on tick 2 and takes no damage. |
+| [Out of range](../output/damian-face-grab/range.gif) | At 106 pixels Damian throws his regular medium punch. |
+| [Knockout](../output/damian-face-grab/ko.gif) | The shove knocks the opponent down and brings up the KO banner. |
+
+The silent [capture](../output/damian-face-grab/gameplay.mjs) uses scripted inputs with the match simulation, camera and renderer. Gold marks the grab box and cyan marks the opponent’s hurtbox. The [gameplay tests](../src/game/engine/damianFaceGrab.test.ts) cover both player slots, all four opponents, both walls, every catch tick, hand alignment, competing inputs, escapes, repeat attempts, CPU use, projectile interruptions, knockouts and timeouts.
 
 ## Grounder gameplay review
 
@@ -14,13 +37,14 @@ Damian grabs on ticks 3–5 and deals 105 damage once, on the catch. He hoists t
 
 The windup drawing reaches behind Damian’s back. The live throw mirrors it so both hands hold the opponent in front, and he finishes on the side he started. Both drawings are the approved artwork. The inspector still plays the original strip.
 
-Guarding loses to the throw. Jumping or stepping out of range before it connects avoids it, and Damian stays open until tick 26. It cannot catch an opponent in hitstun, blockstun, landing or wakeup. A projectile that hits Damian breaks the throw and drops the opponent. The CPU mixes Grounder with Bite Grab and Suplex up close.
+Guarding loses to the throw. Jumping or stepping out of range before it connects avoids it, and Damian stays open until tick 26. It cannot catch an opponent in hitstun, blockstun, landing or wakeup. A projectile that hits Damian breaks the throw and drops the opponent. The CPU mixes Grounder into its close throws.
 
 | Throw | Damage | Damian acts before the opponent by | Opponent finishes |
 | --- | --- | --- | --- |
 | Grounder | 105 | 27 ticks | On the floor in front |
 | Bite Grab | 120 | −6 ticks | Standing in front |
 | Suplex | 130 | 33 ticks | On the floor behind |
+| Face Grab | 95 | 4 ticks | Standing 168 pixels away |
 
 | Match capture | Result |
 | --- | --- |

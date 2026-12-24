@@ -15,7 +15,7 @@ export const biteGrab: MoveData = {
   hitbox: { x: 8, y: -124, w: 48, h: 92 },
 };
 
-// Shared by the standing throws on toward and back + heavy punch.
+// Shared by every close throw.
 export function canCloseGrab(f: FighterRuntime, target: FighterRuntime): boolean {
   const distance = (target.x - f.x) * f.facing;
   return distance > 0 && distance < BITE.range && target.y === GROUND_Y &&
@@ -44,6 +44,68 @@ export function carryBiteGrab(thrower: FighterRuntime, target: FighterRuntime, c
   thrower.x = target.x - dx;
   target.facing = thrower.facing === 1 ? -1 : 1;
   target.vx = target.vy = 0;
+}
+
+// Clamp the face and lift, then push away with the reaching drawing. The opponent stays on their feet.
+export const FACE_GRAB = { clamp: 8, shove: 20, release: 26, end: 30, defenderFree: 34 } as const;
+
+export const faceGrab: MoveData = {
+  id: 'a1M', name: 'Face Grab', anim: 'faceGrab',
+  startup: 3, active: 3, recovery: 20, // A miss. A catch commits to the full hold.
+  damage: 95, chipDamage: 0, hitstop: 5, hitstun: 6, blockstun: 0,
+  knockbackX: 0, knockbackY: 0, knockdown: false,
+  hitLevel: 'mid', isCommandGrab: true, cancelable: false,
+  hitbox: { x: 8, y: -124, w: 48, h: 92 },
+};
+
+export function isFaceGrab(f: FighterRuntime): boolean {
+  return f.charId === 'damian' && f.state === 'ATTACK' && f.currentMove?.anim === 'faceGrab';
+}
+
+export function faceGrabSheetTick(tick: number): number {
+  return tick < FACE_GRAB.shove ? tick : 0;
+}
+
+/** Reaction drawings, and the spacing and lift that put each forehead under Damian's fingers. */
+export const faceHold: Record<CharacterId, { frame: number; gap: number; lift: number; shoved: number }> = {
+  soy: { frame: 0, gap: 69, lift: 14, shoved: 2 },
+  damian: { frame: 2, gap: 85, lift: 39, shoved: 2 },
+  lorena: { frame: 2, gap: 68, lift: 60, shoved: 0 },
+  dylan: { frame: 2, gap: 85, lift: 64, shoved: 1 },
+};
+
+const SHOVE_DISTANCE = 170;
+const shoveTravel = [0.3, 0.53, 0.7, 0.83, 0.92, 0.98];
+
+/** The lift only moves the drawing. The opponent counts as grounded throughout. */
+export function faceGrabLift(thrower: FighterRuntime, target: FighterRuntime): number {
+  if (!isFaceGrab(thrower) || !target.bodyToss) return 0;
+  const { clamp, shove } = FACE_GRAB;
+  const tick = thrower.stateFrame;
+  const raise = Math.max(0, Math.min(1, (tick - clamp + 3) / 5));
+  const lower = tick < shove ? 1 : Math.max(0, 1 - ((tick - shove + 1) / 4) ** 2);
+  return faceHold[target.charId].lift * raise * lower;
+}
+
+export function carryFaceGrab(thrower: FighterRuntime, target: FighterRuntime, catchDx: number): void {
+  const { clamp, shove } = FACE_GRAB;
+  const tick = thrower.stateFrame;
+  const { gap } = faceHold[target.charId];
+  const reach = Math.abs(catchDx);
+  const pull = Math.max(0, Math.min(1, (tick - 5) / (clamp - 5)));
+  const separation = tick < shove ? reach + (gap - reach) * pull
+    : gap + (SHOVE_DISTANCE - gap) * shoveTravel[tick - shove];
+  const dx = thrower.facing * separation;
+  // Against a wall the shove sends Damian back instead.
+  target.x = Math.max(ARENA_LEFT, Math.min(ARENA_RIGHT, thrower.x + dx));
+  thrower.x = target.x - dx;
+  target.facing = thrower.facing === 1 ? -1 : 1;
+  target.vx = target.vy = 0;
+}
+
+/** Throws that hold the opponent upright and leave them standing. */
+export function isStandingThrow(f: FighterRuntime): boolean {
+  return isFaceGrab(f) || (f.charId === 'damian' && f.state === 'ATTACK' && f.currentMove?.anim === 'biteGrab');
 }
 
 // Reach, scoop, lift overhead and fall back. Both backs hit the floor on the impact tick.
@@ -172,6 +234,9 @@ export function carryGrounder(thrower: FighterRuntime, target: FighterRuntime, c
 export function isGroundedThrow(f: FighterRuntime): boolean {
   return isSuplex(f) || isGrounder(f);
 }
+
+/** Throws with a recovery worth finishing before a knockout celebration. */
+export const playsOut = (f: FighterRuntime) => isGroundedThrow(f) || isFaceGrab(f);
 
 export const groundedThrow = (f: FighterRuntime) => isSuplex(f) ? SUPLEX : GROUNDER;
 

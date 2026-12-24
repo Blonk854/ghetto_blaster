@@ -1,5 +1,5 @@
 import { CHARACTERS } from '../characters';
-import { isGroundedThrow } from '../damianThrows';
+import { isFaceGrab, playsOut } from '../damianThrows';
 import { animationFor, frameTicks } from '../sprites/spriteMetadata';
 import { CharacterId, Difficulty, FighterRuntime, InputState, MatchState, RoundOutcome } from '../types';
 import { resolveCombatCollisions, resolvePushboxesAndBounds } from './combatCollision';
@@ -173,8 +173,8 @@ function finalizeRoundOutcome(state: MatchState, outcome: RoundOutcome): void {
   // Keep a finishing throw on screen until impact. The result and KO
   // hitstop still take effect on the catch, just like other winning blows.
   if (outcome.kind !== 'KO') {
-    if (f1.bodyToss?.bite) f2.currentMove = null;
-    if (f2.bodyToss?.bite) f1.currentMove = null;
+    if (f1.bodyToss?.standing) f2.currentMove = null;
+    if (f2.bodyToss?.standing) f1.currentMove = null;
     f1.bodyToss = f2.bodyToss = undefined;
   }
   if (outcome.kind === 'KO' || outcome.kind === 'TIME_OVER') {
@@ -187,7 +187,7 @@ function finalizeRoundOutcome(state: MatchState, outcome: RoundOutcome): void {
     if (!loser.bodyToss) enterVictory(winner, state.roundNumber);
     if (outcome.kind === 'KO') {
       // Keep the standing reaction through all three bites before the KO fall.
-      if (!loser.bodyToss?.bite) enterKnockout(loser);
+      if (!loser.bodyToss?.standing) enterKnockout(loser);
     } else {
       enterTimeOver(loser);
     }
@@ -227,10 +227,10 @@ function finalizeRoundOutcome(state: MatchState, outcome: RoundOutcome): void {
       const winner = state.fighters[outcome.winner];
       const loser = state.fighters[outcome.winner === 0 ? 1 : 0];
       // Ensure even light/projectile match-deciding blows launch into a clear slow-mo arc
-      if (!loser.bodyToss?.bite && loser.y >= GROUND_Y && loser.vy >= 0) {
+      if (!loser.bodyToss?.standing && loser.y >= GROUND_Y && loser.vy >= 0) {
         loser.vy = -5.4;
       }
-      if (!loser.bodyToss?.bite && Math.abs(loser.vx) < 4.5) {
+      if (!loser.bodyToss?.standing && Math.abs(loser.vx) < 4.5) {
         loser.vx = winner.facing * 5.8;
       }
     }
@@ -347,31 +347,31 @@ export function stepMatch(state: MatchState, p1Input: InputState, p2Input: Input
   if (state.phase === 'ROUND_END') {
     state.phaseFrame += 1;
     const tossed = state.fighters.find(f => f.bodyToss);
-    // Damian gets up from a finishing Suplex or Grounder before he celebrates.
-    const rising = tossed ? undefined : state.fighters.find(f => isGroundedThrow(f) && f.moveHasHit && f.health > 0);
+    // Damian finishes a Suplex, Grounder or Face Grab before he celebrates.
+    const rising = tossed ? undefined : state.fighters.find(f => playsOut(f) && f.moveHasHit && f.health > 0);
     if (tossed) {
-      const bite = tossed.bodyToss?.bite;
+      const standing = tossed.bodyToss?.standing;
       const winner = state.fighters[1 - tossed.slot];
       const neutral = createEmptyInput();
       stepFighterControl(state, winner, tossed, neutral);
       stepFighterControl(state, tossed, winner, neutral);
       resolvePushboxesAndBounds(state);
       if (!tossed.bodyToss) {
-        if (bite) {
+        if (standing) {
           tossed.stateFrame = 0;
-          tossed.vx = winner.facing * 4;
+          tossed.vx = winner.facing * (isFaceGrab(winner) ? 9 : 4);
           tossed.vy = -5.4;
           tossed.y = GROUND_Y - 1;
           enterKnockout(tossed);
         }
-        if (!isGroundedThrow(winner)) {
+        if (!playsOut(winner)) {
           winner.currentMove = null;
           enterVictory(winner, state.roundNumber);
         }
       }
     } else if (rising) {
       stepFighterControl(state, rising, state.fighters[1 - rising.slot], createEmptyInput());
-      if (!isGroundedThrow(rising)) enterVictory(rising, state.roundNumber);
+      if (!playsOut(rising)) enterVictory(rising, state.roundNumber);
     }
     // Let falling KO fighter land on ground and slide naturally
     for (const f of state.fighters) {

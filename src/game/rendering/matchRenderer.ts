@@ -1,6 +1,6 @@
 import { CHARACTERS } from '../characters';
 import {
-  bellyUp, groundedThrow, isGrounder, isGroundedThrow, isPiledriver, PILEDRIVER, suplexDrop, tippedPose,
+  bellyUp, FACE_GRAB, faceGrabLift, groundedThrow, isFaceGrab, isGrounder, isGroundedThrow, isPiledriver, PILEDRIVER, suplexDrop, tippedPose,
 } from '../damianThrows';
 import { applyCameraToContext, isOverheadVictory, MatchCameraState } from '../engine/camera';
 import { applyScreenShakeToContext, screenShake } from '../engine/screenShake';
@@ -658,7 +658,7 @@ export function renderMatchScene(
         f.animId,
         f.animFrame,
         fighterDrawX(f) + shakeX,
-        f.y + suplexDrop(f),
+        f.y + suplexDrop(f) - faceGrabLift(thrower, f),
         spriteFacing,
         cfg.spriteScale,
         flash
@@ -748,6 +748,7 @@ export function renderMatchScene(
       // Keep the inverted fighter visible through both spins before announcing the slam.
       if (isPiledriver(winner) && winner.stateFrame < PILEDRIVER.impact) return;
       if (isGroundedThrow(winner) && winner.stateFrame < groundedThrow(winner).impact) return;
+      if (isFaceGrab(winner) && winner.stateFrame < FACE_GRAB.shove) return;
       const winName = CHARACTERS[winner.charId].name.toUpperCase();
       ctx.save();
       if (overheadVictory && loser.charId === 'lorena' && winner.charId !== 'lorena' && winner.charId !== 'damian') {

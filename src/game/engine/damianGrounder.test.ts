@@ -268,17 +268,17 @@ test('Time running out mid-throw lands both fighters for either result', () => {
   }
 });
 
-test('CPU Damian mixes all three close throws, and leaves the corner with the suplex alone', () => {
+test('CPU Damian mixes the Grounder into its close throws, and leaves the corner with the suplex alone', () => {
   for (const face of faces) for (const corner of [false, true]) {
     const picks: Record<string, number> = {};
-    for (let seed = 1; seed <= 120; seed++) {
+    for (let seed = 1; seed <= 200; seed++) {
       const { state, a, b, forward, step } = match(face, 78);
       if (corner) {
         a.x = face > 0 ? ARENA_LEFT : ARENA_RIGHT;
         b.x = a.x + face * 78;
       }
       const cpu = new CpuController(0);
-      cpu.reset(seed);
+      cpu.reset(seed * 7919); // Neighboring seeds make the same choices.
       for (let t = 0; t < 24 && !a.currentMove?.isCommandGrab; t++) {
         step(cpu.sampleInput(state), { ...forward, down: true });
       }
@@ -287,6 +287,6 @@ test('CPU Damian mixes all three close throws, and leaves the corner with the su
     assert.ok(picks.suplex > 0);
     assert.equal(!!picks.grounder, !corner);
     assert.equal(!!picks.biteGrab, !corner);
-    assert.ok((picks.grounder ?? 0) + picks.suplex + (picks.biteGrab ?? 0) < 60, JSON.stringify(picks));
+    assert.ok((picks.grounder ?? 0) + picks.suplex + (picks.biteGrab ?? 0) < 100, JSON.stringify(picks));
   }
 });

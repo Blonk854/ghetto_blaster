@@ -1,6 +1,6 @@
 import { CHARACTERS } from '../characters';
 import { CLOTHESLINE_END } from '../damianSpins';
-import { biteSheetTick, grounderSheetTick, isGrounder, isPiledriver, piledriverSheetTick } from '../damianThrows';
+import { biteSheetTick, faceGrabSheetTick, grounderSheetTick, isFaceGrab, isGrounder, isPiledriver, piledriverSheetTick } from '../damianThrows';
 import { hurricaneFrame, shoryukenFrame } from '../soyMoves';
 import { animationFor, frameTicks, LORENA_FLIP_DIVE, type SpriteAnimationMeta } from '../sprites/spriteMetadata';
 import { AnimationId, Box, FighterRuntime, MatchState, MoveData } from '../types';
@@ -200,7 +200,7 @@ export function advanceAnimation(f: FighterRuntime): boolean {
     f.animFrame = frame;
     return changed;
   }
-  if (f.bodyToss?.bite) return false;
+  if (f.bodyToss?.standing) return false;
   if (f.state === 'HITSTUN' && (
     ((f.charId === 'soy' || f.charId === 'dylan' || f.charId === 'damian') && f.animId === 'hitstun') ||
     f.animId === 'closeAbdomenHit' || f.animId === 'closeHeadHit' || f.animId === 'crouchingHit'
@@ -284,6 +284,7 @@ export function advanceAnimation(f: FighterRuntime): boolean {
     const recovering = f.animId === 'spinningClothesline' && f.stateFrame >= CLOTHESLINE_END;
     const tick = isPiledriver(f) ? piledriverSheetTick(f.stateFrame)
       : f.animId === 'biteGrab' ? biteSheetTick(f.stateFrame)
+      : isFaceGrab(f) && f.moveHasHit ? faceGrabSheetTick(f.stateFrame)
       : isGrounder(f) && f.moveHasHit ? grounderSheetTick(f.stateFrame) : f.stateFrame;
     const frame = recovering ? 0 : frameAtTick(meta, tick);
     // A missed grab returns to guard visually. The full recovery still locks controls.

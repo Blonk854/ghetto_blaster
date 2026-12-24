@@ -59,7 +59,7 @@ test('Only standing toward + L up close bites. Range, direction and motions keep
       [78, { ...empty, a1H: true }, 'attack1H'],
       [78, { ...back, a1H: true }, 'suplex'],
       [78, { ...grab, down: true }, 'crouchAttack1H'],
-      [78, { ...forward, a1M: true }, 'attack1M'],
+      [78, { ...forward, a1M: true }, 'faceGrab'],
       [78, { ...forward, a1L: true }, 'forwardAttack1L'],
     ] as const) {
       const { a, step } = match(face, distance);
@@ -171,7 +171,7 @@ test('Guard and armor lose to the grab. Jumps, backsteps out of range, stun and 
       const hold = guard === 'armor' ? empty : { ...forward, down: guard === 'crouch' };
       for (let t = 0; t <= 3; t++) step(t ? empty : grab, hold);
       assert.equal(b.health, b.maxHealth - 120, guard);
-      assert.ok(b.bodyToss?.bite);
+      assert.ok(b.bodyToss?.standing);
     }
     for (const escape of ['jump', 'walk', 'HITSTUN', 'BLOCK_STAND', 'WAKEUP', 'invulnerable']) {
       const { a, b, forward, grab, step } = match(face, escape === 'walk' ? 83 : 78);
@@ -307,10 +307,10 @@ test('Time running out mid-hold separates the pair for either result', () => {
 test('CPU Damian grabs a guarding opponent up close on either side and in both player slots', () => {
   for (const face of faces) for (const slot of [0, 1] as const) {
     let grabs = 0;
-    for (let seed = 1; seed <= 40; seed++) {
+    for (let seed = 1; seed <= 200; seed++) {
       const { state, a, b, forward, step } = match(face, 78, 'soy', slot);
       const cpu = new CpuController(slot);
-      cpu.reset(seed);
+      cpu.reset(seed * 7919); // Neighboring seeds make the same choices.
       for (let t = 0; t < 24 && a.animId !== 'biteGrab'; t++) step(cpu.sampleInput(state), { ...forward, down: true });
       if (a.animId !== 'biteGrab') continue;
       grabs++;
@@ -318,6 +318,6 @@ test('CPU Damian grabs a guarding opponent up close on either side and in both p
       assert.equal(b.health, b.maxHealth - 120);
     }
     // An occasional choice, so the CPU keeps mixing in its strikes and motion throws.
-    assert.ok(grabs > 0 && grabs < 20, `${grabs} of 40`);
+    assert.ok(grabs > 0 && grabs < 100, `${grabs} of 200`);
   }
 });
