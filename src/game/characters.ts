@@ -1,5 +1,5 @@
 import { configureSoy } from './soyMoves';
-import { spinningPiledriver } from './damianThrows';
+import { atomicDrop, spinningPiledriver } from './damianThrows';
 import { spinningClothesline, spinningLariat } from './damianSpins';
 import { CharacterConfig, CharacterId, ExtraSpecialId, MoveData, MoveId } from './types';
 
@@ -409,6 +409,11 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
         summary: 'Half-circle back at point-blank range. Two spins and an unblockable slam. A miss leaves Damian open.',
       },
       {
+        name: atomicDrop.name,
+        input: 'A → S+A → S → S+D → D + Light or Medium Kick (U/I)',
+        summary: 'Half-circle forward up close. Lift, leap and dive on top to carry them toward the corner. A miss leaves Damian open.',
+      },
+      {
         name: spinningLariat.name,
         input: 'S → S+D → D + Light or Medium Kick (U/I)',
         summary: 'Spin to knock down jumpers on either side. Crouching opponents can sweep under the arms.',
@@ -434,7 +439,7 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
       {
         pDamage: 1.22,
         kDamage: 1.15,
-        extraSpecials: { special3: spinningPiledriver, spinningLariat, spinningClothesline },
+        extraSpecials: { special3: spinningPiledriver, spinningLariat, spinningClothesline, atomicDrop },
         reach: 1.16,
         speedBonus: -2,
         special1: {

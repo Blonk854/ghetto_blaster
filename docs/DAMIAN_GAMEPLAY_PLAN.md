@@ -1,8 +1,37 @@
 # Damian gameplay integration
 
-**16 moves approved · 2 moves pending**
+**17 moves approved · 1 move pending**
 
 The [artwork checklist](DAMIAN_PAINTED_SPRITE_PLAN.md) covers 64 animation IDs. Integrate and review one move at a time. The live values below are for playtesting. The remaining moves are proposals.
+
+## Atomic Drop gameplay review
+
+- [x] Gameplay approved after review of the [60 fps gameplay video](../output/damian-atomic-drop/gameplay.mp4), [one-sixth-speed replay](../output/damian-atomic-drop/slow.gif), [contact overlay](../output/damian-atomic-drop/contact.png) and [grip on all four opponents](../output/damian-atomic-drop/align.png).
+
+While grounded, roll ← ↙ ↓ ↘ → and press U or I within the 20-tick motion window. Mirror the directions when facing left. Both back directions are required. Walking back into ↓ ↘ → or skipping the back diagonal still gives Spinning Lariat. The half-circle with O still gives Spinning Clothesline, and rolling back again gives Dockside Slam. The throw cannot cancel a normal.
+
+Damian steps in up to 30 pixels, reaching opponents up to 114 pixels away. He grabs on ticks 11–14 and deals 180 damage once, on the catch. He scoops on tick 15, lifts on 21, leaps on 31 and dives from 39. Both hit the floor on tick 43. He plants his hands, hops back from tick 49 and lands on 58. He can act on tick 63 and the opponent on tick 90, 205 pixels away. The live timing matches the approved holds. Timings exclude ten ticks of hitstop on the catch, or fourteen on a knockout.
+
+The throw moves the opponent 211–227 pixels forward, depending on the starting distance. At a wall the leap stops short and leaves them in the corner.
+
+Guarding loses to the throw. Jumping or staying out of reach avoids it, and Damian stays open until tick 43. It cannot catch an opponent in hitstun, blockstun, landing or wakeup. A projectile that hits Damian breaks the throw at any height. The CPU rolls the same motion up close and mixes it with Spinning Piledriver and Dockside Slam.
+
+| Throw | Damage | Damian acts before the opponent by | Result |
+| --- | --- | --- | --- |
+| Dockside Slam | 175 | 17 ticks | Fastest of the three, with 7 ticks of startup |
+| Atomic Drop | 180 | 27 ticks | Carries the opponent 211–227 pixels forward |
+| Spinning Piledriver | 210 | 33 ticks | Shortest reach and 32 recovery ticks on a miss |
+
+| Match capture | Result |
+| --- | --- |
+| [Close catch](../output/damian-atomic-drop/hit.gif) | Damian lifts Big Soy, leaps forward and dives on top. |
+| [Low guard](../output/damian-atomic-drop/guard.gif) | Facing left, Damian catches Dylan holding down-back. |
+| [Step in](../output/damian-atomic-drop/step.gif) | From 114 pixels away the step brings Big Soy into reach. |
+| [Corner](../output/damian-atomic-drop/corner.gif) | The leap stops short and leaves Lorena in the corner. |
+| [Jump escape](../output/damian-atomic-drop/escape.gif) | Big Soy jumps on tick 7 and Damian misses. |
+| [Knockout](../output/damian-atomic-drop/ko.gif) | The KO banner waits for the impact. Damian lands on his feet before he celebrates. |
+
+The silent [capture](../output/damian-atomic-drop/gameplay.mjs) uses scripted inputs with the match simulation, camera and renderer. Gold marks the grab box and cyan marks the opponent’s hurtbox. The [gameplay tests](../src/game/engine/damianAtomicDrop.test.ts) cover both player slots, all four opponents, both walls, every catch tick, competing motions, hand alignment, reach, misses, cancels, CPU use, projectile interruptions, knockouts and timeouts.
 
 ## Aerial Shoulder Toss gameplay review
 

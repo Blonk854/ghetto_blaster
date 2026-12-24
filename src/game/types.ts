@@ -92,7 +92,7 @@ export type AnimationId =
   | 'victoryHold'
   | 'defeat';
 
-export type ExtraSpecialId = 'special3' | 'spinningLariat' | 'spinningClothesline';
+export type ExtraSpecialId = 'special3' | 'spinningLariat' | 'spinningClothesline' | 'atomicDrop';
 export type SpecialMoveId = 'special1' | 'special2' | ExtraSpecialId;
 
 export type MoveId =

@@ -285,18 +285,86 @@ export function carryChestGrab(thrower: FighterRuntime, target: FighterRuntime, 
   target.vy = tick === impact - 1 ? 8 : 0;
 }
 
+// Step in, lift overhead, then leap forward and dive on top. Every tick matches the painted holds.
+export const ATOMIC_DROP = {
+  scoop: 15, lift: 21, launch: 31, dive: 39, impact: 43, rebound: 49, end: 58,
+} as const;
+
+export const atomicDrop: MoveData = {
+  id: 'atomicDrop', name: 'Atomic Drop', anim: 'atomicDrop',
+  startup: 11, active: 4, recovery: 28, // A miss. A catch commits to the full throw.
+  damage: 180, chipDamage: 0, hitstop: 10, hitstun: 32, blockstun: 0,
+  knockbackX: 8, knockbackY: 0, knockdown: true,
+  hitLevel: 'mid', isSpecial: true, isCommandGrab: true, cancelable: false,
+  hitbox: { x: 8, y: -124, w: 48, h: 92 },
+};
+
+export function isAtomicDrop(f: FighterRuntime): boolean {
+  return f.charId === 'damian' && f.state === 'ATTACK' && f.currentMove?.id === 'atomicDrop';
+}
+
+// Height of Damian's feet through the leap, the dive and the hop out of the hand plant.
+const atomicLeap = [40, 76, 100, 114, 120, 118, 108, 92, 74, 50, 28, 8];
+const atomicHop = [4, 8, 12, 15, 16, 14, 11, 7, 3];
+export function atomicDropHeight(tick: number): number {
+  return atomicLeap[tick - ATOMIC_DROP.launch] ?? atomicHop[tick - ATOMIC_DROP.rebound] ?? 0;
+}
+
+/** Forward travel on this tick: a step into the grab, the leap, then a bounce back. */
+export function atomicDropTravel(tick: number, caught: boolean): number {
+  const { launch, impact, rebound, end } = ATOMIC_DROP;
+  if (!caught) return tick >= 5 && tick <= 10 ? 5 : 0;
+  return tick >= launch && tick < impact ? 12 : tick >= rebound && tick < end ? -6 : 0;
+}
+
+// Belt relative to Damian's feet. Positive degrees raise the opponent's head.
+const atomicGrip: Grip = [
+  [21, 10, 266, 24], [22, 6, 277, 20], [25, 10, 276, 8], [26, 24, 258, 6], [30, 32, 253, -20],
+  [31, 88, 164, -41], [34, 100, 138, -64],
+  [35, 116, 134, -73], [38, 120, 122, -78],
+  [39, 122, 72, -62], [40, 128, 54, -46], [41, 134, 42, -30], [42, 139, 36, -14],
+];
+export function atomicDropPose(tick: number): { x: number; height: number; degrees: number } {
+  const pose = gripAt(atomicGrip, tick);
+  return { ...pose, height: pose.height + atomicDropHeight(tick) };
+}
+
+const atomicScoop = [0, 0, 3, 10, 22, 40];
+
+export function carryAtomicDrop(thrower: FighterRuntime, target: FighterRuntime, catchDx: number): void {
+  const { scoop, lift, launch, impact } = ATOMIC_DROP;
+  const tick = thrower.stateFrame;
+  const face = thrower.facing;
+  const held = tick >= lift;
+  const reach = Math.abs(catchDx);
+  const pull = Math.max(0, Math.min(1, (tick - scoop + 1) / (lift - scoop)));
+  const dx = face * (held ? atomicDropPose(tick).x : reach + (88 - reach) * pull);
+  // At a wall the leap stops short and keeps his head in view.
+  const margin = Math.min(48, Math.max(0, tick - launch + 1) * 6);
+  target.x = Math.max(ARENA_LEFT + margin, Math.min(ARENA_RIGHT - margin, thrower.x + dx));
+  thrower.x = target.x - dx;
+  const height = held ? atomicDropPose(tick).height - bellyUp[target.charId].belt : atomicScoop[tick - scoop] ?? 0;
+  target.y = GROUND_Y - Math.max(1, height);
+  target.facing = face === 1 ? -1 : 1;
+  const release = tick === impact - 1;
+  target.vx = release ? 12 * face : 0;
+  target.vy = release ? 40 : 0;
+}
+
 /** Throws in which Damian stays low after the impact and gets up on his own clock. */
 export function isGroundedThrow(f: FighterRuntime): boolean {
-  return isSuplex(f) || isGrounder(f) || isChestGrab(f);
+  return isSuplex(f) || isGrounder(f) || isChestGrab(f) || isAtomicDrop(f);
 }
 
 /** Throws with a recovery worth finishing before a knockout celebration. */
 export const playsOut = (f: FighterRuntime) => isGroundedThrow(f) || isFaceGrab(f);
 
-export const groundedThrow = (f: FighterRuntime) => isSuplex(f) ? SUPLEX : isGrounder(f) ? GROUNDER : CHEST_GRAB;
+export const groundedThrow = (f: FighterRuntime) => isSuplex(f) ? SUPLEX : isGrounder(f) ? GROUNDER
+  : isAtomicDrop(f) ? ATOMIC_DROP : CHEST_GRAB;
 
 export function carryGroundedThrow(thrower: FighterRuntime, target: FighterRuntime, catchDx: number): void {
-  const carry = isSuplex(thrower) ? carrySuplex : isGrounder(thrower) ? carryGrounder : carryChestGrab;
+  const carry = isSuplex(thrower) ? carrySuplex : isGrounder(thrower) ? carryGrounder
+    : isAtomicDrop(thrower) ? carryAtomicDrop : carryChestGrab;
   carry(thrower, target, catchDx);
 }
 
@@ -306,6 +374,9 @@ export function tippedPose(thrower: FighterRuntime): { height: number; degrees: 
   if (isSuplex(thrower) && tick >= SUPLEX.lift) return { ...suplexPose(tick), facing: thrower.facing };
   if (isGrounder(thrower) && tick >= GROUNDER.slam) {
     return { ...grounderPose(tick), facing: thrower.facing === 1 ? -1 : 1 };
+  }
+  if (isAtomicDrop(thrower) && tick >= ATOMIC_DROP.lift) {
+    return { ...atomicDropPose(tick), facing: thrower.facing === 1 ? -1 : 1 };
   }
   if (isChestGrab(thrower) && tick >= CHEST_GRAB.topple) {
     return { ...chestPose(tick), facing: thrower.facing === 1 ? -1 : 1 };

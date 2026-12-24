@@ -1,7 +1,7 @@
 import { CHARACTERS } from '../characters';
 import { AIR_TOSS_RELEASE } from '../dylanThrows';
 import {
-  AIR_TOSS, BITE, CHEST_GRAB, FACE_GRAB, groundedThrow, isAirToss, isChestGrab, isFaceGrab, isGrounder, isGroundedThrow, isPiledriver, isSuplex, PILEDRIVER, piledriverHeight, SUPLEX,
+  AIR_TOSS, atomicDropHeight, atomicDropTravel, BITE, CHEST_GRAB, FACE_GRAB, groundedThrow, isAirToss, isAtomicDrop, isChestGrab, isFaceGrab, isGrounder, isGroundedThrow, isPiledriver, isSuplex, PILEDRIVER, piledriverHeight, SUPLEX,
 } from '../damianThrows';
 import { shoryukenFlightTicks } from '../soyMoves';
 import { animationFor, frameTicks, LORENA_FLIP_GUARD, SPRITE_BAKE_SCALE } from '../sprites/spriteMetadata';
@@ -35,6 +35,7 @@ function stepAttackState(
   const driving = isPiledriver(f) && f.moveHasHit;
   const biting = m.anim === 'biteGrab' && f.moveHasHit;
   const falling = isSuplex(f) && f.moveHasHit;
+  const dropping = isAtomicDrop(f);
   const slamming = (isGrounder(f) || isChestGrab(f)) && f.moveHasHit;
   const total = driving ? PILEDRIVER.end : biting ? BITE.end : isFaceGrab(f) && f.moveHasHit ? FACE_GRAB.end
     : isGroundedThrow(f) && f.moveHasHit ? groundedThrow(f).end
@@ -118,7 +119,12 @@ function stepAttackState(
     f.vx = (m.velocityX ?? 0) * f.facing;
   }
   // Airborne or forward-moving attack physics
-  if (falling) {
+  if (dropping) {
+    const travel = atomicDropTravel(f.stateFrame, f.moveHasHit);
+    if (f.moveHasHit) f.x += travel * f.facing;
+    else advanceKick(f, opp, travel);
+    f.y = GROUND_Y - (f.moveHasHit ? atomicDropHeight(f.stateFrame) : 0);
+  } else if (falling) {
     // Carried back by the throw until his own back is down.
     if (f.stateFrame > SUPLEX.fall && f.stateFrame <= SUPLEX.impact + 1) f.x -= 7 * f.facing;
   } else if (driving) {
@@ -195,6 +201,17 @@ function stepAttackState(
   if (f.stateFrame >= total && !(m.launchOnActive && f.y < GROUND_Y)) {
     const prevVx = f.vx;
     f.currentMove = null;
+    if (dropping && f.moveHasHit) {
+      // Land from the hop with his usual five-tick crouch.
+      f.y = GROUND_Y;
+      f.vx = f.vy = f.stunFrames = 0;
+      f.state = 'LAND';
+      f.stateFrame = 0;
+      setAnim(f, 'jumpLand', true);
+      spawnEffect(state, 'dust', f.x, GROUND_Y, '#CBD5E1', f.facing);
+      state.audioEvents.push('land');
+      return true;
+    }
     if (f.y < GROUND_Y) {
       f.state = 'JUMP';
       f.stateFrame = 0;

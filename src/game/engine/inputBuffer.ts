@@ -238,6 +238,11 @@ function detectSpecialIdForButton(
     if (isA1 && hasDirectionalSequence(f.inputHistory, [2, 3, 6], MOTION_WINDOW_FRAMES)) {
       return 'special1';
     }
+    if (cfg.id === 'damian' && (button === 'a2L' || button === 'a2M') && (dir === 6 || dir === 5) &&
+        hasDirectionalSequence(f.inputHistory, [4, 1, 2, 3, 6], 20)) {
+      // The half-circle ends in the Lariat's roll. Both back directions make it the throw.
+      return 'atomicDrop';
+    }
     if (cfg.id === 'damian' && isA2) {
       // Don't reuse an old forward roll after a newer Dockside Slam motion.
       const recent = f.inputHistory.slice(-MOTION_WINDOW_FRAMES);
@@ -823,9 +828,9 @@ export function consumeBufferedCancelMove(
     return null;
   }
 
-  // Piledriver and spins require a return to neutral. Keep Barge and Dockside cancels.
+  // Piledriver, Atomic Drop and spins require a return to neutral. Keep Barge and Dockside cancels.
   const buffered = f.inputBuffer.special?.moveId;
-  if (f.charId === 'damian' && (buffered === 'special3' || isDamianSpin(buffered))) return null;
+  if (f.charId === 'damian' && (buffered === 'special3' || buffered === 'atomicDrop' || isDamianSpin(buffered))) return null;
   const sp = consumeBufferedSpecial(f, airborne);
   if (sp) return sp;
 

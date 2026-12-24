@@ -299,6 +299,14 @@ export class CpuController {
           this.decisionCooldown = 60;
           return this.activeScript.shift()!;
         }
+        // Drive a close opponent toward the wall in front with a half-circle forward.
+        if (obs.dist < 105 && !obs.playerAirborne && roll < params.specialRate * 0.42) {
+          this.activeScript.push(this.dirToInput(cpu.facing, -1), this.dirToInput(cpu.facing, -1, true));
+          this.queueQuarterCircle(cpu.facing, true, 'a2M');
+          this.currentHold = createEmptyInput();
+          this.decisionCooldown = 50;
+          return this.activeScript.shift()!;
+        }
         this.queueQuarterCircle(cpu.facing, false, 'a2M'); // Dockside Slam
         this.decisionCooldown = 14;
         return this.activeScript.shift()!;
