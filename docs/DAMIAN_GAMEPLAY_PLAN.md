@@ -1,8 +1,28 @@
 # Damian gameplay integration
 
-**9 moves approved · Knee Drop ready for gameplay review · 8 moves pending**
+**10 moves approved · Knee Drop ready for gameplay review · 7 moves pending**
 
 The [artwork checklist](DAMIAN_PAINTED_SPRITE_PLAN.md) covers 64 animation IDs. Integrate and review one move at a time. The live values below are for playtesting. The remaining moves are proposals.
+
+## Bite Grab gameplay review
+
+- [x] Gameplay approved after review of the [60 fps gameplay video](../output/damian-bite-grab/gameplay.mp4), [quarter-speed replay](../output/damian-bite-grab/slow.gif) and [contact overlay](../output/damian-bite-grab/contact.png).
+
+Stand within 85 pixels of a grounded opponent, hold toward them and tap heavy punch (D + L on the keyboard facing right). Farther out the same input gives the regular heavy punch. Bouncer Barge and Spinning Piledriver motions take priority. The CPU can use the same command up close.
+
+Damian grabs on ticks 3–5 and deals 120 damage once, on the catch. He pulls the opponent in and bites on ticks 18, 36 and 54. The bites add no damage. He lets go on tick 64, leaving the opponent standing 112 pixels away. The opponent can act on tick 70 and Damian on tick 76, so the opponent moves first. Holding or mashing the command cannot grab again from that distance. Timings exclude five ticks of hitstop on the catch, or fourteen on a knockout.
+
+Guarding and Bouncer Barge’s armor both lose to the grab. Jumping or stepping out of range before it connects avoids it, and Damian stays open until tick 26. It cannot catch an opponent in hitstun, blockstun, landing or wakeup. A projectile that hits Damian breaks the hold.
+
+| Match capture | Result |
+| --- | --- |
+| [Standing catch](../output/damian-bite-grab/hit.gif) | Damian catches Big Soy on tick 3, bites three times and lets go. |
+| [Low guard](../output/damian-bite-grab/guard.gif) | Dylan holds down-back and still gets caught. He is pulled upright for the bites. |
+| [Jump escape](../output/damian-bite-grab/escape.gif) | Big Soy jumps on tick 2 and takes no damage. |
+| [Out of range](../output/damian-bite-grab/range.gif) | At 106 pixels Damian throws his regular heavy punch. |
+| [Corner knockout](../output/damian-bite-grab/ko.gif) | The catch decides the round. Lorena falls after the third bite, then Damian celebrates. |
+
+The silent [capture](../output/damian-bite-grab/gameplay.mjs) uses scripted inputs with the match simulation, camera and renderer. Gold marks the grab box and cyan marks the opponent’s hurtbox. The [gameplay tests](../src/game/engine/damianBiteGrab.test.ts) cover both player slots, all four opponents, both walls, every catch tick, competing inputs, escapes, repeat attempts, CPU use, projectile interruptions, knockouts and timeouts.
 
 ## Knee Drop gameplay review
 
