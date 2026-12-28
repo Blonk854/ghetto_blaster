@@ -98,6 +98,7 @@ test('One catch deals 230 once and lands both slams on schedule for every oppone
     if (caught > 13) b.invulnFrames = caught;
     const start = b.x;
     const lands: number[] = [];
+    const slams: number[] = [];
     let floor = 0;
     for (let t = 1; t <= 135; t++) {
       step();
@@ -122,8 +123,10 @@ test('One catch deals 230 once and lands both slams on schedule for every oppone
       if (tick === 34) floor = b.x;
       if (tick > 34 && tick <= 50) assert.ok(Math.abs(b.x - floor) < 1e-6, `${tick}`);
       if (state.audioEvents.includes('land')) lands.push(tick);
+      if (state.audioEvents.includes('slam')) slams.push(tick);
     }
     assert.deepEqual(lands, [34, 65, 82]);
+    assert.deepEqual(slams, [34, 65]);
     assert.ok((b.x - start) * face > 330, `${(b.x - start) * face}`);
     assert.ok(Math.abs((b.x - a.x) * face - 177) < 1e-9);
     assert.equal(a.moveHitCount, 1);

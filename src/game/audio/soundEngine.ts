@@ -1,4 +1,5 @@
-import { AudioCue, CharacterId } from '../types';
+import { AudioCue, CharacterId, FighterVoice } from '../types';
+import { VoiceBank } from './voiceBank';
 import { AnnouncerClip, AnnouncerSynth } from './announcerSynth';
 import {
   BackgroundMusicEngine,
@@ -25,6 +26,9 @@ const PITCH_SPREADS: Partial<Record<AudioCue, number>> = {
   swingHeavy: 0.08,
   hitLight: 0.12,
   hitHeavy: 0.09,
+  grab: 0.08,
+  bite: 0.12,
+  slam: 0.07,
   block: 0.11,
   special: 0.06,
 };
@@ -60,12 +64,14 @@ export type ResultCall = 'you-win' | 'you-lose' | 'draw' | 'victory';
 class SoundEngine {
   private ctx: AudioContext | null = null;
   private sfxGain: GainNode | null = null;
+  private impactBus: WaveShaperNode | null = null;
   private musicGain: GainNode | null = null;
   private noiseBuffer: AudioBuffer | null = null;
   private dylanSounds: Partial<Record<DylanSample, AudioBuffer>> = {};
   private nextDylanScreamAt = 0;
   private lastPitchOffsets: Partial<Record<AudioCue, number>> = {};
   private announcer = new AnnouncerSynth();
+  private voices?: VoiceBank;
   private music = new BackgroundMusicEngine();
   private titleCall?: Promise<AudioBuffer | undefined>;
   private titleVoice?: AudioBufferSourceNode;
@@ -124,7 +130,21 @@ class SoundEngine {
 
       this.sfxGain = this.ctx.createGain();
       this.sfxGain.gain.value = this.muted ? 0 : this.sfxVolume;
-      this.sfxGain.connect(this.ctx.destination);
+      // Combined hit, K.O. and voice peaks can exceed full scale at maximum SFX volume.
+      // Leave normal levels untouched and soften only the last 20% of the range.
+      const peakGuard = this.ctx.createWaveShaper();
+      peakGuard.curve = Float32Array.from({ length: 1025 }, (_, i) => {
+        const x = i / 512 - 1;
+        if (Math.abs(x) <= 0.8) return x;
+        return Math.sign(x) * (0.8 + 0.14 * Math.tanh((Math.abs(x) - 0.8) / 0.14));
+      });
+      this.sfxGain.connect(peakGuard).connect(this.ctx.destination);
+
+      // Round off peaks where several contacts stack. Keep voices and music out of this bus.
+      this.impactBus = this.ctx.createWaveShaper();
+      this.impactBus.curve = Float32Array.from({ length: 1025 }, (_, i) =>
+        0.78 * Math.tanh(1.7 * (i / 512 - 1)));
+      this.impactBus.connect(this.sfxGain);
 
       this.musicGain = this.ctx.createGain();
       this.musicGain.gain.value = this.muted ? 0 : this.musicVolume * 0.42;
@@ -138,6 +158,7 @@ class SoundEngine {
         data[i] = Math.random() * 2 - 1;
       }
       this.noiseBuffer = buf;
+      this.voices = new VoiceBank(this.ctx, this.sfxGain);
       void this.loadDylanSound(this.ctx, 'discGolf', 'disc-golf.wav');
       void this.loadDylanSound(this.ctx, 'discThrow', 'disc-throw.wav');
       void this.loadDylanSound(this.ctx, 'dylanHit', 'shriek.wav');
@@ -240,23 +261,25 @@ class SoundEngine {
     duration: number,
     type: OscillatorType,
     gainPeak: number,
-    target: 'sfx' | 'music',
+    target: 'sfx' | AudioNode,
     delay = 0
   ): void {
-    if (!this.ctx || !this.sfxGain || !this.musicGain) return;
+    if (!this.ctx || !this.sfxGain) return;
     const now = this.ctx.currentTime + delay;
     const osc = this.ctx.createOscillator();
     const g = this.ctx.createGain();
     osc.type = type;
     osc.frequency.setValueAtTime(Math.max(20, freqStart), now);
+    const impact = target !== 'sfx';
     if (freqEnd !== freqStart) {
-      osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), now + duration);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), now + (impact ? duration * 0.32 : duration));
     }
     g.gain.setValueAtTime(0.0001, now);
-    g.gain.linearRampToValueAtTime(gainPeak, now + 0.01);
+    g.gain.linearRampToValueAtTime(gainPeak, now + (impact ? 0.002 : 0.01));
+    if (impact) g.gain.exponentialRampToValueAtTime(gainPeak * 0.32, now + duration * 0.34);
     g.gain.exponentialRampToValueAtTime(0.0001, now + duration);
     osc.connect(g);
-    g.connect(target === 'sfx' ? this.sfxGain : this.musicGain);
+    g.connect(impact ? target : this.sfxGain);
     osc.start(now);
     osc.stop(now + duration + 0.02);
   }
@@ -266,12 +289,12 @@ class SoundEngine {
     filterFreq: number,
     filterType: BiquadFilterType,
     gainPeak: number,
-    target: 'sfx' | 'music',
+    target: 'sfx' | AudioNode,
     delay = 0,
     playbackRate = 1,
     pan = 0
   ): void {
-    if (!this.ctx || !this.noiseBuffer || !this.sfxGain || !this.musicGain) return;
+    if (!this.ctx || !this.noiseBuffer || !this.sfxGain) return;
     const now = this.ctx.currentTime + delay;
     const src = this.ctx.createBufferSource();
     src.buffer = this.noiseBuffer;
@@ -282,12 +305,19 @@ class SoundEngine {
     filter.frequency.setValueAtTime(Math.max(80, Math.min(18000, filterFreq)), now);
 
     const g = this.ctx.createGain();
-    g.gain.setValueAtTime(gainPeak, now);
+    const impact = target !== 'sfx';
+    if (impact) {
+      g.gain.setValueAtTime(0, now);
+      g.gain.linearRampToValueAtTime(gainPeak, now + 0.0007);
+      g.gain.exponentialRampToValueAtTime(gainPeak * 0.27, now + duration * 0.32);
+    } else {
+      g.gain.setValueAtTime(gainPeak, now);
+    }
     g.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
     src.connect(filter);
     filter.connect(g);
-    const output = target === 'sfx' ? this.sfxGain : this.musicGain;
+    const output = impact ? target : this.sfxGain;
     if (pan && this.ctx.createStereoPanner) {
       const stereo = this.ctx.createStereoPanner();
       stereo.pan.setValueAtTime(pan, now);
@@ -297,8 +327,58 @@ class SoundEngine {
     } else {
       g.connect(output);
     }
-    src.start(now);
+    // Vary the texture without affecting combat simulation or the pitch override.
+    src.start(now, impact ? Math.random() * 0.12 : 0);
     src.stop(now + duration + 0.02);
+  }
+
+  private mixImpact(cue: 'hitLight' | 'hitHeavy' | 'block' | 'grab' | 'bite' | 'slam', p: number): void {
+    if (!this.ctx || !this.impactBus) return;
+    // Keep the existing tone and filtered noise layers. Roll off the buzzy upper harmonics
+    // of the tone and let the short, brighter noise carry the initial contact.
+    const body = this.ctx.createBiquadFilter();
+    body.type = 'lowpass';
+    body.frequency.value = (cue === 'block' ? 1700 : cue === 'bite' ? 760 : cue === 'slam' ? 180 : 340) * p;
+    body.connect(this.impactBus);
+    // A quieter second edge separates the glove catch, jaw closure and floor rebound.
+    const echo = cue === 'grab' ? 0.045 : cue === 'bite' ? 0.023 : cue === 'slam' ? 0.064 : 0;
+    const attack = echo ? this.ctx.createGain() : this.impactBus;
+    if (echo) {
+      attack.connect(this.impactBus);
+      const delay = this.ctx.createDelay(0.1);
+      delay.delayTime.value = echo / p;
+      const wet = this.ctx.createGain();
+      wet.gain.value = cue === 'slam' ? 0.28 : 0.56;
+      attack.connect(delay).connect(wet).connect(this.impactBus);
+    }
+
+    switch (cue) {
+      case 'hitLight':
+        this.playNoise(0.084, 3300 * p, 'lowpass', 0.69, attack, 0, p);
+        this.playTone(240 * p, 94 * p, 0.10, 'square', 0.25, body);
+        break;
+      case 'hitHeavy':
+        this.playNoise(0.135, 2050 * p, 'lowpass', 0.92, attack, 0, p);
+        this.playTone(170 * p, 59 * p, 0.21, 'sawtooth', 0.49, body);
+        break;
+      case 'block':
+        body.Q.value = 6;
+        this.playTone(960 * p, 630 * p, 0.112, 'square', 0.115, body);
+        this.playNoise(0.096, 2850 * p, 'bandpass', 0.69, attack, 0, p);
+        break;
+      case 'grab':
+        this.playNoise(0.16, 1100 * p, 'bandpass', 0.74, attack, 0, p);
+        this.playTone(170 * p, 83 * p, 0.105, 'sawtooth', 0.32, body);
+        break;
+      case 'bite':
+        this.playNoise(0.05, 3800 * p, 'lowpass', 0.72, attack, 0, p);
+        this.playTone(240 * p, 140 * p, 0.057, 'square', 0.17, body);
+        break;
+      case 'slam':
+        this.playNoise(0.26, 890 * p, 'lowpass', 1.04, attack, 0, p);
+        this.playTone(125 * p, 48 * p, 0.31, 'sine', 0.36, body);
+        break;
+    }
   }
 
   public playMenuMove(): void {
@@ -454,10 +534,18 @@ class SoundEngine {
   public playAnnouncer(clip: AnnouncerClip): void {
     if (!this.ensureContext() || !this.ctx || !this.sfxGain) return;
     if (this.muted || this.sfxVolume <= 0.005) return;
-    this.announcer.play(this.ctx, this.noiseBuffer, this.sfxGain, clip);
+    this.announcer.stop();
+    if (!this.voices?.announce(clip)) {
+      this.announcer.play(this.ctx, this.noiseBuffer, this.sfxGain, clip);
+    }
+  }
+
+  public playFighterVoice(voice: FighterVoice): void {
+    if (!this.muted && this.sfxVolume > 0.005) this.voices?.play(voice);
   }
 
   public stopAnnouncer(): void {
+    this.voices?.stop();
     this.resultToken++;
     this.resultVoice?.stop();
     this.resultVoice = undefined;
@@ -489,20 +577,18 @@ class SoundEngine {
         this.playTone(210 * p, 95 * p, 0.12, 'triangle', 0.18, 'sfx');
         break;
       case 'hitLight':
-        this.playNoise(0.09, 1200 * p, 'lowpass', 0.4, 'sfx', 0, p);
-        this.playTone(240 * p, 75 * p, 0.1, 'square', 0.3, 'sfx');
-        break;
       case 'hitHeavy':
-        this.playNoise(0.16, 950 * p, 'lowpass', 0.56, 'sfx', 0, p);
-        this.playTone(170 * p, 42 * p, 0.19, 'sawtooth', 0.42, 'sfx');
-        break;
       case 'block':
-        this.playTone(960 * p, 420 * p, 0.09, 'square', 0.26, 'sfx');
-        this.playNoise(0.06, 2600 * p, 'highpass', 0.2, 'sfx', 0, p);
+      case 'grab':
+      case 'bite':
+      case 'slam':
+        this.mixImpact(cue, p);
         break;
       case 'discGolf':
       case 'dylanHit':
       case 'discThrow': {
+        // Keep the original Dylan calls as a fallback while his bank loads.
+        if (cue !== 'discThrow' && this.voices?.hasFighter('dylan')) break;
         const buffer = this.dylanSounds[cue];
         if (!buffer || !this.ctx || !this.sfxGain) {
           if (cue !== 'dylanHit') this.playCue(cue === 'discGolf' ? 'special' : 'projectile');
@@ -519,7 +605,7 @@ class SoundEngine {
           source.playbackRate.value = 0.95 + Math.random() * 0.1;
           source.start(this.ctx.currentTime + 0.035);
         } else {
-          source.start();
+          source.start(this.ctx.currentTime);
         }
         break;
       }

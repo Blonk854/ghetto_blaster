@@ -203,6 +203,7 @@ export function MatchView({
 
           if (audible) {
             for (const cue of matchRef.current.audioEvents) soundEngine.playCue(cue);
+            for (const voice of matchRef.current.fighterVoices) soundEngine.playFighterVoice(voice);
           }
 
           if (matchRef.current.phase === 'MATCH_OVER' && !completedRef.current) {
@@ -263,7 +264,7 @@ export function MatchView({
     return () => {
       window.cancelAnimationFrame(rafId);
       detach();
-      if (attract) soundEngine.stopAnnouncer();
+      if (!completedRef.current || attract) soundEngine.stopAnnouncer();
       if (attract || !completedRef.current) {
         soundEngine.stopAllMusic();
       }

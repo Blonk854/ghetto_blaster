@@ -309,7 +309,7 @@ function applyStrikeHit(
       isKO,
       fxSecondary
     );
-    state.audioEvents.push('hitHeavy');
+    state.audioEvents.push(move.isCommandGrab ? 'grab' : 'hitHeavy');
   } else {
     spawnHitsparkBurst(
       state,
@@ -324,6 +324,12 @@ function applyStrikeHit(
     state.audioEvents.push('hitLight');
   }
   if (defender.charId === 'dylan' && move.damage > 0) state.audioEvents.push('dylanHit');
+  if (!isKO && move.damage > 0) {
+    const speaker = move.isCommandGrab ? attacker : defender;
+    state.fighterVoices.push({
+      slot: speaker.slot, charId: speaker.charId, call: move.isCommandGrab ? 'grab' : 'hurt',
+    });
+  }
 }
 
 // From the last active tick through the open-hand release, relative to Soy's floor pivot.
@@ -395,7 +401,7 @@ function carryBodyToss(state: MatchState, thrower: FighterRuntime, target: Fight
       target.hitShakeFrames = 3;
       target.hitFlashFrames = 2;
       triggerCombatShake(state, 'light', thrower.facing);
-      state.audioEvents.push('hitLight');
+      state.audioEvents.push('bite');
     }
     return true;
   }
@@ -417,7 +423,7 @@ function carryBodyToss(state: MatchState, thrower: FighterRuntime, target: Fight
       // The first back slam. All of the damage was dealt on the catch.
       triggerCombatShake(state, 'groundSlam', thrower.facing);
       spawnEffect(state, 'dust', target.x, GROUND_Y, '#CBD5E1', thrower.facing);
-      state.audioEvents.push('land');
+      state.audioEvents.push('land', 'slam');
     }
     if (isChestGrab(thrower) && thrower.stateFrame === CHEST_GRAB.press) {
       // The palm is at (345, 180) in the second painted cell.

@@ -97,6 +97,7 @@ export function createMatchState(
     isMatchWinningFinish: false,
     slowMoFrames: 0,
     audioEvents: [],
+    fighterVoices: [],
     isDemo,
   };
 }
@@ -279,6 +280,7 @@ function advanceWalkByDistance(f: FighterRuntime, previousX: number): boolean {
 export function stepMatch(state: MatchState, p1Input: InputState, p2Input: InputState): void {
   state.frameCount += 1;
   state.audioEvents = [];
+  state.fighterVoices = [];
 
   stepScreenShake(state.shake);
   screenShake.step();

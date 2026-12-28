@@ -1,6 +1,38 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { BackgroundMusicEngine, TITLE_TRACK } from './musicEngine';
+import { BackgroundMusicEngine, STAGE_TRACKS, TITLE_TRACK } from './musicEngine';
+import { createMusicMix } from './musicMix';
+
+test('stereo reflections follow the track tempo and stay on the duckable music bus', () => {
+  const bus = {} as AudioNode;
+  for (const track of [TITLE_TRACK, ...Object.values(STAGE_TRACKS).flat()]) {
+    const delays: { value: number }[] = [];
+    const returns: number[] = [];
+    const connect = (destination: AudioNode) => destination;
+    const ctx = {
+      createGain: () => ({ gain: {}, connect }),
+      createBiquadFilter: () => ({ frequency: {}, connect }),
+      createDelay: () => {
+        const delayTime = { value: 0 };
+        delays.push(delayTime);
+        return { delayTime, connect };
+      },
+      createStereoPanner: () => {
+        const pan = { value: 0 };
+        return { pan, connect(target: AudioNode) { if (target === bus) returns.push(pan.value); } };
+      },
+    } as unknown as AudioContext;
+    const step = 60 / track.bpm / 4;
+    const mix = createMusicMix(ctx, bus, track.drumKit, step);
+    assert.ok(mix.lead.pan.value < 0 && mix.harmony.pan.value > 0);
+    assert.ok(returns.some(p => p < -0.5) && returns.some(p => p > 0.5));
+    assert.equal(delays.length, 2);
+    for (const { value } of delays) {
+      const subdivisions = 2 * value / step;
+      assert.ok(value > 0 && value < 1 && Math.abs(subdivisions - Math.round(subdivisions)) < 1e-8);
+    }
+  }
+});
 
 function makeClock() {
   const clock = {

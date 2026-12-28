@@ -510,7 +510,8 @@ export function playKnockdownImpact(state: MatchState, f: FighterRuntime): void 
     // The heavier landing kicks up a second plume at her shoulders.
     spawnEffect(state, 'dust', f.x - 42 * f.facing, GROUND_Y, '#E2E8F0', f.facing);
   }
-  state.audioEvents.push('land');
+  // Keep the contact of a normal landing and add the body impact only on knockdowns.
+  state.audioEvents.push('land', 'slam');
 }
 
 export function stepFighterControl(

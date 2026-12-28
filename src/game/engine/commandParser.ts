@@ -140,9 +140,15 @@ export function beginMove(state: MatchState, f: FighterRuntime, move: MoveData):
     f.inputHistory[i].pressedButtons = [];
   }
 
+  const heavySwing = move.id.endsWith('H') || move.id === 'crouchA2' || move.id === 'airA2';
+  if (!move.isCommandGrab && (move.isSpecial || heavySwing)) {
+    state.fighterVoices.push({
+      slot: f.slot, charId: f.charId, call: move.id === 'special1' ? 'special' : 'effort',
+    });
+  }
   if (move.isSpecial) {
     state.audioEvents.push(f.charId === 'dylan' && move.id === 'special1' ? 'discGolf' : 'special');
-  } else if (move.id.endsWith('H') || move.id === 'crouchA2' || move.id === 'airA2') {
+  } else if (heavySwing) {
     state.audioEvents.push('swingHeavy');
   } else {
     state.audioEvents.push('swingLight');

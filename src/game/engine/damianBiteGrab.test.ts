@@ -97,12 +97,14 @@ test('Every catch tick deals 120 once, bites three times on schedule and frees t
       assert.ok(Math.abs(a.x - start) < 1e-9);
       assert.equal(b.y, GROUND_Y);
       if (t === caught) assert.equal(state.hitstopFrames, 5);
+      assert.equal(state.audioEvents.includes('grab'), t === caught);
+      assert.ok(!state.audioEvents.includes('hitHeavy') && !state.audioEvents.includes('hitLight'));
       if (tick < 76) assert.equal(a.stateFrame, tick);
       if (tick < 64) {
         assert.equal(a.animFrame, tick < 10 ? 0 : (tick - 10) % 18 < 8 ? 1 : 2);
         assert.equal(a.animId, 'biteGrab');
       }
-      if (state.audioEvents.includes('hitLight')) snaps.push(tick);
+      if (state.audioEvents.includes('bite')) snaps.push(tick);
       if (tick >= caught) assert.equal(b.state, tick < 70 ? 'HITSTUN' : 'IDLE');
       assert.equal(a.state, tick < 76 ? 'ATTACK' : 'IDLE');
     }
@@ -231,7 +233,7 @@ test('A projectile breaks the grip at any point and stops the remaining bites', 
     for (let t = 0; t <= 120; t++) {
       if (t === at) projectile();
       step(t ? empty : grab);
-      if (t > at && state.audioEvents.includes('hitLight')) snaps++;
+      if (t > at && state.audioEvents.includes('bite')) snaps++;
       if (t !== at) continue;
       assert.equal(a.state, 'HITSTUN');
       assert.equal(a.currentMove, null);
@@ -270,7 +272,7 @@ test('A finishing grab plays all three bites before the fall, victory and next r
       if (t < 3 || !state.lastRoundOutcome) continue; // Cleared for the next round.
       assert.deepEqual(state.lastRoundOutcome, { kind: 'KO', winner: 0 });
       assert.equal(b.health, 0);
-      if (state.audioEvents.includes('hitLight')) snaps.push(a.stateFrame);
+      if (state.audioEvents.includes('bite')) snaps.push(a.stateFrame);
       // The KO freezes for 14 ticks in place of the usual five.
       assert.equal(a.state, t < 78 ? 'ATTACK' : 'VICTORY');
       assert.equal(b.state, t < 78 ? 'HITSTUN' : 'KNOCKDOWN');
@@ -293,7 +295,7 @@ test('Time running out mid-hold separates the pair for either result', () => {
       if (t === at) Object.assign(state, { timerSeconds: 1, timerSubFrame: 59 });
       step(t ? empty : grab);
       if (t < at || !state.lastRoundOutcome) continue;
-      if (t > at && state.audioEvents.includes('hitLight')) snaps++;
+      if (t > at && state.audioEvents.includes('bite')) snaps++;
       assert.deepEqual(state.lastRoundOutcome, { kind: 'TIME_OVER', winner: ahead ? 0 : 1 });
       assert.deepEqual([a.state, b.state], ahead ? ['VICTORY', 'DEFEAT'] : ['DEFEAT', 'VICTORY']);
       assert.equal(b.bodyToss, undefined);

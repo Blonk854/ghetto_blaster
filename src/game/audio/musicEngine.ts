@@ -1,4 +1,5 @@
 import { CharacterId } from '../types';
+import { createMusicMix } from './musicMix';
 
 export type VictoryOutcome = 0 | 1 | 'DRAW';
 export type MusicMode = 'idle' | 'title' | 'battle' | 'paused' | 'victory';
@@ -795,6 +796,7 @@ export class BackgroundMusicEngine {
   private duckGain: GainNode | null = null;
   private battleBus: GainNode | null = null;
   private victoryBus: GainNode | null = null;
+  private mix?: ReturnType<typeof createMusicMix>;
 
   private mode: MusicMode = 'idle';
   private activeStage: CharacterId | null = null;
@@ -932,6 +934,7 @@ export class BackgroundMusicEngine {
   }
 
   private startLoop(ctx: AudioContext, track: StageTrack | typeof TITLE_TRACK, stageId: CharacterId | null) {
+    this.mix = undefined;
     this.activeStage = stageId;
     this.currentTrack = track;
     this.arrangementVariant = Math.floor(Math.random() * 3);
@@ -955,6 +958,7 @@ export class BackgroundMusicEngine {
 
   public stopBattleMusic(): void {
     if (this.mode === 'battle' || this.mode === 'paused') {
+      this.mix = undefined;
       this.mode = 'idle';
       this.currentTrack = null;
       this.battleStep = 0;
@@ -985,6 +989,7 @@ export class BackgroundMusicEngine {
     }
 
     const vTrack = VICTORY_TRACKS[winner];
+    this.mix = undefined;
     this.victoryTrack = vTrack;
     this.victoryStep = 0;
     this.victoryLoopCount = 0;
@@ -1004,6 +1009,7 @@ export class BackgroundMusicEngine {
 
   public stopVictoryMusic(): void {
     if (this.mode !== 'victory') return;
+    this.mix = undefined;
     this.mode = 'idle';
     this.victoryTrack = null;
     this.victoryStep = 0;
@@ -1013,6 +1019,7 @@ export class BackgroundMusicEngine {
   }
 
   public stopAll(): void {
+    this.mix = undefined;
     this.mode = 'idle';
     this.currentTrack = null;
     this.victoryTrack = null;
@@ -1137,6 +1144,10 @@ export class BackgroundMusicEngine {
     time: number,
     stepDur: number
   ): void {
+    const mix = this.mix ??= createMusicMix(ctx, bus, track.drumKit, stepDur);
+    // Bring the arpeggio forward on alternate passes.
+    const lift = loopCount % 2 === 1;
+    const accent = step % 4 === 0 ? 1 : step % 2 === 0 ? 0.9 : 0.8;
     // Short backspin before the title loop turns around.
     if (track === TITLE_TRACK && (step === 58 || step === 60) && this.noiseBuffer) {
       const scratch = ctx.createBufferSource();
@@ -1160,9 +1171,9 @@ export class BackgroundMusicEngine {
       this.triggerSynthVoice(ctx, bus, {
         freq: midiToFreq(bassMidi),
         time,
-        duration: track.bassTone.decay,
+        duration: Math.min(track.bassTone.decay * 1.28, stepDur * 1.65),
         wave: track.bassTone.wave,
-        gain: track.bassTone.gain,
+        gain: track.bassTone.gain * accent,
         cutoffStart: track.bassTone.cutoff * 1.45,
         cutoffEnd: track.bassTone.cutoff * 0.45,
         resonance: track.bassTone.resonance,
@@ -1176,14 +1187,14 @@ export class BackgroundMusicEngine {
         this.arrangementVariant > 0 && loopCount % 2 === 1 && step >= 32 && step % 8 === 0
           ? 12
           : 0;
-      this.triggerDualDetunedVoice(ctx, bus, {
+      this.triggerDualDetunedVoice(ctx, mix.lead, {
         freq: midiToFreq(leadMidi + liftOctave),
         time,
-        duration: track.leadTone.decay,
+        duration: track.leadTone.decay * (track.lead[(step + 1) % track.lead.length] > 0 ? 0.96 : 1.55),
         wave: track.leadTone.wave,
         detuneCents: track.leadTone.detuneCents,
         cutoff: track.leadTone.cutoff,
-        gain: track.leadTone.gain,
+        gain: track.leadTone.gain * accent,
         vibratoHz: track.leadTone.vibrato,
       });
     }
@@ -1191,7 +1202,7 @@ export class BackgroundMusicEngine {
     if (track.leadHarmony) {
       const harmMidi = track.leadHarmony[step % track.leadHarmony.length];
       if (harmMidi > 0) {
-        this.triggerDualDetunedVoice(ctx, bus, {
+        this.triggerDualDetunedVoice(ctx, mix.harmony, {
           freq: midiToFreq(harmMidi),
           time,
           duration: track.leadTone.decay,
@@ -1208,12 +1219,12 @@ export class BackgroundMusicEngine {
     const arpMidi = track.arp[step % track.arp.length];
     if (arpMidi > 0) {
       const arpLift = loopCount % 2 === 1 && this.arrangementVariant === 2 ? 12 : 0;
-      this.triggerSynthVoice(ctx, bus, {
+      this.triggerSynthVoice(ctx, mix.arp, {
         freq: midiToFreq(arpMidi + arpLift),
         time,
         duration: track.arpTone.decay,
         wave: track.arpTone.wave,
-        gain: track.arpTone.gain,
+        gain: track.arpTone.gain * (lift ? 1 : 0.73),
         cutoffStart: track.arpTone.cutoff,
         cutoffEnd: track.arpTone.cutoff * 0.7,
         resonance: 1.2,
@@ -1225,17 +1236,17 @@ export class BackgroundMusicEngine {
       for (const ch of track.chords) {
         if (ch.step === step) {
           const dur = ch.durationSteps * stepDur;
-          for (const noteMidi of ch.notes) {
-            this.triggerSynthVoice(ctx, bus, {
+          for (const [stringIndex, noteMidi] of ch.notes.entries()) {
+            this.triggerSynthVoice(ctx, mix.pad, {
               freq: midiToFreq(noteMidi),
-              time,
+              time: time + (track.drumKit === 'mariachi' ? stringIndex * 0.006 : 0),
               duration: dur,
               wave: 'triangle',
               gain: track.padGain / Math.max(1, ch.notes.length * 0.55),
               cutoffStart: 1900,
               cutoffEnd: 1100,
               resonance: 0.7,
-              attack: 0.015,
+              attack: track.drumKit === 'synthwave' ? 0.05 : 0.009,
             });
           }
         }
@@ -1251,13 +1262,13 @@ export class BackgroundMusicEngine {
     const hat = track.hatSteps[step % track.hatSteps.length];
 
     if (kick > 0) {
-      this.triggerKick(ctx, bus, track.drumKit, time, kick);
+      this.triggerKick(ctx, bus, track.drumKit, time, kick * accent);
     }
     if (snare > 0) {
       this.triggerSnare(ctx, bus, track.drumKit, time, isTurnaround ? 0.85 : 1);
     }
     if (hat > 0) {
-      this.triggerHat(ctx, bus, track.drumKit, time, hat === 2);
+      this.triggerHat(ctx, mix.hat, track.drumKit, time, hat === 2, accent);
     }
   }
 
@@ -1270,13 +1281,14 @@ export class BackgroundMusicEngine {
     time: number,
     stepDur: number
   ): void {
+    const mix = this.mix ??= createMusicMix(ctx, bus, 'synthwave', stepDur);
     // First-pass fanfare stabs on loop 0
     if (loopCount === 0) {
       for (const hit of track.fanfare) {
         if (hit.step === step) {
           const dur = hit.durationSteps * stepDur;
           for (const m of hit.notes) {
-            this.triggerDualDetunedVoice(ctx, bus, {
+            this.triggerDualDetunedVoice(ctx, mix.lead, {
               freq: midiToFreq(m),
               time,
               duration: dur,
@@ -1309,7 +1321,7 @@ export class BackgroundMusicEngine {
     if (loopCount > 0 || step >= 16) {
       const leadMidi = track.lead[step % track.lead.length];
       if (leadMidi > 0) {
-        this.triggerDualDetunedVoice(ctx, bus, {
+        this.triggerDualDetunedVoice(ctx, mix.lead, {
           freq: midiToFreq(leadMidi),
           time,
           duration: 0.19,
@@ -1324,7 +1336,7 @@ export class BackgroundMusicEngine {
 
     const arpMidi = track.arp[step % track.arp.length];
     if (arpMidi > 0) {
-      this.triggerSynthVoice(ctx, bus, {
+        this.triggerSynthVoice(ctx, mix.arp, {
         freq: midiToFreq(arpMidi),
         time,
         duration: 0.11,
@@ -1344,7 +1356,7 @@ export class BackgroundMusicEngine {
     }
     const hat = track.hatSteps[step % track.hatSteps.length];
     if (hat > 0) {
-      this.triggerHat(ctx, bus, 'synthwave', time, hat === 2);
+      this.triggerHat(ctx, mix.hat, 'synthwave', time, hat === 2, step % 4 === 0 ? 1 : 0.8);
     }
   }
 
@@ -1377,9 +1389,13 @@ export class BackgroundMusicEngine {
     );
 
     const env = ctx.createGain();
-    const atk = opts.attack ?? 0.008;
+    const atk = opts.attack ?? 0.006;
     env.gain.setValueAtTime(0.0001, opts.time);
     env.gain.linearRampToValueAtTime(opts.gain, opts.time + atk);
+    // A pad holds behind the line. Plucked notes lose energy faster, but
+    // still have a body before the short final release.
+    const hold = opts.attack ? 0.73 : 0.52;
+    env.gain.exponentialRampToValueAtTime(opts.gain * (opts.attack ? 0.45 : 0.28), opts.time + opts.duration * hold);
     env.gain.exponentialRampToValueAtTime(0.0001, opts.time + opts.duration);
 
     osc.connect(filter);
@@ -1419,7 +1435,9 @@ export class BackgroundMusicEngine {
       vibOsc.type = 'sine';
       vibOsc.frequency.value = opts.vibratoHz;
       const vibGain = ctx.createGain();
-      vibGain.gain.value = 3.5;
+      // Express vibrato as a fraction of pitch and ease it in after the attack.
+      vibGain.gain.setValueAtTime(0, opts.time);
+      vibGain.gain.linearRampToValueAtTime(opts.freq * 0.006, opts.time + 0.095);
       vibOsc.connect(vibGain);
       vibGain.connect(oscA.frequency);
       vibGain.connect(oscB.frequency);
@@ -1436,7 +1454,8 @@ export class BackgroundMusicEngine {
 
     const env = ctx.createGain();
     env.gain.setValueAtTime(0.0001, opts.time);
-    env.gain.linearRampToValueAtTime(opts.gain, opts.time + 0.012);
+    env.gain.linearRampToValueAtTime(opts.gain * 0.76, opts.time + 0.009);
+    env.gain.exponentialRampToValueAtTime(opts.gain * 0.31, opts.time + opts.duration * 0.66);
     env.gain.exponentialRampToValueAtTime(0.0001, opts.time + opts.duration);
 
     oscA.connect(filter);
@@ -1463,16 +1482,18 @@ export class BackgroundMusicEngine {
       kit === 'industrial' ? 155 : kit === 'taiko' ? 120 : kit === 'mariachi' ? 112 : 138;
     const endFreq =
       kit === 'boombap' ? 42 : kit === 'taiko' ? 52 : kit === 'mariachi' ? 48 : 38;
-    const dur = kit === 'taiko' || kit === 'mariachi' ? 0.14 : 0.11;
+    const dur = kit === 'industrial' ? 0.15 : kit === 'mariachi' ? 0.16 : 0.21;
 
     const osc = ctx.createOscillator();
     osc.type = 'sine';
     osc.frequency.setValueAtTime(startFreq, time);
+    osc.frequency.exponentialRampToValueAtTime(endFreq * 1.28, time + 0.043);
     osc.frequency.exponentialRampToValueAtTime(endFreq, time + dur);
 
     const env = ctx.createGain();
     env.gain.setValueAtTime(0.0001, time);
-    env.gain.linearRampToValueAtTime(0.34 * velocity, time + 0.004);
+    env.gain.linearRampToValueAtTime(0.47 * velocity, time + 0.003);
+    env.gain.exponentialRampToValueAtTime(0.18 * velocity, time + dur * 0.53);
     env.gain.exponentialRampToValueAtTime(0.0001, time + dur);
 
     osc.connect(env);
@@ -1490,8 +1511,11 @@ export class BackgroundMusicEngine {
   ): void {
     const freq =
       kit === 'boombap' ? 1550 : kit === 'taiko' ? 1150 : kit === 'mariachi' ? 2450 : 2100;
-    const dur = kit === 'industrial' ? 0.11 : kit === 'mariachi' ? 0.07 : 0.085;
-    this.triggerNoiseHit(ctx, bus, time, dur, freq, 'bandpass', 0.19 * velocity);
+    const dur = kit === 'industrial' ? 0.24 : kit === 'mariachi' ? 0.115 : 0.18;
+    this.triggerNoiseHit(ctx, bus, time, dur, freq, 'bandpass', 0.34 * velocity);
+    if (kit !== 'mariachi') {
+      this.triggerNoiseHit(ctx, bus, time + 0.013, dur, 4100, 'highpass', 0.12 * velocity);
+    }
 
     const body = ctx.createOscillator();
     body.type = 'triangle';
@@ -1501,12 +1525,13 @@ export class BackgroundMusicEngine {
     );
     body.frequency.exponentialRampToValueAtTime(kit === 'mariachi' ? 165 : 105, time + 0.055);
     const g = ctx.createGain();
-    g.gain.setValueAtTime((kit === 'mariachi' ? 0.17 : 0.14) * velocity, time);
-    g.gain.exponentialRampToValueAtTime(0.0001, time + 0.06);
+    g.gain.setValueAtTime(0.22 * velocity, time);
+    g.gain.exponentialRampToValueAtTime(0.07 * velocity, time + 0.038);
+    g.gain.exponentialRampToValueAtTime(0.0001, time + 0.11);
     body.connect(g);
     g.connect(bus);
     body.start(time);
-    body.stop(time + 0.075);
+    body.stop(time + 0.12);
   }
 
   private triggerHat(
@@ -1514,19 +1539,20 @@ export class BackgroundMusicEngine {
     bus: AudioNode,
     kit: DrumKitStyle,
     time: number,
-    open: boolean
+    open: boolean,
+    accent: number
   ): void {
     // Mariachi/cumbia kit uses a crisp güiro/shaker bandpass texture
     if (kit === 'mariachi') {
       const freq = open ? 4800 : 5800;
-      const dur = open ? 0.13 : 0.042;
-      const gain = open ? 0.085 : 0.055;
+      const dur = open ? 0.19 : 0.09;
+      const gain = (open ? 0.16 : 0.095) * accent;
       this.triggerNoiseHit(ctx, bus, time, dur, freq, 'bandpass', gain);
       return;
     }
     const cutoff = kit === 'industrial' ? 6200 : 7600;
-    const dur = open ? 0.14 : 0.032;
-    const gain = open ? 0.08 : 0.048;
+    const dur = open ? 0.23 : 0.067;
+    const gain = (open ? 0.11 : 0.072) * accent;
     this.triggerNoiseHit(ctx, bus, time, dur, cutoff, 'highpass', gain);
   }
 
@@ -1549,12 +1575,15 @@ export class BackgroundMusicEngine {
 
     const g = ctx.createGain();
     g.gain.setValueAtTime(Math.max(0.0001, gainPeak), time);
+    g.gain.exponentialRampToValueAtTime(gainPeak * 0.25, time + duration * 0.35);
     g.gain.exponentialRampToValueAtTime(0.0001, time + duration);
 
     src.connect(filter);
     filter.connect(g);
     g.connect(bus);
-    src.start(time);
+    // Vary attack texture without consuming gameplay RNG.
+    const offset = (time * 0.37) % Math.max(0.001, this.noiseBuffer.duration - duration);
+    src.start(time, offset);
     src.stop(time + duration + 0.02);
   }
 }

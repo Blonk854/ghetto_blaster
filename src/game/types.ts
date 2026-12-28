@@ -435,7 +435,14 @@ export interface MatchState {
   isMatchWinningFinish: boolean;
   slowMoFrames: number;
   audioEvents: AudioCue[];
+  fighterVoices: FighterVoice[];
   isDemo?: boolean;
+}
+
+export interface FighterVoice {
+  slot: 0 | 1;
+  charId: CharacterId;
+  call: 'effort' | 'hurt' | 'special' | 'grab';
 }
 
 export type AudioCue =
@@ -446,6 +453,9 @@ export type AudioCue =
   | 'swingHeavy'
   | 'hitLight'
   | 'hitHeavy'
+  | 'grab'
+  | 'bite'
+  | 'slam'
   | 'block'
   | 'special'
   | 'discGolf'
