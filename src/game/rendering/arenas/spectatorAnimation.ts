@@ -1,6 +1,8 @@
+import { CrowdTracker, type CrowdCue } from '../../crowd';
 import type { MatchState } from '../../types';
 
 export interface Spectator {
+  x?: number;
   offset: number;
   period: number;
   pace: number;
@@ -17,14 +19,16 @@ interface Reaction {
   pace: number;
 }
 
-function newCrowd(match: MatchState, fans: Spectator[]) {
-  return {
-    round: match.roundNumber,
-    tick: -1,
-    health: match.fighters[0].health + match.fighters[1].health,
-    finishing: false,
-    actions: new Array<Reaction | undefined>(fans.length),
-  };
+// Participation and full cheers out of 13. A catch gets a quick look
+// around the ring, the landing gets a much bigger response.
+const response: Record<CrowdCue, [number, number]> = {
+  glance: [4, 0], gasp: [9, 5], cheer: [11, 9], roar: [13, 13],
+  draw: [13, 0], finish: [13, 13],
+};
+
+interface Crowd {
+  tracker: CrowdTracker;
+  actions: (Reaction | undefined)[];
 }
 
 function ambientGesture(fan: Spectator, t: number) {
@@ -35,51 +39,66 @@ function ambientGesture(fan: Spectator, t: number) {
   return { frames, age, remaining: frames.length * fan.pace - age };
 }
 
+// Painted rows rise to their highest numbered pose, then settle. Replay
+// the last part of the rise in both directions for a second fist pump or
+// clap, even on rows whose original peak is one long held drawing.
+function sustainCheer(frames: number[], repeats: number) {
+  const top = frames.indexOf(Math.max(...frames));
+  const rise = frames.slice(Math.max(0, top - 2), top);
+  const pulse = [frames[top], frames[top], ...rise.slice().reverse(), ...rise];
+  const extended = frames.slice(0, top);
+  for (let i = 0; i < repeats; i++) extended.push(...pulse);
+  return extended.concat(frames.slice(top));
+}
+
 // Keep the reactions local to a match. Rendering a paused frame twice must
 // neither advance the audience nor turn one hit into two reactions.
-type CrowdCache = WeakMap<MatchState, ReturnType<typeof newCrowd>>;
+type CrowdCache = WeakMap<MatchState, Crowd>;
 
 function updateCrowd(crowds: CrowdCache, fans: Spectator[], match: MatchState, t: number) {
   let crowd = crowds.get(match);
-  if (!crowd || crowd.round !== match.roundNumber || t < crowd.tick) {
-    crowd = newCrowd(match, fans);
+  if (!crowd || crowd.tracker.round !== match.roundNumber || t < crowd.tracker.tick) {
+    crowd = { tracker: new CrowdTracker(), actions: [] };
     crowds.set(match, crowd);
   }
-  if (crowd.tick === t) return crowd.actions;
+  const impact = crowd.tracker.observe(match, t);
+  if (!impact) return crowd.actions;
 
-  const [left, right] = match.fighters;
-  const health = left.health + right.health;
-  const damage = crowd.health - health;
-  const finish = match.phase === 'ROUND_END' || match.phase === 'MATCH_OVER';
-  const finale = finish && !crowd.finishing;
-  crowd.tick = t;
-  crowd.health = health;
-  crowd.finishing = finish;
-  if (!finale && damage <= 0) return crowd.actions;
-
-  const bigHit = damage >= 80 || left.comboCount > 1 || right.comboCount > 1;
+  const { cue, position } = impact;
+  const [participation, cheers] = response[cue];
+  const surge = cue === 'roar' || cue === 'finish' || cue === 'draw';
   for (const [row, fan] of fans.entries()) {
-    const action = crowd.actions[row];
-    if (action) {
-      const end = action.start + action.pace * action.frames.length;
-      if (t < end || (!finale && t < end + 18)) continue;
-    }
-    // Rotate attention by impact time. Quick strings can draw in more fans
-    // without restarting anyone who's already in the middle of reacting.
+    // All seven painted backdrops use a 1672px coordinate system.
+    const distance = Math.abs((fan.x ?? 836) / 1672 - position);
     const interest = (Math.floor(t / 7) + row * 5) % 13;
-    if (!finale && interest >= (bigHit ? 8 : 4)) continue;
-    const cheer = finale || (bigHit && interest < 5);
-    const delay = 7 + (row * 5 + t) % (finale ? 26 : 14);
+    if (interest >= participation) continue;
+    const action = crowd.actions[row];
+    const end = action ? action.start + action.pace * action.frames.length : 0;
+    if (!surge && action && t < end + (cue === 'cheer' ? 0 : 14)) continue;
+
     const gesture = ambientGesture(fan, t);
-    // A distracted onlooker may miss a jab. Let a glance or laugh finish
-    // before switching back to the ring, even on the winning blow.
-    if (!finale && !bigHit && gesture.remaining > 24) continue;
-    crowd.actions[row] = {
-      cue: t,
-      start: t + Math.max(delay, gesture.remaining),
-      frames: cheer ? fan.cheer : fan.notice,
-      pace: 3 + (row + t) % 2,
-    };
+    if (cue === 'glance' && gesture.remaining > 24) continue;
+    const delay = 4 + Math.round(distance * 17) + (row * 3 + t) % 7;
+    let frames = interest < cheers ? fan.cheer : fan.notice;
+    if (cue === 'finish' || cue === 'roar') {
+      frames = sustainCheer(frames, cue === 'finish' ? 2 + row % 2 : 1);
+    }
+    const pace = 3 + (row + t) % 2;
+    let start = t + Math.max(delay, surge ? 0 : gesture.remaining);
+
+    // Keep an ongoing gesture through the delay. At a crescendo, join
+    // the new sequence at a matching pose instead of lowering raised arms.
+    if (action && action.start <= t && end > t) {
+      const lead: number[] = [];
+      for (let tick = t; tick < Math.min(start, end); tick += pace) {
+        const step = Math.floor((tick - action.start) / action.pace);
+        lead.push(action.frames[step]);
+      }
+      start = t;
+      const join = frames.indexOf(lead[lead.length - 1]);
+      frames = [...lead, ...frames.slice(Math.max(0, join))];
+    }
+    crowd.actions[row] = { cue: t, start, frames, pace };
   }
   return crowd.actions;
 }

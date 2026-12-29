@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { createMatchState } from '../engine/simulation';
 import { STAGES } from '../venues';
-import { StageAmbience, STAGE_EFFECTS } from './stageAmbience';
+import { CROWD_MIX, StageAmbience, STAGE_EFFECTS } from './stageAmbience';
 
 test('each stage has a stereo bed and every environmental cue fits the mono bank', () => {
   const read = (name: string, channels: number) => {
@@ -15,6 +16,13 @@ test('each stage has a stereo bed and every environmental cue fits the mono bank
     const { data, rate } = read(id, 2);
     assert.ok(data.length >= 8 * rate * 4, id);
     assert.ok(data.some(value => value !== 0), id);
+  }
+  const crowd = read('crowd', 2);
+  for (const [cue, { offset, duration }] of Object.entries(CROWD_MIX)) {
+    const start = Math.round(offset * crowd.rate) * 4;
+    const end = start + Math.round(duration * crowd.rate) * 4;
+    assert.ok(end <= crowd.data.length, cue);
+    assert.ok(crowd.data.subarray(start, end).some(byte => byte !== 0), cue);
   }
   const { data, rate } = read('effects', 1);
   let end = 0;
@@ -53,7 +61,10 @@ function audioContext() {
 }
 
 const ready = () => new Promise(resolve => setImmediate(resolve));
-const frame = { phase: 'FIGHTING', frameCount: 111, timerSeconds: 51, timerSubFrame: 0 } as const;
+const frame = {
+  ...createMatchState('soy', 'damian', 'medium'),
+  phase: 'FIGHTING', frameCount: 111, timerSeconds: 51, timerSubFrame: 0,
+} as const;
 
 test('court hitstop cannot retrigger a bounce and pausing suppresses cues', async t => {
   t.mock.method(globalThis, 'fetch', async () => new Response(new ArrayBuffer(1)));
@@ -85,5 +96,49 @@ test('a late decode after restarting cannot play over the selected bonus arena',
   dock.update({ ...frame, frameCount: 227 });
   street.update({ ...frame, frameCount: 467 });
   assert.deepEqual(starts, [[1], [1, ...STAGE_EFFECTS.flicker]]);
+  street.stop();
+});
+
+test('cheers grow with the combo, stay out of hitstop and stop at pause or round reset', async t => {
+  t.mock.method(globalThis, 'fetch', async () => new Response(new ArrayBuffer(1)));
+  const { ctx, starts, stops } = audioContext();
+  const street = new StageAmbience(ctx, {} as AudioNode, 'detroit');
+  await ready();
+  const state = createMatchState('soy', 'lorena', 'medium');
+  state.phase = 'FIGHTING';
+  state.frameCount = 1;
+  street.update(state);
+  const [soy, lorena] = state.fighters;
+  for (let hits = 1; hits <= 4; hits++) {
+    state.frameCount += 15;
+    soy.comboCount = hits;
+    lorena.health -= 40;
+    street.update(state);
+    street.update(state);
+    state.frameCount++;
+    street.update(state);
+  }
+  const clips = () => starts.slice(1).map(args => args.slice(1));
+  const slice = ({ offset, duration }: { offset: number; duration: number }) => [offset, duration];
+  assert.deepEqual(clips(), [slice(CROWD_MIX.cheer), slice(CROWD_MIX.roar)]);
+  assert.equal(stops.length, 1);
+  street.setPaused(true);
+  assert.equal(stops.length, 2);
+  street.setPaused(false);
+  state.frameCount++;
+  state.phase = 'ROUND_END';
+  state.lastRoundOutcome = { kind: 'KO', winner: 0 };
+  street.update(state);
+  state.frameCount++;
+  state.audioEvents = ['land', 'slam'];
+  street.update(state);
+  assert.equal(clips().length, 3);
+  assert.deepEqual(clips()[2], slice(CROWD_MIX.finish));
+  state.frameCount++;
+  state.roundNumber++;
+  state.audioEvents = [];
+  state.phase = 'INTRO';
+  street.update(state);
+  assert.equal(stops.length, 3);
   street.stop();
 });

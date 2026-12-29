@@ -49,3 +49,40 @@ test('a finish draws in the whole crew at staggered times and resets on the next
   match.phase = 'INTRO';
   assert.ok(frames(match, 80).every(frame => frame === 0));
 });
+
+test('a knockout takes over from an active glance and carries through the victory pose', () => {
+  const match = createMatchState('lorena', 'damian', 'medium');
+  const frames = audience();
+  frames(match, 39);
+  match.fighters[1].health -= 30;
+  frames(match, 40);
+  assert.ok(frames(match, 53).includes(3));
+  match.phase = 'ROUND_END';
+  frames(match, 54);
+  const cheering = new Set<number>();
+  for (let t = 55; t <= 84; t++) {
+    frames(match, t).forEach((frame, row) => {
+      if (frame === 5) cheering.add(row);
+    });
+  }
+  assert.equal(cheering.size, 8);
+  assert.ok(frames(match, 85).some(frame => frame >= 4));
+});
+
+test('the closest fans react first from either side of the arena', () => {
+  for (const left of [true, false]) {
+    const animate = createCrowdAnimator([0, 1672].map(x => ({
+      x, offset: 0, period: 400, pace: 5, idle: [0], watch: [0], notice: [1], cheer: [2, 3, 2],
+    })));
+    const match = createMatchState('lorena', 'damian', 'medium');
+    match.fighters[1].x = left ? 60 : 900;
+    animate(39, match, () => {});
+    match.fighters[1].health = 0;
+    match.phase = 'ROUND_END';
+    const starts: number[] = [];
+    for (let t = 40; t < 80; t++) {
+      animate(t, match, (_, row, frame) => { if (frame) starts[row] ??= t; });
+    }
+    assert.ok(starts[left ? 0 : 1] < starts[left ? 1 : 0]);
+  }
+});

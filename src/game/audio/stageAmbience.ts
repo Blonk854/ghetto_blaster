@@ -1,3 +1,4 @@
+import { CrowdTracker, type CrowdCue } from '../crowd';
 import type { MatchState } from '../types';
 import type { ArenaId } from '../venues';
 
@@ -14,7 +15,15 @@ export const STAGE_EFFECTS = {
   flicker: [6.1, 0.4],
 } as const;
 
-type StageFrame = Pick<MatchState, 'frameCount' | 'timerSeconds' | 'timerSubFrame' | 'phase'>;
+// Different passages of one stereo take. The stage bus drops to 45% at
+// round end, leaving the announcer in front of the longer celebrations.
+export const CROWD_MIX = {
+  gasp:   { offset: 0,    duration: 0.62, gain: 0.24, rate: 0.91 },
+  cheer:  { offset: 1.15, duration: 0.90, gain: 0.30, rate: 1.04 },
+  roar:   { offset: 0.38, duration: 1.28, gain: 0.38, rate: 1 },
+  draw:   { offset: 2.45, duration: 1.42, gain: 0.48, rate: 0.94 },
+  finish: { offset: 0,    duration: 1.78, gain: 0.91, rate: 1 },
+} satisfies Record<Exclude<CrowdCue, 'glance'>, { offset: number; duration: number; gain: number; rate: number }>;
 
 // Contacts from drawCourtShot, measured in ticks after the timer reaches 51.
 const rebounds = [0, 100, 164, 205, 231, 248, 258];
@@ -22,6 +31,9 @@ const rebounds = [0, 100, 164, 205, 231, 248, 258];
 export class StageAmbience {
   private bus: GainNode;
   private effects?: AudioBuffer;
+  private crowd?: AudioBuffer;
+  private tracker = new CrowdTracker();
+  private reaction?: { source: AudioBufferSourceNode; level: GainNode; gain: number; tick: number };
   private loop?: AudioBufferSourceNode;
   private stopped = false;
   private paused = false;
@@ -33,6 +45,7 @@ export class StageAmbience {
     this.bus = ctx.createGain();
     this.bus.gain.value = 0.45;
     this.bus.connect(output);
+    void this.load('crowd').then(buffer => { this.crowd = buffer; });
     void this.load('effects').then(buffer => { this.effects = buffer; });
     void this.load(arena).then(buffer => {
       if (!buffer || this.stopped) return;
@@ -49,7 +62,7 @@ export class StageAmbience {
     });
   }
 
-  private async load(name: ArenaId | 'effects') {
+  private async load(name: ArenaId | 'effects' | 'crowd') {
     try {
       const response = await fetch('/assets/audio/ambience/' + name + '.wav');
       if (response.ok && !this.stopped) return await this.ctx.decodeAudioData(await response.arrayBuffer());
@@ -65,6 +78,7 @@ export class StageAmbience {
 
   setPaused(paused: boolean) {
     this.paused = paused;
+    if (paused) this.fadeCrowd();
     this.mix();
     // Let the fade finish before freezing the playhead.
     const now = this.ctx.currentTime;
@@ -74,6 +88,7 @@ export class StageAmbience {
 
   stop() {
     this.stopped = true;
+    this.fadeCrowd();
     this.mix();
     this.loop?.stop(this.ctx.currentTime + 0.08);
   }
@@ -94,14 +109,59 @@ export class StageAmbience {
     source.start(now, offset, duration);
   }
 
+  private fadeCrowd() {
+    if (!this.reaction) return;
+    const { source, level } = this.reaction;
+    const now = this.ctx.currentTime;
+    if (level.gain.cancelAndHoldAtTime) level.gain.cancelAndHoldAtTime(now);
+    else level.gain.cancelScheduledValues(now);
+    level.gain.setTargetAtTime(0, now, 0.025);
+    source.stop(now + 0.13);
+    this.reaction = undefined;
+  }
+
+  private react(state: MatchState) {
+    if (this.tracker.round !== state.roundNumber) this.fadeCrowd();
+    const impact = this.tracker.observe(state);
+    if (!this.crowd || !impact || impact.cue === 'glance') return;
+    const mix = CROWD_MIX[impact.cue];
+    const t = state.frameCount;
+    // Rapid strings can build to a bigger cheer, never pile up copies.
+    if (this.reaction && mix.gain <= this.reaction.gain && t - this.reaction.tick < 54) return;
+    this.fadeCrowd();
+
+    const source = this.ctx.createBufferSource();
+    source.buffer = this.crowd;
+    const rate = mix.rate + (t % 9 - 4) * 0.012;
+    source.playbackRate.value = rate;
+    const start = this.ctx.currentTime + 0.09;
+    const end = start + mix.duration / rate;
+    const level = this.ctx.createGain();
+    level.gain.setValueAtTime(0, start);
+    level.gain.linearRampToValueAtTime(mix.gain, start + 0.12);
+    level.gain.setValueAtTime(mix.gain, start + (end - start) * 0.6);
+    level.gain.linearRampToValueAtTime(0, end);
+    const stereo = this.ctx.createStereoPanner();
+    stereo.pan.setValueAtTime((impact.position - 0.5) * 0.85, start);
+    stereo.pan.linearRampToValueAtTime(0, end);
+    source.connect(level).connect(stereo).connect(this.bus);
+    this.reaction = { source, level, gain: mix.gain, tick: t };
+    source.onended = () => {
+      if (this.reaction?.source === source) this.reaction = undefined;
+    };
+    source.start(start, mix.offset, mix.duration);
+  }
+
   // Run once per simulation tick. The ball uses the round timer (which
   // freezes on contact), dancers use the music, and machinery uses frameCount.
-  update({ frameCount: t, timerSeconds, timerSubFrame, phase }: StageFrame, beat?: number) {
+  update(state: MatchState, beat?: number) {
+    const { frameCount: t, timerSeconds, timerSubFrame, phase } = state;
     if (this.paused || this.stopped) return;
     if (this.fighting !== (phase === 'FIGHTING')) {
       this.fighting = phase === 'FIGHTING';
       this.mix();
     }
+    this.react(state);
     if (!this.fighting) return;
 
     switch (this.arena) {
