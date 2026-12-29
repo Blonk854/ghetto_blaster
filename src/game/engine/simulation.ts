@@ -3,7 +3,7 @@ import { isFaceGrab, playsOut } from '../damianThrows';
 import { animationFor, frameTicks } from '../sprites/spriteMetadata';
 import { CharacterId, Difficulty, FighterRuntime, InputState, MatchState, RoundOutcome } from '../types';
 import { resolveCombatCollisions, resolvePushboxesAndBounds } from './combatCollision';
-import { advanceAnimation, getFighterHurtbox, setAnim, triggerCombatShake } from './combatHelpers';
+import { advanceAnimation, cueMovement, getFighterHurtbox, setAnim, triggerCombatShake } from './combatHelpers';
 import { updateChargeAndHistory } from './commandParser';
 import {
   ARENA_LEFT,
@@ -97,6 +97,7 @@ export function createMatchState(
     isMatchWinningFinish: false,
     slowMoFrames: 0,
     audioEvents: [],
+    movementSources: [],
     fighterVoices: [],
     isDemo,
   };
@@ -280,6 +281,7 @@ function advanceWalkByDistance(f: FighterRuntime, previousX: number): boolean {
 export function stepMatch(state: MatchState, p1Input: InputState, p2Input: InputState): void {
   state.frameCount += 1;
   state.audioEvents = [];
+  state.movementSources.length = 0;
   state.fighterVoices = [];
 
   stepScreenShake(state.shake);
@@ -484,16 +486,17 @@ export function stepMatch(state: MatchState, p1Input: InputState, p2Input: Input
   for (const f of [f1, f2]) {
     if ((f.charId === 'lorena' || f.charId === 'damian') &&
         (f.animId === 'walkForward' || f.animId === 'walkBackward')) {
-      if (advanceWalkByDistance(f, f === f1 ? startX1 : startX2)) state.audioEvents.push('step');
+      if (advanceWalkByDistance(f, f === f1 ? startX1 : startX2)) cueMovement(state, f, 'step');
       continue;
     }
     const advanced = advanceAnimation(f);
     if (
       advanced &&
       (f.state === 'WALK_FWD' || f.state === 'WALK_BACK') &&
+      (f.x - (f === f1 ? startX1 : startX2)) * f.vx > 0 &&
       (f.animFrame === 1 || f.animFrame === 4)
     ) {
-      state.audioEvents.push('step');
+      cueMovement(state, f, 'step');
     }
   }
 

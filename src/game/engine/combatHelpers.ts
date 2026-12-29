@@ -5,7 +5,7 @@ import {
 } from '../damianThrows';
 import { hurricaneFrame, shoryukenFrame } from '../soyMoves';
 import { animationFor, frameTicks, LORENA_FLIP_DIVE, type SpriteAnimationMeta } from '../sprites/spriteMetadata';
-import { AnimationId, Box, FighterRuntime, MatchState, MoveData } from '../types';
+import { AnimationId, Box, FighterRuntime, MatchState, MoveData, MovementCue } from '../types';
 import { GROUND_Y, VISUAL_HITBOX_SCALE } from './constants';
 import {
   DamageShakeParams,
@@ -14,6 +14,11 @@ import {
   triggerDamageScreenShake,
   triggerScreenShakePreset,
 } from './screenShake';
+
+export function cueMovement(state: MatchState, f: FighterRuntime, cue: MovementCue): void {
+  state.movementSources[state.audioEvents.length] = f.slot;
+  state.audioEvents.push(cue);
+}
 
 const LIGHTNING_KICKS = [5, 6, 7, 6, 5, 7] as const; // high, middle, low
 

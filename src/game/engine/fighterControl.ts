@@ -6,7 +6,7 @@ import {
 import { shoryukenFlightTicks } from '../soyMoves';
 import { animationFor, frameTicks, LORENA_FLIP_GUARD, SPRITE_BAKE_SCALE } from '../sprites/spriteMetadata';
 import { CharacterConfig, FighterRuntime, InputState, MatchState } from '../types';
-import { DAMIAN_KICK_LANDING, setAnim, spawnEffect, triggerCombatShake } from './combatHelpers';
+import { cueMovement, DAMIAN_KICK_LANDING, setAnim, spawnEffect, triggerCombatShake } from './combatHelpers';
 import { beginMove, tryStartAttack, tryStartCancelMove } from './commandParser';
 import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y, VISUAL_HITBOX_SCALE } from './constants';
 import { clearInputBuffer, consumeBufferedJump } from './inputBuffer';
@@ -148,7 +148,7 @@ function stepAttackState(
     }
     if (f.stateFrame === (overhead ? DAMIAN_KICK_LANDING : total)) {
       spawnEffect(state, 'dust', f.x, GROUND_Y, '#CBD5E1', f.facing);
-      state.audioEvents.push('land');
+      cueMovement(state, f, 'land');
     }
   } else if (airborne || (m.velocityY !== undefined && (!m.launchOnActive || f.stateFrame >= m.startup))) {
     const hovering = m.hoverFrames && f.stateFrame >= m.startup + 6 && f.stateFrame < m.startup + m.hoverFrames;
@@ -178,7 +178,7 @@ function stepAttackState(
       if (m.isAirGrab && f.moveHasHit && f.animFrame < 2) {
         setAnim(f, 'shoulderThrow');
         spawnEffect(state, 'dust', f.x, GROUND_Y, '#CBD5E1', f.facing);
-        state.audioEvents.push('land');
+        cueMovement(state, f, 'land');
         return true;
       }
       f.currentMove = null;
@@ -192,7 +192,7 @@ function stepAttackState(
         setAnim(f, f.charId === 'soy' && m.id === 'special2' ? 'idle' : 'jumpLand', true);
       }
       spawnEffect(state, 'dust', f.x, GROUND_Y, '#CBD5E1', f.facing);
-      state.audioEvents.push('land');
+      cueMovement(state, f, 'land');
       return true;
     }
   } else if (m.velocityX !== undefined && !m.launchOnActive) {
@@ -217,7 +217,7 @@ function stepAttackState(
       f.stateFrame = 0;
       setAnim(f, 'jumpLand', true);
       spawnEffect(state, 'dust', f.x, GROUND_Y, '#CBD5E1', f.facing);
-      state.audioEvents.push('land');
+      cueMovement(state, f, 'land');
       return true;
     }
     if (f.y < GROUND_Y) {
@@ -299,6 +299,7 @@ function stepAirborneState(
     f.vy = cfg.wallJumpVy;
     f.state = 'JUMP';
     f.stateFrame = 0;
+    cueMovement(state, f, 'wallPush');
     spawnWallDust(state, f, cfg);
   }
 
@@ -338,7 +339,7 @@ function stepAirborneState(
       spawnEffect(state, 'dust', f.x, f.y - 50, cfg.accentColor, f.facing);
     }
     setAnim(f, 'wallJump', true);
-    state.audioEvents.push('wallJump');
+    cueMovement(state, f, 'wallJump');
     return;
   }
 
@@ -380,7 +381,7 @@ function stepJumpFlight(state: MatchState, f: FighterRuntime, cfg: CharacterConf
     f.stateFrame = 0;
     setAnim(f, f.charId === 'lorena' && f.animId === 'backwardJump' ? 'backwardJumpLand' : 'jumpLand', true);
     spawnEffect(state, 'dust', f.x, GROUND_Y, '#CBD5E1', f.facing);
-    state.audioEvents.push('land');
+    cueMovement(state, f, 'land');
   }
 }
 
@@ -444,7 +445,7 @@ function stepGroundedNeutral(
       setAnim(f, f.charId === 'soy' || (f.charId === 'dylan' && horiz === 0) ? 'neutralJump' : 'jumpAscent');
     }
     spawnEffect(state, 'dust', f.x, GROUND_Y, '#CBD5E1', f.facing);
-    state.audioEvents.push('jump');
+    cueMovement(state, f, 'jump');
     return;
   }
 

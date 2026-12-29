@@ -1,7 +1,8 @@
-import { AudioCue, CharacterId, FighterVoice, type MatchState } from '../types';
+import { AudioCue, CharacterId, FighterVoice, type FighterRuntime, type MatchState } from '../types';
 import type { ArenaId } from '../venues';
 import { StageAmbience } from './stageAmbience';
 import { SpecialEffects } from './specialEffects';
+import { MovementEffects } from './movementEffects';
 import { VoiceBank } from './voiceBank';
 import { ScreenEffects } from './screenEffects';
 import { AnnouncerClip, AnnouncerSynth } from './announcerSynth';
@@ -86,6 +87,7 @@ class SoundEngine {
   private screens?: ScreenEffects;
   private ambience?: StageAmbience;
   private specials?: SpecialEffects;
+  private movement?: MovementEffects;
   private music = new BackgroundMusicEngine();
   private titleCall?: Promise<AudioBuffer | undefined>;
   private titleVoice?: AudioBufferSourceNode;
@@ -181,6 +183,7 @@ class SoundEngine {
       this.voices = new VoiceBank(this.ctx, this.sfxGain);
       this.screens = new ScreenEffects(this.ctx, this.sfxGain);
       this.specials = new SpecialEffects(this.ctx, this.sfxGain);
+      this.movement = new MovementEffects(this.ctx, this.sfxGain);
       void this.loadDylanSound(this.ctx, 'discGolf', 'disc-golf.wav');
       void this.loadDylanSound(this.ctx, 'discThrow', 'disc-throw.wav');
       void this.loadDylanSound(this.ctx, 'dylanHit', 'shriek.wav');
@@ -649,11 +652,19 @@ class SoundEngine {
     this.announcer.stop();
   }
 
-  public playCue(cue: AudioCue, pitchOverride?: number): void {
+  public playMatchCues(state: MatchState): void {
+    state.audioEvents.forEach((cue, index) => {
+      const slot = state.movementSources[index];
+      this.playCue(cue, undefined, slot === undefined ? undefined : state.fighters[slot]);
+    });
+  }
+
+  public playCue(cue: AudioCue, pitchOverride?: number, fighter?: FighterRuntime): void {
     if (!this.ensureContext() || this.muted) return;
     // Disc Golf also carries Dylan's legacy callout when his voice bank is unavailable.
     if (this.specials?.play(cue) && cue !== 'discGolf') return;
     const p = pitchOverride ?? this.nextPitchFactor(cue);
+    if (fighter && this.movement?.play(cue, fighter, p)) return;
 
     switch (cue) {
       case 'step':

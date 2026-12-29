@@ -438,6 +438,8 @@ export interface MatchState {
   isMatchWinningFinish: boolean;
   slowMoFrames: number;
   audioEvents: AudioCue[];
+  /** Fighter slot by audioEvents index, only for sounds made by a moving fighter. */
+  movementSources: (0 | 1 | undefined)[];
   fighterVoices: FighterVoice[];
   isDemo?: boolean;
 }
@@ -448,10 +450,10 @@ export interface FighterVoice {
   call: 'effort' | 'hurt' | 'special' | 'grab';
 }
 
+export type MovementCue = 'step' | 'jump' | 'land' | 'wallJump' | 'wallPush';
+
 export type AudioCue =
-  | 'step'
-  | 'jump'
-  | 'land'
+  | MovementCue
   | 'swingLight'
   | 'swingHeavy'
   | 'hitLight'
@@ -464,7 +466,6 @@ export type AudioCue =
   | SpecialEffect
   | 'dylanHit'
   | 'projectile'
-  | 'wallJump'
   | 'ko'
   | 'roundBanner'
   | 'fightBanner'

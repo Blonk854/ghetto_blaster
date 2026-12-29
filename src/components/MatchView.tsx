@@ -204,7 +204,7 @@ export function MatchView({
           }
 
           if (audible) {
-            for (const cue of matchRef.current.audioEvents) soundEngine.playCue(cue);
+            soundEngine.playMatchCues(matchRef.current);
             for (const voice of matchRef.current.fighterVoices) soundEngine.playFighterVoice(voice);
             soundEngine.updateStageAmbience(matchRef.current);
           }
