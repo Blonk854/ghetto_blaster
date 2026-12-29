@@ -1,5 +1,6 @@
 import type { ScreenShakeState } from './engine/screenShake';
 import type { SpecialEffect } from './audio/specialEffects';
+import type { RoundEffect } from './audio/roundEffects';
 
 export type CharacterId = 'soy' | 'damian' | 'dylan' | 'lorena';
 
@@ -466,10 +467,7 @@ export type AudioCue =
   | SpecialEffect
   | 'dylanHit'
   | 'projectile'
-  | 'ko'
-  | 'roundBanner'
-  | 'fightBanner'
-  | 'victory'
+  | RoundEffect
   | 'announcerRound1'
   | 'announcerRound2'
   | 'announcerRound3'

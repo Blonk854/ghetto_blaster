@@ -3,6 +3,7 @@ import type { ArenaId } from '../venues';
 import { StageAmbience } from './stageAmbience';
 import { SpecialEffects } from './specialEffects';
 import { MovementEffects } from './movementEffects';
+import { RoundEffects, roundCue } from './roundEffects';
 import { VoiceBank } from './voiceBank';
 import { ScreenEffects } from './screenEffects';
 import { AnnouncerClip, AnnouncerSynth } from './announcerSynth';
@@ -88,6 +89,7 @@ class SoundEngine {
   private ambience?: StageAmbience;
   private specials?: SpecialEffects;
   private movement?: MovementEffects;
+  private rounds?: RoundEffects;
   private music = new BackgroundMusicEngine();
   private titleCall?: Promise<AudioBuffer | undefined>;
   private titleVoice?: AudioBufferSourceNode;
@@ -184,6 +186,7 @@ class SoundEngine {
       this.screens = new ScreenEffects(this.ctx, this.sfxGain);
       this.specials = new SpecialEffects(this.ctx, this.sfxGain);
       this.movement = new MovementEffects(this.ctx, this.sfxGain);
+      this.rounds = new RoundEffects(this.ctx, this.sfxGain);
       void this.loadDylanSound(this.ctx, 'discGolf', 'disc-golf.wav');
       void this.loadDylanSound(this.ctx, 'discThrow', 'disc-throw.wav');
       void this.loadDylanSound(this.ctx, 'dylanHit', 'shriek.wav');
@@ -644,6 +647,7 @@ class SoundEngine {
   }
 
   public stopAnnouncer(): void {
+    this.rounds?.stop();
     this.screens?.stopCrowd();
     this.voices?.stop();
     this.resultToken++;
@@ -655,7 +659,7 @@ class SoundEngine {
   public playMatchCues(state: MatchState): void {
     state.audioEvents.forEach((cue, index) => {
       const slot = state.movementSources[index];
-      this.playCue(cue, undefined, slot === undefined ? undefined : state.fighters[slot]);
+      this.playCue(roundCue(cue, state), undefined, slot === undefined ? undefined : state.fighters[slot]);
     });
   }
 
@@ -742,17 +746,24 @@ class SoundEngine {
       case 'wallJump':
         this.playTone(320 * p, 690 * p, 0.1, 'triangle', 0.24, 'sfx');
         break;
+      case 'matchKo':
       case 'ko':
-        this.music.duck(0.45, 0.72);
+        this.music.duck(0.45, cue === 'matchKo' ? 1.25 : 0.72);
+        if (this.rounds?.play(cue)) break;
         this.playNoise(0.45, 700, 'lowpass', 0.6, 'sfx');
         this.playTone(140, 34, 0.48, 'sawtooth', 0.5, 'sfx');
         this.playTone(110, 30, 0.52, 'square', 0.35, 'sfx', 0.05);
         break;
+      case 'draw':
+      case 'timeOver':
+      case 'finalRoundBanner':
       case 'roundBanner':
+        if (this.rounds?.play(cue)) break;
         this.playTone(392, 392, 0.11, 'square', 0.22, 'sfx', 0);
         this.playTone(523.25, 523.25, 0.16, 'square', 0.24, 'sfx', 0.12);
         break;
       case 'fightBanner':
+        if (this.rounds?.play(cue)) break;
         this.playTone(523.25, 523.25, 0.08, 'sawtooth', 0.24, 'sfx', 0);
         this.playTone(659.25, 659.25, 0.08, 'sawtooth', 0.24, 'sfx', 0.08);
         this.playTone(783.99, 783.99, 0.2, 'sawtooth', 0.28, 'sfx', 0.16);
@@ -762,6 +773,7 @@ class SoundEngine {
         if (nowMs - this.lastVictoryTransitionAt < 1800) {
           break;
         }
+        if (this.rounds?.play(cue)) break;
         this.playTone(523.25, 523.25, 0.12, 'square', 0.24, 'sfx', 0);
         this.playTone(659.25, 659.25, 0.12, 'square', 0.24, 'sfx', 0.13);
         this.playTone(783.99, 783.99, 0.14, 'square', 0.26, 'sfx', 0.26);
@@ -851,6 +863,7 @@ class SoundEngine {
   }
 
   public stopAllMusic(): void {
+    this.rounds?.stop();
     this.stopStageAmbience();
     this.music.stopAll();
   }
