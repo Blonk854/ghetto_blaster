@@ -1,5 +1,7 @@
 import { AnimationId, CharacterId, MoveButton } from '../types';
 import { dylanThrowHolds } from '../dylanThrows';
+import { dylanNormals } from '../dylanNormals';
+import { damianCrouch, damianForwardPunch, damianJump } from '../damianNormals';
 
 export interface SpriteAnimationMeta {
   id: AnimationId;
@@ -495,24 +497,6 @@ const dylanStances: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
   attack2M: { ...SPRITE_ANIMATIONS.attack2M, frameCount: 7, frameWidth: 224, frameHeight: 216, footPivotY: 200 },
   attack2H: { ...SPRITE_ANIMATIONS.attack2H, frameCount: 7, frameWidth: 224, frameHeight: 232, footPivotY: 216 },
   forwardAttack2H: { ...SPRITE_ANIMATIONS.forwardAttack2H, frameCount: 8, frameWidth: 224, frameHeight: 216, footPivotY: 200 },
-  crouchAttack1: { ...SPRITE_ANIMATIONS.crouchAttack1, frameCount: 3, frameWidth: 208, frameDurations: [5, 4, 8] },
-  crouchAttack1M: { ...SPRITE_ANIMATIONS.crouchAttack1M, frameWidth: 208, frameDurations: [5, 4, 8] },
-  crouchAttack1H: { ...SPRITE_ANIMATIONS.crouchAttack1H, frameWidth: 208, frameDurations: [5, 4, 3, 3, 2] },
-  crouchAttack2L: { ...SPRITE_ANIMATIONS.crouchAttack2L, frameWidth: 224, frameDurations: [4, 4, 8] },
-  crouchAttack2M: { ...SPRITE_ANIMATIONS.crouchAttack2M, frameCount: 6, frameWidth: 224, frameDurations: [4, 5, 5, 5, 6, 7] },
-  crouchAttack2: { ...SPRITE_ANIMATIONS.crouchAttack2, frameCount: 7, frameWidth: 224, frameDurations: [4, 5, 5, 4, 4, 5, 5] },
-  airAttack1: { ...SPRITE_ANIMATIONS.airAttack1, frameCount: 3, frameDurations: [5, 8, 9] },
-  airAttack1M: { ...SPRITE_ANIMATIONS.airAttack1M, frameDurations: [5, 8, 4, 5] },
-  airAttack1H: { ...SPRITE_ANIMATIONS.airAttack1H, frameDurations: [3, 2, 8, 3, 3, 3] },
-  forwardAirAttack1: { ...SPRITE_ANIMATIONS.forwardAirAttack1, frameCount: 4, frameWidth: 224, frameDurations: [5, 8, 4, 5] },
-  forwardAirAttack1M: { ...SPRITE_ANIMATIONS.forwardAirAttack1M, frameWidth: 224, frameDurations: [2, 3, 8, 4, 5] },
-  forwardAirAttack1H: { ...SPRITE_ANIMATIONS.forwardAirAttack1H, frameWidth: 224, frameDurations: [3, 2, 8, 3, 3, 3] },
-  airAttack2: { ...SPRITE_ANIMATIONS.airAttack2, frameCount: 3, frameWidth: 224, frameDurations: [6, 10, 10] },
-  airAttack2M: { ...SPRITE_ANIMATIONS.airAttack2M, frameWidth: 224, frameDurations: [3, 3, 10, 5, 5] },
-  airAttack2H: { ...SPRITE_ANIMATIONS.airAttack2H, frameCount: 7, frameWidth: 224, frameDurations: [3, 3, 6, 4, 3, 3, 4] },
-  forwardAirAttack2: { ...SPRITE_ANIMATIONS.forwardAirAttack2, frameCount: 4, frameWidth: 224, frameDurations: [6, 10, 4, 6] },
-  forwardAirAttack2M: { ...SPRITE_ANIMATIONS.forwardAirAttack2M, frameWidth: 224, frameDurations: [3, 3, 10, 5, 5] },
-  forwardAirAttack2H: { ...SPRITE_ANIMATIONS.forwardAirAttack2H, frameWidth: 224, frameDurations: [3, 3, 10, 3, 3, 4] },
   special1: { ...SPRITE_ANIMATIONS.special1, frameCount: 9, frameDurations: [3, 4, 2, 1, 4, 3, 5, 5, 6] },
   special2: {
     ...SPRITE_ANIMATIONS.special2, frameCount: 10, frameWidth: 256, frameHeight: 232,
@@ -523,6 +507,16 @@ const dylanStances: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
   blockStand: { ...SPRITE_ANIMATIONS.blockStand, frameCount: 1 },
   blockCrouch: { ...SPRITE_ANIMATIONS.blockCrouch, frameCount: 1 },
 };
+
+for (const group of Object.values(dylanNormals)) {
+  for (const { move, frameDurations } of Object.values(group)) {
+    const id = move.anim;
+    const frameWidth = id.startsWith('crouchAttack1') ? 208 : id.startsWith('airAttack1') ? 192 : 224;
+    dylanStances[id] = {
+      ...SPRITE_ANIMATIONS[id], frameWidth, frameCount: frameDurations.length, frameDurations,
+    };
+  }
+}
 
 const damianStanceCell = { frameWidth: 208, frameHeight: 216, footPivotY: 200 };
 const damianTallCell = { ...damianStanceCell, frameHeight: 240, footPivotY: 224 };
@@ -630,35 +624,35 @@ const damianAnimations: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
     ...anim('forwardAttack2H', 6, 5, false), frameWidth: 256, frameHeight: 256, footPivotX: 128, footPivotY: 240,
     frameDurations: [5, 5, 5, 5, 6, 14],
   },
-  crouchAttack1: { ...anim('crouchAttack1', 3, 7, false), ...damianStanceCell, frameDurations: [7, 4, 8] },
+  crouchAttack1: { ...anim('crouchAttack1', 3, 7, false), ...damianStanceCell, frameDurations: damianCrouch.a1L.animFrameDurations },
   crouchAttack1M: {
-    ...anim('crouchAttack1M', 3, 7, false), ...damianStanceCell, frameWidth: 224, frameDurations: [7, 4, 8],
+    ...anim('crouchAttack1M', 3, 7, false), ...damianStanceCell, frameWidth: 224, frameDurations: damianCrouch.a1M.animFrameDurations,
   },
   crouchAttack1H: {
-    ...anim('crouchAttack1H', 3, 7, false), ...damianStanceCell, frameWidth: 232, frameDurations: [7, 4, 8],
+    ...anim('crouchAttack1H', 3, 7, false), ...damianStanceCell, frameWidth: 232, frameDurations: damianCrouch.a1H.animFrameDurations,
   },
   crouchAttack2L: {
-    ...anim('crouchAttack2L', 3, 5, false), ...damianStanceCell, frameWidth: 216, frameDurations: [11, 5, 18],
+    ...anim('crouchAttack2L', 3, 5, false), ...damianStanceCell, frameWidth: 216, frameDurations: damianCrouch.a2L.animFrameDurations,
   },
   crouchAttack2M: {
-    ...anim('crouchAttack2M', 3, 5, false), ...damianStanceCell, frameWidth: 224, frameDurations: [11, 5, 18],
+    ...anim('crouchAttack2M', 3, 5, false), ...damianStanceCell, frameWidth: 224, frameDurations: damianCrouch.a2M.animFrameDurations,
   },
   crouchAttack2: {
-    ...anim('crouchAttack2', 3, 5, false), ...damianStanceCell, frameWidth: 240, frameDurations: [11, 5, 18],
+    ...anim('crouchAttack2', 3, 5, false), ...damianStanceCell, frameWidth: 240, frameDurations: damianCrouch.a2H.animFrameDurations,
   },
   airAttack1: {
-    ...anim('airAttack1', 3, 5, false), ...damianStanceCell, frameDurations: [5, 8, 9],
+    ...anim('airAttack1', 3, 5, false), ...damianStanceCell, frameDurations: damianJump.a1L.animFrameDurations,
   },
   airAttack1M: {
-    ...anim('airAttack1M', 3, 5, false), ...damianStanceCell, frameDurations: [5, 8, 9],
+    ...anim('airAttack1M', 3, 5, false), ...damianStanceCell, frameDurations: damianJump.a1M.animFrameDurations,
   },
   airAttack1H: {
-    ...anim('airAttack1H', 3, 5, false), ...damianStanceCell, frameDurations: [5, 8, 9],
+    ...anim('airAttack1H', 3, 5, false), ...damianStanceCell, frameDurations: damianJump.a1H.animFrameDurations,
   },
   // Extra room on both sides for the trailing slides and outstretched fist.
   forwardAirAttack1H: {
     ...anim('forwardAirAttack1H', 3, 5, false), ...damianDiveCell,
-    frameDurations: [5, 8, 9],
+    frameDurations: damianForwardPunch.animFrameDurations,
   },
   // The splash shares the forward punch windup, then holds the chest-first pose.
   siberianSplash: {
@@ -669,15 +663,15 @@ const damianAnimations: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
   // The double kick occupies the entire active window. The flip is recovery.
   airAttack2: {
     ...anim('airAttack2', 5, 6, false), frameWidth: 240, frameHeight: 256, footPivotX: 128, footPivotY: 240,
-    frameDurations: [6, 10, 3, 3, 4],
+    frameDurations: damianJump.a2L.animFrameDurations,
   },
   airAttack2M: {
     ...anim('airAttack2M', 5, 6, false), frameWidth: 240, frameHeight: 256, footPivotX: 128, footPivotY: 240,
-    frameDurations: [6, 10, 3, 3, 4],
+    frameDurations: damianJump.a2M.animFrameDurations,
   },
   airAttack2H: {
     ...anim('airAttack2H', 5, 6, false), frameWidth: 240, frameHeight: 256, footPivotX: 128, footPivotY: 240,
-    frameDurations: [6, 10, 3, 3, 4],
+    frameDurations: damianJump.a2H.animFrameDurations,
   },
   // The two shoulder poses cover the full active window, ticks 13–25.
   special1: {

@@ -64,10 +64,12 @@ function crouchingHeavyPunchFrame(tick: number, move: MoveData): number {
   return tick < move.startup + move.active ? 2 : 3;
 }
 
-export function frameAtTick(meta: SpriteAnimationMeta, tick: number): number {
+export function frameAtTick(meta: SpriteAnimationMeta, tick: number, holds = meta.frameDurations): number {
   let frame = 0;
-  while (frame < meta.frameCount - 1 && tick >= frameTicks(meta, frame)) {
-    tick -= frameTicks(meta, frame);
+  while (frame < meta.frameCount - 1) {
+    const duration = holds?.[frame] ?? meta.frameDuration;
+    if (tick < duration) break;
+    tick -= duration;
     frame++;
   }
   return frame;
@@ -414,7 +416,7 @@ export function advanceAnimation(f: FighterRuntime): boolean {
       f.animId === 'shoulderThrow' ||
       f.animId === 'airBodyToss'
     ) {
-      f.animFrame = frameAtTick(meta, f.stateFrame);
+      f.animFrame = frameAtTick(meta, f.stateFrame, m.animFrameDurations);
       if (f.animId === 'airAttack2H' && activeFrame >= m.active) {
         fitLorenaHeavyKickRecovery(f, activeFrame - m.active, m.recovery);
       }
@@ -612,7 +614,7 @@ export function hasCrouchingHurtbox(f: FighterRuntime): boolean {
     f.state === 'BLOCK_CROUCH' ||
     (f.state === 'HITSTUN' && f.animId === 'crouchingHit') ||
     (f.state === 'ATTACK' && (f.currentMove?.id === 'crouchA1' || f.currentMove?.id === 'crouchA2' ||
-      f.animId === 'crouchAttack2L' || f.animId === 'crouchAttack2M' ||
+      f.animId.startsWith('crouchAttack') ||
       f.animId === 'ryu_crouch_a1L' || f.animId === 'ryu_crouch_a1M' ||
       f.animId === 'ryu_crouch_a2L' || f.animId === 'ryu_crouch_a2M' || f.animId === 'ryu_crouch_a2H' ||
         uppercutFrame === 0 || uppercutFrame === 3))

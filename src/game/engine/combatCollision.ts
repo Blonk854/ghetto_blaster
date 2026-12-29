@@ -733,7 +733,7 @@ export function resolveCombatCollisions(state: MatchState, inputs: [InputState, 
           impactY = attacker.y + (shoe.y / SPRITE_BAKE_SCALE - meta.footPivotY) * scale;
         } else if (attacker.charId === 'lorena' && attacker.animId === 'forwardAirAttack2') {
           // Track the laces as the kick settles across the three active drawings.
-          const frame = frameAtTick(animationFor('lorena', 'forwardAirAttack2'), attacker.stateFrame);
+          const frame = frameAtTick(animationFor('lorena', 'forwardAirAttack2'), attacker.stateFrame, m.animFrameDurations);
           const scale = CHARACTERS.lorena.spriteScale;
           impactX = attacker.x + attacker.facing * 81.5 * scale;
           impactY = attacker.y + (-50 + (frame - 5) * 2.5) * scale;

@@ -735,7 +735,7 @@ for (const facing of [1, -1] as const) for (const [button, edge] of [
     assert.equal(opponent.health < health, gap < 0, `${button} facing ${facing}, gap ${gap}`);
   }
 }
-assert(CHARACTERS.damian.moves.special3 === undefined);
+assert.equal(CHARACTERS.damian.moves.special3?.name, 'Spinning Piledriver');
 // Press on descent so airborne strikes can reach a grounded opponent before landing.
 for (const facing of [1, -1] as const) for (const traveling of [false, true]) {
   for (const [button, damage] of [

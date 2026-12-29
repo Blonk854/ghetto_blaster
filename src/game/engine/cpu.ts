@@ -1,5 +1,6 @@
 import { CHARACTERS } from '../characters';
 import { BITE } from '../damianThrows';
+import { damianForwardPunch } from '../damianNormals';
 import {
   CharacterId,
   Difficulty,
@@ -212,7 +213,7 @@ export class CpuController {
 
     // Time the flying punch so the fist is still extended on the way down.
     if (cpu.charId === 'damian' && cpu.state === 'JUMP' && cpu.vx * cpu.facing > 0 &&
-        cpu.stateFrame >= 21 && cpu.stateFrame < 29 && obs.dist < 238) {
+        cpu.stateFrame >= 21 && cpu.stateFrame + damianForwardPunch.startup < 35 && obs.dist < 238) {
       this.currentHold = createEmptyInput();
       this.decisionCooldown = 18;
       return { ...this.currentHold, a1H: true };

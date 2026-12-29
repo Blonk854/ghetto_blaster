@@ -1,7 +1,7 @@
 {
   "character": "Dangerous Damian",
   "animation": "airAttack2M",
-  "move": "Jumping medium kick (Flying Kick)",
+  "move": "Jumping Medium Kick",
   "tool": "Built-in imagegen",
   "transparent_background": true,
   "motionReference": {
@@ -50,10 +50,10 @@
     "Hands down"
   ],
   "frameDurations": [
-    6,
+    8,
     10,
-    3,
-    3,
+    4,
+    4,
     4
   ]
 }

@@ -1,7 +1,7 @@
 {
   "character": "Dangerous Damian",
   "animation": "crouchAttack2L",
-  "move": "Crouching light kick (Low Sweep)",
+  "move": "Crouching Light Kick",
   "tool": "Built-in imagegen",
   "transparent_background": true,
   "references": [
@@ -36,8 +36,8 @@
     "Knee tucked"
   ],
   "frameDurations": [
-    11,
-    5,
-    18
+    7,
+    4,
+    10
   ]
 }

@@ -1,7 +1,7 @@
 {
   "character": "dylan",
   "move": "forwardAirAttack2",
-  "displayName": "Flying Kick",
+  "displayName": "Flying Knee",
   "input": "Forward jump + light kick (U)",
   "references": {
     "spriteSheet": "/public/assets/aistudio/Guile_fd9ae286.png",
@@ -48,21 +48,21 @@
     "prompts": "output/dylan-forward-jump-kicks/prompts.txt"
   },
   "frameData": {
-    "startup": 6,
-    "active": 10,
-    "recovery": 10,
+    "startup": 5,
+    "active": 7,
+    "recovery": 8,
     "ticksPerFrame": [
-      6,
-      10,
+      5,
+      7,
       4,
-      6
+      4
     ],
-    "damage": 90,
+    "damage": 50,
     "hitLevel": "overhead",
     "hitbox": {
-      "x": 22,
-      "y": -78,
-      "w": 76,
+      "x": 24,
+      "y": -96,
+      "w": 66,
       "h": 48
     }
   }

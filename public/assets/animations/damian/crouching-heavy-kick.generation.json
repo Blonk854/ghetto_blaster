@@ -1,7 +1,7 @@
 {
   "character": "Dangerous Damian",
   "animation": "crouchAttack2",
-  "move": "Crouching heavy kick (Low Sweep)",
+  "move": "Low Sweep",
   "tool": "Built-in imagegen",
   "transparent_background": true,
   "references": [

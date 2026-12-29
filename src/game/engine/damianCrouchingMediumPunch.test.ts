@@ -13,12 +13,13 @@ const down = { ...empty, down: true };
 const punch = { ...down, a1M: true };
 const cfg = CHARACTERS.damian;
 
-test('Down + medium selects the kneeling cross and keeps Crouch Poke mechanics', () => {
-  const base = cfg.moves.crouchA1;
-  assert.deepEqual(resolveNormalMove(cfg, 'a1M', true, false), { ...base, anim: 'crouchAttack1M' });
+test('Down + medium selects the kneeling cross with medium timing and damage', () => {
+  const base = resolveNormalMove(cfg, 'a1M', true, false);
+  assert.equal(base.anim, 'crouchAttack1M');
+  assert.deepEqual([base.startup, base.active, base.recovery, base.damage], [9, 5, 14, 87]);
   assert.equal(resolveNormalMove(cfg, 'a1L', true, false).anim, 'crouchAttack1');
   assert.equal(resolveNormalMove(cfg, 'a1M', false, false).anim, 'attack1M');
-  assert.deepEqual(resolveNormalMove(cfg, 'a1M', true, true), { ...cfg.moves.airA1, anim: 'airAttack1M' });
+  assert.equal(resolveNormalMove(cfg, 'a1M', true, true).anim, 'airAttack1M');
   const meta = animationFor('damian', 'crouchAttack1M');
   const png = readFileSync('public/assets/animations/damian/crouching-medium-punch.png');
   assert.deepEqual(meta.frameDurations, [base.startup, base.active, base.recovery]);
@@ -39,20 +40,20 @@ function setup(facing: 1 | -1, distance: number) {
 test('The cross extends only during active ticks and holds its knuckle spark in both facings', () => {
   for (const facing of [1, -1] as const) {
     for (const result of ['hit', 'stand', 'crouch', 'miss']) {
-      const { state, a, b } = setup(facing, result === 'miss' ? 160 : 138);
+      const { state, a, b } = setup(facing, result === 'miss' ? 186 : 138);
       const guard = { ...empty, down: result === 'crouch', right: facing === 1, left: facing === -1 };
       const blocked = result === 'stand' || result === 'crouch';
       stepMatch(state, punch, empty);
-      for (let tick = 0; tick < 19; tick++) {
+      for (let tick = 0; tick < 28; tick++) {
         assert.equal(a.animId, 'crouchAttack1M');
-        assert.equal(a.animFrame, tick < 7 ? 0 : tick < 11 ? 1 : 2);
+        assert.equal(a.animFrame, tick < 9 ? 0 : tick < 14 ? 1 : 2);
         assert.equal(a.stateFrame, tick);
         assert.ok(hasCrouchingHurtbox(a));
-        assert.equal(b.health, b.maxHealth - (tick >= 7 && result === 'hit' ? 56 : 0));
-        if (tick === 7) {
+        assert.equal(b.health, b.maxHealth - (tick >= 9 && result === 'hit' ? 87 : 0));
+        if (tick === 9) {
           assert.equal(b.state, result === 'hit' ? 'HITSTUN' : result === 'stand' ? 'BLOCK_STAND' :
             result === 'crouch' ? 'BLOCK_CROUCH' : 'IDLE');
-          assert.equal(state.hitstopFrames, blocked ? 3 : result === 'hit' ? 4 : 0);
+          assert.equal(state.hitstopFrames, blocked ? 4 : result === 'hit' ? 6 : 0);
           if (result !== 'miss') {
             const flare = state.hitsparks.find(p => p.kind === 'flare');
             const scale = cfg.spriteScale / SPRITE_BAKE_SCALE;
@@ -65,7 +66,7 @@ test('The cross extends only during active ticks and holds its knuckle spark in 
             assert.equal(a.stateFrame, tick);
           }
         }
-        stepMatch(state, down, blocked && tick === 6 ? guard : empty);
+        stepMatch(state, down, blocked && tick === 8 ? guard : empty);
       }
       assert.equal(a.animId, 'crouchIdle');
     }

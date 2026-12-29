@@ -1,7 +1,7 @@
 {
   "character": "dylan",
   "move": "forwardAirAttack1H",
-  "displayName": "Jumping Fist",
+  "displayName": "Double Hammer",
   "input": "Forward jump + heavy punch (L)",
   "references": {
     "spriteSheet": "/public/assets/aistudio/Guile_fd9ae286.png",
@@ -58,24 +58,24 @@
     "prompts": "output/dylan-forward-jump-punches/prompts.txt"
   },
   "frameData": {
-    "startup": 5,
-    "active": 8,
-    "recovery": 9,
+    "startup": 9,
+    "active": 7,
+    "recovery": 13,
     "ticksPerFrame": [
-      3,
-      2,
-      8,
-      3,
-      3,
-      3
+      4,
+      5,
+      7,
+      4,
+      4,
+      5
     ],
-    "damage": 71,
+    "damage": 104,
     "hitLevel": "overhead",
     "hitbox": {
-      "x": 20,
-      "y": -92,
+      "x": 22,
+      "y": -96,
       "w": 64,
-      "h": 46
+      "h": 56
     }
   }
 }

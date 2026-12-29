@@ -12,8 +12,9 @@ const cfg = CHARACTERS.damian;
 const empty = createEmptyInput();
 const punch = resolveNormalMove(cfg, 'a1H', false, true);
 
-test('Airborne L uses the heavy artwork and retains Jumping Fist combat data', () => {
-  assert.deepEqual(punch, { ...cfg.moves.airA1, anim: 'airAttack1H' });
+test('Airborne L uses the heavy artwork and commits to a slower, harder strike', () => {
+  assert.equal(punch.anim, 'airAttack1H');
+  assert.deepEqual([punch.startup, punch.active, punch.recovery], [10, 7, 14]);
   assert.equal(resolveNormalMove(cfg, 'a1M', false, true).anim, 'airAttack1M');
   assert.equal(resolveNormalMove(cfg, 'a1L', false, true).anim, 'airAttack1');
   const meta = animationFor('damian', punch.anim);
@@ -38,11 +39,12 @@ function launch(facing: 1 | -1, distance: number, travel = 0) {
 test('All three jump directions show the full heavy swing on an early miss', () => {
   for (const travel of [-1, 0, 1]) {
     const { state, a, b } = launch(1, 390, travel);
-    for (let t = 1; t <= 27; t++) {
-      stepMatch(state, { ...empty, a1H: t === 5 }, empty);
-      if (t >= 5 && t < 27) {
+    const finish = travel > 0 ? 34 : 33;
+    for (let t = 1; t <= finish; t++) {
+      stepMatch(state, { ...empty, a1H: t === 2 }, empty);
+      if (t >= 2 && t < finish) {
         assert.equal(a.animId, travel > 0 ? 'forwardAirAttack1H' : 'airAttack1H');
-        assert.equal(a.animFrame, t < 10 ? 0 : t < 18 ? 1 : 2);
+        assert.equal(a.animFrame, t < (travel > 0 ? 11 : 12) ? 0 : t < 19 ? 1 : 2);
       }
     }
     assert.equal(a.animId, 'jumpDescent');
@@ -58,17 +60,17 @@ test('Heavy punch holds the lowered fist through impact and follows through befo
       const start = guard === 'low' ? 22 : 20;
       const block = { ...empty, right: facing === 1, left: facing === -1, down: guard === 'low' };
       let contact = false;
-      for (let t = 1; t <= 42; t++) {
-        const guarding = (guard === 'low' && t > start) || (blocked && t === start + 5);
+      for (let t = 1; t <= 44; t++) {
+        const guarding = (guard === 'low' && t > start) || (blocked && t === start + 10);
         stepMatch(state, { ...empty, a1H: t === start }, guarding ? block : empty);
         if (t < start || a.animId === 'jumpLand') continue;
         assert.equal(a.animId, 'airAttack1H');
-        assert.equal(a.animFrame, a.stateFrame < 5 ? 0 : a.stateFrame < 13 ? 1 : 2);
+        assert.equal(a.animFrame, a.stateFrame < 10 ? 0 : a.stateFrame < 17 ? 1 : 2);
         if (!state.hitstopFrames) continue;
         assert.equal(a.animFrame, 1);
         if (contact) continue;
         contact = true;
-        assert.equal(state.hitstopFrames, blocked ? 4 : 6);
+        assert.equal(state.hitstopFrames, blocked ? 7 : 9);
         assert.equal(b.state, blocked ? 'BLOCK_STAND' : 'HITSTUN');
         const spark = state.hitsparks.find(s => s.kind === 'flare');
         assert.ok(spark);
@@ -81,7 +83,7 @@ test('Heavy punch holds the lowered fist through impact and follows through befo
       }
       assert.ok(contact);
       assert.equal(a.animId, 'jumpLand');
-      assert.equal(b.health, b.maxHealth - (blocked ? 0 : 83));
+      assert.equal(b.health, b.maxHealth - (blocked ? 0 : 121));
     }
   }
 });

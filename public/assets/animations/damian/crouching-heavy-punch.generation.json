@@ -1,7 +1,7 @@
 {
   "character": "Dangerous Damian",
   "animation": "crouchAttack1H",
-  "move": "Crouching heavy punch (Crouch Poke)",
+  "move": "Crouching Heavy Punch",
   "tool": "Built-in imagegen",
   "transparent_background": true,
   "references": [
@@ -38,8 +38,8 @@
     "Approved kneeling guard"
   ],
   "frameDurations": [
-    7,
-    4,
-    8
+    12,
+    6,
+    21
   ]
 }

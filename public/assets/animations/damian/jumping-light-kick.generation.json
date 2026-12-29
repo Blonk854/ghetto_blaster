@@ -1,7 +1,7 @@
 {
   "character": "Dangerous Damian",
   "animation": "airAttack2",
-  "move": "Jumping light kick (Flying Kick)",
+  "move": "Jumping Light Kick",
   "tool": "Built-in imagegen",
   "transparent_background": true,
   "motionReference": {
@@ -51,7 +51,7 @@
   ],
   "frameDurations": [
     6,
-    10,
+    8,
     3,
     3,
     4

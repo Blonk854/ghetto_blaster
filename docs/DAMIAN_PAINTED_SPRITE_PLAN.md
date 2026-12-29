@@ -124,7 +124,7 @@ The [review script](../output/damian-siberian-splash/review.mjs) verifies the sh
 
 The [painted sheet](../public/assets/animations/damian/forward-jumping-heavy-punch.png) follows the three [Forward Jump H. Punch poses](../output/damian-forward-jumping-heavy-punch/reference.png). Damian pulls his fist back, rotates his shoulder into a horizontal punch and returns to the first drawing. The first and third poses match exactly on both sheets. The 576 × 432 cells use a pivot at (256, 400) to leave space for the trailing feet and extended fist. See the [generation notes](../public/assets/animations/damian/forward-jumping-heavy-punch.generation.json).
 
-The [review script](../output/damian-forward-jumping-heavy-punch/review.mjs) checks the inspector and both game facings. The arena preview uses the existing forward jump and substitutes the new artwork during Jumping Fist’s five ticks of windup, eight of extension and nine of recovery. The normal descent and landing follow. The [live Forward Jumping Heavy Punch](DAMIAN_GAMEPLAY_PLAN.md#forward-jumping-heavy-punch-gameplay-review) uses L during a forward jump and has gameplay approval.
+The [review script](../output/damian-forward-jumping-heavy-punch/review.mjs) checks the inspector and both game facings. The original arena preview used 5/8/9 timing. The current punch uses 9/8/15. The normal descent and landing follow. The [live Forward Jumping Heavy Punch](DAMIAN_GAMEPLAY_PLAN.md#forward-jumping-heavy-punch-gameplay-review) uses L during a forward jump and has gameplay approval.
 
 ## Forward Heavy Kick artwork approved
 
@@ -280,7 +280,7 @@ Standing torso hits use `closeAbdomenHit` when contact is at least 35% and below
 
 The [heavy kick sheet](../public/assets/animations/damian/jumping-heavy-kick.png) follows the five Jump L./M./H. Kick poses. Damian lifts his knee, throws his shoulders back and drives both heels forward. He recoils into the first pose, tucks his head behind his extended arm and reaches down through the arch. The [generation notes](../public/assets/animations/damian/jumping-heavy-kick.generation.json) record the approved medium kick drawings and reference crops.
 
-Airborne O selects `airAttack2H`. The five poses hold for 6, 10, 3, 3 and 4 ticks, preserving Flying Kick’s active window, overhead hitbox and 99 damage. The spark sits on the lower heel at (416, 382) in a 480 × 512 cell with pivot (256, 480). All five cells matched the inspector and both game facings. The [engine tests](../src/game/engine/damianJumpingHeavyKick.test.ts) cover all three kick inputs, directional jumps, hits, guard height, hitstop, misses and landing.
+Airborne O selects `airAttack2H`. The five poses hold for 10, 8, 4, 5 and 5 ticks. The overhead deals 128 damage. The spark sits on the lower heel at (416, 382) in a 480 × 512 cell with pivot (256, 480). All five cells matched the inspector and both game facings. The [engine tests](../src/game/engine/damianJumpingHeavyKick.test.ts) cover all three kick inputs, directional jumps, hits, guard height, hitstop, misses and landing.
 
 ## Jumping medium kick approved December 20, 2026
 
@@ -288,7 +288,7 @@ Airborne O selects `airAttack2H`. The five poses hold for 6, 10, 3, 3 and 4 tick
 
 The [medium kick sheet](../public/assets/animations/damian/jumping-medium-kick.png) follows the five Jump L./M./H. Kick poses. Damian pulls his knee closer to his chest and turns both soles forward for a heel-first strike. He recoils into the first pose, bends his knees more deeply through the flip and reaches down with both hands. The [generation notes](../public/assets/animations/damian/jumping-medium-kick.generation.json) record the approved light kick drawings and the two reference crops.
 
-Airborne I selects `airAttack2M`. Flying Kick retains its 6/10/10 timing, overhead hitbox and 99 damage. The spark sits on the lower heel at (416, 377) in a 480 × 512 cell with pivot (256, 480). All five cells matched the inspector and both game facings. The [engine tests](../src/game/engine/damianJumpingMediumKick.test.ts) cover input selection, directional jumps, hits, guard height, hitstop, misses and landing.
+Airborne I selects `airAttack2M`. The overhead deals 94 damage with 8/10/12 timing. The spark sits on the lower heel at (416, 377) in a 480 × 512 cell with pivot (256, 480). All five cells matched the inspector and both game facings. The [engine tests](../src/game/engine/damianJumpingMediumKick.test.ts) cover input selection, directional jumps, hits, guard height, hitstop, misses and landing.
 
 ## Jumping light kick approved December 20, 2026
 
@@ -296,7 +296,7 @@ Airborne I selects `airAttack2M`. Flying Kick retains its 6/10/10 timing, overhe
 
 The [light kick sheet](../public/assets/animations/damian/jumping-light-kick.png) follows the five Jump L./M./H. Kick poses. Damian lifts one knee, extends both feet and returns to the exact opening pose. He flips upside down and reaches toward the floor. The [generation notes](../public/assets/animations/damian/jumping-light-kick.generation.json) include both pairs of drawings and their references.
 
-Airborne U selects the light kick artwork (`airAttack2`). The five drawings hold for 6, 10, 3, 3 and 4 ticks. Only the horizontal kick is active. The spark sits on the lower shoe at (416, 365) in a 480 × 512 cell with pivot (256, 480). All five cells matched the inspector and both game facings. The [engine tests](../src/game/engine/damianJumpingLightKick.test.ts) cover directional jumps, hits, guard height, hitstop, misses, descent and early landing. Late kicks can land before the flip finishes.
+Airborne U selects the light kick artwork (`airAttack2`). The five drawings hold for 6, 8, 3, 3 and 4 ticks. The kick deals 60 damage. Only the horizontal kick is active. The spark sits on the lower shoe at (416, 365) in a 480 × 512 cell with pivot (256, 480). All five cells matched the inspector and both game facings. The [engine tests](../src/game/engine/damianJumpingLightKick.test.ts) cover directional jumps, hits, guard height, hitstop, misses, descent and early landing. Late kicks can land before the flip finishes.
 
 ## Jumping heavy punch approved December 20, 2026
 
@@ -304,7 +304,7 @@ Airborne U selects the light kick artwork (`airAttack2`). The five drawings hold
 
 The [heavy punch sheet](../public/assets/animations/damian/jumping-heavy-punch.png) follows the three Jump L./M./H. Punch poses. Damian winds up above his curls, drops his shoulder behind a larger fist and sweeps his open hand down past his feet. The [generation notes](../public/assets/animations/damian/jumping-heavy-punch.generation.json) record the approved medium punch and the supplied reference crop. The comparison plays both fighters at quarter speed.
 
-Airborne L selects `airAttack1H` with Jumping Fist’s 5/8/9 timing, overhead hitbox and 83 damage. The spark follows the knuckles at (350, 283) in the 416 × 432 cell. All three drawings matched the inspector and both game facings. The [engine tests](../src/game/engine/damianJumpingHeavyPunch.test.ts) cover input selection, directional jumps, hits, guard height, misses, hitstop and landing.
+L during a neutral or backward jump selects `airAttack1H` with 10/7/14 timing and 121 damage. The spark follows the knuckles at (350, 283) in the 416 × 432 cell. All three drawings matched the inspector and both game facings. The [engine tests](../src/game/engine/damianJumpingHeavyPunch.test.ts) cover input selection, directional jumps, hits, guard height, misses, hitstop and landing.
 
 ## Jumping medium punch approved December 20, 2026
 
@@ -312,7 +312,7 @@ Airborne L selects `airAttack1H` with Jumping Fist’s 5/8/9 timing, overhead hi
 
 The [medium punch sheet](../public/assets/animations/damian/jumping-medium-punch.png) follows the three Jump L./M./H. Punch poses. Damian raises his fist higher, turns his shoulder into a steeper downward punch and opens his hand below his feet. The [generation notes](../public/assets/animations/damian/jumping-medium-punch.generation.json) record the approved light punch and the reference crop. The comparison plays both fighters at quarter speed.
 
-Airborne K selects `airAttack1M` with the same 5/8/9 timing, overhead hitbox and 83 damage as Jumping Fist. The spark follows the fist at (350, 271) in the 416 × 432 cell. All three drawings matched the inspector and both game facings. The [engine tests](../src/game/engine/damianJumpingMediumPunch.test.ts) cover button selection, directional jumps, hits, guard height, misses, hitstop and landing.
+Airborne K selects `airAttack1M` with 7/8/11 timing and 83 damage. The spark follows the fist at (350, 271) in the 416 × 432 cell. All three drawings matched the inspector and both game facings. The [engine tests](../src/game/engine/damianJumpingMediumPunch.test.ts) cover button selection, directional jumps, hits, guard height, misses, hitstop and landing.
 
 ## Jumping light punch approved December 20, 2026
 
@@ -320,7 +320,7 @@ Airborne K selects `airAttack1M` with the same 5/8/9 timing, overhead hitbox and
 
 The [painted sheet](../public/assets/animations/damian/jumping-light-punch.png) follows the three Jump L./M./H. Punch poses. Damian coils his fist above his head, punches diagonally down and lets his open hand fall past his tucked feet. The comparison plays at quarter speed using Damian’s timing for both fighters. The [generation notes](../public/assets/animations/damian/jumping-light-punch.generation.json) record the prompt and references.
 
-Airborne J selects the light punch artwork (`airAttack1`). The painted frames follow Jumping Fist’s five startup, eight active and nine recovery ticks. Ground contact still ends the attack early. The spark sits on the extended fist at (350, 240) in the 416 × 432 cell. All three poses matched the inspector and both game facings. The [engine tests](../src/game/engine/damianJumpingLightPunch.test.ts) cover hits, standing and crouching guards, misses, hitstop, descent and landing.
+Airborne J selects the light punch artwork (`airAttack1`). The punch deals 54 damage with 5/7/9 timing. Ground contact still ends the attack early. The spark sits on the extended fist at (350, 240) in the 416 × 432 cell. All three poses matched the inspector and both game facings. The [engine tests](../src/game/engine/damianJumpingLightPunch.test.ts) cover hits, standing and crouching guards, misses, hitstop, descent and landing.
 
 ## Landing approved December 20, 2026
 
@@ -344,7 +344,7 @@ The 416 × 432 cells keep the (192, 400) idle pivot at 2× scale. The inspector 
 
 The [heavy kick sheet](../public/assets/animations/damian/crouching-heavy-kick.png) follows the Crouch L./M./H. Kick row. Damian starts and ends in the approved knee tuck. He leans over his planted hand, opens his chest and drives his heel across at ankle height. The slide extends 20 atlas pixels farther than medium. The [generation notes](../public/assets/animations/damian/crouching-heavy-kick.generation.json) record the prompt and references.
 
-Down + O keeps Low Sweep’s 11/5/18 timing, 106 damage, low hitbox and knockdown. The 480 × 432 cells retain the (192, 400) pivot at 2× scale. The spark follows the heel at (394, 374) inside the hitbox. Both game facings and the inspector matched all three cells. The [engine tests](../src/game/engine/damianCrouchingHeavyKick.test.ts) cover button selection, guard height, hitstop, knockdown, misses, interruption, late contact and recovery.
+Down + O sweeps low for 118 damage and knockdown with 11/5/18 timing. The 480 × 432 cells retain the (192, 400) pivot at 2× scale. The spark follows the heel at (394, 374) inside the hitbox. Both game facings and the inspector matched all three cells. The [engine tests](../src/game/engine/damianCrouchingHeavyKick.test.ts) cover button selection, guard height, hitstop, knockdown, misses, interruption, late contact and recovery.
 
 ## Crouching medium kick approved December 19, 2026
 
@@ -352,7 +352,7 @@ Down + O keeps Low Sweep’s 11/5/18 timing, 106 damage, low hitbox and knockdow
 
 The [medium kick sheet](../public/assets/animations/damian/crouching-medium-kick.png) follows the Crouch L./M./H. Kick row. Damian opens and closes in the approved light kick pose. He dips his head, shifts his hips forward and extends the slide 25 atlas pixels farther than the light kick. The [generation notes](../public/assets/animations/damian/crouching-medium-kick.generation.json) record the initial prompt and the correction to lower the heel.
 
-Down + I keeps Low Sweep’s 11/5/18 timing, 106 damage, hitbox and knockdown. The 448 × 432 cells retain the (192, 400) pivot at 2× scale. The spark sits on the slide at (394, 371) inside the low hitbox. Both game facings and the inspector matched all three cells. The [engine tests](../src/game/engine/damianCrouchingMediumKick.test.ts) cover selection, guard height, spark placement, hitstop, knockdown, misses, interruption and recovery.
+Down + I hits low for 84 damage with 9/5/15 timing and can chain into a heavy attack. The 448 × 432 cells retain the (192, 400) pivot at 2× scale. The spark sits on the slide at (394, 371) inside the low hitbox. Both game facings and the inspector matched all three cells. The [engine tests](../src/game/engine/damianCrouchingMediumKick.test.ts) cover selection, guard height, spark placement, hitstop, misses, interruption and recovery.
 
 ## Crouching light kick approved December 19, 2026
 
@@ -360,7 +360,7 @@ Down + I keeps Low Sweep’s 11/5/18 timing, 106 damage, hitbox and knockdown. T
 
 The [light kick sheet](../public/assets/animations/damian/crouching-light-kick.png) follows the Crouch L./M./H. Kick row. Damian plants one hand, raises the opposite arm for balance and extends the tucked leg at ankle height. The third cell repeats the first. See the [generation notes](../public/assets/animations/damian/crouching-light-kick.generation.json) for the prompt and references.
 
-Down + U selects the painted animation with Low Sweep’s original 11/5/18 timing, 106 damage and low knockdown. The 432 × 432 cells retain the (192, 400) pivot at 2× scale. The spark sits on the slide at (388, 370) inside the low hitbox. Both game facings and the inspector matched all three cells. The [engine tests](../src/game/engine/damianCrouchingLightKick.test.ts) cover button selection, guard height, hitstop, knockdown, misses, interruption and recovery.
+Down + U hits low for 54 damage with 7/4/10 timing and can chain into a stronger attack. The 432 × 432 cells retain the (192, 400) pivot at 2× scale. The spark sits on the slide at (388, 370) inside the low hitbox. Both game facings and the inspector matched all three cells. The [engine tests](../src/game/engine/damianCrouchingLightKick.test.ts) cover button selection, guard height, hitstop, misses, interruption and recovery.
 
 ## Crouching heavy punch approved December 19, 2026
 
@@ -368,7 +368,7 @@ Down + U selects the painted animation with Low Sweep’s original 11/5/18 timin
 
 The [heavy punch sheet](../public/assets/animations/damian/crouching-heavy-punch.png) follows the same three Crouch M./H. Punch poses as medium. Damian starts and finishes in the approved medium guard. He leans farther over his raised knee and tucks his chin behind his punching shoulder. His fist extends 19 atlas pixels farther than medium. See the [generation notes](../public/assets/animations/damian/crouching-heavy-punch.generation.json) for the prompt and references.
 
-Down + L keeps Crouch Poke’s 7/4/8 timing, 56 damage, mid hitbox and cancel rules. The 464 × 432 cells retain the (192, 400) pivot at 2× scale. The spark follows the knuckles at (427, 180), above and beyond the unchanged hitbox. Both facings and the inspector matched all three cells. The [engine tests](../src/game/engine/damianCrouchingHeavyPunch.test.ts) cover all three punch buttons, guard heights, hitstop, hits, misses, interruption and recovery.
+Down + L ends a chain with 12/6/21 timing and 128 damage. The 464 × 432 cells retain the (192, 400) pivot at 2× scale. The spark follows the knuckles at (427, 180), inside the strike box. Both facings and the inspector matched all three cells. The [engine tests](../src/game/engine/damianCrouchingHeavyPunch.test.ts) cover all three punch buttons, guard heights, hitstop, hits, misses, interruption and recovery.
 
 ## Crouching medium punch approved December 19, 2026
 
@@ -376,7 +376,7 @@ Down + L keeps Crouch Poke’s 7/4/8 timing, 56 damage, mid hitbox and cancel ru
 
 The [medium punch sheet](../public/assets/animations/damian/crouching-medium-punch.png) follows the Crouch M./H. Punch row. Damian raises his fist to his cheek, rotates his shoulder into a straight cross from one knee and returns to the identical guard. See the [generation notes](../public/assets/animations/damian/crouching-medium-punch.generation.json) for the prompt and references.
 
-Down + K selects this drawing while keeping Crouch Poke’s 7/4/8 timing, 56 damage, mid hitbox and cancel rules. The 448 × 432 cells retain the (192, 400) pivot at 2× scale. The spark follows the knuckles at (413, 178), above and beyond the original hitbox. Both facings and the inspector matched all three cells. The [engine tests](../src/game/engine/damianCrouchingMediumPunch.test.ts) cover button selection, hits, both guards, hitstop, misses, interruption and recovery.
+Down + K hits mid for 87 damage with 9/5/14 timing and can chain into a heavy attack. The 448 × 432 cells retain the (192, 400) pivot at 2× scale. The spark follows the knuckles at (413, 178), inside the strike box. Both facings and the inspector matched all three cells. The [engine tests](../src/game/engine/damianCrouchingMediumPunch.test.ts) cover button selection, hits, both guards, hitstop, misses, interruption and recovery.
 
 ## Crouching light punch approved December 19, 2026
 
@@ -384,7 +384,7 @@ Down + K selects this drawing while keeping Crouch Poke’s 7/4/8 timing, 56 dam
 
 The [Crouch Poke sheet](../public/assets/animations/damian/crouching-light-punch.png) uses the single Crouch L. Punch pose for contact. Damian keeps one knee down, raises his near fist to his chest and punches over his other knee. The approved crouch opens and closes the move. The reference loop pairs the sheet’s full crouch with its punch. See the [generation notes](../public/assets/animations/damian/crouching-light-punch.generation.json) for the artwork and prompt.
 
-The 416 × 432 cells keep the (192, 400) crouch pivot at 2× scale. The jab extends on ticks 7–10 and returns to held crouch on tick 19. The spark follows the knuckles at (383, 208), above the unchanged mid hitbox. All three crouching punch buttons still share this move. Both facings and the inspector matched the painted cells. The [engine tests](../src/game/engine/damianCrouchingLightPunch.test.ts) cover damage, hitstop, both guards, misses, interruption and recovery.
+The 416 × 432 cells keep the (192, 400) crouch pivot at 2× scale. The jab extends on ticks 7–10 and returns to held crouch on tick 19. The spark follows the knuckles at (383, 208), inside the jab hitbox. Both facings and the inspector matched the painted cells. The [engine tests](../src/game/engine/damianCrouchingLightPunch.test.ts) cover damage, hitstop, both guards, misses, interruption and recovery.
 
 ## Standing heavy kick approved December 19, 2026
 
@@ -541,10 +541,10 @@ Inputs assume facing right.
 | [x] | Side Thrust Kick · `attack2M` | I | 11/4/13 | Five M. Kick frames with a horizontal thrust and a return through the raised knee. Approved December 19, 2026. |
 | [x] | Roundhouse Sweep · `attack2H` | O | 15/5/20 | H. Kick pose study and playable low sweep. Approved December 19, 2026. |
 | [x] | Crouch Poke · `crouchAttack1` | ↓ + J | 7/4/8 | Crouch L. Punch from the approved crouch and back. Approved December 19, 2026. |
-| [x] | Crouching medium punch · `crouchAttack1M` | ↓ + K | 7/4/8 | Three Crouch M./H. Punch poses with shared Crouch Poke mechanics. Approved December 19, 2026. |
-| [x] | Crouching heavy punch · `crouchAttack1H` | ↓ + L | 7/4/8 | Three Crouch M./H. Punch poses with a stronger shoulder turn. Approved December 19, 2026. |
-| [x] | Crouching light kick · `crouchAttack2L` | ↓ + U | 11/5/18 | Three Crouch L./M./H. Kick poses with a planted hand and ankle-height strike. Approved December 19, 2026. |
-| [x] | Crouching medium kick · `crouchAttack2M` | ↓ + I | 11/5/18 | Three Crouch L./M./H. Kick poses with the approved tuck and a longer extension. Approved December 19, 2026. |
+| [x] | Crouching medium punch · `crouchAttack1M` | ↓ + K | 9/5/14 | Three Crouch M./H. Punch poses with a chain into heavy attacks. Approved December 19, 2026. |
+| [x] | Crouching heavy punch · `crouchAttack1H` | ↓ + L | 12/6/21 | Three Crouch M./H. Punch poses with a stronger shoulder turn. Approved December 19, 2026. |
+| [x] | Crouching light kick · `crouchAttack2L` | ↓ + U | 7/4/10 | Three Crouch L./M./H. Kick poses with a planted hand and ankle-height strike. Approved December 19, 2026. |
+| [x] | Crouching medium kick · `crouchAttack2M` | ↓ + I | 9/5/15 | Three Crouch L./M./H. Kick poses with the approved tuck and a longer extension. Approved December 19, 2026. |
 | [x] | Low Sweep · `crouchAttack2` | ↓ + O | 11/5/18 | Three Crouch L./M./H. Kick poses with a planted hand and a heel-first sweep. Approved December 19, 2026. |
 
 ### 4. Jump and air attacks
@@ -554,12 +554,12 @@ Inputs assume facing right.
 
 | Approved | Move and animation | Input in air | Ticks | Zangief reference and adaptation |
 | --- | --- | --- | --- | --- |
-| [x] | Jumping light punch · `airAttack1` | J | 5/8/9 | Three Jump L./M./H. Punch poses with a diagonal strike and open-hand follow-through. Approved December 20, 2026. |
-| [x] | Jumping medium punch · `airAttack1M` | K | 5/8/9 | Three Jump L./M./H. Punch poses with a higher windup and a steeper strike. Approved December 20, 2026. |
-| [x] | Jumping heavy punch · `airAttack1H` | L | 5/8/9 | Three Jump L./M./H. Punch poses with a larger fist and a lower follow-through. Approved December 20, 2026. |
-| [x] | Jumping light kick · `airAttack2` | U | 6/10/10 | Five Jump L./M./H. Kick poses with a two-footed strike and a flip. Approved December 20, 2026. |
-| [x] | Jumping medium kick · `airAttack2M` | I | 6/10/10 | Five Jump L./M./H. Kick poses with a tight knee lift, heel-first kick and bent-knee flip. Approved December 20, 2026. |
-| [x] | Jumping heavy kick · `airAttack2H` | O | 6/10/10 | Five Jump L./M./H. Kick poses with both heels driven forward and a one-arm inversion. Approved December 20, 2026. |
+| [x] | Jumping light punch · `airAttack1` | J | 5/7/9 | Three Jump L./M./H. Punch poses with a diagonal strike and open-hand follow-through. Approved December 20, 2026. |
+| [x] | Jumping medium punch · `airAttack1M` | K | 7/8/11 | Three Jump L./M./H. Punch poses with a higher windup and a steeper strike. Approved December 20, 2026. |
+| [x] | Jumping heavy punch · `airAttack1H` | L | 10/7/14 | Three Jump L./M./H. Punch poses with a larger fist and a lower follow-through. Approved December 20, 2026. |
+| [x] | Jumping light kick · `airAttack2` | U | 6/8/10 | Five Jump L./M./H. Kick poses with a two-footed strike and a flip. Approved December 20, 2026. |
+| [x] | Jumping medium kick · `airAttack2M` | I | 8/10/12 | Five Jump L./M./H. Kick poses with a tight knee lift, heel-first kick and bent-knee flip. Approved December 20, 2026. |
+| [x] | Jumping heavy kick · `airAttack2H` | O | 10/8/14 | Five Jump L./M./H. Kick poses with both heels driven forward and a one-arm inversion. Approved December 20, 2026. |
 
 ### 5. Reactions and round flow
 

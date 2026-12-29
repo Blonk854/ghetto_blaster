@@ -3,6 +3,9 @@ import { CHARACTERS } from '../characters';
 import { isDamianSpin } from '../damianSpins';
 import { aerialShoulderToss, biteGrab, canAirCatch, canCloseGrab, chestGrab, faceGrab, grounder, suplex } from '../damianThrows';
 import { dylanThrow } from '../dylanThrows';
+import { dylanNormal } from '../dylanNormals';
+import { damianAirCommands, damianCrouch, damianForwardPunch, damianJump } from '../damianNormals';
+import { lorenaAirNormal, lorenaCrouchPunch } from '../lorenaNormals';
 import {
   BufferedMoveIntent,
   CharacterConfig,
@@ -66,15 +69,13 @@ export function resolveNormalMove(
   direction = 5
 ): MoveData {
   if (cfg.id === 'soy' && (airborne || crouching)) return soyNormal(cfg, button, airborne ? 'jump' : 'crouch');
-  if (airborne) {
-    if ((cfg.id === 'dylan' || cfg.id === 'damian') && (button === 'a1M' || button === 'a1H')) {
-      return { ...cfg.moves.airA1, anim: button === 'a1M' ? 'airAttack1M' : 'airAttack1H' };
-    }
-    if ((cfg.id === 'dylan' || cfg.id === 'damian') && (button === 'a2M' || button === 'a2H')) {
-      return { ...cfg.moves.airA2, anim: button === 'a2M' ? 'airAttack2M' : 'airAttack2H' };
-    }
-    return button.startsWith('a1') ? cfg.moves.airA1 : cfg.moves.airA2;
+  if (cfg.id === 'dylan' && (airborne || crouching)) return dylanNormal(cfg, button, airborne ? 'jump' : 'crouch');
+  if (cfg.id === 'lorena') {
+    if (airborne) return lorenaAirNormal(cfg, button, false);
+    if (crouching && button.startsWith('a1')) return lorenaCrouchPunch(cfg, button);
   }
+  if (cfg.id === 'damian' && (airborne || crouching)) return airborne ? damianJump[button] : damianCrouch[button];
+  if (airborne) return button.startsWith('a1') ? cfg.moves.airA1 : cfg.moves.airA2;
   if (cfg.id === 'lorena' && crouching && button === 'a2L') {
     return {
       ...cfg.moves.a2L,
@@ -114,37 +115,6 @@ export function resolveNormalMove(
       cancelable: true,
       hitbox: { x: 24, y: -34, w: 60, h: 35 },
     };
-  }
-  // Alternate drawings retain Crouch Poke's collision, damage and cancel tier.
-  if ((cfg.id === 'dylan' || cfg.id === 'damian') && crouching && (button === 'a1M' || button === 'a1H')) {
-    return { ...cfg.moves.crouchA1, anim: button === 'a1M' ? 'crouchAttack1M' : 'crouchAttack1H' };
-  }
-  if (cfg.id === 'damian' && crouching && button === 'a2L') {
-    return { ...cfg.moves.crouchA2, anim: 'crouchAttack2L' };
-  }
-  if (cfg.id === 'dylan' && crouching && button === 'a2L') {
-    return {
-      ...cfg.moves.a2L,
-      name: 'Crouch Light Kick',
-      anim: 'crouchAttack2L',
-      startup: 4,
-      active: 4,
-      recovery: 8,
-      damage: 44,
-      hitstun: 14,
-      blockstun: 11,
-      hitstop: 4,
-      knockbackX: 4.5,
-      knockbackY: 0,
-      knockdown: false,
-      hitLevel: 'low',
-      cancelable: true,
-      hitbox: { x: 22, y: -68, w: 78, h: 36 },
-    };
-  }
-  // Medium and heavy share the same sweep mechanics.
-  if ((cfg.id === 'dylan' || cfg.id === 'damian') && crouching && button === 'a2M') {
-    return { ...cfg.moves.crouchA2, anim: 'crouchAttack2M' };
   }
   if (crouching) {
     return button.startsWith('a1') ? cfg.moves.crouchA1 : cfg.moves.crouchA2;
@@ -484,16 +454,6 @@ function resolveLorenaCommandNormal(
   }
   const cfg = CHARACTERS.lorena;
   if (airborne) {
-    const movingForward = f.vx * f.facing > 0.1;
-    if (button.startsWith('a1') && movingForward) {
-      return {
-        ...cfg.moves.airA1,
-        name: 'Forward Jump Punch',
-        anim: 'forwardAirAttack1',
-        hitLevel: 'overhead',
-        hitbox: { x: 22, y: -108, w: 64, h: 52 },
-      };
-    }
     if (button === 'a2M' && crouching) {
       return {
         ...cfg.moves.airA2,
@@ -512,60 +472,7 @@ function resolveLorenaCommandNormal(
         hitbox: { x: -26, y: -76, w: 54, h: 82 },
       };
     }
-    if (button.startsWith('a2')) {
-      if (movingForward) {
-        if (button === 'a2H') {
-          return {
-            ...cfg.moves.airA2,
-            name: 'Forward Jump Heavy Kick',
-            anim: 'forwardAirAttack2H',
-            startup: 6,
-            active: 12,
-            recovery: 8,
-            damage: 96,
-            hitstun: 22,
-            blockstun: 15,
-            hitstop: 8,
-            knockbackX: 8.5,
-            hitLevel: 'overhead',
-            hitbox: { x: 10, y: -188, w: 68, h: 112 },
-          };
-        }
-        return {
-          ...cfg.moves.airA2,
-          name: 'Forward Jump Kick',
-          anim: 'forwardAirAttack2',
-          startup: 5,
-          active: 12,
-          recovery: 10,
-          damage: 78,
-          hitstun: 19,
-          blockstun: 14,
-          hitstop: 7,
-          knockbackX: 7.5,
-          hitLevel: 'overhead',
-          hitbox: { x: 14, y: -96, w: 84, h: 68 },
-        };
-      }
-      if (button === 'a2H') {
-        return {
-          ...cfg.moves.airA2,
-          name: 'Jump Heavy Kick',
-          anim: 'airAttack2H',
-          startup: 6,
-          active: 10,
-          recovery: 12,
-          damage: 98,
-          hitstun: 22,
-          blockstun: 15,
-          hitstop: 8,
-          knockbackX: 9,
-          hitLevel: 'overhead',
-          hitbox: { x: 14, y: -184, w: 78, h: 112 },
-        };
-      }
-    }
-    return null;
+    return lorenaAirNormal(cfg, button, f.vx * f.facing > 0.1);
   }
   if (crouching || toRelativeNumpad(input, f.facing) !== 6) {
     return null;
@@ -629,15 +536,6 @@ function resolveLorenaCommandNormal(
   return null;
 }
 
-const dylanForwardJumpAnimations = {
-  a1L: 'forwardAirAttack1',
-  a1M: 'forwardAirAttack1M',
-  a1H: 'forwardAirAttack1H',
-  a2L: 'forwardAirAttack2',
-  a2M: 'forwardAirAttack2M',
-  a2H: 'forwardAirAttack2H',
-} as const;
-
 function resolveDylanCommandNormal(
   f: FighterRuntime,
   button: MoveButton,
@@ -648,9 +546,7 @@ function resolveDylanCommandNormal(
   if (f.charId !== 'dylan') return null;
   if (airborne) {
     // Use the jump's actual travel even after the player releases forward.
-    if (f.vx * f.facing <= 0.1) return null;
-    const moves = CHARACTERS.dylan.moves;
-    return { ...(button.startsWith('a1') ? moves.airA1 : moves.airA2), anim: dylanForwardJumpAnimations[button] };
+    return dylanNormal(CHARACTERS.dylan, button, f.vx * f.facing > 0.1 ? 'forward' : 'jump');
   }
   if (crouching || toRelativeNumpad(input, f.facing) !== 6) {
     return null;
@@ -701,49 +597,16 @@ export function consumeBufferedNormal(
     if (norm.button === 'a1M' && norm.direction === 4) return chestGrab;
     if (norm.button === 'a2M' && norm.direction === 6) return grounder;
   }
-  if (f.charId === 'damian' && airborne && f.vy > 0 && norm.button === 'a2H' && norm.crouching) {
-    return {
-      ...cfg.moves.airA2,
-      name: 'Knee Drop',
-      anim: 'kneeDrop',
-      startup: 3,
-      active: 11,
-      recovery: 0,
-      hitbox: { x: 16, y: -53, w: 37, h: 42 },
-    };
-  }
-  if (f.charId === 'damian' && airborne && norm.button === 'a1M' && norm.crouching) {
-    return {
-      ...cfg.moves.airA1,
-      name: 'Jump Headbutt',
-      anim: 'jumpHeadbutt',
-      startup: 3,
-      active: 5,
-      recovery: 4,
-      hitbox: { x: 38, y: -190, w: 29, h: 36 },
-    };
-  }
-  if (f.charId === 'damian' && airborne && norm.button === 'a1H' && norm.crouching) {
-    // The chest and trailing legs share one hit, even when the jump changes sides.
-    return {
-      ...cfg.moves.airA1,
-      name: 'Siberian Splash',
-      anim: 'siberianSplash',
-      active: 17,
-      recovery: 0,
-      hitbox: { x: -78, y: -126, w: 182, h: 64 },
-    };
+  if (f.charId === 'damian' && airborne && norm.crouching) {
+    if (f.vy > 0 && norm.button === 'a2H') return damianAirCommands.kneeDrop;
+    if (norm.button === 'a1M') return damianAirCommands.jumpHeadbutt;
+    if (norm.button === 'a1H') return damianAirCommands.siberianSplash;
   }
   if (f.charId === 'damian' && airborne && !crouching && norm.button === 'a1M' && norm.direction === 6 &&
       opponent && canAirCatch(f, opponent)) return aerialShoulderToss;
   // Damian's velocity and facing are fixed at takeoff, even after releasing forward.
   if (f.charId === 'damian' && airborne && f.vx * f.facing > 0 && norm.button === 'a1H') {
-    return {
-      ...cfg.moves.airA1,
-      name: 'Forward Jumping Heavy Punch',
-      anim: 'forwardAirAttack1H',
-      hitbox: { x: 36, y: -128, w: 112, h: 46 },
-    };
+    return damianForwardPunch;
   }
   if (f.charId === 'soy') {
     if (airborne) return soyNormal(cfg, norm.button, Math.abs(f.vx) < 0.1 ? 'neutral' : 'jump');

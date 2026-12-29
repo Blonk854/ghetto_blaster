@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { CHARACTERS } from '../characters';
 import { animationFor, SPRITE_BAKE_SCALE } from '../sprites/spriteMetadata';
 import type { CharacterId } from '../types';
 import { frameAtTick, getWorldBox } from './combatHelpers';
@@ -9,10 +8,14 @@ import { CpuController } from './cpu';
 import { createEmptyInput } from './inputs';
 import { ARENA_LEFT, ARENA_RIGHT, createMatchState, GROUND_Y, stepMatch } from './simulation';
 
-test('Damian’s forward jumping heavy punch fits three wide drawings on the Jumping Fist clock', () => {
+test('Damian’s forward jumping heavy punch fits three wide drawings with a dedicated long-range strike window', () => {
   const meta = animationFor('damian', 'forwardAirAttack1H');
   const png = readFileSync('public/assets/animations/damian/forward-jumping-heavy-punch.png');
-  const move = CHARACTERS.damian.moves.airA1;
+  const { state, a, jump } = setup(1, 360);
+  stepMatch(state, jump, empty);
+  stepMatch(state, { ...empty, a1H: true }, empty);
+  const move = a.currentMove!;
+  assert.deepEqual([move.startup, move.active, move.recovery], [9, 8, 15]);
   assert.equal(meta.frameCount, 3);
   assert.equal(meta.loop, false);
   assert.equal(png.readUInt32BE(16), meta.frameWidth * meta.frameCount * SPRITE_BAKE_SCALE);
@@ -20,10 +23,10 @@ test('Damian’s forward jumping heavy punch fits three wide drawings on the Jum
   assert.equal(meta.footPivotX, 128);
   assert.equal(meta.footPivotY, animationFor('damian', 'airAttack1H').footPivotY);
   assert.deepEqual(meta.frameDurations, [move.startup, move.active, move.recovery]);
-  assert.equal(frameAtTick(meta, 4), 0);
-  assert.equal(frameAtTick(meta, 5), 1);
-  assert.equal(frameAtTick(meta, 12), 1);
-  assert.equal(frameAtTick(meta, 13), 2);
+  assert.equal(frameAtTick(meta, 8), 0);
+  assert.equal(frameAtTick(meta, 9), 1);
+  assert.equal(frameAtTick(meta, 16), 1);
+  assert.equal(frameAtTick(meta, 17), 2);
 });
 
 const empty = createEmptyInput();
@@ -71,9 +74,9 @@ test('Early and late punches follow the unarmed jump exactly through the five-ti
       stepMatch(plain.state, t === 0 ? jump : empty, empty);
       stepMatch(state, t === 0 ? jump : { ...empty, a1H: t >= press }, empty);
       assert.deepEqual([a.x, a.y, a.vx, a.vy], [plain.a.x, plain.a.y, plain.a.vx, plain.a.vy]);
-      if (t >= press && t < press + 22 && t < 35) {
+      if (t >= press && t < press + 32 && t < 35) {
         assert.equal(a.animId, 'forwardAirAttack1H');
-        assert.equal(a.animFrame, t < press + 5 ? 0 : t < press + 13 ? 1 : 2);
+        assert.equal(a.animFrame, t < press + 9 ? 0 : t < press + 17 ? 1 : 2);
       } else {
         assert.equal(a.animId, plain.a.animId);
         assert.equal(a.currentMove, null);
@@ -91,7 +94,7 @@ test('Only the forward arm hits, with one impact on an airborne, standing or low
       const blocked = result === 'standing guard';
       const low = result === 'low guard';
       const { state, a, b, forward, jump } = setup(face, air ? 210 : 260, id);
-      const press = air ? 8 : 24;
+      const press = air ? 4 : 20;
       let contact = -1;
       for (let t = 0; t <= 40; t++) {
         const guard = low ? { ...forward, down: true } : blocked && t >= 28 && t <= 30 ? forward : empty;
@@ -99,10 +102,10 @@ test('Only the forward arm hits, with one impact on an airborne, standing or low
         if (!state.hitstopFrames) continue;
         assert.equal(contact, -1);
         contact = t;
-        assert.ok(t - press >= 5 && t - press <= 12);
+        assert.ok(t - press >= 9 && t - press <= 16);
         assert.equal(a.animFrame, 1);
         assert.equal(b.state, blocked ? 'BLOCK_STAND' : air ? 'KNOCKDOWN' : 'HITSTUN');
-        assert.equal(state.hitstopFrames, blocked ? 4 : 6);
+        assert.equal(state.hitstopFrames, blocked ? 7 : 9);
         const box = getWorldBox(a, a.currentMove!.hitbox);
         const flare = state.hitsparks.find(p => p.kind === 'flare')!;
         assert.ok(flare.x >= box.left && flare.x <= box.right);
@@ -116,7 +119,7 @@ test('Only the forward arm hits, with one impact on an airborne, standing or low
       }
       assert.ok(contact >= 0);
       assert.equal(a.state, 'IDLE');
-      assert.equal(b.health, b.maxHealth - (blocked ? 0 : 83));
+      assert.equal(b.health, b.maxHealth - (blocked ? 0 : 114));
     }
   }
 });
@@ -124,20 +127,20 @@ test('Only the forward arm hits, with one impact on an airborne, standing or low
 test('The last extended tick can hit, but the recovery, back side and touchdown cannot', () => {
   for (const face of faces) for (const scenario of ['last', 'recovery', 'behind', 'landing']) {
     const { state, a, b, jump } = setup(face, 260);
-    const press = scenario === 'landing' ? 30 : 22;
+    const press = scenario === 'landing' ? 26 : 18;
     for (let t = 0; t <= 40; t++) {
       if (t === press) {
         if (scenario === 'behind') b.x = a.x - face * 110;
-        b.invulnFrames = scenario === 'last' ? 13 : scenario === 'recovery' ? 14 : 0;
+        b.invulnFrames = scenario === 'last' ? 17 : scenario === 'recovery' ? 18 : 0;
       }
       stepMatch(state, !t ? jump : { ...empty, a1H: t === press, a1M: t === 34 }, empty);
       if (state.hitstopFrames) {
         assert.equal(t, 34);
-        assert.equal(a.stateFrame, 12);
+        assert.equal(a.stateFrame, 16);
         while (state.hitstopFrames) stepMatch(state, empty, empty);
       }
     }
-    assert.equal(b.health, b.maxHealth - (scenario === 'last' ? 83 : 0));
+    assert.equal(b.health, b.maxHealth - (scenario === 'last' ? 114 : 0));
     assert.equal(a.state, 'IDLE');
     assert.equal(a.currentMove, null);
   }
@@ -165,13 +168,13 @@ test('Damian lands after a corner KO or airborne timeout and starts the next rou
     const { state, a, b, jump } = setup(face, 260, id);
     b.x = face === 1 ? ARENA_RIGHT : ARENA_LEFT;
     a.x = b.x - face * 260;
-    if (ko) b.health = 83;
+    if (ko) b.health = 114;
     for (let t = 0; t <= 29; t++) {
       if (!ko && t === 26) {
         state.timerSeconds = 1;
         state.timerSubFrame = 59;
       }
-      stepMatch(state, t === 0 ? jump : { ...empty, a1H: t === 24 }, empty);
+      stepMatch(state, t === 0 ? jump : { ...empty, a1H: t === 20 }, empty);
     }
     assert.equal(state.lastRoundOutcome?.kind, ko ? 'KO' : 'TIME_DRAW');
     assert.ok(a.y < GROUND_Y);
@@ -193,6 +196,6 @@ test('CPU Damian jumps forward, releases the direction and punches on descent', 
       stepMatch(state, cpu.sampleInput(state), empty);
     }
     assert.equal(a.animId, 'forwardAirAttack1H');
-    assert.equal(b.health, b.maxHealth - 83);
+    assert.equal(b.health, b.maxHealth - 114);
   }
 });

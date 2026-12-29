@@ -1,7 +1,7 @@
 {
   "character": "dylan",
   "move": "forwardAirAttack2H",
-  "displayName": "Flying Kick",
+  "displayName": "Flying Heel Strike",
   "input": "Forward jump + heavy kick (O)",
   "references": {
     "spriteSheet": "/public/assets/aistudio/Guile_fd9ae286.png",
@@ -58,24 +58,24 @@
     "prompts": "output/dylan-forward-jump-kicks/prompts.txt"
   },
   "frameData": {
-    "startup": 6,
-    "active": 10,
-    "recovery": 10,
+    "startup": 10,
+    "active": 8,
+    "recovery": 14,
     "ticksPerFrame": [
-      3,
-      3,
-      10,
-      3,
-      3,
-      4
+      5,
+      5,
+      8,
+      4,
+      5,
+      5
     ],
-    "damage": 90,
+    "damage": 110,
     "hitLevel": "overhead",
     "hitbox": {
-      "x": 22,
+      "x": 26,
       "y": -78,
-      "w": 76,
-      "h": 48
+      "w": 86,
+      "h": 50
     }
   }
 }

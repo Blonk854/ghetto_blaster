@@ -4,6 +4,22 @@
 
 The [artwork checklist](DAMIAN_PAINTED_SPRITE_PLAN.md) covers 64 animation IDs. Integrate and review one move at a time. The live values below are for playtesting.
 
+## Crouching and jumping attacks
+
+Each entry gives startup / active / recovery in 60 Hz ticks, followed by damage. Hitstop pauses both fighters. The [move definitions](../src/game/damianNormals.ts) drive the painted frame timing and the hit windows.
+
+| Attack | Light | Medium | Heavy |
+| --- | --- | --- | --- |
+| Crouching punch | 7 / 4 / 8 · 56 | 9 / 5 / 14 · 87 | 12 / 6 / 21 · 128 |
+| Crouching kick | 7 / 4 / 10 · 54 | 9 / 5 / 15 · 84 | 11 / 5 / 18 · 118 |
+| Neutral or backward jump punch | 5 / 7 / 9 · 54 | 7 / 8 / 11 · 83 | 10 / 7 / 14 · 121 |
+| Forward jump punch | 5 / 7 / 9 · 54 | 7 / 8 / 11 · 83 | 9 / 8 / 15 · 114 |
+| Jump kick in any direction | 6 / 8 / 10 · 60 | 8 / 10 / 12 · 94 | 10 / 8 / 14 · 128 |
+
+At close range, hold down and press J, K, L on contact to chain punches. U, I, O chains low kicks and finishes with a knockdown. Both guards stop the punches. Only crouching guard stops the kicks. Heavy attacks end the chain and leave Damian open after a miss.
+
+Air normals hit overhead. The medium kick has the longest active window. Forward jumping heavy punch trades seven damage for a longer reach and one less tick of startup. An uninterrupted jump lands on tick 35 and returns control on tick 40. Touchdown ends an unfinished attack. Down commands and Aerial Shoulder Toss retain their existing priority.
+
 ## Double Russian Suplex gameplay review
 
 - [x] Gameplay approved after review of the [60 fps gameplay video](../output/damian-double-russian-suplex/gameplay.mp4), [one-sixth-speed replay](../output/damian-double-russian-suplex/slow.gif), [contact overlay](../output/damian-double-russian-suplex/contact.png) and [grip on all four opponents](../output/damian-double-russian-suplex/align.png).
@@ -264,7 +280,9 @@ The silent [capture](../output/damian-siberian-splash/gameplay.mjs) uses scripte
 
 Jump toward the opponent and tap L once airborne. The direction comes from Damian’s jump velocity at takeoff. Releasing forward or holding back during flight keeps the horizontal punch. Neutral and backward jumps retain their regular heavy punch. Down + L selects Siberian Splash.
 
-The punch has five ticks of windup, eight of extension and nine of recovery. Only the forward arm hits on ticks 5–12, dealing 83 damage once. It knocks down an airborne opponent and beats crouch guard on a late jump-in. Standing guard takes no damage. Damian follows his normal jump arc even on an early miss. Touchdown ends the attack on jump tick 35. He can act again on tick 40, after his usual five-tick landing.
+The punch now has nine ticks of windup, eight of extension and fifteen of recovery. Only the forward arm hits on ticks 9–16, dealing 114 damage once. A hit freezes both fighters for nine ticks, a block for seven. It knocks down an airborne opponent and beats crouch guard on a late jump-in. Standing guard takes no damage. Press L on jump tick 20 for contact on tick 29 at the tested 260-unit spacing.
+
+The archived review clips below show the original 5/8/9 timing and 83 damage.
 
 | Match capture | Result |
 | --- | --- |
@@ -274,7 +292,7 @@ The punch has five ticks of windup, eight of extension and nine of recovery. Onl
 | [Low guard](../output/damian-forward-jumping-heavy-punch/crouch.gif) | Dylan holds down-back. The punch connects on tick 34, just before touchdown. |
 | [Miss](../output/damian-forward-jumping-heavy-punch/miss.gif) | Damian pulls back his arm, descends and lands out of range. |
 
-Timings exclude six ticks of hitstop on hit or four on block. The silent [capture](../output/damian-forward-jumping-heavy-punch/gameplay.mjs) runs scripted inputs through the match simulation, camera and renderer. Gold marks the attack box and cyan marks the opponent’s hurtbox. The [gameplay tests](../src/game/engine/damianForwardJumpingHeavyPunch.test.ts) cover both facings, all four opponents, CPU jump-ins, interruptions and round endings.
+Original capture timings exclude six ticks of hitstop on hit or four on block. The silent [capture](../output/damian-forward-jumping-heavy-punch/gameplay.mjs) runs scripted inputs through the match simulation, camera and renderer. Gold marks the attack box and cyan marks the opponent’s hurtbox. The [gameplay tests](../src/game/engine/damianForwardJumpingHeavyPunch.test.ts) cover both facings, all four opponents, CPU jump-ins, interruptions and round endings.
 
 ## Forward Heavy Kick gameplay review
 
@@ -415,7 +433,7 @@ Stop travel against the opponent or wall. The hop uses its own arc and returns t
 
 | Move | Command once airborne | First playable version |
 | --- | --- | --- |
-| Forward Jumping Heavy Punch | L during a forward jump | Horizontal fist with 5/8/9 timing. Use takeoff direction even if the player releases forward. Neutral and backward jumps keep the old heavy punch. |
+| Forward Jumping Heavy Punch | L during a forward jump | Horizontal fist with 9/8/15 timing. Use takeoff direction even if the player releases forward. Neutral and backward jumps keep the old heavy punch. |
 | Siberian Splash | ↓ + L | Five-tick windup, then a chest-first dive. Allow a single cross-up as Damian passes over the opponent. End contact on landing. |
 | Jump Headbutt | ↓ + K | Short forward air-to-air strike near the apex. The forehead hits once on ticks 3–7 of the 12-tick pose. |
 | Knee Drop | ↓ + O while descending | Overhead with three ticks of startup and up to eleven active ticks. Before descent, use the regular jumping heavy kick. |

@@ -25,5 +25,11 @@
     "Windup",
     "Flying punch",
     "Repeat windup"
-  ]
+  ],
+  "frameDurations": [
+    9,
+    8,
+    15
+  ],
+  "move": "Forward Jumping Heavy Punch"
 }

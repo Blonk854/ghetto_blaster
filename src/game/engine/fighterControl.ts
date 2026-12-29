@@ -72,7 +72,7 @@ function stepAttackState(
   }
 
   // Return to the same jump arc after recovery, advancing physics once per tick.
-  if (f.charId === 'damian' && (m.anim === 'forwardAirAttack1H' || m.anim === 'jumpHeadbutt')) {
+  if (f.charId === 'damian' && (m.anim.startsWith('airAttack') || m.anim === 'forwardAirAttack1H' || m.anim === 'jumpHeadbutt')) {
     if (f.stateFrame < total) {
       stepJumpFlight(state, f, cfg);
       return true;
@@ -300,7 +300,7 @@ function stepAirborneState(
   const airMove = tryStartAttack(f, input, true, opp);
   if (airMove) {
     beginMove(state, f, airMove);
-    if (f.charId === 'damian' && (airMove.anim === 'forwardAirAttack1H' ||
+    if (f.charId === 'damian' && (airMove.anim.startsWith('airAttack') || airMove.anim === 'forwardAirAttack1H' ||
         airMove.anim === 'siberianSplash' || airMove.anim === 'jumpHeadbutt' || airMove.anim === 'kneeDrop' ||
         airMove.anim === 'aerialShoulderToss')) {
       stepJumpFlight(state, f, cfg);

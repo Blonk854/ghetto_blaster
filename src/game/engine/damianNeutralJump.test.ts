@@ -64,8 +64,30 @@ test('Neutral and directional jumps tuck only at the apex and keep their origina
   }
 });
 
+test('Each airborne normal follows an unarmed jump through landing, even when recovery is cut short', () => {
+  for (const facing of [1, -1] as const) for (const travel of [-1, 0, 1]) {
+    for (const button of ['a1L', 'a1M', 'a1H', 'a2L', 'a2M', 'a2H'] as const) {
+      for (const press of [1, 20, 34]) {
+        const plain = jump(facing, travel);
+        const { state, a } = jump(facing, travel);
+        for (let t = 1; t <= 40; t++) {
+          stepMatch(plain.state, empty, empty);
+          stepMatch(state, { ...empty, [button]: t === press }, empty);
+          assert.deepEqual([a.x, a.y, a.vx, a.vy], [plain.a.x, plain.a.y, plain.a.vx, plain.a.vy]);
+          if (t === press) assert.equal(a.state, 'ATTACK');
+          if (t >= 35) {
+            assert.equal(a.currentMove, null);
+            assert.equal(a.state, t === 40 ? 'IDLE' : 'LAND');
+            assert.equal(a.animFrame, plain.a.animFrame);
+          }
+        }
+      }
+    }
+  }
+});
+
 test('An early jumping punch or kick returns to the painted descent before landing', () => {
-  for (const [button, id, recovery] of [['a1L', 'airAttack1', 25], ['a2L', 'airAttack2', 29]] as const) {
+  for (const [button, id, recovery] of [['a1L', 'airAttack1', 24], ['a2L', 'airAttack2', 27]] as const) {
     const { state, a } = jump(1);
     for (let t = 1; t <= 35; t++) {
       stepMatch(state, t === 3 ? { ...empty, [button]: true } : empty, empty);

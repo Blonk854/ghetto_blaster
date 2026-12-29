@@ -163,6 +163,8 @@ export interface MoveData {
   finalBlockstun?: number;
   /** 60Hz ticks per animation frame for strength-scaled flurry loops. */
   animTicksPerFrame?: number;
+  /** Per-drawing holds when different strengths share a painted sheet. */
+  animFrameDurations?: readonly number[];
   hitbox: Box;
   projectile?: {
     speed: number;

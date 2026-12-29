@@ -12,8 +12,9 @@ const cfg = CHARACTERS.damian;
 const empty = createEmptyInput();
 const punch = resolveNormalMove(cfg, 'a1M', false, true);
 
-test('Airborne K selects the medium sheet with the original Jumping Fist move data', () => {
-  assert.deepEqual(punch, { ...cfg.moves.airA1, anim: 'airAttack1M' });
+test('Airborne K selects the medium sheet with longer startup and follow-through', () => {
+  assert.equal(punch.anim, 'airAttack1M');
+  assert.deepEqual([punch.startup, punch.active, punch.recovery], [7, 8, 11]);
   assert.equal(resolveNormalMove(cfg, 'a1L', false, true).anim, 'airAttack1');
   assert.equal(resolveNormalMove(cfg, 'a1M', false, false).anim, 'attack1M');
   assert.equal(resolveNormalMove(cfg, 'a1M', true, false).anim, 'crouchAttack1M');
@@ -40,9 +41,9 @@ function jump(facing: 1 | -1, distance: number, attackTick: number, travel = 0) 
 test('A missed medium punch plays all three poses on neutral and directional jumps', () => {
   for (const travel of [-1, 0, 1]) {
     const { state, a, b } = jump(1, 390, 5, travel);
-    for (let t = 0; t < 22; t++) {
+    for (let t = 0; t < 26; t++) {
       assert.equal(a.animId, 'airAttack1M');
-      assert.equal(a.animFrame, t < 5 ? 0 : t < 13 ? 1 : 2);
+      assert.equal(a.animFrame, t < 7 ? 0 : t < 15 ? 1 : 2);
       stepMatch(state, empty, empty);
     }
     assert.equal(a.animId, 'jumpDescent');
@@ -56,7 +57,7 @@ test('Jumping medium punch sparks at the lower fist on hit and block, then lands
       const { state, a, b } = jump(facing, 122, guard === 'low' ? 22 : 20);
       const block = { ...empty, right: facing === 1, left: facing === -1, down: guard === 'low' };
       for (let t = 1; t <= 12 && !state.hitstopFrames; t++) {
-        stepMatch(state, empty, guard === 'low' || (guard === 'standing' && t === 5) ? block : empty);
+        stepMatch(state, empty, guard === 'low' || (guard === 'standing' && t === 7) ? block : empty);
       }
       const blocked = guard === 'standing';
       assert.equal(b.state, blocked ? 'BLOCK_STAND' : 'HITSTUN');

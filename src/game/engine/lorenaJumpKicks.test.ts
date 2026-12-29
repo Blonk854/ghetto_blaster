@@ -95,19 +95,19 @@ test('Lorena jump kick metadata match all four painted 2x PNG atlases without al
   }
 });
 
-test('Neutral and backward jump + U/I hold the vertical kick for exactly eight ticks and resume neutralJump', () => {
+test('Neutral and backward jump kicks hold the vertical strike for six or eight ticks and resume neutral jump', () => {
   const empty = createEmptyInput();
-  const move = CHARACTERS.lorena.moves.airA2;
-  assert.deepEqual([move.startup, move.active, move.recovery], [6, 8, 10]);
-  assert.equal(move.hitLevel, 'overhead');
-  const sequence = jumpKickHolds.flatMap((hold, frame) => Array(hold).fill(frame));
-  assert.equal(sequence.length, move.startup + move.active + move.recovery);
   assert.deepEqual(animationFor('lorena', 'airAttack2').frameDurations, jumpKickHolds);
   const expectedVx = CHARACTERS.lorena.jumpVelocityX;
 
   for (const facing of [1, -1] as const) {
     for (const backJump of [false, true]) {
-      for (const btn of ['a2L', 'a2M'] as const) {
+      for (const [btn, startup, active, recovery, damage, holds] of [
+        ['a2L', 5, 6, 8, 46, [1, 1, 0, 1, 1, 1, 2, 2, 2, 1, 1, 1, 1, 1, 1, 2]],
+        ['a2M', 6, 8, 10, 74, jumpKickHolds],
+      ] as const) {
+        const sequence = holds.flatMap((hold, frame) => Array(hold).fill(frame));
+        assert.equal(sequence.length, startup + active + recovery);
         const { state, lorena } = makeFightingFixture(facing, 360);
         const backInput = backJump
           ? facing === 1
@@ -116,12 +116,15 @@ test('Neutral and backward jump + U/I hold the vertical kick for exactly eight t
           : {};
         stepMatch(state, { ...empty, up: true, ...backInput }, empty);
 
-        for (let t = 0; t < 24; t++) {
+        for (let t = 0; t < sequence.length; t++) {
           stepMatch(state, t === 0 ? { ...empty, [btn]: true } : empty, empty);
           assert.equal(lorena.state, 'ATTACK');
           assert.equal(lorena.animId, 'airAttack2');
           assert.equal(lorena.animFrame, sequence[t]);
-          assert.equal(lorena.animFrame >= 6 && lorena.animFrame <= 8, t >= 6 && t < 14);
+          const move = lorena.currentMove!;
+          assert.deepEqual([move.startup, move.active, move.recovery, move.damage], [startup, active, recovery, damage]);
+          assert.equal(move.hitLevel, 'overhead');
+          assert.equal(lorena.animFrame >= 6 && lorena.animFrame <= 8, t >= startup && t < startup + active);
           assert.equal(lorena.vx, backJump ? -facing * expectedVx : 0);
         }
 
@@ -287,12 +290,15 @@ test('Jump Heavy Kick places the flare on the sweeping sneaker on every active t
   }
 });
 
-test('Forward jump + U/I (with direction released) triggers forwardAirAttack2 synced [5, 12, 10] and keeps momentum', () => {
+test('Forward jump kicks retain light or medium timing and momentum after releasing direction', () => {
   const empty = createEmptyInput();
   const expectedVx = CHARACTERS.lorena.jumpVelocityX;
 
   for (const facing of [1, -1] as const) {
-    for (const btn of ['a2L', 'a2M'] as const) {
+    for (const [btn, startup, active, recovery, damage, holds] of [
+      ['a2L', 4, 8, 7, 48, [1, 1, 0, 1, 1, 2, 4, 2, 1, 1, 1, 1, 1, 1, 1]],
+      ['a2M', 5, 12, 10, 78, forwardHolds],
+    ] as const) {
       const { state, lorena } = makeFightingFixture(facing, 420);
       const fwd = facing === 1 ? { right: true } : { left: true };
       stepMatch(state, { ...empty, up: true, ...fwd }, empty);
@@ -300,15 +306,17 @@ test('Forward jump + U/I (with direction released) triggers forwardAirAttack2 sy
 
       const counts = forwardHolds.map(() => 0);
       assert.deepEqual(animationFor('lorena', 'forwardAirAttack2').frameDurations, forwardHolds);
-      for (let t = 0; t < 27; t++) {
+      for (let t = 0; t < startup + active + recovery; t++) {
         stepMatch(state, t === 0 ? { ...empty, [btn]: true } : empty, empty);
         assert.equal(lorena.state, 'ATTACK');
         assert.equal(lorena.animId, 'forwardAirAttack2');
-        assert.equal(lorena.animFrame >= 5 && lorena.animFrame <= 7, t >= 5 && t < 17);
+        const move = lorena.currentMove!;
+        assert.deepEqual([move.startup, move.active, move.recovery, move.damage], [startup, active, recovery, damage]);
+        assert.equal(lorena.animFrame >= 5 && lorena.animFrame <= 7, t >= startup && t < startup + active);
         assert.equal(lorena.vx, facing * expectedVx);
         counts[lorena.animFrame] += 1;
       }
-      assert.deepEqual(counts, forwardHolds);
+      assert.deepEqual(counts, holds);
 
       stepMatch(state, empty, empty);
       assert.equal(lorena.state, 'JUMP');
@@ -322,16 +330,18 @@ test('Forward jump + U/I (with direction released) triggers forwardAirAttack2 sy
 test('Forward Jump Kick keeps the fist in guard and the spark on the leading sneaker', () => {
   const empty = createEmptyInput();
   const scale = CHARACTERS.lorena.spriteScale;
-  for (const facing of [1, -1] as const) {
-    for (let contact = 5; contact < 17; contact++) {
+  for (const facing of [1, -1] as const) for (const [btn, start, end, damage] of [
+    ['a2L', 4, 12, 48], ['a2M', 5, 17, 78],
+  ] as const) {
+    for (let contact = start; contact < end; contact++) {
       const { state, lorena, opp } = makeFightingFixture(facing, 112 + contact * CHARACTERS.lorena.jumpVelocityX);
       stepMatch(state, { ...empty, up: true, left: facing < 0, right: facing > 0 }, { ...empty, up: true });
       const hp = opp.health;
       for (let t = 0; t <= contact; t++) {
         opp.invulnFrames = t < contact ? 2 : 0;
-        stepMatch(state, t ? empty : { ...empty, a2M: true }, empty);
+        stepMatch(state, t ? empty : { ...empty, [btn]: true }, empty);
       }
-      assert.equal(hp - opp.health, 78);
+      assert.equal(hp - opp.health, damage);
       const pose = buildPose('lorena', 'forwardAirAttack2', lorena.animFrame, forwardHolds.length);
       assert.equal(pose.groundFeet, false);
       assert.ok(pose.frontHand.x < pose.projectedJoints!.farKnee.x);
@@ -450,7 +460,8 @@ test('Late jump kicks cancel immediately into jumpLand on touchdown', () => {
 test('Air-to-air Jump Kick (airAttack2) and Jump Heavy Kick (airAttack2H) connect on the first active tick in both facings', () => {
   const empty = createEmptyInput();
   for (const { btn, expectedAnim, expectedDmg } of [
-    { btn: 'a2L' as const, expectedAnim: 'airAttack2', expectedDmg: 74 },
+    { btn: 'a2L' as const, expectedAnim: 'airAttack2', expectedDmg: 46 },
+    { btn: 'a2M' as const, expectedAnim: 'airAttack2', expectedDmg: 74 },
     { btn: 'a2H' as const, expectedAnim: 'airAttack2H', expectedDmg: 98 },
   ]) {
     for (const facing of [1, -1] as const) {
@@ -483,7 +494,9 @@ test('Air-to-air Jump Kick (airAttack2) and Jump Heavy Kick (airAttack2H) connec
 
 test('Forward Jump Kick (forwardAirAttack2) hits overhead beating crouch block and is blocked by stand block in both facings', () => {
   const empty = createEmptyInput();
-  for (const facing of [1, -1] as const) {
+  for (const facing of [1, -1] as const) for (const [btn, tick, damage] of [
+    ['a2L', 33, 48], ['a2M', 30, 78],
+  ] as const) {
     const fwd = facing === 1 ? { right: true } : { left: true };
     const oppBack = facing === 1 ? { right: true } : { left: true };
 
@@ -493,13 +506,13 @@ test('Forward Jump Kick (forwardAirAttack2) hits overhead beating crouch block a
       const startHp = opp.health;
       stepMatch(state, { ...empty, up: true, ...fwd }, { ...empty, down: true, ...oppBack });
       for (let t = 1; t <= 44; t++) {
-        const p1 = t === 30 ? { ...empty, a2M: true } : empty;
+        const p1 = t === tick ? { ...empty, [btn]: true } : empty;
         const p2 = { ...empty, down: true, ...oppBack };
         stepMatch(state, p1, p2);
         if (opp.health < startHp) break;
       }
       assert.equal(lorena.animId, 'forwardAirAttack2');
-      assert.equal(startHp - opp.health, 78);
+      assert.equal(startHp - opp.health, damage);
     }
 
     // 2. Blocked cleanly by standing guard
@@ -509,7 +522,7 @@ test('Forward Jump Kick (forwardAirAttack2) hits overhead beating crouch block a
       let blocked = false;
       stepMatch(state, { ...empty, up: true, ...fwd }, { ...empty, ...oppBack });
       for (let t = 1; t <= 44; t++) {
-        const p1 = t === 30 ? { ...empty, a2M: true } : empty;
+        const p1 = t === tick ? { ...empty, [btn]: true } : empty;
         const p2 = { ...empty, ...oppBack };
         stepMatch(state, p1, p2);
         if (String(opp.state) === 'BLOCK_STAND') {

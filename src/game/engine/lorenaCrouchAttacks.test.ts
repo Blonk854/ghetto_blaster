@@ -23,7 +23,6 @@ function makeFightingFixture(facing: 1 | -1, distance: number) {
 }
 
 const punchHolds = [1, 1, 1, 1, 4, 1, 1, 1, 2, 1, 2];
-const punchFrames = punchHolds.flatMap((ticks, frame) => Array<number>(ticks).fill(frame));
 const lightKickHolds = [1, 1, 1, 1, 4, 1, 1, 1, 1, 1, 1, 2];
 const mediumKickHolds = [1, 1, 1, 1, 1, 1, 4, 1, 1, 1, 1, 1, 2, 1, 2, 2];
 const heavyKickHolds = [1, 1, 1, 1, 1, 1, 1, 5, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3];
@@ -64,17 +63,16 @@ test('Crouch Punch rotates the shoulder and retracts the fist without moving the
   }
 });
 
-test('Lorena Crouch Punch (S + J/K/L) keeps the 4/4/8 phases and crouching hurtbox in both facings', () => {
-  const move = CHARACTERS.lorena.moves.crouchA1;
-  const totalTicks = move.startup + move.active + move.recovery;
-  assert.equal(move.startup, 4);
-  assert.equal(move.active, 4);
-  assert.equal(move.recovery, 8);
-  assert.equal(move.hitLevel, 'mid');
+test('Crouching punches keep the low hurtbox and align contact with each strength in both facings', () => {
   const crouchHeight = Math.round(CHARACTERS.lorena.pushHeight * 0.68);
-
   for (const facing of [1, -1] as const) {
-    for (const button of ['a1L', 'a1M', 'a1H'] as const) {
+    for (const [button, startup, active, recovery, damage, holds] of [
+      ['a1L', 4, 4, 8, 41, punchHolds],
+      ['a1M', 6, 4, 11, 64, [1, 2, 2, 1, 4, 1, 2, 2, 2, 2, 2]],
+      ['a1H', 9, 5, 16, 92, [2, 3, 2, 2, 5, 2, 3, 3, 3, 3, 2]],
+    ] as const) {
+      const punchFrames = holds.flatMap((ticks, frame) => Array<number>(ticks).fill(frame));
+      const totalTicks = startup + active + recovery;
       const { state, lorena } = makeFightingFixture(facing, 320);
       const empty = createEmptyInput();
       stepMatch(state, { ...empty, down: true }, empty);
@@ -87,7 +85,10 @@ test('Lorena Crouch Punch (S + J/K/L) keeps the 4/4/8 phases and crouching hurtb
         const hb = getFighterHurtbox(lorena);
         assert.equal(hb.bottom - hb.top, crouchHeight);
         assert.equal(lorena.animFrame, punchFrames[t]);
-        assert.equal(lorena.animFrame === 4, t >= move.startup && t < move.startup + move.active);
+        const move = lorena.currentMove!;
+        assert.deepEqual([move.startup, move.active, move.recovery, move.damage], [startup, active, recovery, damage]);
+        assert.equal(move.hitLevel, 'mid');
+        assert.equal(lorena.animFrame === 4, t >= startup && t < startup + active);
       }
 
       stepMatch(state, { ...empty, down: true }, empty);
@@ -116,6 +117,50 @@ test('Crouch Punch hits on extension, holds through hitstop and chains into crou
     }
     stepMatch(state, { ...down, a2M: true }, empty);
     assert.equal(lorena.animId, 'crouchAttack2M');
+  }
+});
+
+test('Crouching punches chain light to medium to heavy, restarting the shared sheet on each hit', () => {
+  const empty = createEmptyInput();
+  const down = { ...empty, down: true };
+  for (const facing of [1, -1] as const) {
+    const { state, lorena, opp } = makeFightingFixture(facing, 78);
+    stepMatch(state, down, empty);
+    for (const [button, startup, damage, pause] of [
+      ['a1L', 4, 41, 4], ['a1M', 6, 64, 6], ['a1H', 9, 92, 9],
+    ] as const) {
+      const hp = opp.health;
+      stepMatch(state, { ...down, [button]: true }, empty);
+      assert.equal(lorena.animId, 'crouchAttack1');
+      assert.equal(lorena.animFrame, 0);
+      for (let t = 0; t < startup; t++) {
+        assert.equal(opp.health, hp);
+        stepMatch(state, down, empty);
+      }
+      assert.equal(hp - opp.health, damage);
+      assert.equal(state.hitstopFrames, pause);
+      assert.equal(lorena.animFrame, 4);
+      while (state.hitstopFrames) stepMatch(state, down, empty);
+    }
+    stepMatch(state, { ...down, a1L: true }, empty);
+    assert.equal(lorena.currentMove?.damage, 92);
+  }
+});
+
+test('Crouching punches respect both guards and share the painted fist reach', () => {
+  const empty = createEmptyInput();
+  for (const facing of [1, -1] as const) for (const button of ['a1L', 'a1M', 'a1H'] as const) {
+    for (const guard of ['stand', 'duck', 'miss'] as const) {
+      const { state, lorena, opp } = makeFightingFixture(facing, guard === 'miss' ? 127 : 100);
+      const input = { ...empty, down: guard === 'duck', left: facing < 0, right: facing > 0 };
+      for (let t = 0; t < 15; t++) {
+        stepMatch(state, { ...empty, down: true, [button]: t === 0 }, guard === 'miss' ? empty : input);
+        if (lorena.moveHasHit) break;
+      }
+      assert.equal(opp.health, opp.maxHealth);
+      if (guard === 'miss') assert.equal(lorena.moveHasHit, false);
+      else assert.equal(opp.state, guard === 'duck' ? 'BLOCK_CROUCH' : 'BLOCK_STAND');
+    }
   }
 });
 

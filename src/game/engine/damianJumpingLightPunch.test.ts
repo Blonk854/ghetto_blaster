@@ -12,7 +12,7 @@ const empty = createEmptyInput();
 const cfg = CHARACTERS.damian;
 const punch = resolveNormalMove(cfg, 'a1L', false, true);
 
-test('Damian jumping light punch uses three painted cells on the Jumping Fist clock', () => {
+test('Damian jumping light punch uses three painted cells on the light punch clock', () => {
   assert.equal(punch.anim, 'airAttack1');
   assert.equal(punch.hitLevel, 'overhead');
   const meta = animationFor('damian', punch.anim);
@@ -36,11 +36,11 @@ function jump(facing: 1 | -1, distance: number, attackTick: number) {
   return { state, a, b };
 }
 
-test('An early missed punch plays 5/8/9 ticks and returns to the painted descent', () => {
+test('An early missed punch plays 5/7/9 ticks and returns to the painted descent', () => {
   const { state, a, b } = jump(1, 212, 5);
-  for (let t = 0; t < 22; t++) {
+  for (let t = 0; t < 21; t++) {
     assert.equal(a.animId, 'airAttack1');
-    assert.equal(a.animFrame, t < 5 ? 0 : t < 13 ? 1 : 2);
+    assert.equal(a.animFrame, t < 5 ? 0 : t < 12 ? 1 : 2);
     stepMatch(state, empty, empty);
   }
   assert.equal(a.animId, 'jumpDescent');
@@ -58,7 +58,7 @@ test('The airborne punch holds on the fist for hitstop and a standing block in b
         stepMatch(state, empty, blocking && t === 4 ? guard : empty);
       }
       assert.equal(b.state, blocking ? 'BLOCK_STAND' : 'HITSTUN');
-      assert.equal(state.hitstopFrames, blocking ? 4 : 6);
+      assert.equal(state.hitstopFrames, blocking ? 3 : 4);
       const flare = state.hitsparks.find(spark => spark.kind === 'flare');
       assert.ok(flare);
       const box = getWorldBox(a, punch.hitbox);
@@ -72,12 +72,12 @@ test('The airborne punch holds on the fist for hitstop and a standing block in b
         assert.equal(a.animFrame, 1);
         assert.equal(a.stateFrame, 5);
       }
-      for (let t = 5; t < 16; t++) {
-        assert.equal(a.animFrame, t < 13 ? 1 : 2);
+      for (let t = 5; t < 15; t++) {
+        assert.equal(a.animFrame, t < 12 ? 1 : 2);
         stepMatch(state, empty, empty);
       }
       assert.equal(a.animId, 'jumpLand');
-      assert.equal(b.health, b.maxHealth - (blocking ? 0 : 83));
+      assert.equal(b.health, b.maxHealth - (blocking ? 0 : 54));
     }
   }
 });
@@ -89,5 +89,5 @@ test('A descending light punch catches low guard before landing', () => {
   }
   assert.equal(a.animFrame, 1);
   assert.equal(b.state, 'HITSTUN');
-  assert.equal(b.health, b.maxHealth - 83);
+  assert.equal(b.health, b.maxHealth - 54);
 });

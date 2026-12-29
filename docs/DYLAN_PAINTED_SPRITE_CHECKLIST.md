@@ -28,9 +28,9 @@ Tracking painted sprite sheets for **Rude Dylan** (`public/assets/animations/dyl
 - [x] `attack2M` — Side Thrust Kick (`medium-kick.png`, 7 frames)
 - [x] `attack2H` — Standing Heavy Kick / Standing Roundhouse (`heavy-kick.png`, 7 frames)
 - [x] `forwardAttack2H` — Reverse Spin Kick (`→ + HK`, `forward-heavy-kick.png`, 8 frames)
-- [x] `crouchAttack1` — Crouch Poke (`↓ + Punch`, `crouch-light-punch.png`, 3 frames)
-- [x] `crouchAttack1M` — Crouch medium punch (`crouch-medium-punch.png`)
-- [x] `crouchAttack1H` — Crouch heavy punch (`crouch-heavy-punch.png`)
+- [x] `crouchAttack1` — Crouch Poke (`↓ + J`, `crouch-light-punch.png`, 3 frames)
+- [x] `crouchAttack1M` — Crouch Cross (`↓ + K`, `crouch-medium-punch.png`)
+- [x] `crouchAttack1H` — Crouch Uppercut (`↓ + L`, `crouch-heavy-punch.png`)
 - [x] `crouchAttack2L` — Crouch Light Kick (`↓ + L. Kick`, `crouch-light-kick.png`, 3 frames)
 - [x] `crouchAttack2M` — Crouch medium kick (`crouch-medium-kick.png`)
 - [x] `crouchAttack2` — Crouch heavy kick (`crouch-heavy-kick.png`)
@@ -66,6 +66,21 @@ Tracking painted sprite sheets for **Rude Dylan** (`public/assets/animations/dyl
 - [x] `defeat` — [Time-over kneel](../output/dylan-defeat/installed.gif) on a loss or draw (`defeat.png`, 9 frames). Land before kneeling and hold the final bow. Knockouts use `knockdown`.
 
 ---
+
+## Crouching and jumping attacks
+
+Each entry gives startup / active / recovery in 60 Hz ticks, followed by damage. The [move definitions](../src/game/dylanNormals.ts) use the same contact drawing for animation and collision. Landing can cut an air attack short.
+
+| Attack | Light | Medium | Heavy |
+| --- | --- | --- | --- |
+| Crouching punch | 5 / 4 / 8 · 48 | 7 / 5 / 12 · 74 | 10 / 6 / 18 · 108 |
+| Crouching kick | 4 / 4 / 8 · 44 | 7 / 5 / 13 · 72 | 9 / 6 / 20 · 102 |
+| Jumping punch | 4 / 6 / 7 · 46 | 6 / 8 / 9 · 72 | 9 / 7 / 13 · 104 |
+| Jumping kick | 5 / 7 / 8 · 50 | 7 / 9 / 10 · 80 | 10 / 8 / 14 · 110 |
+
+On contact, crouching lights and mediums can chain into stronger normals. The heavy uppercut catches jump-ins but passes over crouching opponents. All crouching kicks hit low. Only the heavy sweep knocks down a grounded opponent.
+
+Air attacks hit overhead. Mediums have the longest active window. Forward jumps use their own strike poses and hitboxes with the same damage and timing as the corresponding neutral attacks.
 
 ## Backward jump and air recovery
 

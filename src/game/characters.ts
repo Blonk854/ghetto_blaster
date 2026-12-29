@@ -1,4 +1,6 @@
 import { configureSoy } from './soyMoves';
+import { dylanNormal } from './dylanNormals';
+import { damianCrouch, damianJump } from './damianNormals';
 import { atomicDrop, doubleRussianSuplex, spinningPiledriver } from './damianThrows';
 import { spinningClothesline, spinningLariat } from './damianSpins';
 import { CharacterConfig, CharacterId, ExtraSpecialId, MoveData, MoveId } from './types';
@@ -431,6 +433,10 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
     ],
     moves: makeMoves(
       {
+        crouchA1: damianCrouch.a1L,
+        crouchA2: damianCrouch.a2H,
+        airA1: { ...damianJump.a1L, id: 'airA1' },
+        airA2: { ...damianJump.a2L, id: 'airA2' },
         a1H: {
           name: 'Heavy Haymaker',
           startup: 13,
@@ -579,10 +585,6 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
           knockdown: false,
           knockbackY: 0,
           hitbox: { x: 22, y: -186, w: 88, h: 104 },
-        },
-        crouchA1: {
-          name: 'Crouch Poke',
-          hitbox: { x: 20, y: -86, w: 56, h: 30 },
         },
       },
       {
@@ -899,3 +901,10 @@ export function pickRandomDemoMatchup(
 }
 
 configureSoy(CHARACTERS.soy);
+
+// Keep the four generic move slots in sync with their default drawings.
+const dylan = CHARACTERS.dylan;
+dylan.moves.crouchA1 = { ...dylanNormal(dylan, 'a1L', 'crouch'), id: 'crouchA1' };
+dylan.moves.crouchA2 = { ...dylanNormal(dylan, 'a2H', 'crouch'), id: 'crouchA2' };
+dylan.moves.airA1 = { ...dylanNormal(dylan, 'a1L', 'jump'), id: 'airA1' };
+dylan.moves.airA2 = { ...dylanNormal(dylan, 'a2L', 'jump'), id: 'airA2' };

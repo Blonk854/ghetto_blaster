@@ -1,7 +1,7 @@
 {
   "character": "dylan",
   "move": "airAttack2H",
-  "displayName": "Flying Kick",
+  "displayName": "Jumping Side Kick",
   "input": "Jump + heavy kick (O)",
   "references": {
     "spriteSheet": "/public/assets/aistudio/Guile_fd9ae286.png",
@@ -63,25 +63,25 @@
     "prompts": "output/dylan-jump-kicks/prompts.txt"
   },
   "frameData": {
-    "startup": 6,
-    "active": 10,
-    "recovery": 10,
+    "startup": 10,
+    "active": 8,
+    "recovery": 14,
     "ticksPerFrame": [
+      5,
+      5,
+      8,
       3,
       3,
-      6,
       4,
-      3,
-      3,
       4
     ],
-    "damage": 90,
+    "damage": 110,
     "hitLevel": "overhead",
     "hitbox": {
-      "x": 22,
-      "y": -78,
-      "w": 76,
-      "h": 48
+      "x": 26,
+      "y": -74,
+      "w": 80,
+      "h": 44
     }
   }
 }

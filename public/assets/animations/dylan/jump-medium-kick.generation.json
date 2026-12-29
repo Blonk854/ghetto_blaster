@@ -1,7 +1,7 @@
 {
   "character": "dylan",
   "move": "airAttack2M",
-  "displayName": "Flying Kick",
+  "displayName": "Jumping Roundhouse",
   "input": "Jump + medium kick (I)",
   "references": {
     "spriteSheet": "/public/assets/aistudio/Guile_fd9ae286.png",
@@ -53,21 +53,21 @@
     "prompts": "output/dylan-jump-kicks/prompts.txt"
   },
   "frameData": {
-    "startup": 6,
-    "active": 10,
+    "startup": 7,
+    "active": 9,
     "recovery": 10,
     "ticksPerFrame": [
       3,
-      3,
-      10,
+      4,
+      9,
       5,
       5
     ],
-    "damage": 90,
+    "damage": 80,
     "hitLevel": "overhead",
     "hitbox": {
-      "x": 22,
-      "y": -78,
+      "x": 24,
+      "y": -80,
       "w": 76,
       "h": 48
     }

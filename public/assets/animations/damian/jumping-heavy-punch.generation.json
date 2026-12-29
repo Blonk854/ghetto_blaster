@@ -1,7 +1,7 @@
 {
   "character": "Dangerous Damian",
   "animation": "airAttack1H",
-  "move": "Jumping heavy punch (Jumping Fist)",
+  "move": "Jumping Heavy Punch",
   "tool": "Built-in imagegen",
   "transparent_background": true,
   "references": [
@@ -36,8 +36,8 @@
     "Follow-through"
   ],
   "frameDurations": [
-    5,
-    8,
-    9
+    10,
+    7,
+    14
   ]
 }

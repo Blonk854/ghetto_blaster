@@ -12,8 +12,8 @@ const cfg = CHARACTERS.damian;
 const empty = createEmptyInput();
 const kick = resolveNormalMove(cfg, 'a2L', false, true);
 
-test('Airborne U plays five painted frames with the original Flying Kick timing', () => {
-  assert.deepEqual(kick, cfg.moves.airA2);
+test('Airborne U plays five painted frames with a short active window', () => {
+  assert.deepEqual([kick.startup, kick.active, kick.damage], [6, 8, 60]);
   assert.equal(kick.anim, 'airAttack2');
   assert.equal(kick.hitLevel, 'overhead');
   const meta = animationFor('damian', kick.anim);
@@ -39,12 +39,12 @@ function launch(facing: 1 | -1, distance: number, travel = 0) {
 test('Missed light kicks flip through recovery and return to descent on all jump directions', () => {
   for (const travel of [-1, 0, 1]) {
     const { state, a, b } = launch(1, 390, travel);
-    for (let t = 1; t <= 29; t++) {
+    for (let t = 1; t <= 27; t++) {
       stepMatch(state, { ...empty, a2L: t === 3 }, empty);
-      if (t < 3 || t === 29) continue;
+      if (t < 3 || t === 27) continue;
       const tick = t - 3;
       assert.equal(a.animId, 'airAttack2');
-      assert.equal(a.animFrame, tick < 6 ? 0 : tick < 16 ? 1 : tick < 19 ? 2 : tick < 22 ? 3 : 4);
+      assert.equal(a.animFrame, tick < 6 ? 0 : tick < 14 ? 1 : tick < 17 ? 2 : tick < 20 ? 3 : 4);
     }
     assert.equal(a.animId, 'jumpDescent');
     assert.equal(b.health, b.maxHealth);
@@ -61,7 +61,7 @@ test('The two-foot kick freezes at the lower shoe on hit and standing block in b
         if (t < 15) assert.equal(b.health, b.maxHealth);
       }
       assert.equal(b.state, blocking ? 'BLOCK_STAND' : 'HITSTUN');
-      assert.equal(state.hitstopFrames, blocking ? 5 : 7);
+      assert.equal(state.hitstopFrames, blocking ? 3 : 4);
       const spark = state.hitsparks.find(s => s.kind === 'flare');
       assert.ok(spark);
       const box = getWorldBox(a, kick.hitbox);
@@ -75,27 +75,29 @@ test('The two-foot kick freezes at the lower shoe on hit and standing block in b
         assert.equal(a.stateFrame, 6);
         assert.equal(a.animFrame, 1);
       }
-      for (let tick = 6; tick < 26; tick++) {
+      for (let tick = 6; tick < 24; tick++) {
         assert.equal(a.animId, 'airAttack2');
-        assert.equal(a.animFrame, tick < 16 ? 1 : tick < 19 ? 2 : tick < 22 ? 3 : 4);
+        assert.equal(a.animFrame, tick < 14 ? 1 : tick < 17 ? 2 : tick < 20 ? 3 : 4);
         stepMatch(state, empty, empty);
       }
+      assert.equal(a.animId, 'jumpDescent');
+      for (let t = 0; t < 2; t++) stepMatch(state, empty, empty);
       assert.equal(a.animId, 'jumpLand');
-      assert.equal(b.health, b.maxHealth - (blocking ? 0 : 99));
+      assert.equal(b.health, b.maxHealth - (blocking ? 0 : 60));
     }
   }
 });
 
 test('A late overhead catches crouching guard and yields to landing before the flip', () => {
   const { state, a, b } = launch(1, 130);
-  for (let t = 1; t <= 43; t++) {
-    stepMatch(state, { ...empty, a2L: t === 18 }, t >= 21 ? { ...empty, down: true, right: true } : empty);
+  for (let t = 1; t <= 39; t++) {
+    stepMatch(state, { ...empty, a2L: t === 20 }, t >= 21 ? { ...empty, down: true, right: true } : empty);
     if (t === 28) {
       assert.equal(a.animFrame, 1);
       assert.equal(b.state, 'HITSTUN');
     }
-    if (t === 42) assert.equal(a.animFrame, 2);
+    if (t === 38) assert.equal(a.animFrame, 2);
   }
   assert.equal(a.animId, 'jumpLand');
-  assert.equal(b.health, b.maxHealth - 99);
+  assert.equal(b.health, b.maxHealth - 60);
 });

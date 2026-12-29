@@ -1,7 +1,7 @@
 {
   "character": "dylan",
   "move": "airAttack1",
-  "displayName": "Jumping Fist",
+  "displayName": "Jumping Jab",
   "input": "Jump + light punch (J)",
   "references": {
     "spriteSheet": "/public/assets/aistudio/Guile_fd9ae286.png",
@@ -43,21 +43,21 @@
     "prompts": "output/dylan-jump-punches/prompts.txt"
   },
   "frameData": {
-    "startup": 5,
-    "active": 8,
-    "recovery": 9,
+    "startup": 4,
+    "active": 6,
+    "recovery": 7,
     "ticksPerFrame": [
-      5,
-      8,
-      9
+      4,
+      6,
+      7
     ],
-    "damage": 71,
+    "damage": 46,
     "hitLevel": "overhead",
     "hitbox": {
-      "x": 20,
-      "y": -92,
-      "w": 64,
-      "h": 46
+      "x": 22,
+      "y": -88,
+      "w": 54,
+      "h": 40
     }
   }
 }

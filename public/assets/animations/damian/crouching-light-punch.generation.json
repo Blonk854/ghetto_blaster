@@ -1,7 +1,7 @@
 {
   "character": "Dangerous Damian",
   "animation": "crouchAttack1",
-  "move": "Crouching light punch (Crouch Poke)",
+  "move": "Crouch Poke",
   "tool": "Built-in imagegen",
   "transparent_background": true,
   "references": [

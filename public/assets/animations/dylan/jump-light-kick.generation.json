@@ -1,7 +1,7 @@
 {
   "character": "dylan",
   "move": "airAttack2",
-  "displayName": "Flying Kick",
+  "displayName": "Jumping Snap Kick",
   "input": "Jump + light kick (U)",
   "references": {
     "spriteSheet": "/public/assets/aistudio/Guile_fd9ae286.png",
@@ -43,21 +43,21 @@
     "prompts": "output/dylan-jump-kicks/prompts.txt"
   },
   "frameData": {
-    "startup": 6,
-    "active": 10,
-    "recovery": 10,
+    "startup": 5,
+    "active": 7,
+    "recovery": 8,
     "ticksPerFrame": [
-      6,
-      10,
-      10
+      5,
+      7,
+      8
     ],
-    "damage": 90,
+    "damage": 50,
     "hitLevel": "overhead",
     "hitbox": {
-      "x": 22,
-      "y": -78,
-      "w": 76,
-      "h": 48
+      "x": 24,
+      "y": -76,
+      "w": 72,
+      "h": 42
     }
   }
 }

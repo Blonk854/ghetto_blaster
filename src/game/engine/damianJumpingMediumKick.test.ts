@@ -12,15 +12,16 @@ const cfg = CHARACTERS.damian;
 const empty = createEmptyInput();
 const kick = resolveNormalMove(cfg, 'a2M', false, true);
 
-test('Airborne I selects the five medium kick cells and preserves the Flying Kick rules', () => {
-  assert.deepEqual(kick, { ...cfg.moves.airA2, anim: 'airAttack2M' });
+test('Airborne I selects the five medium kick cells with the longest active window', () => {
+  assert.equal(kick.anim, 'airAttack2M');
+  assert.deepEqual([kick.startup, kick.active, kick.recovery], [8, 10, 12]);
   assert.equal(resolveNormalMove(cfg, 'a2L', false, true).anim, 'airAttack2');
   assert.equal(resolveNormalMove(cfg, 'a2M', false, false).anim, 'attack2M');
   const meta = animationFor('damian', kick.anim);
   const png = readFileSync('public/assets/animations/damian/jumping-medium-kick.png');
   assert.equal(meta.frameCount, 5);
   assert.equal(meta.loop, false);
-  assert.deepEqual(meta.frameDurations, [kick.startup, kick.active, 3, 3, 4]);
+  assert.deepEqual(meta.frameDurations, [kick.startup, kick.active, 4, 4, 4]);
   assert.equal(png.readUInt32BE(16), meta.frameCount * meta.frameWidth * SPRITE_BAKE_SCALE);
   assert.equal(png.readUInt32BE(20), meta.frameHeight * SPRITE_BAKE_SCALE);
 });
@@ -39,15 +40,15 @@ test('Medium kick plays the full flip on early misses in neutral and moving jump
   for (const travel of [-1, 0, 1]) {
     const { state, a, b } = launch(1, 390, travel);
     const holds = [0, 0, 0, 0, 0];
-    for (let t = 1; t <= 29; t++) {
+    for (let t = 1; t <= 33; t++) {
       stepMatch(state, { ...empty, a2M: t === 3 }, empty);
-      if (t >= 3 && t < 29) {
+      if (t >= 3 && t < 33) {
         assert.equal(a.animId, 'airAttack2M');
-        assert.equal(a.animFrame === 1, t >= 9 && t < 19);
+        assert.equal(a.animFrame === 1, t >= 11 && t < 21);
         holds[a.animFrame]++;
       }
     }
-    assert.deepEqual(holds, [6, 10, 3, 3, 4]);
+    assert.deepEqual(holds, [8, 10, 4, 4, 4]);
     assert.equal(a.animId, 'jumpDescent');
     assert.equal(b.health, b.maxHealth);
   }
@@ -60,10 +61,10 @@ test('The lower heel holds through hitstop, standing block and late hits on low 
       const low = guard === 'low';
       const blocked = guard === 'standing';
       const block = { ...empty, down: low, right: facing === 1, left: facing === -1 };
-      const contact = low ? 28 : 15;
+      const contact = low ? 27 : 15;
       for (let t = 1; t <= contact; t++) {
         const guarding = (low && t >= 21) || (blocked && t === contact);
-        stepMatch(state, { ...empty, a2M: t === (low ? 18 : 9) }, guarding ? block : empty);
+        stepMatch(state, { ...empty, a2M: t === (low ? 18 : 7) }, guarding ? block : empty);
         if (t < contact) assert.equal(b.health, b.maxHealth);
       }
       assert.equal(b.state, blocked ? 'BLOCK_STAND' : 'HITSTUN');
@@ -83,7 +84,7 @@ test('The lower heel holds through hitstop, standing block and late hits on low 
       }
       for (let t = 0; t < (low ? 8 : 20); t++) stepMatch(state, empty, empty);
       assert.equal(a.animId, 'jumpLand');
-      assert.equal(b.health, b.maxHealth - (blocked ? 0 : 99));
+      assert.equal(b.health, b.maxHealth - (blocked ? 0 : 94));
     }
   }
 });

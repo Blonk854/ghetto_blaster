@@ -5,6 +5,7 @@ import { CHARACTERS } from '../characters';
 import { animationFor, SPRITE_BAKE_SCALE } from '../sprites/spriteMetadata';
 import type { MoveData } from '../types';
 import { getFighterHurtbox } from './combatHelpers';
+import { canChainCancel, resolveNormalMove } from './inputBuffer';
 import { GROUND_Y, ROUND_END_FRAMES, ROUND_INTRO_FRAMES } from './constants';
 import { createEmptyInput } from './inputs';
 import { createMatchState, stepMatch } from './simulation';
@@ -1660,26 +1661,24 @@ test('Dylan standing H. Kick (attack2H) Standing Roundhouse phase-syncs [6, 7, 5
   }
 });
 
-test('Dylan jumping normals play distinct poses on the Jumping Fist and Flying Kick timelines and land cleanly', () => {
+test('Dylan jumping normals synchronize each strength with its impact pose and land cleanly', () => {
   const empty = createEmptyInput();
-  for (const [button, anim, holds] of [
-    ['a1L', 'airAttack1', [5, 8, 9]],
-    ['a1M', 'airAttack1M', [5, 8, 4, 5]],
-    ['a1H', 'airAttack1H', [3, 2, 8, 3, 3, 3]],
-    ['a1L', 'forwardAirAttack1', [5, 8, 4, 5]],
-    ['a1M', 'forwardAirAttack1M', [2, 3, 8, 4, 5]],
-    ['a1H', 'forwardAirAttack1H', [3, 2, 8, 3, 3, 3]],
-    ['a2L', 'airAttack2', [6, 10, 10]],
-    ['a2M', 'airAttack2M', [3, 3, 10, 5, 5]],
-    ['a2H', 'airAttack2H', [3, 3, 6, 4, 3, 3, 4]],
-    ['a2L', 'forwardAirAttack2', [6, 10, 4, 6]],
-    ['a2M', 'forwardAirAttack2M', [3, 3, 10, 5, 5]],
-    ['a2H', 'forwardAirAttack2H', [3, 3, 10, 3, 3, 4]],
+  for (const [button, anim, holds, contact, damage] of [
+    ['a1L', 'airAttack1', [4, 6, 7], 1, 46],
+    ['a1M', 'airAttack1M', [6, 8, 4, 5], 1, 72],
+    ['a1H', 'airAttack1H', [4, 5, 7, 4, 4, 5], 2, 104],
+    ['a1L', 'forwardAirAttack1', [4, 6, 3, 4], 1, 46],
+    ['a1M', 'forwardAirAttack1M', [3, 3, 8, 4, 5], 2, 72],
+    ['a1H', 'forwardAirAttack1H', [4, 5, 7, 4, 4, 5], 2, 104],
+    ['a2L', 'airAttack2', [5, 7, 8], 1, 50],
+    ['a2M', 'airAttack2M', [3, 4, 9, 5, 5], 2, 80],
+    ['a2H', 'airAttack2H', [5, 5, 8, 3, 3, 4, 4], 2, 110],
+    ['a2L', 'forwardAirAttack2', [5, 7, 4, 4], 1, 50],
+    ['a2M', 'forwardAirAttack2M', [3, 4, 9, 5, 5], 2, 80],
+    ['a2H', 'forwardAirAttack2H', [5, 5, 8, 4, 5, 5], 2, 110],
   ] as const) {
-    const move = button.startsWith('a1') ? CHARACTERS.dylan.moves.airA1 : CHARACTERS.dylan.moves.airA2;
     assert.deepEqual(animationFor('dylan', anim).frameDurations, holds);
     const frames = holds.flatMap((n, i) => Array(n).fill(i));
-    assert.equal(frames.length, move.startup + move.active + move.recovery);
     for (const facing of [1, -1] as const) {
       const directions = anim.startsWith('forwardAir') ? [1] : [0, -1];
       for (const direction of directions) {
@@ -1692,7 +1691,8 @@ test('Dylan jumping normals play distinct poses on the Jumping Fist and Flying K
         q.facing = facing === 1 ? -1 : 1;
         const travel = direction * facing;
         stepMatch(state, { ...empty, up: true, left: travel < 0, right: travel > 0 }, empty);
-        const jumpTicks = move.id === 'airA2' ? 10 : 13;
+        // Leave enough flight for the entire strike, even for the slowest heavy.
+        const jumpTicks = 35 - frames.length;
         for (let i = 0; i < jumpTicks; i++) stepMatch(state, empty, empty);
         if (direction >= 0) assert.equal(p.animId, direction === 1 ? 'forwardJump' : 'neutralJump');
         assert.equal(Math.sign(p.vx * facing) || 0, direction);
@@ -1700,7 +1700,13 @@ test('Dylan jumping normals play distinct poses on the Jumping Fist and Flying K
           stepMatch(state, tick === 0 ? { ...empty, [button]: true } : empty, empty);
           assert.equal(p.animId, anim);
           assert.equal(p.animFrame, frame);
-          assert.deepEqual(p.currentMove, { ...move, anim });
+          const move = p.currentMove!;
+          assert.equal(move.damage, damage);
+          assert.equal(move.hitLevel, 'overhead');
+          assert.equal(move.cancelable, false);
+          assert.equal(move.knockdown, false);
+          assert.equal(move.startup + move.active + move.recovery, frames.length);
+          assert.equal(tick >= move.startup && tick < move.startup + move.active, frame === contact);
         }
         for (let i = 0; i < 12 && p.y < GROUND_Y; i++) stepMatch(state, empty, empty);
         assert.equal(p.animId, 'jumpLand');
@@ -1713,13 +1719,13 @@ test('Dylan jumping normals play distinct poses on the Jumping Fist and Flying K
 
 test('Dylan crouching normals use distinct sheets with the correct timing and crouch hurtbox', () => {
   const empty = createEmptyInput();
-  for (const [button, anim, holds] of [
-    ['a1L', 'crouchAttack1', [5, 4, 8]],
-    ['a1M', 'crouchAttack1M', [5, 4, 8]],
-    ['a1H', 'crouchAttack1H', [5, 4, 3, 3, 2]],
-    ['a2L', 'crouchAttack2L', [4, 4, 8]],
-    ['a2M', 'crouchAttack2M', [4, 5, 5, 5, 6, 7]],
-    ['a2H', 'crouchAttack2', [4, 5, 5, 4, 4, 5, 5]],
+  for (const [button, anim, holds, contact, damage] of [
+    ['a1L', 'crouchAttack1', [5, 4, 8], 1, 48],
+    ['a1M', 'crouchAttack1M', [7, 5, 12], 1, 74],
+    ['a1H', 'crouchAttack1H', [5, 5, 6, 9, 9], 2, 108],
+    ['a2L', 'crouchAttack2L', [4, 4, 8], 1, 44],
+    ['a2M', 'crouchAttack2M', [3, 4, 5, 4, 4, 5], 2, 72],
+    ['a2H', 'crouchAttack2', [4, 5, 6, 5, 5, 5, 5], 2, 102],
   ] as const) {
     assert.deepEqual(animationFor('dylan', anim).frameDurations, holds);
     for (const facing of [1, -1] as const) {
@@ -1742,13 +1748,13 @@ test('Dylan crouching normals use distinct sheets with the correct timing and cr
         stepMatch(state, tick === 0 ? { ...down, [button]: true } : down, empty);
         assert.equal(p.animId, anim);
         assert.equal(p.animFrame, frame);
-        if (button === 'a2L') {
-          assert.equal(p.currentMove?.name, 'Crouch Light Kick');
-          assert.equal(p.currentMove?.damage, 44);
-        } else {
-          const moves = CHARACTERS.dylan.moves;
-          assert.deepEqual(p.currentMove, { ...(button.startsWith('a1') ? moves.crouchA1 : moves.crouchA2), anim });
-        }
+        const move = p.currentMove!;
+        assert.equal(move.damage, damage);
+        assert.equal(move.hitLevel, button.startsWith('a1') ? 'mid' : 'low');
+        assert.equal(move.knockdown, button === 'a2H');
+        assert.equal(move.cancelable, !button.endsWith('H'));
+        assert.equal(move.startup + move.active + move.recovery, frames.length);
+        assert.equal(tick >= move.startup && tick < move.startup + move.active, frame === contact);
         const box = getFighterHurtbox(p);
         assert.equal(box.bottom - box.top, Math.round(CHARACTERS.dylan.pushHeight * 0.68));
       }
@@ -1758,9 +1764,105 @@ test('Dylan crouching normals use distinct sheets with the correct timing and cr
   }
 });
 
+for (const context of ['crouch', 'jump', 'forward'] as const) {
+  test(`Dylan's ${context} attacks connect at the painted edge on both sides and respect guard`, () => {
+    const empty = createEmptyInput();
+    const air = context !== 'crouch';
+    // Horizontal reach in world pixels from the pivot, rounded to the nearest pixel.
+    const reach = {
+      crouch: [112, 96, 85, 122, 129, 136],
+      jump: [89, 94, 98, 112, 117, 124],
+      forward: [94, 91, 101, 105, 126, 131],
+    }[context];
+    const buttons = ['a1L', 'a1M', 'a1H', 'a2L', 'a2M', 'a2H'] as const;
+    for (const facing of [1, -1] as const) for (const [index, button] of buttons.entries()) {
+      const startup = (air ? [4, 6, 9, 5, 7, 10] : [5, 7, 10, 4, 7, 9])[index];
+      const low = !air && button.startsWith('a2');
+      for (const check of ['hit', 'miss', 'guard', 'duck'] as const) {
+        const state = createMatchState('dylan', 'damian', 'medium');
+        state.phase = 'FIGHTING';
+        const [p, q] = state.fighters;
+        for (const f of state.fighters) {
+          f.state = 'IDLE';
+          f.animId = 'idle';
+          f.invulnFrames = 0;
+        }
+        p.facing = facing;
+        q.facing = facing === 1 ? -1 : 1;
+        p.x = 480 - facing * 160;
+        // Takeoff and attack start each spend one tick in place. Input tick 37
+        // puts every strike 35 physics steps into the jump, just above the floor.
+        const travel = context === 'forward' ? 35 * CHARACTERS.dylan.jumpVelocityX : 0;
+        const halfWidth = (CHARACTERS.damian.pushWidth + 8) / 2;
+        const retreat = check === 'guard' && !low ? CHARACTERS.damian.walkBackwardSpeed : 0;
+        const distance = reach[index] + (check === 'miss' ? 2 : -2) - retreat;
+        q.x = p.x + facing * (travel + distance + halfWidth);
+        if (air) {
+          stepMatch(state, { ...empty, up: true, left: travel > 0 && facing < 0, right: travel > 0 && facing > 0 }, empty);
+          for (let t = 1; t < 36 - startup; t++) stepMatch(state, empty, empty);
+        }
+        const label = `${context} ${button} ${facing} ${check}`;
+        const guard = check === 'guard' || check === 'duck';
+        for (let t = 0; t <= startup; t++) {
+          const back = guard && t === startup;
+          stepMatch(state, { ...empty, down: !air, [button]: t === 0 }, {
+            ...empty, left: back && facing < 0, right: back && facing > 0,
+            down: check === 'duck' || (check === 'guard' && low),
+          });
+          if (t < startup) assert.equal(q.health, q.maxHealth, label);
+        }
+        const move = p.currentMove!;
+        assert.equal(p.stateFrame, startup, label);
+        if (check === 'miss' || (check === 'duck' && move.anim === 'crouchAttack1H')) {
+          assert.equal(p.moveHasHit, false, label);
+          assert.equal(q.health, q.maxHealth, label);
+        } else if (check === 'guard' || (check === 'duck' && !air)) {
+          assert.equal(q.state, low || check === 'duck' ? 'BLOCK_CROUCH' : 'BLOCK_STAND', label);
+          assert.equal(q.health, q.maxHealth, label);
+        } else {
+          assert.equal(q.health, q.maxHealth - move.damage, label);
+          assert.equal(q.state, low && button === 'a2H' ? 'KNOCKDOWN' : 'HITSTUN', label);
+        }
+      }
+    }
+  });
+}
+
+test('Dylan can intercept a jump with the crouching uppercut while the two straights pass under it', () => {
+  const empty = createEmptyInput();
+  for (const facing of [1, -1] as const) for (const button of ['a1L', 'a1M', 'a1H'] as const) {
+    const state = createMatchState('dylan', 'dylan', 'medium');
+    state.phase = 'FIGHTING';
+    const [p, q] = state.fighters;
+    for (const f of state.fighters) {
+      f.state = 'IDLE';
+      f.animId = 'idle';
+      f.invulnFrames = 0;
+    }
+    p.x = 480;
+    q.x = p.x + 95 * facing;
+    p.facing = facing;
+    q.facing = facing === 1 ? -1 : 1;
+    const down = { ...empty, down: true };
+    stepMatch(state, down, { ...empty, up: true });
+    for (let t = 0; t < 9; t++) stepMatch(state, down, empty);
+    for (let t = 0; t <= 11; t++) stepMatch(state, { ...down, [button]: t === 0 }, empty);
+    assert.equal(q.health, q.maxHealth - (button === 'a1H' ? 108 : 0));
+    assert.equal(q.state, button === 'a1H' ? 'KNOCKDOWN' : 'JUMP');
+  }
+});
+
+test('Dylan can chain a crouching normal only into a stronger normal', () => {
+  const buttons = ['a1L', 'a2L', 'a1M', 'a2M', 'a1H', 'a2H'] as const;
+  const moves = buttons.map(button => resolveNormalMove(CHARACTERS.dylan, button, true, false));
+  for (const [i, from] of moves.entries()) for (const [j, to] of moves.entries()) {
+    assert.equal(canChainCancel(from, to), Math.floor(i / 2) < Math.floor(j / 2), from.name + ' to ' + to.name);
+  }
+});
+
 test('Dylan crouching L. Punch (crouchAttack1) Crouch Poke phase-syncs [5, 4, 8] frames in both facings, preserves crouch hurtbox, and connects on frame 1', () => {
   const empty = createEmptyInput();
-  const poke = CHARACTERS.dylan.moves.crouchA1;
+  const poke = resolveNormalMove(CHARACTERS.dylan, 'a1L', true, false);
   const crouchHeight = Math.round(CHARACTERS.dylan.pushHeight * 0.68);
   assert.equal(poke.name, 'Crouch Poke');
   assert.equal(poke.anim, 'crouchAttack1');

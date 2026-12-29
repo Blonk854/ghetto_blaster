@@ -27,7 +27,7 @@ function launch(facing: 1 | -1, horizontal: number, attack?: 'a1L' | 'a2L') {
   Object.assign(a, { state: 'IDLE', animId: 'idle', facing, x: 480 });
   Object.assign(b, { state: 'IDLE', animId: 'idle', facing: -facing, x: 480 + facing * 380 });
   stepMatch(state, { ...empty, up: true, right: horizontal > 0, left: horizontal < 0 }, empty);
-  const touchdown = attack ? 36 : 35;
+  const touchdown = 35;
   for (let t = 1; t < touchdown; t++) {
     stepMatch(state, t === 29 && attack ? { ...empty, [attack]: true } : empty, empty);
     assert.ok(a.y < GROUND_Y);

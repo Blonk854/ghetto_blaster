@@ -13,13 +13,13 @@ const empty = createEmptyInput();
 const down = { ...empty, down: true };
 const kick = { ...down, a2H: true };
 
-test('Down + heavy kick selects the painted sweep and keeps its original rules', () => {
+test('Down + heavy kick selects the knockdown sweep', () => {
   const move = cfg.moves.crouchA2;
   assert.deepEqual(resolveNormalMove(cfg, 'a2H', true, false), move);
   assert.equal(resolveNormalMove(cfg, 'a2M', true, false).anim, 'crouchAttack2M');
   assert.equal(resolveNormalMove(cfg, 'a2L', true, false).anim, 'crouchAttack2L');
   assert.equal(resolveNormalMove(cfg, 'a2H', false, false).anim, 'attack2H');
-  assert.deepEqual(resolveNormalMove(cfg, 'a2H', true, true), { ...cfg.moves.airA2, anim: 'airAttack2H' });
+  assert.equal(resolveNormalMove(cfg, 'a2H', true, true).anim, 'airAttack2H');
   const meta = animationFor('damian', 'crouchAttack2');
   const png = readFileSync('public/assets/animations/damian/crouching-heavy-kick.png');
   assert.deepEqual(meta.frameDurations, [move.startup, move.active, move.recovery]);
@@ -41,7 +41,7 @@ function setup(facing: 1 | -1, distance: number) {
 test('Crouching heavy kick strikes low on ticks 11–15 with the spark inside the sweep hitbox', () => {
   for (const facing of [1, -1] as const) {
     for (const result of ['hit', 'stand', 'crouch', 'miss']) {
-      const { state, a, b } = setup(facing, result === 'miss' ? 190 : 153);
+      const { state, a, b } = setup(facing, result === 'miss' ? 207 : 153);
       const hit = result === 'hit' || result === 'stand';
       const guard = { ...empty, down: result === 'crouch', right: facing === 1, left: facing === -1 };
       stepMatch(state, kick, empty);
@@ -50,10 +50,10 @@ test('Crouching heavy kick strikes low on ticks 11–15 with the spark inside th
         assert.equal(a.stateFrame, t);
         assert.equal(a.animFrame, t < 11 ? 0 : t < 16 ? 1 : 2);
         assert.ok(hasCrouchingHurtbox(a));
-        assert.equal(b.health, b.maxHealth - (hit && t >= 11 ? 106 : 0));
+        assert.equal(b.health, b.maxHealth - (hit && t >= 11 ? 118 : 0));
         if (t === 11) {
           assert.equal(b.state, hit ? 'KNOCKDOWN' : result === 'crouch' ? 'BLOCK_CROUCH' : 'IDLE');
-          assert.equal(state.hitstopFrames, hit ? 7 : result === 'crouch' ? 5 : 0);
+          assert.equal(state.hitstopFrames, hit ? 9 : result === 'crouch' ? 7 : 0);
           if (result !== 'miss') {
             const flare = state.hitsparks.find(p => p.kind === 'flare');
             assert.ok(flare);
@@ -97,9 +97,9 @@ test('A last-tick sweep freezes on the extended leg and then tucks it back in', 
   stepMatch(state, down, empty);
   assert.equal(a.stateFrame, 15);
   assert.equal(b.state, 'KNOCKDOWN');
-  for (let t = 0; t < 7; t++) stepMatch(state, down, empty);
+  for (let t = 0; t < 9; t++) stepMatch(state, down, empty);
   assert.equal(a.animFrame, 1);
   stepMatch(state, down, empty);
   assert.equal(a.animFrame, 2);
-  assert.equal(b.health, b.maxHealth - 106);
+  assert.equal(b.health, b.maxHealth - 118);
 });

@@ -12,13 +12,19 @@ const cfg = CHARACTERS.damian;
 const empty = createEmptyInput();
 const kick = resolveNormalMove(cfg, 'a2H', false, true);
 
-test('Damian uses distinct airborne kick sheets on the same Flying Kick clock', () => {
-  for (const [button, anim] of [['a2L', 'airAttack2'], ['a2M', 'airAttack2M'], ['a2H', 'airAttack2H']] as const) {
-    assert.deepEqual(resolveNormalMove(cfg, button, false, true), { ...cfg.moves.airA2, anim });
+test('Damian uses distinct airborne kick sheets with strength-specific recovery', () => {
+  for (const [button, anim, holds] of [
+    ['a2L', 'airAttack2', [6, 8, 3, 3, 4]],
+    ['a2M', 'airAttack2M', [8, 10, 4, 4, 4]],
+    ['a2H', 'airAttack2H', [10, 8, 4, 5, 5]],
+  ] as const) {
+    const move = resolveNormalMove(cfg, button, false, true);
+    assert.equal(move.anim, anim);
+    assert.deepEqual([move.startup, move.active, move.recovery], [holds[0], holds[1], holds[2] + holds[3] + holds[4]]);
     const meta = animationFor('damian', anim);
     assert.equal(meta.frameCount, 5);
     assert.equal(meta.loop, false);
-    assert.deepEqual(meta.frameDurations, [6, 10, 3, 3, 4]);
+    assert.deepEqual(meta.frameDurations, holds);
   }
   const meta = animationFor('damian', kick.anim);
   const png = readFileSync('public/assets/animations/damian/jumping-heavy-kick.png');
@@ -39,11 +45,11 @@ function launch(facing: 1 | -1, distance: number, travel = 0) {
 test('Early missed heavy kicks show both flip poses on neutral, forward and backward jumps', () => {
   for (const travel of [-1, 0, 1]) {
     const { state, a, b } = launch(1, 390, travel);
-    for (let t = 1; t <= 29; t++) {
-      stepMatch(state, { ...empty, a2H: t === 3 }, empty);
-      if (t < 3 || t === 29) continue;
+    for (let t = 1; t <= 34; t++) {
+      stepMatch(state, { ...empty, a2H: t === 2 }, empty);
+      if (t < 2 || t === 34) continue;
       assert.equal(a.animId, 'airAttack2H');
-      assert.equal(a.animFrame, t < 9 ? 0 : t < 19 ? 1 : t < 22 ? 2 : t < 25 ? 3 : 4);
+      assert.equal(a.animFrame, t < 12 ? 0 : t < 20 ? 1 : t < 24 ? 2 : t < 29 ? 3 : 4);
     }
     assert.equal(a.animId, 'jumpDescent');
     assert.equal(b.health, b.maxHealth);
@@ -60,11 +66,11 @@ test('Heavy dropkick sparks on the lower heel and freezes on extension in both f
       const contact = low ? 28 : 15;
       for (let t = 1; t <= contact; t++) {
         const guarding = (low && t >= 21) || (blocked && t === contact);
-        stepMatch(state, { ...empty, a2H: t === (low ? 18 : 9) }, guarding ? block : empty);
+        stepMatch(state, { ...empty, a2H: t === (low ? 18 : 5) }, guarding ? block : empty);
         if (t < contact) assert.equal(b.health, b.maxHealth);
       }
       assert.equal(b.state, blocked ? 'BLOCK_STAND' : 'HITSTUN');
-      assert.equal(state.hitstopFrames, blocked ? 5 : 7);
+      assert.equal(state.hitstopFrames, blocked ? 7 : 9);
       const spark = state.hitsparks.find(s => s.kind === 'flare');
       assert.ok(spark);
       const box = getWorldBox(a, kick.hitbox);
@@ -80,7 +86,7 @@ test('Heavy dropkick sparks on the lower heel and freezes on extension in both f
       }
       for (let t = 0; t < (low ? 8 : 20); t++) stepMatch(state, empty, empty);
       assert.equal(a.animId, 'jumpLand');
-      assert.equal(b.health, b.maxHealth - (blocked ? 0 : 99));
+      assert.equal(b.health, b.maxHealth - (blocked ? 0 : 128));
     }
   }
 });

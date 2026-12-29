@@ -1,7 +1,7 @@
 {
   "character": "dylan",
   "move": "forwardAirAttack1M",
-  "displayName": "Jumping Fist",
+  "displayName": "Flying Cross",
   "input": "Forward jump + medium punch (K)",
   "references": {
     "spriteSheet": "/public/assets/aistudio/Guile_fd9ae286.png",
@@ -53,23 +53,23 @@
     "prompts": "output/dylan-forward-jump-punches/prompts.txt"
   },
   "frameData": {
-    "startup": 5,
+    "startup": 6,
     "active": 8,
     "recovery": 9,
     "ticksPerFrame": [
-      2,
+      3,
       3,
       8,
       4,
       5
     ],
-    "damage": 71,
+    "damage": 72,
     "hitLevel": "overhead",
     "hitbox": {
-      "x": 20,
-      "y": -92,
-      "w": 64,
-      "h": 46
+      "x": 18,
+      "y": -90,
+      "w": 60,
+      "h": 50
     }
   }
 }
