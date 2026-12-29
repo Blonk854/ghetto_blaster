@@ -10,6 +10,7 @@ import { DAMIAN_KICK_LANDING, setAnim, spawnEffect, triggerCombatShake } from '.
 import { beginMove, tryStartAttack, tryStartCancelMove } from './commandParser';
 import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y, VISUAL_HITBOX_SCALE } from './constants';
 import { clearInputBuffer, consumeBufferedJump } from './inputBuffer';
+import { specialMotion } from './specialAudio';
 
 function advanceKick(f: FighterRuntime, opp: FighterRuntime, distance: number): void {
   const separation = (CHARACTERS[f.charId].pushWidth + CHARACTERS[opp.charId].pushWidth) / 2;
@@ -32,6 +33,10 @@ function stepAttackState(
   airborne: boolean
 ): boolean {
   const m = f.currentMove!;
+  if (m.isSpecial) {
+    const cue = specialMotion(f, m);
+    if (cue) state.audioEvents.push(cue);
+  }
   const driving = isPiledriver(f) && f.moveHasHit;
   const biting = m.anim === 'biteGrab' && f.moveHasHit;
   const falling = isSuplex(f) && f.moveHasHit;
@@ -102,7 +107,7 @@ function stepAttackState(
       secondaryColor: cfg.fxSecondaryColor,
       framesLeft: m.projectile.lifetime,
     });
-    state.audioEvents.push(f.charId === 'dylan' ? 'discThrow' : 'projectile');
+    state.audioEvents.push(f.charId === 'dylan' ? 'discThrow' : f.charId === 'lorena' ? 'kiRelease' : 'waveRelease');
   }
 
   // Cancel window from normals into specials or higher-tier chain normals
@@ -512,6 +517,11 @@ export function playKnockdownImpact(state: MatchState, f: FighterRuntime): void 
   }
   // Keep the contact of a normal landing and add the body impact only on knockdowns.
   state.audioEvents.push('land', 'slam');
+  const thrower = state.fighters[1 - f.slot];
+  if (thrower.state === 'ATTACK' && thrower.currentMove?.isSpecial &&
+      thrower.currentMove.isCommandGrab && thrower.moveHasHit) {
+    state.audioEvents.push('ringCrash');
+  }
 }
 
 export function stepFighterControl(

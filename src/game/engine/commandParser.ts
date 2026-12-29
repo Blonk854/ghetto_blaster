@@ -2,6 +2,7 @@ import { CHARACTERS } from '../characters';
 import { SOY_CLOSE_RANGE, soyNormal } from '../soyMoves';
 import { FighterRuntime, InputState, MatchState, MoveData } from '../types';
 import { setAnim } from './combatHelpers';
+import { specialStart } from './specialAudio';
 import { CHARGE_RELEASE_WINDOW, CHARGE_REQUIRED_FRAMES, GROUND_Y } from './constants';
 import {
   captureInputToBuffer,
@@ -147,7 +148,7 @@ export function beginMove(state: MatchState, f: FighterRuntime, move: MoveData):
     });
   }
   if (move.isSpecial) {
-    state.audioEvents.push(f.charId === 'dylan' && move.id === 'special1' ? 'discGolf' : 'special');
+    state.audioEvents.push(specialStart(f.charId, move.id));
   } else if (heavySwing) {
     state.audioEvents.push('swingHeavy');
   } else {

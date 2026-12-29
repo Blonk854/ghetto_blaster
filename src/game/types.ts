@@ -1,4 +1,5 @@
 import type { ScreenShakeState } from './engine/screenShake';
+import type { SpecialEffect } from './audio/specialEffects';
 
 export type CharacterId = 'soy' | 'damian' | 'dylan' | 'lorena';
 
@@ -460,8 +461,7 @@ export type AudioCue =
   | 'slam'
   | 'block'
   | 'special'
-  | 'discGolf'
-  | 'discThrow'
+  | SpecialEffect
   | 'dylanHit'
   | 'projectile'
   | 'wallJump'

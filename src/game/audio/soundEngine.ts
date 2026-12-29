@@ -1,6 +1,7 @@
 import { AudioCue, CharacterId, FighterVoice, type MatchState } from '../types';
 import type { ArenaId } from '../venues';
 import { StageAmbience } from './stageAmbience';
+import { SpecialEffects } from './specialEffects';
 import { VoiceBank } from './voiceBank';
 import { ScreenEffects } from './screenEffects';
 import { AnnouncerClip, AnnouncerSynth } from './announcerSynth';
@@ -84,6 +85,7 @@ class SoundEngine {
   private voices?: VoiceBank;
   private screens?: ScreenEffects;
   private ambience?: StageAmbience;
+  private specials?: SpecialEffects;
   private music = new BackgroundMusicEngine();
   private titleCall?: Promise<AudioBuffer | undefined>;
   private titleVoice?: AudioBufferSourceNode;
@@ -178,6 +180,7 @@ class SoundEngine {
         .catch(() => { /* The synth layers play immediately even without the recording. */ });
       this.voices = new VoiceBank(this.ctx, this.sfxGain);
       this.screens = new ScreenEffects(this.ctx, this.sfxGain);
+      this.specials = new SpecialEffects(this.ctx, this.sfxGain);
       void this.loadDylanSound(this.ctx, 'discGolf', 'disc-golf.wav');
       void this.loadDylanSound(this.ctx, 'discThrow', 'disc-throw.wav');
       void this.loadDylanSound(this.ctx, 'dylanHit', 'shriek.wav');
@@ -648,6 +651,8 @@ class SoundEngine {
 
   public playCue(cue: AudioCue, pitchOverride?: number): void {
     if (!this.ensureContext() || this.muted) return;
+    // Disc Golf also carries Dylan's legacy callout when his voice bank is unavailable.
+    if (this.specials?.play(cue) && cue !== 'discGolf') return;
     const p = pitchOverride ?? this.nextPitchFactor(cue);
 
     switch (cue) {
@@ -703,10 +708,23 @@ class SoundEngine {
         }
         break;
       }
+      case 'waveCharge':
+      case 'kiCharge':
+      case 'barge':
+      case 'hurricaneStart':
+      case 'uppercut':
+      case 'flashKick':
+      case 'rapidStart':
+      case 'birdStart':
+      case 'lariat':
+      case 'clothesline':
+      case 'reach':
       case 'special':
         this.playTone(280 * p, 760 * p, 0.18, 'sawtooth', 0.24, 'sfx');
         this.playNoise(0.14, 1800 * p, 'bandpass', 0.2, 'sfx', 0, p);
         break;
+      case 'waveRelease':
+      case 'kiRelease':
       case 'projectile':
         this.playTone(620, 220, 0.16, 'triangle', 0.26, 'sfx');
         break;

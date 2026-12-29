@@ -423,7 +423,7 @@ function carryBodyToss(state: MatchState, thrower: FighterRuntime, target: Fight
       // The first back slam. All of the damage was dealt on the catch.
       triggerCombatShake(state, 'groundSlam', thrower.facing);
       spawnEffect(state, 'dust', target.x, GROUND_Y, '#CBD5E1', thrower.facing);
-      state.audioEvents.push('land', 'slam');
+      state.audioEvents.push('land', 'slam', 'ringCrash');
     }
     if (isChestGrab(thrower) && thrower.stateFrame === CHEST_GRAB.press) {
       // The palm is at (345, 180) in the second painted cell.
