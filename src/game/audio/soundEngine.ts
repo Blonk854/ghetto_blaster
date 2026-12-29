@@ -1,5 +1,6 @@
 import { AudioCue, CharacterId, FighterVoice } from '../types';
 import { VoiceBank } from './voiceBank';
+import { ScreenEffects } from './screenEffects';
 import { AnnouncerClip, AnnouncerSynth } from './announcerSynth';
 import {
   BackgroundMusicEngine,
@@ -14,6 +15,11 @@ const STORAGE_SFX_KEY = 'gb2_sfx_vol';
 const STORAGE_MUTED_KEY = 'gb2_audio_muted';
 
 type DylanSample = 'discGolf' | 'discThrow' | 'dylanHit';
+type SelectSide = 'P1' | 'CPU';
+
+// Start and length in seconds within the one-second cabinet recording.
+const CABINET = { click: [0, 0.15], token: [0.15, 0.45], lock: [0.6, 0.4] } as const;
+const FIGHTER_PITCH: Record<CharacterId, number> = { soy: 440, damian: 294, dylan: 659, lorena: 554 };
 const DYLAN_SCREAM_CHANCE = 0.2;
 const DYLAN_SCREAM_COOLDOWN_SECONDS = 3;
 
@@ -67,11 +73,14 @@ class SoundEngine {
   private impactBus: WaveShaperNode | null = null;
   private musicGain: GainNode | null = null;
   private noiseBuffer: AudioBuffer | null = null;
+  private cabinet?: AudioBuffer;
+  private nextCursorAt = 0;
   private dylanSounds: Partial<Record<DylanSample, AudioBuffer>> = {};
   private nextDylanScreamAt = 0;
   private lastPitchOffsets: Partial<Record<AudioCue, number>> = {};
   private announcer = new AnnouncerSynth();
   private voices?: VoiceBank;
+  private screens?: ScreenEffects;
   private music = new BackgroundMusicEngine();
   private titleCall?: Promise<AudioBuffer | undefined>;
   private titleVoice?: AudioBufferSourceNode;
@@ -158,7 +167,14 @@ class SoundEngine {
         data[i] = Math.random() * 2 - 1;
       }
       this.noiseBuffer = buf;
+      const ctx = this.ctx;
+      void fetch('/assets/audio/menu/cabinet.wav')
+        .then(response => response.ok ? response.arrayBuffer() : undefined)
+        .then(bytes => bytes && ctx.decodeAudioData(bytes))
+        .then(buffer => { this.cabinet = buffer; })
+        .catch(() => { /* The synth layers play immediately even without the recording. */ });
       this.voices = new VoiceBank(this.ctx, this.sfxGain);
+      this.screens = new ScreenEffects(this.ctx, this.sfxGain);
       void this.loadDylanSound(this.ctx, 'discGolf', 'disc-golf.wav');
       void this.loadDylanSound(this.ctx, 'discThrow', 'disc-throw.wav');
       void this.loadDylanSound(this.ctx, 'dylanHit', 'shriek.wav');
@@ -381,9 +397,38 @@ class SoundEngine {
     }
   }
 
+  private menuOutput(cursor = false, side?: SelectSide): AudioNode | undefined {
+    if (!this.ensureContext() || !this.ctx || !this.sfxGain || this.muted || !this.sfxVolume) return;
+    if (cursor) {
+      // A volume slider or held arrow key can emit several moves per audio frame.
+      if (this.ctx.currentTime < this.nextCursorAt) return;
+      this.nextCursorAt = this.ctx.currentTime + 0.032;
+    }
+    if (!side) return this.sfxGain;
+    const pan = this.ctx.createStereoPanner();
+    pan.pan.value = side === 'P1' ? -0.38 : 0.38;
+    pan.connect(this.sfxGain);
+    return pan;
+  }
+
+  private playCabinet(output: AudioNode, cue: keyof typeof CABINET, level: number, rate = 1, delay = 0) {
+    if (!this.ctx || !this.cabinet) return;
+    const [offset, length] = CABINET[cue];
+    const source = this.ctx.createBufferSource();
+    const gain = this.ctx.createGain();
+    source.buffer = this.cabinet;
+    source.playbackRate.value = rate;
+    gain.gain.value = level;
+    source.connect(gain).connect(output);
+    source.start(this.ctx.currentTime + delay, offset, length);
+  }
+
   public playMenuMove(): void {
-    if (!this.ensureContext() || this.muted) return;
-    this.playTone(540, 680, 0.055, 'square', 0.16, 'sfx');
+    const out = this.menuOutput(true);
+    if (!out) return;
+    this.playCabinet(out, 'click', 0.16, 1.85);
+    this.playTone(760, 1040, 0.064, 'sine', 0.13, out);
+    this.playTone(340, 190, 0.04, 'triangle', 0.10, out);
   }
 
   public startTitleMusic(announce = false): void {
@@ -432,70 +477,109 @@ class SoundEngine {
   }
 
   public playMenuConfirm(): void {
-    if (!this.ensureContext() || this.muted) return;
-    this.playTone(523.25, 523.25, 0.06, 'square', 0.2, 'sfx', 0);
-    this.playTone(783.99, 783.99, 0.11, 'square', 0.22, 'sfx', 0.06);
+    const out = this.menuOutput();
+    if (!out) return;
+    this.playCabinet(out, 'token', 0.17, 1.65);
+    this.playTone(480, 523, 0.10, 'triangle', 0.21, out);
+    this.playTone(784, 784, 0.21, 'triangle', 0.22, out, 0.055);
+    this.playTone(1568, 1568, 0.14, 'sine', 0.075, out, 0.056);
   }
 
-  public playFighterMove(): void {
-    if (!this.ensureContext() || this.muted) return;
-    this.playNoise(0.16, 1350, 'lowpass', 0.16, 'sfx');
-    this.playTone(440, 660, 0.065, 'square', 0.14, 'sfx');
+  public playFighterMove(id: CharacterId, side: SelectSide, rolling = false): void {
+    const out = this.menuOutput(true, side);
+    if (!out) return;
+    const pitch = FIGHTER_PITCH[id];
+    this.playCabinet(out, 'click', rolling ? 0.13 : 0.22, rolling ? 2 : 1.35);
+    this.playTone(pitch * 0.8, pitch, rolling ? 0.075 : 0.14, 'triangle', rolling ? 0.13 : 0.21, out);
+    if (!rolling) {
+      this.playTone(pitch * 2, pitch * 2, 0.088, 'sine', 0.075, out, 0.008);
+      this.playNoise(0.105, 1800, 'bandpass', 0.12, out);
+    }
   }
 
-  public playSideSwitch(): void {
-    if (!this.ensureContext() || this.muted) return;
-    this.playNoise(0.055, 3200, 'bandpass', 0.2, 'sfx');
-    this.playTone(280, 125, 0.08, 'triangle', 0.3, 'sfx', 0.035);
+  public playSideSwitch(next: SelectSide): void {
+    const out = this.menuOutput(false, next);
+    if (!out || !this.sfxGain) return;
+    const right = next === 'CPU';
+    this.playNoise(0.16, 2200, 'bandpass', 0.24, this.sfxGain, 0, 1, right ? -0.8 : 0.8);
+    this.playCabinet(out, 'click', 0.25, 1.1, 0.044);
+    this.playTone(right ? 290 : 580, right ? 580 : 290, 0.18, 'triangle', 0.24, out, 0.028);
   }
 
   public playMatchupConfirm(): void {
-    if (!this.ensureContext() || this.muted) return;
-    this.playTone(330, 494, 0.13, 'square', 0.14, 'sfx');
-    this.playTone(494, 659, 0.22, 'triangle', 0.28, 'sfx', 0.08);
-    this.playNoise(0.31, 850, 'lowpass', 0.38, 'sfx', 0.48);
-    this.playTone(172, 36, 0.35, 'sine', 0.48, 'sfx', 0.48);
+    const out = this.menuOutput();
+    if (!out) return;
+    this.playCabinet(out, 'token', 0.22, 1.25);
+    this.playTone(330, 440, 0.16, 'triangle', 0.24, out);
+    this.playTone(660, 660, 0.26, 'triangle', 0.26, out, 0.075);
+    // Both fighters plant their feet at tick 58 of the 120 Hz select preview.
+    const plant = 58 / 120;
+    this.playNoise(0.18, 2200, 'bandpass', 0.19, out, plant - 0.09);
+    this.playCabinet(out, 'lock', 0.46, 1.22, plant);
+    this.playTone(156, 42, 0.30, 'sine', 0.38, out, plant);
+    this.playTone(1320, 1300, 0.23, 'triangle', 0.12, out, plant + 0.015);
   }
 
-  public playVersusArrival(side: -1 | 1): void {
-    if (!this.ensureContext() || this.muted) return;
-    this.playNoise(0.26, 1150, 'lowpass', 0.4, 'sfx', 0, 0.8, side);
-    this.playTone(75, 155, 0.23, 'sine', 0.25, 'sfx');
-  }
-
-  private playMetalHit(): void {
-    if (!this.ensureContext() || this.muted) return;
-    this.playNoise(0.21, 3400, 'bandpass', 0.32, 'sfx');
-    this.playTone(170, 34, 0.38, 'sine', 0.5, 'sfx');
-    this.playTone(1030, 923, 0.24, 'triangle', 0.16, 'sfx');
-    this.playTone(1510, 1490, 0.31, 'triangle', 0.09, 'sfx');
+  public playVersusArrival(side: -1 | 0 | 1): void {
+    const out = this.menuOutput();
+    if (!out) return;
+    this.screens?.play('sweep', 0.45, { rate: side > 0 ? 1.14 : 1, pan: side * 0.92, endPan: side * 0.12 });
+    this.playNoise(0.19, 1700, 'bandpass', 0.2, out, 0, 1, side);
+    this.playTone(side > 0 ? 138 : 112, 52, 0.16, 'sine', 0.26, out, 0.12);
   }
 
   public playVersusImpact(): void {
-    this.playMetalHit();
+    const out = this.menuOutput();
+    if (!out) return;
+    this.screens?.play('clash', 0.63);
+    this.playNoise(0.16, 3700, 'bandpass', 0.24, out);
+    this.playTone(165, 37, 0.36, 'sine', 0.38, out);
+    this.playTone(1530, 1470, 0.3, 'triangle', 0.10, out, 0.014);
     this.playAnnouncer('versus');
   }
 
-  public playResultStamp(index: number): void {
-    if (!this.ensureContext() || this.muted) return;
-    this.playNoise(0.095, 2250, 'bandpass', 0.22, 'sfx');
-    this.playTone(158, 52, 0.12, 'sine', 0.31, 'sfx');
-    this.playTone(660 + index * 110, 490, 0.085, 'triangle', 0.12, 'sfx');
+  public playVictoryPose(cue: AudioCue): void {
+    const out = this.menuOutput();
+    if (!out) return;
+    if (cue === 'hitHeavy') {
+      this.playCabinet(out, 'lock', 0.32, 1.25);
+      this.playTone(119, 39, 0.33, 'sine', 0.4, out);
+    } else {
+      this.screens?.play('sweep', 0.26, { rate: cue === 'swingLight' ? 1.65 : 1.2 });
+      this.playCue(cue);
+    }
+  }
+
+  public playResultStamp(index: number, winner?: 0 | 1): void {
+    const out = this.menuOutput();
+    if (!out) return;
+    // The score lands first. Round stamps follow just 105 ms apart.
+    const pan = winner === undefined ? 0 : winner === 0 ? -0.36 : 0.36;
+    this.screens?.play('stamp', index ? 0.19 : 0.31, { rate: index ? 1 + index * 0.08 : 0.8, pan });
+    this.playTone(index ? 208 : 145, 58, index ? 0.075 : 0.15, 'sine', index ? 0.11 : 0.23, out);
+    this.playTone(660 + index * 110, 540, 0.064, 'triangle', 0.09, out);
+  }
+
+  public playResultStreak(): void {
+    const out = this.menuOutput();
+    if (!out) return;
+    this.playCabinet(out, 'token', 0.18, 1.6);
+    this.playTone(1046, 1568, 0.16, 'triangle', 0.15, out);
+    this.playTone(2093, 2093, 0.26, 'sine', 0.095, out, 0.06);
   }
 
   public playResultCall(call: ResultCall): void {
     this.stopAnnouncer();
-    if (!this.ensureContext() || !this.ctx || this.muted || !this.sfxVolume) return;
+    const out = this.menuOutput();
+    if (!out || !this.ctx) return;
     const ctx = this.ctx;
     const token = this.resultToken;
-    this.playMetalHit();
-    // Short stereo crowd swell under the call, using the shared noise sample.
-    for (const pan of [-0.8, 0.8]) {
-      for (let i = 0; i < 5; i++) {
-        const pitch = call === 'you-lose' ? 740 - 68 * i : 520 + 100 * i;
-        this.playNoise(0.65, pitch + pan * 110, 'bandpass', 0.13, 'sfx', i * 0.075, 0.59, pan);
-      }
-    }
+    const loss = call === 'you-lose';
+    const draw = call === 'draw';
+    this.screens?.play('banner', 0.5, { rate: loss ? 0.8 : draw ? 1 : 1.22 });
+    this.screens?.play('crowd', loss ? 0.09 : draw ? 0.07 : 0.21, { rate: loss ? 0.88 : 1 });
+    this.playTone(loss ? 126 : 190, 41, 0.34, 'sine', 0.36, out);
+    this.playNoise(0.18, 2700, 'bandpass', 0.21, 'sfx');
     if (!this.resultCalls.has(call)) {
       this.resultCalls.set(call, fetch(`/assets/results/${call}.wav`)
         .then(response => response.arrayBuffer())
@@ -513,22 +597,28 @@ class SoundEngine {
   }
 
   public playVersusExit(): void {
-    if (!this.ensureContext() || this.muted) return;
-    this.playNoise(0.4, 900, 'lowpass', 0.5, 'sfx');
-    this.playTone(220, 42, 0.32, 'triangle', 0.4, 'sfx');
+    const out = this.menuOutput();
+    if (!out) return;
+    this.screens?.play('exit', 0.57, { rate: 1.3 });
+    this.playNoise(0.28, 1350, 'lowpass', 0.28, out);
+    this.playTone(210, 42, 0.22, 'triangle', 0.31, out, 0.1);
   }
 
   public playStageConfirm(): void {
-    if (!this.ensureContext() || this.muted) return;
-    this.playNoise(0.11, 1600, 'bandpass', 0.15, 'sfx');
-    this.playTone(150, 48, 0.2, 'sine', 0.32, 'sfx');
-    this.playTone(392, 523.25, 0.09, 'square', 0.16, 'sfx');
-    this.playTone(783.99, 783.99, 0.18, 'triangle', 0.28, 'sfx', 0.08);
+    const out = this.menuOutput();
+    if (!out) return;
+    this.playCabinet(out, 'lock', 0.3, 1.55);
+    this.playTone(160, 52, 0.2, 'sine', 0.27, out);
+    this.playTone(392, 523, 0.12, 'triangle', 0.2, out);
+    this.playTone(784, 1046, 0.24, 'triangle', 0.24, out, 0.075);
   }
 
   public playMenuBack(): void {
-    if (!this.ensureContext() || this.muted) return;
-    this.playTone(440, 260, 0.09, 'triangle', 0.2, 'sfx');
+    const out = this.menuOutput();
+    if (!out) return;
+    this.playCabinet(out, 'click', 0.24, 0.86);
+    this.playTone(523, 392, 0.09, 'triangle', 0.16, out);
+    this.playTone(330, 196, 0.14, 'sine', 0.21, out, 0.048);
   }
 
   public playAnnouncer(clip: AnnouncerClip): void {
@@ -545,6 +635,7 @@ class SoundEngine {
   }
 
   public stopAnnouncer(): void {
+    this.screens?.stopCrowd();
     this.voices?.stop();
     this.resultToken++;
     this.resultVoice?.stop();

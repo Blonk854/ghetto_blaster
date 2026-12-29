@@ -63,13 +63,14 @@ export function ResultsScreen({
     const timers: number[] = [];
     const at = (time: number, fn: () => void) => timers.push(window.setTimeout(fn, time));
     if (!skipped) {
-      at(reveal, () => soundEngine.playVersusArrival(winner === 1 ? 1 : -1));
+      at(reveal, () => soundEngine.playVersusArrival(winner === 'DRAW' ? 0 : winner === 1 ? 1 : -1));
       at(reveal + 280, () => setShowPose(false));
       at(reveal + 630, () => soundEngine.playResultStamp(0));
-      roundHistory.forEach((_, i) => at(reveal + 790 + i * 105, () => soundEngine.playResultStamp(i + 1)));
+      roundHistory.forEach((round, i) => at(reveal + 790 + i * 105, () =>
+        soundEngine.playResultStamp(i + 1, 'winner' in round ? round.winner : undefined)));
       at(reveal + 1300, () => {
         setReady(true);
-        if (stars) soundEngine.playMenuConfirm();
+        if (stars) soundEngine.playResultStreak();
       });
     }
     return () => timers.forEach(timer => window.clearTimeout(timer));

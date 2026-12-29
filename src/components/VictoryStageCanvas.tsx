@@ -36,7 +36,7 @@ export function VictoryStageCanvas({ charId }: VictoryStageCanvasProps) {
       while (accumulator >= FIXED_DT && steps < MAX_ACCUM_STEPS) {
         const cues = stepVictorySequence(seq, STAGE_W, STAGE_H);
         for (const cue of cues) {
-          if (cue !== 'victory') soundEngine.playCue(cue);
+          if (cue !== 'victory') soundEngine.playVictoryPose(cue);
         }
         accumulator -= FIXED_DT;
         steps += 1;

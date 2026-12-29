@@ -119,7 +119,7 @@ export function CharacterSelect({
   function select(id: CharacterId) {
     if (busy) return;
     soundEngine.unlock();
-    soundEngine.playFighterMove();
+    soundEngine.playFighterMove(id, side);
     apply(id);
   }
 
@@ -128,7 +128,7 @@ export function CharacterSelect({
     focusFighter(next === 'P1' ? playerChar : cpuChar);
     if (next === side) return;
     soundEngine.unlock();
-    soundEngine.playSideSwitch();
+    soundEngine.playSideSwitch(next);
     setSide(next);
   }
 
@@ -145,8 +145,8 @@ export function CharacterSelect({
         soundEngine.playMenuConfirm();
         return;
       }
-      soundEngine.playMenuMove();
       cursor = nextFighter(cursor, 1);
+      soundEngine.playFighterMove(cursor, side, true);
       steps--;
       setRolling(cursor);
       timer.current = window.setTimeout(advance, 60 + (CHARACTER_ORDER.length - steps) * 12);
