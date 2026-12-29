@@ -466,56 +466,6 @@ export function advanceAnimation(f: FighterRuntime): boolean {
       f.animFrame = frameAtTick(meta, f.stateFrame);
       return true;
     }
-    if (f.animId === 'attack1L' || f.animId === 'attack2L') {
-      f.animFrame = activeFrame < 0 ? 0 : activeFrame < m.active ? 1 : 2;
-      return true;
-    }
-    if (f.animId === 'attack1M') {
-      f.animFrame =
-        activeFrame < 0
-          ? 0
-          : activeFrame < m.active
-            ? 1
-            : activeFrame - m.active < m.recovery / 2
-              ? 2
-              : 3;
-      return true;
-    }
-    if (f.animId === 'attack1H') {
-      f.animFrame =
-        activeFrame < 0
-          ? f.stateFrame < m.startup / 2
-            ? 0
-            : 1
-          : activeFrame < m.active
-            ? 2
-            : activeFrame - m.active < m.recovery / 2
-              ? 3
-              : 4;
-      return true;
-    }
-    if (f.animId === 'attack2M') {
-      if (activeFrame < 0) {
-        f.animFrame = f.stateFrame < 4 ? 0 : 1;
-      } else if (activeFrame < m.active) {
-        f.animFrame = 2;
-      } else {
-        const recFrame = activeFrame - m.active;
-        f.animFrame = recFrame < 4 ? 3 : recFrame < 7 ? 4 : recFrame < 10 ? 5 : 6;
-      }
-      return true;
-    }
-    if (f.animId === 'attack2H') {
-      if (activeFrame < 0) {
-        f.animFrame = f.stateFrame < 6 ? 0 : 1;
-      } else if (activeFrame < m.active) {
-        f.animFrame = 2;
-      } else {
-        const recFrame = activeFrame - m.active;
-        f.animFrame = recFrame < 5 ? 3 : recFrame < 10 ? 4 : recFrame < 15 ? 5 : 6;
-      }
-      return true;
-    }
     if (f.animId === 'forwardAttack2H') {
       if (activeFrame < 0) {
         f.animFrame =

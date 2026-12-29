@@ -676,16 +676,17 @@ test('Dylan standing and crouching block work in both facings with chip damage, 
   assert.equal(dChain.health, CHARACTERS.dylan.maxHealth - 9);
 });
 
-test('Dylan standing L. Punch (attack1L) phase-syncs [5, 3, 7] frames in both facings and connects cleanly on active frame 1', () => {
+test('Dylan standing L. Punch (attack1L) matches the painted poses in both facings and connects on the second drawing', () => {
   const empty = createEmptyInput();
   const jab = CHARACTERS.dylan.moves.a1L;
   assert.equal(jab.anim, 'attack1L');
-  assert.equal(jab.startup, 5);
+  assert.equal(jab.startup, 4);
   assert.equal(jab.active, 3);
-  assert.equal(jab.recovery, 7);
+  assert.equal(jab.recovery, 8);
+  assert.equal(jab.damage, 40);
 
   for (const facing of [1, -1] as const) {
-    // 1. Whiff timing: exact [startup=5 -> 0, active=3 -> 1, recovery=7 -> 2], then IDLE
+    // 1. Check every pose on a miss, including the last recovery tick.
     const whiffState = createMatchState('dylan', 'damian', 'medium');
     whiffState.phase = 'FIGHTING';
     const [dWhiff, oppWhiff] = whiffState.fighters;
@@ -714,7 +715,9 @@ test('Dylan standing L. Punch (attack1L) phase-syncs [5, 3, 7] frames in both fa
       }
     }
 
-    assert.deepEqual(frames, [0, 0, 0, 0, 0, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2]);
+    const holds = [4, 3, 8];
+    assert.deepEqual(animationFor('dylan', jab.anim).frameDurations, holds);
+    assert.deepEqual(frames, holds.flatMap((ticks, frame) => Array(ticks).fill(frame)));
     assert.equal(String(dWhiff.state), 'IDLE');
     assert.equal(String(dWhiff.animId), 'idle');
 
@@ -780,17 +783,18 @@ test('Dylan standing L. Punch (attack1L) phase-syncs [5, 3, 7] frames in both fa
   }
 });
 
-test('Dylan standing M. Punch (attack1M) Reverse Straight phase-syncs [8, 4, 6, 6] frames in both facings and connects cleanly on active frame 1', () => {
+test('Dylan standing M. Punch (attack1M) Reverse Straight matches the painted poses in both facings and connects on the second drawing', () => {
   const empty = createEmptyInput();
   const backfist = CHARACTERS.dylan.moves.a1M;
   assert.equal(backfist.name, 'Reverse Straight');
   assert.equal(backfist.anim, 'attack1M');
-  assert.equal(backfist.startup, 8);
-  assert.equal(backfist.active, 4);
-  assert.equal(backfist.recovery, 12);
+  assert.equal(backfist.startup, 7);
+  assert.equal(backfist.active, 5);
+  assert.equal(backfist.recovery, 11);
+  assert.equal(backfist.damage, 76);
 
   for (const facing of [1, -1] as const) {
-    // 1. Whiff timing: exact [startup=8 -> 0, active=4 -> 1, rec1=6 -> 2, rec2=6 -> 3], then IDLE
+    // 1. Check every pose on a miss, including the last recovery tick.
     const whiffState = createMatchState('dylan', 'damian', 'medium');
     whiffState.phase = 'FIGHTING';
     const [dWhiff, oppWhiff] = whiffState.fighters;
@@ -819,12 +823,9 @@ test('Dylan standing M. Punch (attack1M) Reverse Straight phase-syncs [8, 4, 6, 
       }
     }
 
-    assert.deepEqual(frames, [
-      0, 0, 0, 0, 0, 0, 0, 0,
-      1, 1, 1, 1,
-      2, 2, 2, 2, 2, 2,
-      3, 3, 3, 3, 3, 3,
-    ]);
+    const holds = [7, 5, 5, 6];
+    assert.deepEqual(animationFor('dylan', backfist.anim).frameDurations, holds);
+    assert.deepEqual(frames, holds.flatMap((ticks, frame) => Array(ticks).fill(frame)));
     assert.equal(String(dWhiff.state), 'IDLE');
     assert.equal(String(dWhiff.animId), 'idle');
 
@@ -891,17 +892,18 @@ test('Dylan standing M. Punch (attack1M) Reverse Straight phase-syncs [8, 4, 6, 
   }
 });
 
-test('Dylan standing H. Punch (attack1H) Spinning Backfist phase-syncs [6, 6, 5, 9, 9] frames in both facings and connects heavy on active frame 2', () => {
+test('Dylan standing H. Punch (attack1H) Spinning Backfist matches the painted poses in both facings and connects on the third drawing', () => {
   const empty = createEmptyInput();
   const spinBackfist = CHARACTERS.dylan.moves.a1H;
   assert.equal(spinBackfist.name, 'Spinning Backfist');
   assert.equal(spinBackfist.anim, 'attack1H');
-  assert.equal(spinBackfist.startup, 12);
-  assert.equal(spinBackfist.active, 5);
-  assert.equal(spinBackfist.recovery, 18);
+  assert.equal(spinBackfist.startup, 13);
+  assert.equal(spinBackfist.active, 6);
+  assert.equal(spinBackfist.recovery, 20);
+  assert.equal(spinBackfist.damage, 116);
 
   for (const facing of [1, -1] as const) {
-    // 1. Whiff timing: exact [6, 6, 5, 9, 9] frames across 35 ticks, then IDLE
+    // 1. Check every pose on a miss, including the last recovery tick.
     const whiffState = createMatchState('dylan', 'damian', 'medium');
     whiffState.phase = 'FIGHTING';
     const [dWhiff, oppWhiff] = whiffState.fighters;
@@ -930,13 +932,9 @@ test('Dylan standing H. Punch (attack1H) Spinning Backfist phase-syncs [6, 6, 5,
       }
     }
 
-    assert.deepEqual(frames, [
-      ...Array(6).fill(0),
-      ...Array(6).fill(1),
-      ...Array(5).fill(2),
-      ...Array(9).fill(3),
-      ...Array(9).fill(4),
-    ]);
+    const holds = [6, 7, 6, 9, 11];
+    assert.deepEqual(animationFor('dylan', spinBackfist.anim).frameDurations, holds);
+    assert.deepEqual(frames, holds.flatMap((ticks, frame) => Array(ticks).fill(frame)));
     assert.equal(String(dWhiff.state), 'IDLE');
     assert.equal(String(dWhiff.animId), 'idle');
 
@@ -1195,14 +1193,14 @@ test('Dylan Forward + H. Kick (forwardAttack2H) Reverse Spin Kick phase-syncs [4
   assert.equal(canceledToFhk, true);
 });
 
-test('Dylan standing M. Kick (attack2M) Side Thrust Kick phase-syncs [4, 5, 4, 4, 3, 3, 3] frames in both facings, connects on active frame 2, and chain-cancels on hit', () => {
+test('Dylan standing M. Kick (attack2M) Side Thrust Kick matches the painted poses in both facings, connects on the third drawing, and chain-cancels on hit', () => {
   const empty = createEmptyInput();
   const sideThrustKick = CHARACTERS.dylan.moves.a2M;
   assert.equal(sideThrustKick.name, 'Side Thrust Kick');
   assert.equal(sideThrustKick.anim, 'attack2M');
-  assert.equal(sideThrustKick.startup, 9);
-  assert.equal(sideThrustKick.active, 4);
-  assert.equal(sideThrustKick.recovery, 13);
+  assert.equal(sideThrustKick.startup, 10);
+  assert.equal(sideThrustKick.active, 5);
+  assert.equal(sideThrustKick.recovery, 15);
   assert.equal(sideThrustKick.hitLevel, 'mid');
   assert.equal(sideThrustKick.damage, 82);
 
@@ -1210,7 +1208,7 @@ test('Dylan standing M. Kick (attack2M) Side Thrust Kick phase-syncs [4, 5, 4, 4
     const fwdKick = facing === 1 ? { ...empty, right: true, a2M: true } : { ...empty, left: true, a2M: true };
     const backKick = facing === 1 ? { ...empty, left: true, a2M: true } : { ...empty, right: true, a2M: true };
 
-    // 1. Whiff timing: exact [4, 5, 4, 4, 3, 3, 3] frames across 26 ticks, then IDLE
+    // 1. Check every pose on a miss, including the last recovery tick.
     const whiffState = createMatchState('dylan', 'damian', 'medium');
     whiffState.phase = 'FIGHTING';
     const [dWhiff, oppWhiff] = whiffState.fighters;
@@ -1239,15 +1237,9 @@ test('Dylan standing M. Kick (attack2M) Side Thrust Kick phase-syncs [4, 5, 4, 4
       }
     }
 
-    assert.deepEqual(frames, [
-      ...Array(4).fill(0),
-      ...Array(5).fill(1),
-      ...Array(4).fill(2),
-      ...Array(4).fill(3),
-      ...Array(3).fill(4),
-      ...Array(3).fill(5),
-      ...Array(3).fill(6),
-    ]);
+    const holds = [4, 6, 5, 4, 4, 4, 3];
+    assert.deepEqual(animationFor('dylan', sideThrustKick.anim).frameDurations, holds);
+    assert.deepEqual(frames, holds.flatMap((ticks, frame) => Array(ticks).fill(frame)));
     assert.equal(String(dWhiff.state), 'IDLE');
     assert.equal(String(dWhiff.animId), 'idle');
 
@@ -1382,18 +1374,19 @@ test('Dylan standing M. Kick (attack2M) Side Thrust Kick phase-syncs [4, 5, 4, 4
 });
 
 
-test('Dylan standing L. Kick (attack2L) Quick Snap Kick phase-syncs [6, 4, 8] frames in both facings, connects on active frame 1, and chain-cancels on hit', () => {
+test('Dylan standing L. Kick (attack2L) Quick Snap Kick matches the painted poses in both facings, connects on the second drawing, and chain-cancels on hit', () => {
   const empty = createEmptyInput();
   const snapKick = CHARACTERS.dylan.moves.a2L;
   assert.equal(snapKick.name, 'Quick Snap Kick');
   assert.equal(snapKick.anim, 'attack2L');
-  assert.equal(snapKick.startup, 6);
+  assert.equal(snapKick.startup, 5);
   assert.equal(snapKick.active, 4);
-  assert.equal(snapKick.recovery, 8);
+  assert.equal(snapKick.recovery, 9);
+  assert.equal(snapKick.damage, 44);
   assert.equal(snapKick.hitLevel, 'mid');
 
   for (const facing of [1, -1] as const) {
-    // 1. Whiff timing: exact [6, 4, 8] frames across 18 ticks, then IDLE
+    // 1. Check every pose on a miss, including the last recovery tick.
     const whiffState = createMatchState('dylan', 'damian', 'medium');
     whiffState.phase = 'FIGHTING';
     const [dWhiff, oppWhiff] = whiffState.fighters;
@@ -1422,11 +1415,9 @@ test('Dylan standing L. Kick (attack2L) Quick Snap Kick phase-syncs [6, 4, 8] fr
       }
     }
 
-    assert.deepEqual(frames, [
-      ...Array(6).fill(0),
-      ...Array(4).fill(1),
-      ...Array(8).fill(2),
-    ]);
+    const holds = [5, 4, 9];
+    assert.deepEqual(animationFor('dylan', snapKick.anim).frameDurations, holds);
+    assert.deepEqual(frames, holds.flatMap((ticks, frame) => Array(ticks).fill(frame)));
     assert.equal(String(dWhiff.state), 'IDLE');
     assert.equal(String(dWhiff.animId), 'idle');
 
@@ -1543,19 +1534,20 @@ test('Dylan standing L. Kick (attack2L) Quick Snap Kick phase-syncs [6, 4, 8] fr
   assert.equal(canceledToFhk, true);
 });
 
-test('Dylan standing H. Kick (attack2H) Standing Roundhouse phase-syncs [6, 7, 5, 5, 5, 5, 5] frames in both facings, connects heavy on active frame 2, and blocks mid', () => {
+test('Dylan standing H. Kick (attack2H) Standing Roundhouse matches the painted poses in both facings, connects on the third drawing, and blocks mid', () => {
   const empty = createEmptyInput();
   const roundhouse = CHARACTERS.dylan.moves.a2H;
   assert.equal(roundhouse.name, 'Standing Roundhouse');
   assert.equal(roundhouse.anim, 'attack2H');
-  assert.equal(roundhouse.startup, 13);
-  assert.equal(roundhouse.active, 5);
-  assert.equal(roundhouse.recovery, 20);
+  assert.equal(roundhouse.startup, 12);
+  assert.equal(roundhouse.active, 6);
+  assert.equal(roundhouse.recovery, 18);
+  assert.equal(roundhouse.damage, 114);
   assert.equal(roundhouse.hitLevel, 'mid');
   assert.equal(roundhouse.knockdown, false);
 
   for (const facing of [1, -1] as const) {
-    // 1. Whiff timing: exact [6, 7, 5, 5, 5, 5, 5] frames across 38 ticks, then IDLE
+    // 1. Check every pose on a miss, including the last recovery tick.
     const whiffState = createMatchState('dylan', 'damian', 'medium');
     whiffState.phase = 'FIGHTING';
     const [dWhiff, oppWhiff] = whiffState.fighters;
@@ -1584,15 +1576,9 @@ test('Dylan standing H. Kick (attack2H) Standing Roundhouse phase-syncs [6, 7, 5
       }
     }
 
-    assert.deepEqual(frames, [
-      ...Array(6).fill(0),
-      ...Array(7).fill(1),
-      ...Array(5).fill(2),
-      ...Array(5).fill(3),
-      ...Array(5).fill(4),
-      ...Array(5).fill(5),
-      ...Array(5).fill(6),
-    ]);
+    const holds = [5, 7, 6, 4, 4, 5, 5];
+    assert.deepEqual(animationFor('dylan', roundhouse.anim).frameDurations, holds);
+    assert.deepEqual(frames, holds.flatMap((ticks, frame) => Array(ticks).fill(frame)));
     assert.equal(String(dWhiff.state), 'IDLE');
     assert.equal(String(dWhiff.animId), 'idle');
 
@@ -1658,6 +1644,36 @@ test('Dylan standing H. Kick (attack2H) Standing Roundhouse phase-syncs [6, 7, 5
     }
     assert.equal(String(oppDef.state), crouchGuard ? 'BLOCK_CROUCH' : 'BLOCK_STAND');
     assert.equal(oppDef.health, CHARACTERS.damian.maxHealth - roundhouse.chipDamage);
+  }
+});
+
+test('Dylan chains standing lights through heavies on both sides with full hitstop', () => {
+  const empty = createEmptyInput();
+  for (const [buttons, contacts, damage] of [
+    [['a1L', 'a1M', 'a1H'], [4, 16, 36], 232],
+    [['a2L', 'a2M', 'a2H'], [5, 20, 39], 240],
+  ] as const) {
+    for (const facing of [1, -1] as const) {
+      const state = createMatchState('dylan', 'soy', 'medium');
+      for (let i = 0; i < ROUND_INTRO_FRAMES; i++) stepMatch(state, empty, empty);
+      const [dylan, soy] = state.fighters;
+      dylan.x = 480 - 45 * facing;
+      soy.x = 480 + 45 * facing;
+      stepMatch(state, empty, empty);
+      const hits: number[] = [];
+      for (let t = 0; t < 80 && hits.length < 3; t++) {
+        const attack = t === 0 || (dylan.moveHasHit && !state.hitstopFrames);
+        const before = soy.health;
+        stepMatch(state, attack ? { ...empty, [buttons[hits.length]]: true } : empty, empty);
+        if (soy.health < before) {
+          assert.equal(dylan.currentMove?.id, buttons[hits.length]);
+          hits.push(t);
+        }
+      }
+      assert.deepEqual(hits, contacts);
+      assert.equal(dylan.comboCount, 3);
+      assert.equal(soy.maxHealth - soy.health, damage);
+    }
   }
 });
 

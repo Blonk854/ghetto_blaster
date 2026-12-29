@@ -13,6 +13,17 @@ function strike(
   };
 }
 
+// Quick checks up close, with a longer commitment for the two farthest pokes.
+// Keep the original reach and contact drawings for each standing attack.
+export const dylanStanding = {
+  a1L: strike('attack1L', 'Jab', 40, [4], 3, [8], { x: 26, y: -116, w: 55, h: 28 }),
+  a1M: strike('attack1M', 'Reverse Straight', 76, [7], 5, [5, 6], { x: 26, y: -134, w: 68, h: 48 }),
+  a1H: strike('attack1H', 'Spinning Backfist', 116, [6, 7], 6, [9, 11], { x: 32, y: -138, w: 96, h: 48 }),
+  a2L: strike('attack2L', 'Quick Snap Kick', 44, [5], 4, [9], { x: 22, y: -88, w: 72, h: 46 }),
+  a2M: strike('attack2M', 'Side Thrust Kick', 82, [4, 6], 5, [4, 4, 4, 3], { x: 24, y: -132, w: 104, h: 48 }),
+  a2H: strike('attack2H', 'Standing Roundhouse', 114, [5, 7], 6, [4, 4, 5, 5], { x: 22, y: -186, w: 88, h: 104 }),
+};
+
 export const dylanNormals = {
   crouch: {
     a1L: strike('crouchAttack1', 'Crouch Poke', 48, [5], 4, [8], { x: 20, y: -90, w: 76, h: 30 }),

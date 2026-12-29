@@ -1,5 +1,5 @@
 import { configureSoy } from './soyMoves';
-import { dylanNormal } from './dylanNormals';
+import { dylanNormal, dylanStanding } from './dylanNormals';
 import { damianCrouch, damianJump } from './damianNormals';
 import { atomicDrop, doubleRussianSuplex, spinningPiledriver } from './damianThrows';
 import { spinningClothesline, spinningLariat } from './damianSpins';
@@ -575,17 +575,12 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
     ],
     moves: makeMoves(
       {
-        a1M: { name: 'Reverse Straight', hitbox: { x: 26, y: -134, w: 68, h: 48 } },
-        a1H: { name: 'Spinning Backfist', hitbox: { x: 32, y: -138, w: 96, h: 48 } },
-        a2L: { hitLevel: 'mid', hitbox: { x: 22, y: -88, w: 72, h: 46 } },
-        a2M: { hitbox: { x: 24, y: -132, w: 104, h: 48 } },
-        a2H: {
-          name: 'Standing Roundhouse',
-          hitLevel: 'mid',
-          knockdown: false,
-          knockbackY: 0,
-          hitbox: { x: 22, y: -186, w: 88, h: 104 },
-        },
+        a1L: dylanStanding.a1L.move,
+        a1M: dylanStanding.a1M.move,
+        a1H: dylanStanding.a1H.move,
+        a2L: { ...dylanStanding.a2L.move, hitLevel: 'mid' },
+        a2M: dylanStanding.a2M.move,
+        a2H: { ...dylanStanding.a2H.move, hitLevel: 'mid', knockdown: false, knockbackY: 0 },
       },
       {
         pDamage: 1.04,

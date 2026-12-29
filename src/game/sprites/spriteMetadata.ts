@@ -1,6 +1,6 @@
 import { AnimationId, CharacterId, MoveButton } from '../types';
 import { dylanThrowHolds } from '../dylanThrows';
-import { dylanNormals } from '../dylanNormals';
+import { dylanNormals, dylanStanding } from '../dylanNormals';
 import { damianCrouch, damianForwardPunch, damianJump } from '../damianNormals';
 
 export interface SpriteAnimationMeta {
@@ -455,6 +455,14 @@ function dylanTallClip(id: AnimationId, frameDurations: number[]): SpriteAnimati
   };
 }
 
+function dylanStandingClip(button: MoveButton, frameWidth: number, frameHeight = SPRITE_FRAME_H): SpriteAnimationMeta {
+  const { move, frameDurations } = dylanStanding[button];
+  return {
+    ...SPRITE_ANIMATIONS[move.anim], frameWidth, frameHeight, footPivotY: frameHeight - 16,
+    frameCount: frameDurations.length, frameDurations,
+  };
+}
+
 const dylanStances: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
   intro: {
     ...anim('intro', 10, 16, false),
@@ -490,12 +498,12 @@ const dylanStances: Partial<Record<AnimationId, SpriteAnimationMeta>> = {
   jumpApex: dylanBackflipClip('jumpApex', [6]),
   jumpDescent: dylanBackflipClip('jumpDescent', [3, 3, 3, 3, 4]),
   jumpLand: { ...SPRITE_ANIMATIONS.jumpLand, frameCount: 1 },
-  attack1L: { ...SPRITE_ANIMATIONS.attack1L, frameCount: 3 },
-  attack1M: { ...SPRITE_ANIMATIONS.attack1M, frameCount: 4, frameWidth: 208 },
-  attack1H: { ...SPRITE_ANIMATIONS.attack1H, frameCount: 5, frameWidth: 224 },
-  attack2L: { ...SPRITE_ANIMATIONS.attack2L, frameCount: 3, frameWidth: 208 },
-  attack2M: { ...SPRITE_ANIMATIONS.attack2M, frameCount: 7, frameWidth: 224, frameHeight: 216, footPivotY: 200 },
-  attack2H: { ...SPRITE_ANIMATIONS.attack2H, frameCount: 7, frameWidth: 224, frameHeight: 232, footPivotY: 216 },
+  attack1L: dylanStandingClip('a1L', 192),
+  attack1M: dylanStandingClip('a1M', 208),
+  attack1H: dylanStandingClip('a1H', 224),
+  attack2L: dylanStandingClip('a2L', 208),
+  attack2M: dylanStandingClip('a2M', 224, 216),
+  attack2H: dylanStandingClip('a2H', 224, 232),
   forwardAttack2H: { ...SPRITE_ANIMATIONS.forwardAttack2H, frameCount: 8, frameWidth: 224, frameHeight: 216, footPivotY: 200 },
   special1: { ...SPRITE_ANIMATIONS.special1, frameCount: 9, frameDurations: [3, 4, 2, 1, 4, 3, 5, 5, 6] },
   special2: {
