@@ -1,4 +1,6 @@
-import { AudioCue, CharacterId, FighterVoice } from '../types';
+import { AudioCue, CharacterId, FighterVoice, type MatchState } from '../types';
+import type { ArenaId } from '../venues';
+import { StageAmbience } from './stageAmbience';
 import { VoiceBank } from './voiceBank';
 import { ScreenEffects } from './screenEffects';
 import { AnnouncerClip, AnnouncerSynth } from './announcerSynth';
@@ -81,6 +83,7 @@ class SoundEngine {
   private announcer = new AnnouncerSynth();
   private voices?: VoiceBank;
   private screens?: ScreenEffects;
+  private ambience?: StageAmbience;
   private music = new BackgroundMusicEngine();
   private titleCall?: Promise<AudioBuffer | undefined>;
   private titleVoice?: AudioBufferSourceNode;
@@ -757,6 +760,21 @@ class SoundEngine {
     }
   }
 
+  public startStageAmbience(arena: ArenaId): void {
+    this.stopStageAmbience();
+    if (!this.ensureContext() || !this.ctx || !this.sfxGain) return;
+    this.ambience = new StageAmbience(this.ctx, this.sfxGain, arena);
+  }
+
+  public updateStageAmbience(state: MatchState): void {
+    this.ambience?.update(state, this.getBattleBeat());
+  }
+
+  public stopStageAmbience(): void {
+    this.ambience?.stop();
+    this.ambience = undefined;
+  }
+
   public startBattleMusic(
     stageId: CharacterId = 'soy',
     options: StartBattleOptions = {}
@@ -772,10 +790,12 @@ class SoundEngine {
   }
 
   public pauseBattleMusic(): void {
+    this.ambience?.setPaused(true);
     this.music.pauseBattleMusic();
   }
 
   public resumeBattleMusic(stageId: CharacterId = 'soy'): StageTrack | null {
+    this.ambience?.setPaused(false);
     return this.startBattleMusic(stageId, { resume: true });
   }
 
@@ -784,6 +804,7 @@ class SoundEngine {
   }
 
   public transitionToVictoryMusic(stageId: CharacterId, winner: VictoryOutcome): void {
+    this.stopStageAmbience();
     if (!this.ensureContext() || !this.ctx || !this.musicGain) return;
     this.lastVictoryTransitionAt =
       typeof performance !== 'undefined' ? performance.now() : Date.now();
@@ -801,6 +822,7 @@ class SoundEngine {
   }
 
   public stopAllMusic(): void {
+    this.stopStageAmbience();
     this.music.stopAll();
   }
 

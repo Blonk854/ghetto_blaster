@@ -101,7 +101,8 @@ export function MatchView({
     setPaused(false);
     inputMgrRef.current?.setGameplayFocus(!isDemo);
     soundEngine.startBattleMusic(musicStage, { forceNewTrack: true });
-  }, [cpuChar, difficulty, isDemo, musicStage, playerChar]);
+    soundEngine.startStageAmbience(arena);
+  }, [arena, cpuChar, difficulty, isDemo, musicStage, playerChar]);
 
   useEffect(() => {
     if (attract && onExitDemoToTitle) {
@@ -160,6 +161,7 @@ export function MatchView({
     if (audible) {
       soundEngine.unlock();
       soundEngine.startBattleMusic(musicStage, { forceNewTrack: true });
+      soundEngine.startStageAmbience(arena);
     }
 
     let rafId = 0;
@@ -204,6 +206,7 @@ export function MatchView({
           if (audible) {
             for (const cue of matchRef.current.audioEvents) soundEngine.playCue(cue);
             for (const voice of matchRef.current.fighterVoices) soundEngine.playFighterVoice(voice);
+            soundEngine.updateStageAmbience(matchRef.current);
           }
 
           if (matchRef.current.phase === 'MATCH_OVER' && !completedRef.current) {
@@ -264,6 +267,7 @@ export function MatchView({
     return () => {
       window.cancelAnimationFrame(rafId);
       detach();
+      if (audible) soundEngine.stopStageAmbience();
       if (!completedRef.current || attract) soundEngine.stopAnnouncer();
       if (attract || !completedRef.current) {
         soundEngine.stopAllMusic();
