@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { createMatchState } from '../engine/simulation';
 import { STAGES } from '../venues';
-import { CROWD_MIX, StageAmbience, STAGE_EFFECTS } from './stageAmbience';
+import { CROWD_MIX, MURMUR, StageAmbience, STAGE_EFFECTS } from './stageAmbience';
 
 test('each stage has a stereo bed and every environmental cue fits the mono bank', () => {
   const read = (name: string, channels: number) => {
@@ -18,12 +18,23 @@ test('each stage has a stereo bed and every environmental cue fits the mono bank
     assert.ok(data.some(value => value !== 0), id);
   }
   const crowd = read('crowd', 2);
-  for (const [cue, { offset, duration }] of Object.entries(CROWD_MIX)) {
-    const start = Math.round(offset * crowd.rate) * 4;
-    const end = start + Math.round(duration * crowd.rate) * 4;
-    assert.ok(end <= crowd.data.length, cue);
-    assert.ok(crowd.data.subarray(start, end).some(byte => byte !== 0), cue);
+  let cursor = 0;
+  for (const [cue, { offset, duration, takes }] of Object.entries(CROWD_MIX)) {
+    assert.equal(Math.round(offset * crowd.rate) * 4, cursor, cue);
+    const size = Math.round(duration * crowd.rate) * 4;
+    let previous: Buffer | undefined;
+    for (let i = 0; i < takes; i++) {
+      const clip = crowd.data.subarray(cursor, cursor + size);
+      assert.ok(clip.some(byte => byte !== 0), cue);
+      assert.ok(clip.subarray(-960).every(byte => byte === 0), cue);
+      if (previous) assert.ok(!clip.equals(previous), cue);
+      previous = clip;
+      cursor += size;
+    }
   }
+  assert.equal(cursor, MURMUR.start * crowd.rate * 4);
+  assert.equal(crowd.data.length, MURMUR.end * crowd.rate * 4);
+  assert.ok(crowd.data.subarray(cursor).some(byte => byte !== 0));
   const { data, rate } = read('effects', 1);
   let end = 0;
   for (const [name, [offset, duration]] of Object.entries(STAGE_EFFECTS)) {
@@ -76,14 +87,14 @@ test('court hitstop cannot retrigger a bounce and pausing suppresses cues', asyn
   court.setPaused(true);
   const next = { ...frame, timerSeconds: 50, timerSubFrame: 40 };
   court.update(next);
-  assert.deepEqual(starts, [[1], [1, ...STAGE_EFFECTS.bounce]]);
+  assert.deepEqual(starts, [[1, MURMUR.start], [1], [1, ...STAGE_EFFECTS.bounce]]);
   court.setPaused(false);
   court.update(next);
-  assert.equal(starts.length, 3);
+  assert.equal(starts.length, 4);
   court.update({ ...next, phase: 'ROUND_END' });
   court.stop();
-  assert.deepEqual(changes, [1, 0, 1, 0.45, 0]);
-  assert.deepEqual(stops, [1.08]);
+  assert.deepEqual(changes, [1, 0.055 * 0.94, 0, 1, 0.45, 0, 0]);
+  assert.deepEqual(stops, [1.08, 1.08]);
 });
 
 test('a late decode after restarting cannot play over the selected bonus arena', async t => {
@@ -95,7 +106,7 @@ test('a late decode after restarting cannot play over the selected bonus arena',
   await ready();
   dock.update({ ...frame, frameCount: 227 });
   street.update({ ...frame, frameCount: 467 });
-  assert.deepEqual(starts, [[1], [1, ...STAGE_EFFECTS.flicker]]);
+  assert.deepEqual(starts, [[1, MURMUR.start], [1], [1, ...STAGE_EFFECTS.flicker]]);
   street.stop();
 });
 
@@ -118,7 +129,7 @@ test('cheers grow with the combo, stay out of hitstop and stop at pause or round
     state.frameCount++;
     street.update(state);
   }
-  const clips = () => starts.slice(1).map(args => args.slice(1));
+  const clips = () => starts.filter(args => args.length === 3).map(args => args.slice(1));
   const slice = ({ offset, duration }: { offset: number; duration: number }) => [offset, duration];
   assert.deepEqual(clips(), [slice(CROWD_MIX.cheer), slice(CROWD_MIX.roar)]);
   assert.equal(stops.length, 1);
@@ -141,4 +152,84 @@ test('cheers grow with the combo, stay out of hitstop and stop at pause or round
   street.update(state);
   assert.equal(stops.length, 3);
   street.stop();
+});
+
+test('the crowd builds at critical health and in the final seconds without restarting either loop', async t => {
+  t.mock.method(globalThis, 'fetch', async () => new Response(new ArrayBuffer(1)));
+  const { ctx, starts, changes } = audioContext();
+  const stage = new StageAmbience(ctx, {} as AudioNode, 'roller');
+  await ready();
+  const s = createMatchState('soy', 'lorena', 'medium');
+  s.phase = 'FIGHTING';
+  s.frameCount = 1;
+  stage.update(s);
+  const quiet = changes.at(-1)!;
+  s.frameCount++;
+  s.timerSeconds = 10;
+  stage.update(s);
+  const late = changes.at(-1)!;
+  s.frameCount++;
+  s.fighters[0].state = 'BLOCK_STAND';
+  s.fighters[0].health = 1;
+  stage.update(s);
+  const critical = changes.at(-1)!;
+  assert.ok(quiet > 0 && quiet < late && late < critical);
+  const count = changes.length;
+  s.frameCount++;
+  stage.update(s);
+  assert.equal(changes.length, count);
+  assert.equal(starts.length, 2);
+  s.phase = 'ROUND_END';
+  s.frameCount++;
+  stage.update(s);
+  assert.equal(changes.at(-1), 0);
+  stage.stop();
+});
+
+test('fresh clashes alternate takes and a match win takes priority over an ongoing cheer', async t => {
+  t.mock.method(globalThis, 'fetch', async () => new Response(new ArrayBuffer(1)));
+  const { ctx, starts, changes, stops } = audioContext();
+  const stage = new StageAmbience(ctx, {} as AudioNode, 'detroit');
+  await ready();
+  const s = createMatchState('soy', 'lorena', 'medium');
+  s.phase = 'FIGHTING';
+  s.audioEvents = ['projectileClash'];
+  s.strikeSources = [{ collision: 'energyClash', x: 200 }];
+  for (const tick of [2, 2, 10, 100]) {
+    s.frameCount = tick;
+    stage.update(s);
+  }
+  s.frameCount++;
+  s.phase = 'ROUND_END';
+  s.isMatchWinningFinish = true;
+  s.lastRoundOutcome = { kind: 'KO', winner: 0 };
+  stage.update(s);
+  const { cheer, ovation } = CROWD_MIX;
+  assert.deepEqual(starts.filter(args => args.length === 3).map(args => args[1]),
+    [cheer.offset, cheer.offset + cheer.duration, ovation.offset]);
+  const stopped = stops.length;
+  s.phase = 'MATCH_OVER';
+  s.frameCount++;
+  stage.update(s);
+  assert.equal(stops.length, stopped);
+  assert.equal(changes.at(-1), 0.22);
+  stage.stop();
+});
+
+test('each stage detail plays once at its timer, animation or beat cue', async t => {
+  t.mock.method(globalThis, 'fetch', async () => new Response(new ArrayBuffer(1)));
+  for (const [arena, tick, detail] of [
+    ['soy', 10, 'net'], ['damian', 260, 'metal'], ['dylan', 145, 'token'],
+    ['lorena', 121, 'plaza'], ['lantern', 146, 'water'], ['roller', 316, 'skate'], ['detroit', 58, 'fire'],
+  ] as const) {
+    const { ctx, starts } = audioContext();
+    const stage = new StageAmbience(ctx, {} as AudioNode, arena);
+    await ready();
+    const s = { ...frame, frameCount: tick, timerSeconds: 52, timerSubFrame: 43 };
+    stage.update(s, 7);
+    stage.update(s, 7);
+    stage.update({ ...s, frameCount: tick + 1 }, 7);
+    assert.deepEqual(starts.filter(args => args.length === 3), [[1, ...STAGE_EFFECTS[detail]]], arena);
+    stage.stop();
+  }
 });

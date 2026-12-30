@@ -110,13 +110,14 @@ export function ResultsScreen({
   function skip() {
     if (leaving || ready) return;
     soundEngine.unlock();
+    soundEngine.playMenuAction('skip');
     setSkipped(true);
     setReady(true);
     setShowPose(false);
   }
 
   function replayPose() {
-    soundEngine.playMenuMove();
+    soundEngine.playMenuAction('replay');
     setReplay(n => n + 1);
     setReady(false);
     setSkipped(false);

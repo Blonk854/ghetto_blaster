@@ -1,7 +1,8 @@
 import { CHARACTERS } from '../characters';
+import { COMBO_FRAMES } from '../matchFeedback';
 import {
   BITE, biteSheetTick, canAirCatch, canCloseGrab, carryAirToss, carryBiteGrab, carryFaceGrab, carryGroundedThrow, carryPiledriver, CHEST_GRAB,
-  DOUBLE_SUPLEX, isDoubleSuplex,
+  DOUBLE_SUPLEX, isDoubleSuplex, AIR_TOSS, GROUNDER, SUPLEX, isSuplex, isGrounder,
   FACE_GRAB, faceHold, groundedThrow, isChestGrab, isFaceGrab, isGroundedThrow, isPiledriver, isStandingThrow, PILEDRIVER,
   isAirToss, startAirToss,
 } from '../damianThrows';
@@ -13,6 +14,8 @@ import { hurricaneHitbox, shoryukenHitbox, SOY_CLOSE_RANGE } from '../soyMoves';
 import { FighterRuntime, HitsparkTier, InputState, MatchState, MoveData } from '../types';
 import {
   boxesOverlap,
+  cueAt,
+  cueMovement,
   frameAtTick,
   getFighterHurtbox,
   getWorldBox,
@@ -78,12 +81,14 @@ function applyStrikeHit(
   impactX: number,
   impactY: number,
   contactY: number,
-  reaction: StrikeReaction = 'hitstun'
+  reaction: StrikeReaction = 'hitstun',
+  source: 'melee' | 'projectile' = 'melee'
 ): void {
   // A rear sweep or splash pushes away from the contact side without turning Damian.
   const splash = move.anim === 'siberianSplash';
   const strikeFacing = (isDamianSpin(move.id) || splash) && defender.x !== attacker.x
     ? (defender.x > attacker.x ? 1 : -1) : attacker.facing;
+  const heavyContact = move.hitstop >= 8 || move.knockdown || (move.isSpecial && move.hitstop > 4);
   // Check armor on defender
   if (
     defender.state === 'ATTACK' &&
@@ -103,7 +108,14 @@ function applyStrikeHit(
       directionX: strikeFacing,
     });
     spawnHitsparkBurst(state, 'armor', impactX, impactY, strikeFacing, '#FBBF24');
-    state.audioEvents.push('hitLight');
+    state.strikeSources[state.audioEvents.length] = {
+      collision: source === 'projectile' ? 'armorProjectile' : heavyContact ? 'armorHeavy' : 'armorLight',
+      x: impactX,
+    };
+    state.audioEvents.push('armor');
+    if (heavyContact && defender.health > 0) {
+      state.fighterVoices.push({ slot: defender.slot, charId: defender.charId, call: 'brace' });
+    }
     return;
   }
 
@@ -138,7 +150,11 @@ function applyStrikeHit(
     }
     spawnEffect(state, 'block', impactX, impactY, '#60A5FA', strikeFacing);
     spawnHitsparkBurst(state, 'block', impactX, impactY, strikeFacing, '#60A5FA');
-    state.audioEvents.push('block');
+    state.strikeSources[state.audioEvents.length] = source === 'projectile' ? source : { attacker: attacker.charId, move };
+    cueAt(state, 'block', impactX);
+    if (heavyContact && defender.health > 0) {
+      state.fighterVoices.push({ slot: defender.slot, charId: defender.charId, call: 'brace' });
+    }
     return;
   }
 
@@ -193,7 +209,7 @@ function applyStrikeHit(
   defender.currentMove = null;
   clearInputBuffer(defender);
   attacker.comboCount += 1;
-  attacker.comboTimer = 42;
+  attacker.comboTimer = COMBO_FRAMES;
 
   defender.hitFlashFrames = isHeavy ? 10 : isLightFlurryHit ? 4 : 7;
   defender.hitFlashColor = isHeavy ? '#FCA5A5' : '#FFFFFF';
@@ -214,6 +230,7 @@ function applyStrikeHit(
       defender.y = GROUND_Y - 1;
     }
     defender.state = 'KNOCKDOWN';
+    defender.pendingFall = move.isCommandGrab ? 'slam' : 'bodyFall';
     defender.stateFrame = 0;
     defender.stunFrames = 32;
     setAnim(defender, 'knockdown', true);
@@ -299,35 +316,26 @@ function applyStrikeHit(
       isCommandGrab: move.isCommandGrab,
       isKO,
     });
-    spawnHitsparkBurst(
-      state,
-      tier,
-      impactX,
-      impactY,
-      strikeFacing,
-      accentColor,
-      isKO,
-      fxSecondary
-    );
-    state.audioEvents.push(move.isCommandGrab ? 'grab' : 'hitHeavy');
-  } else {
-    spawnHitsparkBurst(
-      state,
-      tier,
-      impactX,
-      impactY,
-      strikeFacing,
-      accentColor,
-      isKO,
-      fxSecondary
-    );
-    state.audioEvents.push('hitLight');
   }
-  if (defender.charId === 'dylan' && move.damage > 0) state.audioEvents.push('dylanHit');
+  spawnHitsparkBurst(state, tier, impactX, impactY, strikeFacing, accentColor, isKO, fxSecondary);
+  if (move.isCommandGrab) {
+    cueMovement(state, attacker, 'grab');
+  } else {
+    if (source === 'projectile') {
+      state.strikeSources[state.audioEvents.length] = {
+        collision: attacker.charId === 'dylan' ? 'discHit' : attacker.charId === 'lorena' ? 'kiHit' : 'waveHit',
+        x: impactX,
+      };
+    } else if (!move.isSpecial) {
+      state.strikeSources[state.audioEvents.length] = { attacker: attacker.charId, move };
+    }
+    cueAt(state, isHeavy ? 'hitHeavy' : 'hitLight', impactX);
+  }
+  if (defender.charId === 'dylan' && move.damage > 0) cueAt(state, 'dylanHit', defender.x);
   if (!isKO && move.damage > 0) {
     const speaker = move.isCommandGrab ? attacker : defender;
     state.fighterVoices.push({
-      slot: speaker.slot, charId: speaker.charId, call: move.isCommandGrab ? 'grab' : 'hurt',
+      slot: speaker.slot, charId: speaker.charId, call: move.isCommandGrab ? 'grab' : isHeavy ? 'hurtHeavy' : 'hurt',
     });
   }
 }
@@ -349,7 +357,7 @@ const hipCarry = [
   [124, 117], [148, 124], [166, 139], [181, 150],
 ] as const;
 
-function carrySoyThrow(soy: FighterRuntime, target: FighterRuntime): boolean {
+function carrySoyThrow(state: MatchState, soy: FighterRuntime, target: FighterRuntime): boolean {
   const move = soy.currentMove;
   if (soy.charId !== 'soy' || soy.state !== 'ATTACK' ||
       (move?.anim !== 'shoulderThrow' && move?.anim !== 'hipThrow') ||
@@ -359,6 +367,8 @@ function carrySoyThrow(soy: FighterRuntime, target: FighterRuntime): boolean {
   const carry = shoulder ? shoulderCarry : hipCarry;
   const offset = carry[tick];
   if (!offset) return false;
+  if (tick === 1) cueMovement(state, soy, 'throwLift');
+  if (tick === carry.length - 5) cueMovement(state, soy, 'throwTurn');
 
   const direction = move.knockbackX > 0 ? soy.facing : -soy.facing;
   const dx = offset[0] * (tick < 4 ? soy.facing : direction);
@@ -388,7 +398,7 @@ function carryBodyToss(state: MatchState, thrower: FighterRuntime, target: Fight
         setAnim(target, 'closeHeadHit', true);
         target.animFrame = faceHold[target.charId].shoved;
         triggerCombatShake(state, 'light', thrower.facing);
-        state.audioEvents.push('hitLight');
+        cueAt(state, 'hitLight', target.x);
       }
       return true;
     }
@@ -401,7 +411,7 @@ function carryBodyToss(state: MatchState, thrower: FighterRuntime, target: Fight
       target.hitShakeFrames = 3;
       target.hitFlashFrames = 2;
       triggerCombatShake(state, 'light', thrower.facing);
-      state.audioEvents.push('bite');
+      cueAt(state, 'bite', target.x);
     }
     return true;
   }
@@ -414,16 +424,29 @@ function carryBodyToss(state: MatchState, thrower: FighterRuntime, target: Fight
     return false;
   }
   if (isAirToss(thrower)) {
+    if (thrower.stateFrame === AIR_TOSS.lift) cueMovement(state, thrower, 'throwLift');
+    if (thrower.stateFrame === AIR_TOSS.release) cueMovement(state, thrower, 'airRelease');
     carryAirToss(thrower, target, CHARACTERS[target.charId].gravity);
     return true;
   }
   if (isGroundedThrow(thrower)) {
     carryGroundedThrow(thrower, target, toss.dx);
+    // The special throws already have dedicated scoops, spins and dives.
+    const tick = thrower.stateFrame;
+    if ((isSuplex(thrower) && tick === SUPLEX.lift) || (isGrounder(thrower) && tick === GROUNDER.lift)) {
+      cueMovement(state, thrower, 'throwLift');
+    }
+    if ((isSuplex(thrower) && tick === SUPLEX.fall) || (isGrounder(thrower) && tick === GROUNDER.slam) ||
+        (isChestGrab(thrower) && tick === CHEST_GRAB.topple)) {
+      cueMovement(state, thrower, 'throwTurn');
+    }
     if (isDoubleSuplex(thrower) && thrower.stateFrame === DOUBLE_SUPLEX.slam) {
       // The first back slam. All of the damage was dealt on the catch.
       triggerCombatShake(state, 'groundSlam', thrower.facing);
       spawnEffect(state, 'dust', target.x, GROUND_Y, '#CBD5E1', thrower.facing);
-      state.audioEvents.push('land', 'slam', 'ringCrash');
+      cueAt(state, 'land', target.x);
+      cueMovement(state, target, 'slam');
+      cueAt(state, 'ringCrash', target.x);
     }
     if (isChestGrab(thrower) && thrower.stateFrame === CHEST_GRAB.press) {
       // The palm is at (345, 180) in the second painted cell.
@@ -431,7 +454,7 @@ function carryBodyToss(state: MatchState, thrower: FighterRuntime, target: Fight
       spawnHitsparkBurst(state, 'light', thrower.x + 153 * scale * thrower.facing,
         thrower.y - 236 * scale, thrower.facing, '#FFCE62');
       triggerCombatShake(state, 'light', thrower.facing);
-      state.audioEvents.push('hitLight');
+      cueAt(state, 'hitLight', target.x);
     }
     return true;
   }
@@ -455,12 +478,20 @@ function carryBodyToss(state: MatchState, thrower: FighterRuntime, target: Fight
   if (thrower.charId === 'dylan') {
     const anim = thrower.currentMove.anim;
     if (anim === 'hipThrow' || anim === 'shoulderThrow' || anim === 'airBodyToss') {
+      if (thrower.stateFrame === 7) cueMovement(state, thrower, 'throwLift');
+      if (target.stateFrame === toss.releaseTick - 4) {
+        cueMovement(state, thrower, anim === 'airBodyToss' ? 'airRelease' : 'throwTurn');
+      }
       carryDylanThrow(thrower, target, anim);
       return true;
     }
   }
   const direction = Math.sign(target.vx);
   const air = thrower.animId === 'airBodyToss';
+  // Lorena's quick toss goes directly from grip to rotation.
+  if (target.stateFrame === Math.ceil(toss.releaseTick / 2)) {
+    cueMovement(state, thrower, air ? 'airRelease' : 'throwTurn');
+  }
   // Move from the actual catch point to the shoulder, then down past the
   // outstretched hands. Use the moving thrower's pivot even during a jump.
   const t = target.stateFrame / toss.releaseTick;
@@ -490,7 +521,7 @@ export function resolvePushboxesAndBounds(state: MatchState): void {
   f2.x = Math.max(ARENA_LEFT, Math.min(ARENA_RIGHT, f2.x));
 
   if (carryBodyToss(state, f1, f2) || carryBodyToss(state, f2, f1)) return;
-  if (carrySoyThrow(f1, f2) || carrySoyThrow(f2, f1)) return;
+  if (carrySoyThrow(state, f1, f2) || carrySoyThrow(state, f2, f1)) return;
 
   // Only separate if vertical ranges overlap
   const vOverlap = Math.abs(f1.y - f2.y) < 128;
@@ -789,8 +820,11 @@ export function resolveCombatCollisions(state: MatchState, inputs: [InputState, 
       if (Math.hypot(dx, a.y - b.y) <= a.radius + b.radius) {
         toRemove.add(a.id);
         toRemove.add(b.id);
-        spawnHitsparkBurst(state, 'special', (a.x + b.x) * 0.5, (a.y + b.y) * 0.5, 1, '#F8FAFC');
-        state.audioEvents.push('block');
+        const x = (a.x + b.x) * 0.5;
+        spawnHitsparkBurst(state, 'special', x, (a.y + b.y) * 0.5, 1, '#F8FAFC');
+        const disc = state.fighters[a.ownerSlot].charId === 'dylan' || state.fighters[b.ownerSlot].charId === 'dylan';
+        state.strikeSources[state.audioEvents.length] = { collision: disc ? 'discClash' : 'energyClash', x };
+        state.audioEvents.push('projectileClash');
       }
     }
   }
@@ -844,7 +878,7 @@ export function resolveCombatCollisions(state: MatchState, inputs: [InputState, 
         isSpecial: true,
         hitbox: { x: 0, y: 0, w: 0, h: 0 },
       };
-      applyStrikeHit(state, attacker, defender, defInput, pseudoMove, contactX, p.y, overlapCenterY(pBox, hurt));
+      applyStrikeHit(state, attacker, defender, defInput, pseudoMove, contactX, p.y, overlapCenterY(pBox, hurt), 'hitstun', 'projectile');
     }
   }
 

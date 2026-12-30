@@ -29,34 +29,47 @@ export function specialMotion(f: FighterRuntime, move: MoveData): SpecialEffect 
     const kick = age + 3;
     if (kick >= 0 && kick < move.active && kick % move.hitInterval === 0 &&
         kick / move.hitInterval < (move.maxHits ?? 1)) {
-      return move.id === 'special2' ? 'rapidKick' : 'birdTurn';
+      const pass = kick / move.hitInterval;
+      const last = pass + 1 === move.maxHits || kick + move.hitInterval >= move.active;
+      if (move.id === 'special2') return last ? 'rapidFinish' : pass % 2 ? 'rapidReturn' : 'rapidKick';
+      return last ? 'birdFinish' : pass % 2 ? 'birdReturn' : 'birdTurn';
     }
   }
   if (age < 0) return;
+  if (age === 0) {
+    if (f.charId === 'soy' && move.id === 'special3') return 'uppercutRise';
+    if (f.charId === 'dylan' && move.id === 'special2') return 'flashArc';
+    if (f.charId === 'damian' && move.id === 'special1') return 'bargeRush';
+  }
   if (f.charId === 'soy' && move.id === 'special2' && age < move.active && age % 8 === 0) {
-    return 'hurricaneTurn';
+    // Strength selects two, three or four rotations.
+    if (age + 8 >= move.active) return 'hurricaneFinish';
+    return age % 16 === 0 ? 'hurricaneTurn' : 'hurricaneReturn';
   }
   if (f.charId !== 'damian') return;
   if (move.id === 'spinningLariat' || move.id === 'spinningClothesline') {
     // The first extension is in the windup sample. Arms pass every six ticks.
-    if (tick === CLOTHESLINE_TURN && move.id === 'spinningClothesline') return 'clothesline';
-    if (age > 0 && age < move.active && age % 6 === 0) return 'armSweep';
+    if (tick === CLOTHESLINE_TURN && move.id === 'spinningClothesline') return 'clotheslineFinish';
+    if (age > 0 && age < move.active && age % 6 === 0) return age % 12 === 0 ? 'armReturn' : 'armSweep';
   }
   if (!f.moveHasHit || !move.isCommandGrab) return;
   switch (move.id) {
     case 'special2':
       if (tick === DOCKSIDE_SLAM.scoop) return 'scoop';
+      if (tick === DOCKSIDE_SLAM.lift) return 'docksideDrop';
       break;
     case 'special3':
       if (tick === PILEDRIVER.scoop) return 'scoop';
-      if (tick === PILEDRIVER.lift || tick === PILEDRIVER.lift + PILEDRIVER.turn) return 'driverTurn';
+      if (tick === PILEDRIVER.lift) return 'driverTurn';
+      if (tick === PILEDRIVER.lift + PILEDRIVER.turn) return 'driverDrop';
       break;
     case 'atomicDrop':
-      if (tick === ATOMIC_DROP.lift) return 'scoop';
-      if (tick === ATOMIC_DROP.launch) return 'dive';
+      if (tick === ATOMIC_DROP.lift) return 'atomicLift';
+      if (tick === ATOMIC_DROP.launch) return 'atomicDive';
       break;
     case 'doubleRussianSuplex':
-      if (tick === DOUBLE_SUPLEX.lift || tick === DOUBLE_SUPLEX.pickup) return 'backArch';
+      if (tick === DOUBLE_SUPLEX.lift) return 'backArch';
+      if (tick === DOUBLE_SUPLEX.pickup) return 'suplexPickup';
       if (tick === DOUBLE_SUPLEX.leap) return 'dive';
       break;
   }

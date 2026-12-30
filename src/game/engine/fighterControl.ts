@@ -6,7 +6,7 @@ import {
 import { shoryukenFlightTicks } from '../soyMoves';
 import { animationFor, frameTicks, LORENA_FLIP_GUARD, SPRITE_BAKE_SCALE } from '../sprites/spriteMetadata';
 import { CharacterConfig, FighterRuntime, InputState, MatchState } from '../types';
-import { cueMovement, DAMIAN_KICK_LANDING, setAnim, spawnEffect, triggerCombatShake } from './combatHelpers';
+import { cueAt, cueMovement, DAMIAN_KICK_LANDING, setAnim, spawnEffect, triggerCombatShake } from './combatHelpers';
 import { beginMove, tryStartAttack, tryStartCancelMove } from './commandParser';
 import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y, VISUAL_HITBOX_SCALE } from './constants';
 import { clearInputBuffer, consumeBufferedJump } from './inputBuffer';
@@ -35,7 +35,7 @@ function stepAttackState(
   const m = f.currentMove!;
   if (m.isSpecial) {
     const cue = specialMotion(f, m);
-    if (cue) state.audioEvents.push(cue);
+    if (cue) cueAt(state, cue, f.x);
   }
   const driving = isPiledriver(f) && f.moveHasHit;
   const biting = m.anim === 'biteGrab' && f.moveHasHit;
@@ -107,7 +107,7 @@ function stepAttackState(
       secondaryColor: cfg.fxSecondaryColor,
       framesLeft: m.projectile.lifetime,
     });
-    state.audioEvents.push(f.charId === 'dylan' ? 'discThrow' : f.charId === 'lorena' ? 'kiRelease' : 'waveRelease');
+    cueAt(state, f.charId === 'dylan' ? 'discThrow' : f.charId === 'lorena' ? 'kiRelease' : 'waveRelease', f.x);
   }
 
   // Cancel window from normals into specials or higher-tier chain normals
@@ -516,12 +516,13 @@ export function playKnockdownImpact(state: MatchState, f: FighterRuntime): void 
     // The heavier landing kicks up a second plume at her shoulders.
     spawnEffect(state, 'dust', f.x - 42 * f.facing, GROUND_Y, '#E2E8F0', f.facing);
   }
-  // Keep the contact of a normal landing and add the body impact only on knockdowns.
-  state.audioEvents.push('land', 'slam');
+  cueAt(state, 'land', f.x);
+  cueMovement(state, f, f.pendingFall ?? 'bodyFall');
+  f.pendingFall = undefined;
   const thrower = state.fighters[1 - f.slot];
   if (thrower.state === 'ATTACK' && thrower.currentMove?.isSpecial &&
       thrower.currentMove.isCommandGrab && thrower.moveHasHit) {
-    state.audioEvents.push('ringCrash');
+    cueAt(state, 'ringCrash', f.x);
   }
 }
 
@@ -620,6 +621,7 @@ export function stepFighterControl(
         f.stateFrame = 0;
         f.invulnFrames = 14;
         setAnim(f, 'wakeup', true);
+        cueMovement(state, f, 'getUp');
       }
     }
     return;

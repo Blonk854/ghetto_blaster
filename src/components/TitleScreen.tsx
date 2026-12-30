@@ -108,24 +108,25 @@ export function TitleScreen({
   function toggleMute() {
     if (!soundEngine.toggleMuted()) {
       soundEngine.startTitleMusic(true);
-      soundEngine.playMenuMove();
+      soundEngine.playMenuAction('unmute');
     }
   }
 
   function changeLevel(delta: number) {
     const next = (levels.indexOf(difficulty) + delta + levels.length) % levels.length;
     onChangeDifficulty(levels[next]);
-    soundEngine.playMenuMove();
+    soundEngine.playMenuMove(levels[next]);
   }
 
   function activate(index: number) {
     if (leaving) return;
     soundEngine.unlock();
-    soundEngine.playMenuConfirm();
     if (index === 2) {
+      soundEngine.playMenuAction('open');
       setShowGuide(true);
       return;
     }
+    soundEngine.playMenuConfirm();
     const go = index === 0 ? onStart : onStartDemo;
     if (intro || reducedMotion()) return go();
     soundEngine.stopTitleMusic();
@@ -211,7 +212,7 @@ export function TitleScreen({
           </button>
         )}
       </div>
-      {showGuide && <Guide close={() => { soundEngine.playMenuBack(); setShowGuide(false); }} />}
+      {showGuide && <Guide close={() => { soundEngine.playMenuAction('close'); setShowGuide(false); }} />}
     </main>
   );
 }

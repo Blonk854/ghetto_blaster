@@ -76,8 +76,10 @@ export function MatchView({
         inputMgrRef.current?.clearAll();
         soundEngine.pauseBattleMusic();
         soundEngine.stopAnnouncer();
+        soundEngine.playMenuAction('pause');
       } else {
         soundEngine.unlock();
+        soundEngine.playMenuAction('resume');
         if (!winTransitionedRef.current) {
           soundEngine.resumeBattleMusic(musicStage);
         }
@@ -89,7 +91,7 @@ export function MatchView({
   const handleRestartMatch = useCallback(() => {
     soundEngine.unlock();
     soundEngine.stopAnnouncer();
-    soundEngine.playMenuConfirm();
+    soundEngine.playMenuAction('restart');
     const seed = Date.now() & 0xffff;
     matchRef.current = createMatchState(playerChar, cpuChar, difficulty, isDemo);
     resetMatchCamera(cameraRef.current, matchRef.current);
@@ -149,7 +151,7 @@ export function MatchView({
     const mgr = new KeyboardInputManager();
     inputMgrRef.current = mgr;
     const detach = mgr.attach(() => {
-      if (!completedRef.current) {
+      if (!attract && !completedRef.current) {
         setPauseState(!pausedRef.current);
       }
     });
@@ -204,8 +206,7 @@ export function MatchView({
           }
 
           if (audible) {
-            soundEngine.playMatchCues(matchRef.current);
-            for (const voice of matchRef.current.fighterVoices) soundEngine.playFighterVoice(voice);
+            soundEngine.playMatchCues(matchRef.current, cameraRef.current);
             soundEngine.updateStageAmbience(matchRef.current);
           }
 

@@ -29,14 +29,14 @@ export function VolumeControls({ compact = false }: VolumeControlsProps) {
     soundEngine.unlock();
     setSfxVol(val);
     soundEngine.setSfxVolume(val / 100);
-    soundEngine.playMenuMove();
+    soundEngine.playMenuMove('volume');
   };
 
   const handleToggleMute = () => {
     soundEngine.unlock();
     const nextMuted = soundEngine.toggleMuted();
     if (!nextMuted) {
-      soundEngine.playMenuMove();
+      soundEngine.playMenuAction('unmute');
     }
   };
 

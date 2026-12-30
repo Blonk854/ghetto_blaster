@@ -1,11 +1,13 @@
 import { CHARACTERS } from '../characters';
+import { isCritical } from '../matchFeedback';
 import { CLOTHESLINE_END } from '../damianSpins';
 import {
   airTossSheetTick, biteSheetTick, chestGrabSheetTick, doubleSuplexSheetTick, faceGrabSheetTick, grounderSheetTick, isAirToss, isChestGrab, isDoubleSuplex, isFaceGrab, isGrounder, isPiledriver, piledriverSheetTick,
 } from '../damianThrows';
 import { hurricaneFrame, shoryukenFrame } from '../soyMoves';
 import { animationFor, frameTicks, LORENA_FLIP_DIVE, type SpriteAnimationMeta } from '../sprites/spriteMetadata';
-import { AnimationId, Box, FighterRuntime, MatchState, MoveData, MovementCue } from '../types';
+import { AnimationId, AudioCue, Box, FighterRuntime, MatchState, MoveData, MovementCue } from '../types';
+import type { ThrowCue } from '../audio/throwEffects';
 import { GROUND_Y, VISUAL_HITBOX_SCALE } from './constants';
 import {
   DamageShakeParams,
@@ -15,9 +17,20 @@ import {
   triggerScreenShakePreset,
 } from './screenShake';
 
-export function cueMovement(state: MatchState, f: FighterRuntime, cue: MovementCue): void {
+export function cueAt(state: MatchState, cue: AudioCue, x: number): void {
+  state.audioPositions[state.audioEvents.length] = x;
+  state.audioEvents.push(cue);
+}
+
+export function cueMovement(state: MatchState, f: FighterRuntime, cue: MovementCue | ThrowCue): void {
   state.movementSources[state.audioEvents.length] = f.slot;
   state.audioEvents.push(cue);
+  if (state.phase !== 'FIGHTING' || f.health <= 0) return;
+  if (cue === 'slam' || cue === 'bodyFall') {
+    state.fighterVoices.push({ slot: f.slot, charId: f.charId, call: cue });
+  } else if (cue === 'getUp' && isCritical(f)) {
+    state.fighterVoices.push({ slot: f.slot, charId: f.charId, call: 'recover' });
+  }
 }
 
 const LIGHTNING_KICKS = [5, 6, 7, 6, 5, 7] as const; // high, middle, low

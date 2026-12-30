@@ -457,6 +457,14 @@ export function carryDoubleSuplex(thrower: FighterRuntime, target: FighterRuntim
   target.vy = release ? 40 : 0;
 }
 
+// Keep the knockout banner, crowd and announcer on the same impact frame.
+export function waitingForThrowImpact(winner: FighterRuntime, loser: FighterRuntime): boolean {
+  if (isPiledriver(winner) && winner.stateFrame < PILEDRIVER.impact) return true;
+  if (isGroundedThrow(winner) && winner.stateFrame < groundedThrow(winner).impact) return true;
+  if (isFaceGrab(winner) && winner.stateFrame < FACE_GRAB.shove) return true;
+  return !!loser.bodyToss && (isAirToss(winner) || loser.bodyToss.flight !== undefined);
+}
+
 /** Throws in which Damian stays low after the impact and gets up on his own clock. */
 export function isGroundedThrow(f: FighterRuntime): boolean {
   return isSuplex(f) || isGrounder(f) || isChestGrab(f) || isAtomicDrop(f) || isDoubleSuplex(f);

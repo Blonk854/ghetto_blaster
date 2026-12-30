@@ -1,7 +1,7 @@
 import { CHARACTERS } from '../characters';
 import { SOY_CLOSE_RANGE, soyNormal } from '../soyMoves';
 import { FighterRuntime, InputState, MatchState, MoveData } from '../types';
-import { setAnim } from './combatHelpers';
+import { cueAt, cueMovement, setAnim } from './combatHelpers';
 import { specialStart } from './specialAudio';
 import { CHARGE_RELEASE_WINDOW, CHARGE_REQUIRED_FRAMES, GROUND_Y } from './constants';
 import {
@@ -144,15 +144,16 @@ export function beginMove(state: MatchState, f: FighterRuntime, move: MoveData):
   const heavySwing = move.id.endsWith('H') || move.id === 'crouchA2' || move.id === 'airA2';
   if (!move.isCommandGrab && (move.isSpecial || heavySwing)) {
     state.fighterVoices.push({
-      slot: f.slot, charId: f.charId, call: move.id === 'special1' ? 'special' : 'effort',
+      slot: f.slot, charId: f.charId, call: move.id === 'special1' ? 'special' : move.isSpecial ? 'power' : 'effort',
     });
   }
   if (move.isSpecial) {
-    state.audioEvents.push(specialStart(f.charId, move.id));
-  } else if (heavySwing) {
-    state.audioEvents.push('swingHeavy');
+    cueAt(state, specialStart(f.charId, move.id), f.x);
+  } else if (move.isCommandGrab) {
+    cueMovement(state, f, 'throwReach');
   } else {
-    state.audioEvents.push('swingLight');
+    state.strikeSources[state.audioEvents.length] = { attacker: f.charId, move };
+    cueAt(state, heavySwing ? 'swingHeavy' : 'swingLight', f.x);
   }
 }
 

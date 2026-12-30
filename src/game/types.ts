@@ -1,6 +1,9 @@
 import type { ScreenShakeState } from './engine/screenShake';
 import type { SpecialEffect } from './audio/specialEffects';
 import type { RoundEffect } from './audio/roundEffects';
+import type { ThrowCue } from './audio/throwEffects';
+import type { CollisionEffect } from './audio/strikeEffects';
+import type { FeedbackCue } from './matchFeedback';
 
 export type CharacterId = 'soy' | 'damian' | 'dylan' | 'lorena';
 
@@ -288,6 +291,8 @@ export type FighterStateKind =
   | 'DEFEAT';
 
 export interface FighterRuntime {
+  /** Cleared on floor contact, even when a throw releases before the landing. */
+  pendingFall?: 'bodyFall' | 'slam';
   /** Defender's offset at the catch, and the tick of release relative to that catch. */
   bodyToss?: { dx: number; dy: number; releaseTick: number; slamImpactTick?: number; dylanRotation?: number; standing?: boolean; flight?: number };
   opponentDistance?: number;
@@ -439,30 +444,43 @@ export interface MatchState {
   isMatchWinningFinish: boolean;
   slowMoFrames: number;
   audioEvents: AudioCue[];
-  /** Fighter slot by audioEvents index, only for sounds made by a moving fighter. */
+  /** World positions for cues emitted at a specific point, indexed by audioEvents. */
+  audioPositions: (number | undefined)[];
+  healthWarning?: { side: 0 | 1 | 'both'; next: number; last?: number };
+  /** Fighter slot by audioEvents index for movement, throws and HUD feedback. */
   movementSources: (0 | 1 | undefined)[];
+  /** Strike responsible for each swing, hit or guard, indexed like movementSources. */
+  strikeSources: (StrikeSource | undefined)[];
   fighterVoices: FighterVoice[];
   isDemo?: boolean;
 }
 
+export type StrikeSource =
+  | { attacker: CharacterId; move: MoveData }
+  | { collision: CollisionEffect; x: number }
+  | 'projectile';
+
 export interface FighterVoice {
   slot: 0 | 1;
   charId: CharacterId;
-  call: 'effort' | 'hurt' | 'special' | 'grab';
+  call: 'effort' | 'power' | 'special' | 'grab' | 'hurt' | 'hurtHeavy'
+    | 'brace' | 'bodyFall' | 'slam' | 'recover';
 }
 
 export type MovementCue = 'step' | 'jump' | 'land' | 'wallJump' | 'wallPush';
 
 export type AudioCue =
   | MovementCue
+  | FeedbackCue
+  | ThrowCue
   | 'swingLight'
   | 'swingHeavy'
   | 'hitLight'
   | 'hitHeavy'
-  | 'grab'
   | 'bite'
-  | 'slam'
   | 'block'
+  | 'armor'
+  | 'projectileClash'
   | 'special'
   | SpecialEffect
   | 'dylanHit'
@@ -473,4 +491,6 @@ export type AudioCue =
   | 'announcerRound3'
   | 'announcerFight'
   | 'announcerKo'
+  | 'announcerThrowKo'
+  | 'announcerDraw'
   | 'announcerWinner';

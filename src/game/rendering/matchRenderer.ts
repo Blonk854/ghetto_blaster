@@ -1,7 +1,7 @@
 import { CHARACTERS } from '../characters';
 import {
-  airTossPose, airTossTurn, bellyUp, chestHold, chestPhase, DOUBLE_SUPLEX, doubleSuplexPose, downedFrames, FACE_GRAB, faceGrabLift, groundedThrow, isAirToss, isChestGrab, isDoubleSuplex, isFaceGrab, isGrounder, isGroundedThrow, isPiledriver, PILEDRIVER, standingBelt, suplexDrop,
-  tippedPose,
+  airTossPose, airTossTurn, bellyUp, chestHold, chestPhase, DOUBLE_SUPLEX, doubleSuplexPose, downedFrames, faceGrabLift, isAirToss, isChestGrab, isDoubleSuplex, isGrounder, isGroundedThrow, isPiledriver, PILEDRIVER, standingBelt, suplexDrop,
+  tippedPose, waitingForThrowImpact,
 } from '../damianThrows';
 import { applyCameraToContext, isOverheadVictory, MatchCameraState } from '../engine/camera';
 import { applyScreenShakeToContext, screenShake } from '../engine/screenShake';
@@ -785,10 +785,7 @@ export function renderMatchScene(
       const winner = state.fighters[o.winner];
       const loser = state.fighters[1 - o.winner];
       // Keep the inverted fighter visible through both spins before announcing the slam.
-      if (isPiledriver(winner) && winner.stateFrame < PILEDRIVER.impact) return;
-      if (isGroundedThrow(winner) && winner.stateFrame < groundedThrow(winner).impact) return;
-      if (isFaceGrab(winner) && winner.stateFrame < FACE_GRAB.shove) return;
-      if (loser.bodyToss && (isAirToss(winner) || loser.bodyToss.flight !== undefined)) return;
+      if (waitingForThrowImpact(winner, loser)) return;
       const winName = CHARACTERS[winner.charId].name.toUpperCase();
       ctx.save();
       if (overheadVictory && loser.charId === 'lorena' && winner.charId !== 'lorena' && winner.charId !== 'damian') {

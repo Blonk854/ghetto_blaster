@@ -1,4 +1,5 @@
 import { CharacterId } from '../types';
+import { DuckingBus } from './combatMix';
 import { createMusicMix } from './musicMix';
 
 export type VictoryOutcome = 0 | 1 | 'DRAW';
@@ -792,8 +793,7 @@ export class BackgroundMusicEngine {
   private destination: AudioNode | null = null;
   private noiseBuffer: AudioBuffer | null = null;
 
-  private masterBus: GainNode | null = null;
-  private duckGain: GainNode | null = null;
+  private masterBus?: DuckingBus;
   private battleBus: GainNode | null = null;
   private victoryBus: GainNode | null = null;
   private mix?: ReturnType<typeof createMusicMix>;
@@ -814,7 +814,6 @@ export class BackgroundMusicEngine {
   private nextVictoryNoteTime = 0;
 
   private schedulerTimer: ReturnType<typeof setInterval> | null = null;
-  private duckTimeout: ReturnType<typeof setTimeout> | null = null;
   private musicMuted = false;
 
   private ensureAudioGraph(
@@ -837,26 +836,17 @@ export class BackgroundMusicEngine {
     compressor.attack.value = 0.004;
     compressor.release.value = 0.14;
 
-    const duckGain = ctx.createGain();
-    duckGain.gain.value = 1;
-
-    const masterBus = ctx.createGain();
-    masterBus.gain.value = 1;
-
     const battleBus = ctx.createGain();
     battleBus.gain.value = 1;
 
     const victoryBus = ctx.createGain();
     victoryBus.gain.value = 0;
 
-    battleBus.connect(duckGain);
-    victoryBus.connect(duckGain);
-    duckGain.connect(compressor);
-    compressor.connect(masterBus);
-    masterBus.connect(destination);
-
-    this.masterBus = masterBus;
-    this.duckGain = duckGain;
+    battleBus.connect(compressor);
+    victoryBus.connect(compressor);
+    // Duck after compression so the compressor doesn't compensate for the dip.
+    this.masterBus = new DuckingBus(ctx, destination);
+    compressor.connect(this.masterBus.input);
     this.battleBus = battleBus;
     this.victoryBus = victoryBus;
   }
@@ -935,6 +925,7 @@ export class BackgroundMusicEngine {
 
   private startLoop(ctx: AudioContext, track: StageTrack | typeof TITLE_TRACK, stageId: CharacterId | null) {
     this.mix = undefined;
+    this.masterBus?.reset();
     this.activeStage = stageId;
     this.currentTrack = track;
     this.arrangementVariant = Math.floor(Math.random() * 3);
@@ -951,6 +942,7 @@ export class BackgroundMusicEngine {
 
   public pauseBattleMusic(): void {
     if (this.mode !== 'battle') return;
+    this.masterBus?.reset();
     this.mode = 'paused';
     this.rampBus(this.battleBus, 0, 0.03);
     this.stopScheduler();
@@ -958,6 +950,7 @@ export class BackgroundMusicEngine {
 
   public stopBattleMusic(): void {
     if (this.mode === 'battle' || this.mode === 'paused') {
+      this.masterBus?.reset();
       this.mix = undefined;
       this.mode = 'idle';
       this.currentTrack = null;
@@ -983,10 +976,9 @@ export class BackgroundMusicEngine {
 
     // Smoothly fade out the stage battle loop and resolve with a warm cymbal swell
     this.rampBus(this.battleBus, 0, 0.22);
-    if (this.duckGain && this.ctx) {
-      this.duckGain.gain.cancelScheduledValues(this.ctx.currentTime);
-      this.duckGain.gain.setTargetAtTime(1, this.ctx.currentTime, 0.04);
-    }
+    this.masterBus?.reset();
+    // Leave space for the winner call as the victory loop enters.
+    if (winner !== 'DRAW') this.masterBus?.duck(0.59, 0.96);
 
     const vTrack = VICTORY_TRACKS[winner];
     this.mix = undefined;
@@ -1019,6 +1011,7 @@ export class BackgroundMusicEngine {
   }
 
   public stopAll(): void {
+    this.masterBus?.reset();
     this.mix = undefined;
     this.mode = 'idle';
     this.currentTrack = null;
@@ -1030,20 +1023,8 @@ export class BackgroundMusicEngine {
     this.stopScheduler();
   }
 
-  public duck(factor = 0.48, durationSec = 0.7): void {
-    if (!this.ctx || !this.duckGain || this.mode !== 'battle') return;
-    const now = this.ctx.currentTime;
-    this.duckGain.gain.cancelScheduledValues(now);
-    this.duckGain.gain.setTargetAtTime(Math.max(0.15, Math.min(1, factor)), now, 0.02);
-    if (this.duckTimeout !== null) {
-      clearTimeout(this.duckTimeout);
-    }
-    this.duckTimeout = setTimeout(() => {
-      if (this.ctx && this.duckGain) {
-        this.duckGain.gain.setTargetAtTime(1, this.ctx.currentTime, 0.12);
-      }
-      this.duckTimeout = null;
-    }, Math.round(durationSec * 1000));
+  public duck(factor: number, durationSec: number): void {
+    if (this.mode === 'battle') this.masterBus?.duck(factor, durationSec);
   }
 
   public syncClockOnUnlock(): void {

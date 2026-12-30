@@ -55,7 +55,7 @@ export function StageSelect({
   function select(next: StageChoice) {
     if (busy || next === choice) return;
     soundEngine.unlock();
-    soundEngine.playMenuMove();
+    soundEngine.playMenuMove('stage');
     setChoice(next);
   }
 
@@ -87,12 +87,12 @@ export function StageSelect({
       index = (index + 1) % stages.length;
       setChoice(steps ? stages[index] : result);
       if (steps) {
-        soundEngine.playMenuMove();
+        soundEngine.playMenuMove('roll');
         timer.current = window.setTimeout(advance, 50 + 100 / steps);
       } else if (confirmAfter) {
         lock(result);
       } else {
-        soundEngine.playMenuConfirm();
+        soundEngine.playMenuAction('randomPick');
         setPhase('select');
       }
     }

@@ -46,11 +46,10 @@ export class KeyboardInputManager {
 
     if (e.repeat) return;
 
-    if (code === 'Escape') {
-      if (this.activeGameplayFocus) {
-        e.preventDefault();
-        this.onPauseRequested?.();
-      }
+    // Escape also resumes while the pause menu owns focus.
+    if (code === 'Escape' && !e.defaultPrevented) {
+      e.preventDefault();
+      this.onPauseRequested?.();
       return;
     }
 

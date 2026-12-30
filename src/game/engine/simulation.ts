@@ -1,5 +1,6 @@
 import { CHARACTERS } from '../characters';
-import { isFaceGrab, playsOut } from '../damianThrows';
+import { cueMatchFeedback } from '../matchFeedback';
+import { isFaceGrab, playsOut, waitingForThrowImpact } from '../damianThrows';
 import { animationFor, frameTicks } from '../sprites/spriteMetadata';
 import { CharacterId, Difficulty, FighterRuntime, InputState, MatchState, RoundOutcome } from '../types';
 import { resolveCombatCollisions, resolvePushboxesAndBounds } from './combatCollision';
@@ -97,7 +98,9 @@ export function createMatchState(
     isMatchWinningFinish: false,
     slowMoFrames: 0,
     audioEvents: [],
+    audioPositions: [],
     movementSources: [],
+    strikeSources: [],
     fighterVoices: [],
     isDemo,
   };
@@ -108,6 +111,7 @@ function resetForNextRound(state: MatchState): void {
   const p2Char = state.fighters[1].charId;
   screenShake.reset();
   state.roundNumber += 1;
+  state.healthWarning = undefined;
   state.phase = 'INTRO';
   state.phaseFrame = 0;
   state.timerSeconds = 99;
@@ -154,6 +158,7 @@ function enterVictory(f: FighterRuntime, roundNumber: number): void {
 
 function enterKnockout(f: FighterRuntime): void {
   f.state = 'KNOCKDOWN';
+  f.pendingFall ??= 'bodyFall';
   setAnim(f, f.charId === 'damian' ? 'knockout' : 'knockdown');
   if ((f.charId !== 'lorena' && f.charId !== 'damian') || f.bodyToss) return;
   // A lethal jab or chip hit may have no launch of its own.
@@ -238,9 +243,13 @@ function finalizeRoundOutcome(state: MatchState, outcome: RoundOutcome): void {
     }
     const dir = outcome.kind === 'KO' ? state.fighters[outcome.winner].facing : 1;
     triggerCombatShake(state, isMatchWinningBlow ? 'winningBlow' : 'ko', dir);
-    state.audioEvents.push('ko', 'announcerKo');
+    if (outcome.kind === 'DOUBLE_KO' ||
+        !waitingForThrowImpact(state.fighters[outcome.winner], state.fighters[1 - outcome.winner])) {
+      state.audioEvents.push('ko', 'announcerKo');
+    }
   } else {
     state.audioEvents.push('roundBanner');
+    if (outcome.kind === 'TIME_DRAW') state.audioEvents.push('announcerDraw');
   }
 }
 
@@ -278,10 +287,28 @@ function advanceWalkByDistance(f: FighterRuntime, previousX: number): boolean {
   return f.animFrame === 4 || f.animFrame === 20;
 }
 
+// A grounded sweep can play the entire fall in the painted cells. In that
+// case there is no gravity landing to consume the pending contact.
+function advanceWithFallAudio(state: MatchState, f: FighterRuntime): boolean {
+  const advanced = advanceAnimation(f);
+  if (!advanced) return false;
+  if (f.animId === 'wakeup' && f.animFrame === animationFor(f.charId, 'wakeup').frameCount - 1) {
+    cueMovement(state, f, 'footPlant');
+  }
+  if (f.pendingFall && f.animId === 'knockdown' && f.y >= GROUND_Y && !f.bodyToss &&
+      f.animFrame === (f.charId === 'soy' ? 2 : 3)) {
+    cueMovement(state, f, f.pendingFall);
+    f.pendingFall = undefined;
+  }
+  return true;
+}
+
 export function stepMatch(state: MatchState, p1Input: InputState, p2Input: InputState): void {
   state.frameCount += 1;
   state.audioEvents = [];
+  state.audioPositions.length = 0;
   state.movementSources.length = 0;
+  state.strikeSources.length = 0;
   state.fighterVoices = [];
 
   stepScreenShake(state.shake);
@@ -350,6 +377,9 @@ export function stepMatch(state: MatchState, p1Input: InputState, p2Input: Input
 
   if (state.phase === 'ROUND_END') {
     state.phaseFrame += 1;
+    const ko = state.lastRoundOutcome;
+    const waiting = ko?.kind === 'KO' &&
+      waitingForThrowImpact(state.fighters[ko.winner], state.fighters[1 - ko.winner]);
     const tossed = state.fighters.find(f => f.bodyToss);
     // Damian finishes his close throws before he celebrates.
     const rising = tossed ? undefined : state.fighters.find(f => playsOut(f) && f.moveHasHit && f.health > 0);
@@ -404,9 +434,12 @@ export function stepMatch(state: MatchState, p1Input: InputState, p2Input: Input
       }
       // A finishing throw just entered the first victory pose on this step.
       if (tossed && !tossed.bodyToss && (f.charId === 'dylan' || f.charId === 'damian') && f.animId === f.victoryAnim) continue;
-      advanceAnimation(f);
+      advanceWithFallAudio(state, f);
     }
 
+    if (waiting && !waitingForThrowImpact(state.fighters[ko.winner], state.fighters[1 - ko.winner])) {
+      state.audioEvents.push('ko', 'announcerThrowKo');
+    }
     const targetRoundEndFrames =
       state.isMatchWinningFinish && state.lastRoundOutcome?.kind === 'KO'
         ? MATCH_WIN_ROUND_END_FRAMES
@@ -489,7 +522,7 @@ export function stepMatch(state: MatchState, p1Input: InputState, p2Input: Input
       if (advanceWalkByDistance(f, f === f1 ? startX1 : startX2)) cueMovement(state, f, 'step');
       continue;
     }
-    const advanced = advanceAnimation(f);
+    const advanced = advanceWithFallAudio(state, f);
     if (
       advanced &&
       (f.state === 'WALK_FWD' || f.state === 'WALK_BACK') &&
@@ -539,6 +572,7 @@ export function stepMatch(state: MatchState, p1Input: InputState, p2Input: Input
       }
     }
   }
+  if (state.phase === 'FIGHTING') cueMatchFeedback(state);
 }
 
 export { ARENA_LEFT, ARENA_RIGHT, GROUND_Y, STAGE_HEIGHT, STAGE_WIDTH, getFighterHurtbox };

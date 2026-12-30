@@ -1,12 +1,19 @@
-import { AudioCue, CharacterId, FighterVoice, type FighterRuntime, type MatchState } from '../types';
+import { AudioCue, CharacterId, type FighterRuntime, type MatchState, type StrikeSource } from '../types';
 import type { ArenaId } from '../venues';
+import { ProjectileAudio, screenPan, spatialInput, type AudioCamera } from './spatialAudio';
+import { createOutputMix, MIX } from './outputMix';
+import { COMBAT_MIX } from './combatMix';
 import { StageAmbience } from './stageAmbience';
 import { SpecialEffects } from './specialEffects';
 import { MovementEffects } from './movementEffects';
+import { StrikeEffects } from './strikeEffects';
+import { ThrowEffects } from './throwEffects';
+import { FeedbackEffects } from './feedbackEffects';
 import { RoundEffects, roundCue } from './roundEffects';
-import { VoiceBank } from './voiceBank';
+import { VoiceBank, type RecordedCall } from './voiceBank';
+import { CabinetEffects, DIFFICULTY_RATE, type MenuAction, type MenuMove } from './cabinetEffects';
 import { ScreenEffects } from './screenEffects';
-import { AnnouncerClip, AnnouncerSynth } from './announcerSynth';
+import { AnnouncerSynth } from './announcerSynth';
 import {
   BackgroundMusicEngine,
   MusicMode,
@@ -21,9 +28,9 @@ const STORAGE_MUTED_KEY = 'gb2_audio_muted';
 
 type DylanSample = 'discGolf' | 'discThrow' | 'dylanHit';
 type SelectSide = 'P1' | 'CPU';
+type CueSource = { fighter?: FighterRuntime; strike?: StrikeSource; pan?: number };
+type SynthTarget = 'sfx' | { sfxPan: number } | AudioNode;
 
-// Start and length in seconds within the one-second cabinet recording.
-const CABINET = { click: [0, 0.15], token: [0.15, 0.45], lock: [0.6, 0.4] } as const;
 const FIGHTER_PITCH: Record<CharacterId, number> = { soy: 440, damian: 294, dylan: 659, lorena: 554 };
 const DYLAN_SCREAM_CHANCE = 0.2;
 const DYLAN_SCREAM_COOLDOWN_SECONDS = 3;
@@ -40,7 +47,12 @@ const PITCH_SPREADS: Partial<Record<AudioCue, number>> = {
   grab: 0.08,
   bite: 0.12,
   slam: 0.07,
+  bodyFall: 0.07,
+  getUp: 0.1,
+  footPlant: 0.1,
   block: 0.11,
+  armor: 0.09,
+  projectileClash: 0.08,
   special: 0.06,
 };
 
@@ -75,10 +87,12 @@ export type ResultCall = 'you-win' | 'you-lose' | 'draw' | 'victory';
 class SoundEngine {
   private ctx: AudioContext | null = null;
   private sfxGain: GainNode | null = null;
+  private callGain: GainNode | null = null;
   private impactBus: WaveShaperNode | null = null;
   private musicGain: GainNode | null = null;
   private noiseBuffer: AudioBuffer | null = null;
-  private cabinet?: AudioBuffer;
+  private cabinet?: CabinetEffects;
+  private nextVolumeAt = 0;
   private nextCursorAt = 0;
   private dylanSounds: Partial<Record<DylanSample, AudioBuffer>> = {};
   private nextDylanScreamAt = 0;
@@ -87,8 +101,12 @@ class SoundEngine {
   private voices?: VoiceBank;
   private screens?: ScreenEffects;
   private ambience?: StageAmbience;
+  private flights?: ProjectileAudio;
   private specials?: SpecialEffects;
   private movement?: MovementEffects;
+  private strikes?: StrikeEffects;
+  private throws?: ThrowEffects;
+  private feedback?: FeedbackEffects;
   private rounds?: RoundEffects;
   private music = new BackgroundMusicEngine();
   private titleCall?: Promise<AudioBuffer | undefined>;
@@ -121,7 +139,8 @@ class SoundEngine {
     this.music.setMuted(this.muted || this.musicVolume <= 0.005);
     if (!this.ctx) return;
     const targetSfx = this.muted ? 0 : this.sfxVolume;
-    const targetMusic = this.muted ? 0 : this.musicVolume * 0.42;
+    if (targetSfx <= 0.005) this.flights?.stop();
+    const targetMusic = this.muted ? 0 : this.musicVolume * MIX.music;
     if (this.sfxGain) {
       this.sfxGain.gain.setTargetAtTime(targetSfx, this.ctx.currentTime, 0.015);
     }
@@ -146,27 +165,18 @@ class SoundEngine {
       if (!AudioCtx) return false;
       this.ctx = new AudioCtx();
 
-      this.sfxGain = this.ctx.createGain();
+      const mix = createOutputMix(this.ctx);
+      this.sfxGain = mix.sfx;
+      this.musicGain = mix.music;
+      this.callGain = mix.calls;
       this.sfxGain.gain.value = this.muted ? 0 : this.sfxVolume;
-      // Combined hit, K.O. and voice peaks can exceed full scale at maximum SFX volume.
-      // Leave normal levels untouched and soften only the last 20% of the range.
-      const peakGuard = this.ctx.createWaveShaper();
-      peakGuard.curve = Float32Array.from({ length: 1025 }, (_, i) => {
-        const x = i / 512 - 1;
-        if (Math.abs(x) <= 0.8) return x;
-        return Math.sign(x) * (0.8 + 0.14 * Math.tanh((Math.abs(x) - 0.8) / 0.14));
-      });
-      this.sfxGain.connect(peakGuard).connect(this.ctx.destination);
+      this.musicGain.gain.value = this.muted ? 0 : this.musicVolume * MIX.music;
 
       // Round off peaks where several contacts stack. Keep voices and music out of this bus.
       this.impactBus = this.ctx.createWaveShaper();
       this.impactBus.curve = Float32Array.from({ length: 1025 }, (_, i) =>
         0.78 * Math.tanh(1.7 * (i / 512 - 1)));
       this.impactBus.connect(this.sfxGain);
-
-      this.musicGain = this.ctx.createGain();
-      this.musicGain.gain.value = this.muted ? 0 : this.musicVolume * 0.42;
-      this.musicGain.connect(this.ctx.destination);
 
       // Shared white-noise buffer for punches, kicks, and snare
       const sampleRate = this.ctx.sampleRate;
@@ -176,16 +186,15 @@ class SoundEngine {
         data[i] = Math.random() * 2 - 1;
       }
       this.noiseBuffer = buf;
-      const ctx = this.ctx;
-      void fetch('/assets/audio/menu/cabinet.wav')
-        .then(response => response.ok ? response.arrayBuffer() : undefined)
-        .then(bytes => bytes && ctx.decodeAudioData(bytes))
-        .then(buffer => { this.cabinet = buffer; })
-        .catch(() => { /* The synth layers play immediately even without the recording. */ });
-      this.voices = new VoiceBank(this.ctx, this.sfxGain);
+      this.flights = new ProjectileAudio(this.ctx, buf, this.sfxGain);
+      this.cabinet = new CabinetEffects(this.ctx);
+      this.voices = new VoiceBank(this.ctx, this.sfxGain, this.callGain);
       this.screens = new ScreenEffects(this.ctx, this.sfxGain);
       this.specials = new SpecialEffects(this.ctx, this.sfxGain);
       this.movement = new MovementEffects(this.ctx, this.sfxGain);
+      this.strikes = new StrikeEffects(this.ctx, this.impactBus);
+      this.throws = new ThrowEffects(this.ctx, this.impactBus);
+      this.feedback = new FeedbackEffects(this.ctx, this.sfxGain);
       this.rounds = new RoundEffects(this.ctx, this.sfxGain);
       void this.loadDylanSound(this.ctx, 'discGolf', 'disc-golf.wav');
       void this.loadDylanSound(this.ctx, 'discThrow', 'disc-throw.wav');
@@ -289,7 +298,7 @@ class SoundEngine {
     duration: number,
     type: OscillatorType,
     gainPeak: number,
-    target: 'sfx' | AudioNode,
+    target: SynthTarget,
     delay = 0
   ): void {
     if (!this.ctx || !this.sfxGain) return;
@@ -298,7 +307,7 @@ class SoundEngine {
     const g = this.ctx.createGain();
     osc.type = type;
     osc.frequency.setValueAtTime(Math.max(20, freqStart), now);
-    const impact = target !== 'sfx';
+    const impact = target !== 'sfx' && !('sfxPan' in target);
     if (freqEnd !== freqStart) {
       osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), now + (impact ? duration * 0.32 : duration));
     }
@@ -307,7 +316,7 @@ class SoundEngine {
     if (impact) g.gain.exponentialRampToValueAtTime(gainPeak * 0.32, now + duration * 0.34);
     g.gain.exponentialRampToValueAtTime(0.0001, now + duration);
     osc.connect(g);
-    g.connect(impact ? target : this.sfxGain);
+    g.connect(impact ? target : spatialInput(this.ctx, this.sfxGain, target === 'sfx' ? undefined : target.sfxPan));
     osc.start(now);
     osc.stop(now + duration + 0.02);
   }
@@ -317,7 +326,7 @@ class SoundEngine {
     filterFreq: number,
     filterType: BiquadFilterType,
     gainPeak: number,
-    target: 'sfx' | AudioNode,
+    target: SynthTarget,
     delay = 0,
     playbackRate = 1,
     pan = 0
@@ -333,7 +342,7 @@ class SoundEngine {
     filter.frequency.setValueAtTime(Math.max(80, Math.min(18000, filterFreq)), now);
 
     const g = this.ctx.createGain();
-    const impact = target !== 'sfx';
+    const impact = target !== 'sfx' && !('sfxPan' in target);
     if (impact) {
       g.gain.setValueAtTime(0, now);
       g.gain.linearRampToValueAtTime(gainPeak, now + 0.0007);
@@ -345,7 +354,7 @@ class SoundEngine {
 
     src.connect(filter);
     filter.connect(g);
-    const output = impact ? target : this.sfxGain;
+    const output = impact ? target : spatialInput(this.ctx, this.sfxGain, target === 'sfx' ? undefined : target.sfxPan);
     if (pan && this.ctx.createStereoPanner) {
       const stereo = this.ctx.createStereoPanner();
       stereo.pan.setValueAtTime(pan, now);
@@ -360,24 +369,25 @@ class SoundEngine {
     src.stop(now + duration + 0.02);
   }
 
-  private mixImpact(cue: 'hitLight' | 'hitHeavy' | 'block' | 'grab' | 'bite' | 'slam', p: number): void {
+  private mixImpact(cue: 'hitLight' | 'hitHeavy' | 'block' | 'grab' | 'bite' | 'slam', p: number, pan?: number): void {
     if (!this.ctx || !this.impactBus) return;
+    const output = spatialInput(this.ctx, this.impactBus, pan);
     // Keep the existing tone and filtered noise layers. Roll off the buzzy upper harmonics
     // of the tone and let the short, brighter noise carry the initial contact.
     const body = this.ctx.createBiquadFilter();
     body.type = 'lowpass';
     body.frequency.value = (cue === 'block' ? 1700 : cue === 'bite' ? 760 : cue === 'slam' ? 180 : 340) * p;
-    body.connect(this.impactBus);
+    body.connect(output);
     // A quieter second edge separates the glove catch, jaw closure and floor rebound.
     const echo = cue === 'grab' ? 0.045 : cue === 'bite' ? 0.023 : cue === 'slam' ? 0.064 : 0;
-    const attack = echo ? this.ctx.createGain() : this.impactBus;
+    const attack = echo ? this.ctx.createGain() : output;
     if (echo) {
-      attack.connect(this.impactBus);
+      attack.connect(output);
       const delay = this.ctx.createDelay(0.1);
       delay.delayTime.value = echo / p;
       const wet = this.ctx.createGain();
       wet.gain.value = cue === 'slam' ? 0.28 : 0.56;
-      attack.connect(delay).connect(wet).connect(this.impactBus);
+      attack.connect(delay).connect(wet).connect(output);
     }
 
     switch (cue) {
@@ -412,9 +422,9 @@ class SoundEngine {
   private menuOutput(cursor = false, side?: SelectSide): AudioNode | undefined {
     if (!this.ensureContext() || !this.ctx || !this.sfxGain || this.muted || !this.sfxVolume) return;
     if (cursor) {
-      // A volume slider or held arrow key can emit several moves per audio frame.
+      // Leave space for shuffle steps while limiting held navigation keys.
       if (this.ctx.currentTime < this.nextCursorAt) return;
-      this.nextCursorAt = this.ctx.currentTime + 0.032;
+      this.nextCursorAt = this.ctx.currentTime + 0.05;
     }
     if (!side) return this.sfxGain;
     const pan = this.ctx.createStereoPanner();
@@ -423,24 +433,26 @@ class SoundEngine {
     return pan;
   }
 
-  private playCabinet(output: AudioNode, cue: keyof typeof CABINET, level: number, rate = 1, delay = 0) {
-    if (!this.ctx || !this.cabinet) return;
-    const [offset, length] = CABINET[cue];
-    const source = this.ctx.createBufferSource();
-    const gain = this.ctx.createGain();
-    source.buffer = this.cabinet;
-    source.playbackRate.value = rate;
-    gain.gain.value = level;
-    source.connect(gain).connect(output);
-    source.start(this.ctx.currentTime + delay, offset, length);
+  public playMenuMove(move: MenuMove = 'cursor'): void {
+    const out = this.menuOutput(move !== 'volume');
+    if (!out || !this.ctx) return;
+    // Slider drags can fire every pointer frame. Don't suppress the next menu action.
+    if (move === 'volume') {
+      if (this.ctx.currentTime < this.nextVolumeAt) return;
+      this.nextVolumeAt = this.ctx.currentTime + 0.09;
+    }
+    const difficulty = move === 'easy' || move === 'medium' || move === 'hard';
+    const rate = difficulty ? DIFFICULTY_RATE[move] : move === 'volume' ? 0.8 + 0.4 * this.sfxVolume : 1;
+    if (this.cabinet?.play(out, difficulty ? 'difficulty' : move, rate)) return;
+    this.playTone(760 * rate, 1040 * rate, 0.064, 'sine', 0.13, out);
+    this.playTone(340, 190, 0.04, 'triangle', 0.10, out);
   }
 
-  public playMenuMove(): void {
-    const out = this.menuOutput(true);
-    if (!out) return;
-    this.playCabinet(out, 'click', 0.16, 1.85);
-    this.playTone(760, 1040, 0.064, 'sine', 0.13, out);
-    this.playTone(340, 190, 0.04, 'triangle', 0.10, out);
+  public playMenuAction(action: MenuAction): void {
+    const out = this.menuOutput();
+    if (!out || this.cabinet?.play(out, action)) return;
+    const down = action === 'pause' || action === 'close';
+    this.playTone(down ? 690 : 310, down ? 310 : 690, 0.15, 'triangle', 0.19, out);
   }
 
   public startTitleMusic(announce = false): void {
@@ -461,8 +473,11 @@ class SoundEngine {
   public playTitleHit(final: boolean) {
     const ctx = this.ctx;
     if (!ctx || ctx.state !== 'running' || this.muted || this.music.getMode() !== 'title') return;
-    this.playNoise(0.25, final ? 3200 : 850, 'bandpass', 0.36, 'sfx');
-    this.playTone(final ? 210 : 125, 33, 0.36, 'sine', 0.45, 'sfx');
+    if (!this.sfxVolume || !this.sfxGain) return;
+    if (!this.cabinet?.play(this.sfxGain, final ? 'logo' : 'title')) {
+      this.playNoise(0.25, final ? 3200 : 850, 'bandpass', 0.36, 'sfx');
+      this.playTone(final ? 210 : 125, 33, 0.36, 'sine', 0.45, 'sfx');
+    }
     if (final) this.announceTitle();
   }
 
@@ -472,10 +487,10 @@ class SoundEngine {
     if (!ctx || this.titleAnnounced || this.muted || !this.sfxVolume) return;
     this.titleAnnounced = true;
     void this.titleCall?.then(buffer => {
-      if (!buffer || this.muted || !this.sfxGain || this.music.getMode() !== 'title') return;
+      if (!buffer || this.muted || !this.callGain || this.music.getMode() !== 'title') return;
       const voice = ctx.createBufferSource();
       voice.buffer = buffer;
-      voice.connect(this.sfxGain);
+      voice.connect(this.callGain);
       voice.start();
       this.titleVoice = voice;
     });
@@ -491,7 +506,7 @@ class SoundEngine {
   public playMenuConfirm(): void {
     const out = this.menuOutput();
     if (!out) return;
-    this.playCabinet(out, 'token', 0.17, 1.65);
+    if (this.cabinet?.play(out, 'confirm')) return;
     this.playTone(480, 523, 0.10, 'triangle', 0.21, out);
     this.playTone(784, 784, 0.21, 'triangle', 0.22, out, 0.055);
     this.playTone(1568, 1568, 0.14, 'sine', 0.075, out, 0.056);
@@ -501,7 +516,7 @@ class SoundEngine {
     const out = this.menuOutput(true, side);
     if (!out) return;
     const pitch = FIGHTER_PITCH[id];
-    this.playCabinet(out, 'click', rolling ? 0.13 : 0.22, rolling ? 2 : 1.35);
+    if (this.cabinet?.play(out, rolling ? 'roll' : id, rolling ? 0.8 + pitch / 1800 : 1)) return;
     this.playTone(pitch * 0.8, pitch, rolling ? 0.075 : 0.14, 'triangle', rolling ? 0.13 : 0.21, out);
     if (!rolling) {
       this.playTone(pitch * 2, pitch * 2, 0.088, 'sine', 0.075, out, 0.008);
@@ -514,20 +529,22 @@ class SoundEngine {
     if (!out || !this.sfxGain) return;
     const right = next === 'CPU';
     this.playNoise(0.16, 2200, 'bandpass', 0.24, this.sfxGain, 0, 1, right ? -0.8 : 0.8);
-    this.playCabinet(out, 'click', 0.25, 1.1, 0.044);
+    if (this.cabinet?.play(out, 'switch', right ? 1.08 : 0.92)) return;
     this.playTone(right ? 290 : 580, right ? 580 : 290, 0.18, 'triangle', 0.24, out, 0.028);
   }
 
   public playMatchupConfirm(): void {
     const out = this.menuOutput();
     if (!out) return;
-    this.playCabinet(out, 'token', 0.22, 1.25);
+    if (this.cabinet?.play(out, 'matchup')) {
+      this.cabinet.play(out, 'lock', 1, 58 / 120);
+      return;
+    }
     this.playTone(330, 440, 0.16, 'triangle', 0.24, out);
     this.playTone(660, 660, 0.26, 'triangle', 0.26, out, 0.075);
     // Both fighters plant their feet at tick 58 of the 120 Hz select preview.
     const plant = 58 / 120;
     this.playNoise(0.18, 2200, 'bandpass', 0.19, out, plant - 0.09);
-    this.playCabinet(out, 'lock', 0.46, 1.22, plant);
     this.playTone(156, 42, 0.30, 'sine', 0.38, out, plant);
     this.playTone(1320, 1300, 0.23, 'triangle', 0.12, out, plant + 0.015);
   }
@@ -543,18 +560,18 @@ class SoundEngine {
   public playVersusImpact(): void {
     const out = this.menuOutput();
     if (!out) return;
-    this.screens?.play('clash', 0.63);
+    this.screens?.play('clash', 0.5);
     this.playNoise(0.16, 3700, 'bandpass', 0.24, out);
     this.playTone(165, 37, 0.36, 'sine', 0.38, out);
     this.playTone(1530, 1470, 0.3, 'triangle', 0.10, out, 0.014);
     this.playAnnouncer('versus');
   }
 
-  public playVictoryPose(cue: AudioCue): void {
+  public playVictoryPose(cue: AudioCue, id: CharacterId): void {
     const out = this.menuOutput();
-    if (!out) return;
+    if (!out || this.rounds?.playPose(id, cue)) return;
     if (cue === 'hitHeavy') {
-      this.playCabinet(out, 'lock', 0.32, 1.25);
+      this.cabinet?.play(out, 'lock', 1.25);
       this.playTone(119, 39, 0.33, 'sine', 0.4, out);
     } else {
       this.screens?.play('sweep', 0.26, { rate: cue === 'swingLight' ? 1.65 : 1.2 });
@@ -575,7 +592,7 @@ class SoundEngine {
   public playResultStreak(): void {
     const out = this.menuOutput();
     if (!out) return;
-    this.playCabinet(out, 'token', 0.18, 1.6);
+    if (this.cabinet?.play(out, 'streak')) return;
     this.playTone(1046, 1568, 0.16, 'triangle', 0.15, out);
     this.playTone(2093, 2093, 0.26, 'sine', 0.095, out, 0.06);
   }
@@ -599,10 +616,10 @@ class SoundEngine {
         .catch(() => undefined));
     }
     void this.resultCalls.get(call)?.then(buffer => {
-      if (!buffer || this.resultToken !== token || !this.sfxGain || this.muted) return;
+      if (!buffer || this.resultToken !== token || !this.callGain || this.muted) return;
       const voice = ctx.createBufferSource();
       voice.buffer = buffer;
-      voice.connect(this.sfxGain);
+      voice.connect(this.callGain);
       voice.start(ctx.currentTime + 0.06);
       this.resultVoice = voice;
     });
@@ -619,7 +636,7 @@ class SoundEngine {
   public playStageConfirm(): void {
     const out = this.menuOutput();
     if (!out) return;
-    this.playCabinet(out, 'lock', 0.3, 1.55);
+    if (this.cabinet?.play(out, 'stageLock')) return;
     this.playTone(160, 52, 0.2, 'sine', 0.27, out);
     this.playTone(392, 523, 0.12, 'triangle', 0.2, out);
     this.playTone(784, 1046, 0.24, 'triangle', 0.24, out, 0.075);
@@ -628,25 +645,22 @@ class SoundEngine {
   public playMenuBack(): void {
     const out = this.menuOutput();
     if (!out) return;
-    this.playCabinet(out, 'click', 0.24, 0.86);
+    if (this.cabinet?.play(out, 'back')) return;
     this.playTone(523, 392, 0.09, 'triangle', 0.16, out);
     this.playTone(330, 196, 0.14, 'sine', 0.21, out, 0.048);
   }
 
-  public playAnnouncer(clip: AnnouncerClip): void {
-    if (!this.ensureContext() || !this.ctx || !this.sfxGain) return;
+  public playAnnouncer(clip: RecordedCall): void {
+    if (!this.ensureContext() || !this.ctx || !this.callGain) return;
     if (this.muted || this.sfxVolume <= 0.005) return;
     this.announcer.stop();
-    if (!this.voices?.announce(clip)) {
-      this.announcer.play(this.ctx, this.noiseBuffer, this.sfxGain, clip);
+    if (!this.voices?.announce(clip) && clip !== 'draw') {
+      this.announcer.play(this.ctx, this.noiseBuffer, this.callGain, clip === 'throwKo' ? 'ko' : clip);
     }
   }
 
-  public playFighterVoice(voice: FighterVoice): void {
-    if (!this.muted && this.sfxVolume > 0.005) this.voices?.play(voice);
-  }
-
   public stopAnnouncer(): void {
+    this.feedback?.stop();
     this.rounds?.stop();
     this.screens?.stopCrowd();
     this.voices?.stop();
@@ -656,39 +670,91 @@ class SoundEngine {
     this.announcer.stop();
   }
 
-  public playMatchCues(state: MatchState): void {
+  public playMatchCues(state: MatchState, camera?: AudioCamera): void {
+    if (state.phase !== 'FIGHTING') this.feedback?.stop();
+    if (this.muted || this.sfxVolume <= 0.005) return;
+    this.flights?.update(state, camera);
+    this.movement?.update(state, camera);
     state.audioEvents.forEach((cue, index) => {
       const slot = state.movementSources[index];
-      this.playCue(roundCue(cue, state), undefined, slot === undefined ? undefined : state.fighters[slot]);
+      const fighter = slot === undefined ? undefined : state.fighters[slot];
+      const strike = state.strikeSources[index];
+      const contact = strike && strike !== 'projectile' && 'collision' in strike ? strike.x : undefined;
+      const x = state.audioPositions[index] ?? contact ?? fighter?.x;
+      const pan = x === undefined ? undefined : screenPan(x, camera);
+      this.playCue(roundCue(cue, state), undefined, { fighter, strike, pan });
     });
+    if (state.phase !== 'FIGHTING') return;
+    for (const voice of state.fighterVoices) {
+      this.voices?.play(voice, screenPan(state.fighters[voice.slot].x, camera) * 0.72);
+    }
   }
 
-  public playCue(cue: AudioCue, pitchOverride?: number, fighter?: FighterRuntime): void {
+  public playCue(cue: AudioCue, pitchOverride?: number, { fighter, strike, pan }: CueSource = {}): void {
     if (!this.ensureContext() || this.muted) return;
+    const mix = COMBAT_MIX[cue];
+    if (mix && this.sfxVolume > 0.005) {
+      this.music.duck(mix.music, mix.hold);
+      this.ambience?.duck(mix.stage, mix.hold);
+    }
     // Disc Golf also carries Dylan's legacy callout when his voice bank is unavailable.
-    if (this.specials?.play(cue) && cue !== 'discGolf') return;
+    if (this.specials?.play(cue, pan) && cue !== 'discGolf') return;
     const p = pitchOverride ?? this.nextPitchFactor(cue);
-    if (fighter && this.movement?.play(cue, fighter, p)) return;
+    if (strike && this.strikes?.play(cue, strike, p, pan)) return;
+    if (fighter && this.throws?.play(cue, fighter, p, pan)) return;
+    if (fighter && this.movement?.play(cue, fighter, p, pan)) return;
+    const position = pan === undefined ? 'sfx' : { sfxPan: pan };
 
     switch (cue) {
+      case 'combo2':
+      case 'combo3':
+      case 'combo5':
+      case 'combo8': {
+        if (this.feedback?.play(cue, fighter?.slot)) break;
+        const frequency = { combo2: 740, combo3: 960, combo5: 1220, combo8: 1520 }[cue];
+        this.playTone(frequency, frequency * 1.4, 0.09, 'triangle', 0.11 * MIX.combo, 'sfx');
+        break;
+      }
+      case 'criticalHealth':
+        if (!this.feedback?.play(cue, fighter?.slot)) {
+          this.playTone(148, 65, 0.18, 'sine', 0.22 * MIX.critical, 'sfx');
+        }
+        break;
+      case 'footPlant':
       case 'step':
-        this.playNoise(0.045, 720 * p, 'bandpass', 0.085, 'sfx', 0, p);
-        this.playTone(115 * p, 62 * p, 0.04, 'sine', 0.075, 'sfx');
+        this.playNoise(0.045, 720 * p, 'bandpass', 0.085, position, 0, p);
+        this.playTone(115 * p, 62 * p, 0.04, 'sine', 0.075, position);
         break;
       case 'jump':
-        this.playTone(170 * p, 390 * p, 0.085, 'triangle', 0.14, 'sfx');
-        this.playNoise(0.06, 1300 * p, 'bandpass', 0.09, 'sfx', 0, p);
+        this.playTone(170 * p, 390 * p, 0.085, 'triangle', 0.14, position);
+        this.playNoise(0.06, 1300 * p, 'bandpass', 0.09, position, 0, p);
         break;
       case 'land':
-        this.playTone(125 * p, 48 * p, 0.085, 'sine', 0.18, 'sfx');
-        this.playNoise(0.065, 650 * p, 'lowpass', 0.14, 'sfx', 0, p);
+        this.playTone(125 * p, 48 * p, 0.085, 'sine', 0.18, position);
+        this.playNoise(0.065, 650 * p, 'lowpass', 0.14, position, 0, p);
         break;
+      case 'getUp':
+      case 'throwReach':
+      case 'throwLift':
+      case 'throwTurn':
+      case 'airRelease':
       case 'swingLight':
-        this.playNoise(0.075, 1600 * p, 'bandpass', 0.22, 'sfx', 0, p);
+        this.playNoise(0.075, 1600 * p, 'bandpass', 0.22, position, 0, p);
         break;
       case 'swingHeavy':
-        this.playNoise(0.13, 900 * p, 'bandpass', 0.34, 'sfx', 0, p);
-        this.playTone(210 * p, 95 * p, 0.12, 'triangle', 0.18, 'sfx');
+        this.playNoise(0.13, 900 * p, 'bandpass', 0.34, position, 0, p);
+        this.playTone(210 * p, 95 * p, 0.12, 'triangle', 0.18, position);
+        break;
+      case 'bodyFall':
+        this.mixImpact('slam', p, pan);
+        break;
+      case 'armor':
+        this.mixImpact('block', p * 0.65, pan);
+        this.playTone(148, 71, 0.14, 'sine', 0.3, position);
+        break;
+      case 'projectileClash':
+        this.mixImpact('hitHeavy', p, pan);
+        this.playNoise(0.26, 4400 * p, 'bandpass', 0.38, position, 0.018);
         break;
       case 'hitLight':
       case 'hitHeavy':
@@ -696,7 +762,7 @@ class SoundEngine {
       case 'grab':
       case 'bite':
       case 'slam':
-        this.mixImpact(cue, p);
+        this.mixImpact(cue, p, pan);
         break;
       case 'discGolf':
       case 'dylanHit':
@@ -705,7 +771,7 @@ class SoundEngine {
         if (cue !== 'discThrow' && this.voices?.hasFighter('dylan')) break;
         const buffer = this.dylanSounds[cue];
         if (!buffer || !this.ctx || !this.sfxGain) {
-          if (cue !== 'dylanHit') this.playCue(cue === 'discGolf' ? 'special' : 'projectile');
+          if (cue !== 'dylanHit') this.playCue(cue === 'discGolf' ? 'special' : 'projectile', undefined, { pan });
           break;
         }
         // Keep the random reaction out of combat simulation. The hit sound always plays.
@@ -713,7 +779,7 @@ class SoundEngine {
         if (scream && (this.ctx.currentTime < this.nextDylanScreamAt || Math.random() >= DYLAN_SCREAM_CHANCE)) break;
         const source = this.ctx.createBufferSource();
         source.buffer = buffer;
-        source.connect(this.sfxGain);
+        source.connect(spatialInput(this.ctx, this.sfxGain, pan));
         if (scream) {
           this.nextDylanScreamAt = this.ctx.currentTime + DYLAN_SCREAM_COOLDOWN_SECONDS;
           source.playbackRate.value = 0.95 + Math.random() * 0.1;
@@ -723,6 +789,35 @@ class SoundEngine {
         }
         break;
       }
+      case 'hurricaneTurn':
+      case 'hurricaneReturn':
+      case 'rapidKick':
+      case 'rapidReturn':
+      case 'birdTurn':
+      case 'birdReturn':
+      case 'armSweep':
+      case 'armReturn':
+      case 'suplexPickup':
+      case 'scoop':
+      case 'backArch':
+      case 'atomicLift':
+        this.playNoise(0.08, 1650, 'bandpass', 0.17, position);
+        break;
+      case 'uppercutRise':
+      case 'flashArc':
+      case 'bargeRush':
+      case 'hurricaneFinish':
+      case 'rapidFinish':
+      case 'birdFinish':
+      case 'clotheslineFinish':
+      case 'driverTurn':
+      case 'driverDrop':
+      case 'docksideDrop':
+      case 'atomicDive':
+      case 'dive':
+        this.playNoise(0.13, 960, 'bandpass', 0.23, position);
+        this.playTone(240, 82, 0.12, 'triangle', 0.15, position);
+        break;
       case 'waveCharge':
       case 'kiCharge':
       case 'barge':
@@ -735,20 +830,21 @@ class SoundEngine {
       case 'clothesline':
       case 'reach':
       case 'special':
-        this.playTone(280 * p, 760 * p, 0.18, 'sawtooth', 0.24, 'sfx');
-        this.playNoise(0.14, 1800 * p, 'bandpass', 0.2, 'sfx', 0, p);
+        this.playTone(280 * p, 760 * p, 0.18, 'sawtooth', 0.24, position);
+        this.playNoise(0.14, 1800 * p, 'bandpass', 0.2, position, 0, p);
         break;
       case 'waveRelease':
       case 'kiRelease':
       case 'projectile':
-        this.playTone(620, 220, 0.16, 'triangle', 0.26, 'sfx');
+        this.playTone(620, 220, 0.16, 'triangle', 0.26, position);
         break;
       case 'wallJump':
-        this.playTone(320 * p, 690 * p, 0.1, 'triangle', 0.24, 'sfx');
+        this.playTone(320 * p, 690 * p, 0.1, 'triangle', 0.24, position);
         break;
+      case 'doubleKo':
+      case 'throwFinish':
       case 'matchKo':
       case 'ko':
-        this.music.duck(0.45, cue === 'matchKo' ? 1.25 : 0.72);
         if (this.rounds?.play(cue)) break;
         this.playNoise(0.45, 700, 'lowpass', 0.6, 'sfx');
         this.playTone(140, 34, 0.48, 'sawtooth', 0.5, 'sfx');
@@ -756,6 +852,7 @@ class SoundEngine {
         break;
       case 'draw':
       case 'timeOver':
+      case 'secondRoundBanner':
       case 'finalRoundBanner':
       case 'roundBanner':
         if (this.rounds?.play(cue)) break;
@@ -768,6 +865,7 @@ class SoundEngine {
         this.playTone(659.25, 659.25, 0.08, 'sawtooth', 0.24, 'sfx', 0.08);
         this.playTone(783.99, 783.99, 0.2, 'sawtooth', 0.28, 'sfx', 0.16);
         break;
+      case 'perfectVictory':
       case 'victory': {
         const nowMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
         if (nowMs - this.lastVictoryTransitionAt < 1800) {
@@ -795,6 +893,12 @@ class SoundEngine {
       case 'announcerKo':
         this.playAnnouncer('ko');
         break;
+      case 'announcerThrowKo':
+        this.playAnnouncer('throwKo');
+        break;
+      case 'announcerDraw':
+        this.playAnnouncer('draw');
+        break;
       case 'announcerWinner':
         this.playAnnouncer('winner');
         break;
@@ -804,6 +908,7 @@ class SoundEngine {
   public startStageAmbience(arena: ArenaId): void {
     this.stopStageAmbience();
     if (!this.ensureContext() || !this.ctx || !this.sfxGain) return;
+    this.movement?.setArena(arena);
     this.ambience = new StageAmbience(this.ctx, this.sfxGain, arena);
   }
 
@@ -812,7 +917,9 @@ class SoundEngine {
   }
 
   public stopStageAmbience(): void {
+    this.flights?.stop();
     this.ambience?.stop();
+    this.movement?.setArena();
     this.ambience = undefined;
   }
 
@@ -831,6 +938,8 @@ class SoundEngine {
   }
 
   public pauseBattleMusic(): void {
+    this.flights?.stop();
+    this.feedback?.stop();
     this.ambience?.setPaused(true);
     this.music.pauseBattleMusic();
   }
@@ -845,7 +954,8 @@ class SoundEngine {
   }
 
   public transitionToVictoryMusic(stageId: CharacterId, winner: VictoryOutcome): void {
-    this.stopStageAmbience();
+    // Let the ovation trail under the winner call until MatchView unmounts.
+    this.flights?.stop();
     if (!this.ensureContext() || !this.ctx || !this.musicGain) return;
     this.lastVictoryTransitionAt =
       typeof performance !== 'undefined' ? performance.now() : Date.now();
@@ -863,6 +973,7 @@ class SoundEngine {
   }
 
   public stopAllMusic(): void {
+    this.feedback?.stop();
     this.rounds?.stop();
     this.stopStageAmbience();
     this.music.stopAll();

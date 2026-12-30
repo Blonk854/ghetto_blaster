@@ -142,7 +142,7 @@ export function CharacterSelect({
       if (steps === 0) {
         setRolling(null);
         apply(result);
-        soundEngine.playMenuConfirm();
+        soundEngine.playMenuAction('randomPick');
         return;
       }
       cursor = nextFighter(cursor, 1);
@@ -157,8 +157,7 @@ export function CharacterSelect({
   function toggleGuide() {
     if (busy) return;
     soundEngine.unlock();
-    if (showGuide) soundEngine.playMenuBack();
-    else soundEngine.playMenuConfirm();
+    soundEngine.playMenuAction(showGuide ? 'close' : 'open');
     setShowGuide(!showGuide);
   }
 

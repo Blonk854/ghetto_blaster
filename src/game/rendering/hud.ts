@@ -1,4 +1,5 @@
 import { CHARACTERS } from '../characters';
+import { COMBO_FRAMES, isCritical } from '../matchFeedback';
 import { STAGE_WIDTH } from '../engine/constants';
 import type { CharacterId, FighterRuntime, MatchState } from '../types';
 import type { ArenaId } from '../venues';
@@ -16,7 +17,6 @@ const DISPLAY = 'Impact, "Barlow Condensed", sans-serif';
 const FACE = { x: 8, y: 5, w: 80, h: 76 };
 const BAR = { x: 96, y: 35, w: 340, h: 18 };
 const BAR_SLANT = 6;
-const COMBO_FRAMES = 42;
 
 type Point = readonly [number, number];
 
@@ -132,7 +132,7 @@ function drawLifeBar(ctx: CanvasRenderingContext2D, f: FighterRuntime, isLeft: b
   const { x, y, w, h } = BAR;
   const hp = Math.max(0, f.health / f.maxHealth);
   const trail = Math.max(hp, f.trailingHealth / f.maxHealth);
-  const critical = hp > 0 && hp < 0.2;
+  const critical = isCritical(f);
   const pulse = critical ? 0.5 + 0.5 * Math.sin(frameCount * 0.22) : 0;
 
   const housing: Point[] = [[x - 8, y - 4], [x + w + 12, y - 4], [x + w + 12, y + h + 4], [x - 8, y + h + 4]];

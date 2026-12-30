@@ -4,6 +4,20 @@ import { CrowdTracker } from './crowd';
 import { createMatchState, stepMatch } from './engine/simulation';
 import { createEmptyInput } from './engine/inputs';
 
+test('a clash draws attention to the actual collision and armour gets a gasp', () => {
+  const state = createMatchState('soy', 'damian', 'medium');
+  state.phase = 'FIGHTING';
+  const tracker = new CrowdTracker();
+  tracker.observe(state, 0);
+  state.audioEvents = ['projectileClash'];
+  state.strikeSources = [{ collision: 'energyClash', x: 240 }];
+  assert.deepEqual(tracker.observe(state, 1), { cue: 'cheer', position: 0.25 });
+  assert.equal(tracker.observe(state, 1), undefined);
+  state.audioEvents = ['armor'];
+  state.fighters[1].health -= 12;
+  assert.equal(tracker.observe(state, 2)?.cue, 'gasp');
+});
+
 test('a throw builds from catch to slam even if the renderer skips the landing tick', () => {
   const state = createMatchState('lorena', 'damian', 'medium');
   const audio = new CrowdTracker();
