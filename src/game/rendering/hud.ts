@@ -1,12 +1,13 @@
 import { CHARACTERS } from '../characters';
-import { COMBO_FRAMES, comboMilestone, criticalPulse, isCritical } from '../matchFeedback';
-import { STAGE_WIDTH } from '../engine/constants';
+import { COMBO_FRAMES, COUNTER_FRAMES, comboMilestone, criticalPulse, isCritical } from '../matchFeedback';
+import { GRAB_ESCAPE_ADVANTAGE, RISE, STAGE_WIDTH } from '../engine/constants';
+import { COUNTERS } from '../engine/counters';
 import type { CharacterId, FighterRuntime, MatchState } from '../types';
 import type { ArenaId } from '../venues';
 import { versusPortrait } from '../versus';
 
 // Raised fists and jump arcs are framed to stay below y = 90, so everything
-// except the combo callout has to end above that line.
+// except combat callouts has to end above that line.
 const INK = '#07090F';
 const IVORY = '#F8F6EB';
 const GOLD = '#FFC22E';
@@ -379,6 +380,64 @@ function drawClock(ctx: CanvasRenderingContext2D, seconds: number, label: string
   ctx.fillText(label, cx, label.length > 11 ? 79.5 : 80.5);
 }
 
+const notices = {
+  counter: [COUNTERS.counter.label.toUpperCase(), `+${COUNTERS.counter.damagePercent}%`, 198, '#FFE576', '#FF9C13'],
+  punish: [COUNTERS.punish.label.toUpperCase(), `+${COUNTERS.punish.damagePercent}%`, 232, '#FF7949', '#FA3051'],
+  perfectBlock: ['PERFECT BLOCK', '0 CHIP', 238, '#95FFF2', '#10DEAE'],
+  throwTech: ['THROW TECH', '0 DMG', 207, '#C0F8FF', '#32B6FF'],
+  grabEscape: ['GRAB ESCAPE', `+${GRAB_ESCAPE_ADVANTAGE}F`, 214, '#FFE19D', '#FF952E'],
+  quickRise: ['QUICK RISE', `-${RISE.quickFrames}F`, 193, '#AFFFF3', '#26D9BC'],
+  delayedRise: ['DELAYED RISE', `+${RISE.delayFrames}F`, 221, '#F0CCFF', '#B18CFF'],
+  backRise: ['BACK RISE', '', 149, '#C0F8FF', '#32B6FF'],
+  reversal: ['REVERSAL', '', 150, '#FFF3A1', '#FF973D'],
+  chain: ['CHAIN', '', 155, '#F9FF8F', '#FFBD36'],
+  link: ['LINK', '', 142, '#DEFF9D', '#77DE69'],
+  specialCancel: ['SPECIAL CANCEL', '', 247, '#FFE28A', '#FF8836'],
+  launcher: ['LAUNCHER', '', 199, '#CCF7FF', '#58C0FF'],
+  juggle: ['JUGGLE', '', 174, '#F3D7FF', '#B992FF'],
+} as const;
+
+function drawCombatNotice(ctx: CanvasRenderingContext2D, f: FighterRuntime, frame: number, reducedMotion: boolean) {
+  const prior = (f.defenseFeedback?.hitFrame ?? -1) > (f.counterFeedback?.hitFrame ?? -1)
+    ? f.defenseFeedback : f.counterFeedback;
+  const hit = f.comboFeedback;
+  const notice = hit?.technique && hit.hitFrame > (prior?.hitFrame ?? -1)
+    ? { kind: hit.technique, hitFrame: hit.hitFrame, scale: hit.scale } : prior;
+  if (!notice) return;
+  const age = frame - notice.hitFrame;
+  if (age < 0 || age >= COUNTER_FRAMES) return;
+  const [label, fixed, width, from, to] = notices[notice.kind];
+  const detail = 'scale' in notice ? `${notice.scale}%` : fixed;
+  const left = f.slot === 0;
+  const combo = f.comboTimer > 0 && comboMilestone(f.comboCount) > 0;
+  const slide = reducedMotion ? 0 : 30 * Math.max(0, 1 - age / 6) ** 2;
+  ctx.save();
+  ctx.translate(left ? 19 - slide : STAGE_WIDTH - width - 19 + slide, combo ? 173 : 95);
+  ctx.globalAlpha = Math.min(1, (COUNTER_FRAMES - age) / 10, 'scale' in notice ? f.comboTimer / 8 : 1);
+  ctx.transform(1, 0, -0.18, 1, 0, 0);
+  ctx.fillStyle = INK;
+  ctx.fillRect(-3, -3, width + 6, 39);
+  const paint = ctx.createLinearGradient(0, 0, width, 0);
+  paint.addColorStop(0, from);
+  paint.addColorStop(1, to);
+  ctx.fillStyle = paint;
+  ctx.fillRect(0, 0, width, 33);
+  ctx.fillStyle = INK;
+  ctx.fillRect(4, 3, 3, 27);
+  ctx.fillRect(10, 3, 2, 27);
+  ctx.textAlign = 'center';
+  ctx.font = `24px ${DISPLAY}`;
+  const body = detail ? width - 61 : width;
+  ctx.fillText(label, (body + 14) / 2, 25, body - 21);
+  if (detail) {
+    ctx.fillRect(width - 61, 2, 59, 29);
+    ctx.font = `20px ${DISPLAY}`;
+    ctx.fillStyle = IVORY;
+    ctx.fillText(detail, width - 32, 24, 50);
+  }
+  ctx.restore();
+}
+
 function drawCombo(ctx: CanvasRenderingContext2D, f: FighterRuntime, frame: number) {
   const level = comboMilestone(f.comboCount);
   if (!level || !f.comboTimer) return;
@@ -534,7 +593,7 @@ function drawCachedInstruments(ctx: CanvasRenderingContext2D, state: MatchState)
 }
 
 /** `bannerBelow` keeps the strip under the clock free for the time-over result. */
-export function drawHud(ctx: CanvasRenderingContext2D, state: MatchState, arena: ArenaId, bannerBelow: boolean): void {
+export function drawHud(ctx: CanvasRenderingContext2D, state: MatchState, arena: ArenaId, bannerBelow: boolean, reducedMotion = false): void {
   ctx.save();
   ctx.textBaseline = 'alphabetic';
 
@@ -560,7 +619,10 @@ export function drawHud(ctx: CanvasRenderingContext2D, state: MatchState, arena:
 
   // Round and match results announce themselves in the space combos use.
   if (!bannerBelow && state.phase === 'FIGHTING') {
-    for (const f of state.fighters) drawCombo(ctx, f, state.frameCount);
+    for (const f of state.fighters) {
+      drawCombo(ctx, f, state.frameCount);
+      drawCombatNotice(ctx, f, state.frameCount, reducedMotion);
+    }
   }
   ctx.restore();
 }

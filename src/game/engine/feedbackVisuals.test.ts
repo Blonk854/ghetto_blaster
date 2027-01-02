@@ -22,6 +22,7 @@ test('each clean hit updates damage once, with a stable timestamp and timer thro
   const [a, b] = s.fighters;
   let lastHit = 0;
   const levels = [];
+  const hits = [];
   let cancel = -1;
   for (let t = 0; t < 150; t++) {
     const input = { ...idle, a1L: t === 0, a1M: a.comboCount === 1 && a.moveHasHit && !s.hitstopFrames };
@@ -40,6 +41,7 @@ test('each clean hit updates damage once, with a stable timestamp and timer thro
       lastHit = s.frameCount;
       assert.equal(a.comboTimer, COMBO_FRAMES);
       levels.push(comboMilestone(a.comboCount));
+      hits.push([hp - b.health, a.comboFeedback?.scale, a.comboFeedback?.technique]);
     }
     if (a.comboCount) {
       assert.equal(a.comboFeedback?.hitFrame, lastHit);
@@ -47,6 +49,9 @@ test('each clean hit updates damage once, with a stable timestamp and timer thro
     }
   }
   assert.deepEqual(levels, [0, 2, 3, 3, 5, 5, 5, 8]);
+  assert.deepEqual(hits, [
+    [38, 100, undefined], [60, 90, 'chain'], ...Array(6).fill([18, 80, 'specialCancel']),
+  ]);
   assert.equal(a.comboFeedback, undefined);
 });
 

@@ -81,14 +81,16 @@ test('Early and late contacts freeze the right shoulder pose once, including on 
   }
 });
 
-test('The push-off absorbs a jab on tick 11 and can be interrupted on tick 12', () => {
+test('The push-off absorbs a jab on tick 11 and takes a counter hit on tick 12', () => {
   for (const t of [11, 12]) {
     const { state, a, b } = start(1, 200);
     for (let i = 1; i < t; i++) stepMatch(state, empty, empty);
     const jab = CHARACTERS.soy.moves.a1L;
     Object.assign(b, { x: a.x + 88, state: 'ATTACK', animId: jab.anim, currentMove: jab, stateFrame: jab.startup - 1 });
     stepMatch(state, empty, empty);
-    assert.equal(a.health, a.maxHealth - (t === 11 ? Math.round(jab.damage * 0.45) : jab.damage));
+    assert.equal(a.health, a.maxHealth - Math.round(jab.damage * (t === 11 ? 0.45 : 1.1)));
+    assert.equal(b.counterFeedback?.kind, t === 11 ? undefined : 'counter');
+    if (t === 12) assert.equal(a.stunFrames, jab.hitstun + 2);
     assert.equal(a.state, t === 11 ? 'ATTACK' : 'HITSTUN');
     assert.equal(a.animId, t === 11 ? 'special1' : 'closeHeadHit');
   }

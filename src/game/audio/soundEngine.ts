@@ -752,6 +752,16 @@ class SoundEngine {
         this.mixImpact('block', p * 0.65, pan);
         this.playTone(148, 71, 0.14, 'sine', 0.3, position);
         break;
+      case 'perfectBlock':
+        // Accent the original guard sample at the same point of contact.
+        this.playTone(2150, 1640, 0.12, 'sine', 0.105, position);
+        this.playTone(930, 1250, 0.18, 'triangle', 0.095, position);
+        break;
+      case 'throwBreak':
+        this.playNoise(0.09, 2900, 'bandpass', 0.3, position);
+        this.playTone(530, 115, 0.12, 'triangle', 0.24, position);
+        this.playNoise(0.15, 1150, 'bandpass', 0.22, position, 0.045);
+        break;
       case 'projectileClash':
         this.mixImpact('hitHeavy', p, pan);
         this.playNoise(0.26, 4400 * p, 'bandpass', 0.38, position, 0.018);

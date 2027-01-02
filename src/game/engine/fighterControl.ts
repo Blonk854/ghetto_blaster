@@ -9,8 +9,10 @@ import { animationFor, frameTicks, LORENA_FLIP_GUARD, SPRITE_BAKE_SCALE } from '
 import { CharacterConfig, FighterRuntime, InputState, MatchState } from '../types';
 import { cueAt, cueMovement, DAMIAN_KICK_LANDING, setAnim, spawnEffect } from './combatHelpers';
 import { groundContact } from './groundEffects';
+import { isBlockingMove } from './guard';
 import { beginMove, tryStartAttack, tryStartCancelMove } from './commandParser';
-import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y, VISUAL_HITBOX_SCALE } from './constants';
+import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y, VISUAL_HITBOX_SCALE, WAKEUP_FRAMES } from './constants';
+import { startRise, stepRetreat } from './recovery';
 import { clearInputBuffer, consumeBufferedJump } from './inputBuffer';
 import { specialMotion } from './specialAudio';
 
@@ -93,6 +95,7 @@ function stepAttackState(
   // Spawn projectile on the first active frame if applicable
   if (m.projectile && f.stateFrame === m.startup) {
     state.projectiles.push({
+      canceled: f.canceledInto === 'specialCancel',
       id: state.nextEntityId++,
       ownerSlot: f.slot,
       launchX: f.charId === 'soy' ? f.x : undefined,
@@ -113,10 +116,11 @@ function stepAttackState(
   }
 
   // Cancel window from normals into specials or higher-tier chain normals
-  if (m.cancelable && f.moveHasHit && f.stateFrame >= m.startup) {
-    const cancelMove = tryStartCancelMove(f, m, input, airborne);
+  if (f.cancelWindow) {
+    const cancelMove = tryStartCancelMove(state, f, m, input, airborne);
     if (cancelMove) {
       beginMove(state, f, cancelMove);
+      f.canceledInto = cancelMove.isSpecial ? 'specialCancel' : 'chain';
       return true;
     }
   }
@@ -555,10 +559,20 @@ export function stepFighterControl(
     return;
   }
 
+  if (f.state === 'THROW_BREAK') {
+    if (--f.stunFrames > 0) return;
+    recoverToStance(f, input.down);
+  }
+
   if (f.state === 'BLOCK_STAND' || f.state === 'BLOCK_CROUCH') {
     f.vx *= 0.8;
     f.stunFrames -= 1;
     if (f.stunFrames > 0) {
+      // Match the hurtbox to the held guard before the next strike is tested.
+      if (input.down !== (f.state === 'BLOCK_CROUCH') && isBlockingMove(f, 'mid', input)) {
+        f.state = input.down ? 'BLOCK_CROUCH' : 'BLOCK_STAND';
+        setAnim(f, input.down ? 'blockCrouch' : 'blockStand', true);
+      }
       return;
     }
     f.state = input.down ? 'CROUCH' : 'IDLE';
@@ -615,7 +629,8 @@ export function stepFighterControl(
       if (f.stunFrames <= 0) {
         f.state = 'WAKEUP';
         f.stateFrame = 0;
-        f.invulnFrames = 14;
+        f.invulnFrames = WAKEUP_FRAMES - 1;
+        startRise(state, f, opp);
         setAnim(f, 'wakeup', true);
         cueMovement(state, f, 'getUp');
       }
@@ -623,11 +638,14 @@ export function stepFighterControl(
     return;
   }
 
-  if (f.state === 'WAKEUP') {
+  const waking = f.state === 'WAKEUP';
+  if (waking) {
     f.vx = 0;
-    if (f.stateFrame < 15) {
+    if (f.stateFrame < WAKEUP_FRAMES) {
+      stepRetreat(f);
       return;
     }
+    f.recovery = undefined;
     recoverToStance(f, input.down);
   }
 
@@ -656,4 +674,7 @@ export function stepFighterControl(
   }
 
   stepGroundedNeutral(state, f, opp, cfg, input);
+  if (waking && f.currentMove?.isSpecial) {
+    f.defenseFeedback = { kind: 'reversal', hitFrame: state.frameCount };
+  }
 }

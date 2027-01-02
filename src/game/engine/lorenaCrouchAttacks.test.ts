@@ -127,7 +127,7 @@ test('Crouching punches chain light to medium to heavy, restarting the shared sh
     const { state, lorena, opp } = makeFightingFixture(facing, 78);
     stepMatch(state, down, empty);
     for (const [button, startup, damage, pause] of [
-      ['a1L', 4, 41, 4], ['a1M', 6, 64, 6], ['a1H', 9, 92, 9],
+      ['a1L', 4, 41, 4], ['a1M', 6, 58, 6], ['a1H', 9, 74, 9],
     ] as const) {
       const hp = opp.health;
       stepMatch(state, { ...down, [button]: true }, empty);

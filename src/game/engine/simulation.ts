@@ -1,5 +1,5 @@
 import { CHARACTERS } from '../characters';
-import { cueMatchFeedback } from '../matchFeedback';
+import { COUNTER_FRAMES, cueMatchFeedback } from '../matchFeedback';
 import { isFaceGrab, playsOut, waitingForThrowImpact } from '../damianThrows';
 import { animationFor, frameTicks } from '../sprites/spriteMetadata';
 import { CharacterId, Difficulty, FighterRuntime, InputState, MatchState, RoundOutcome } from '../types';
@@ -18,11 +18,15 @@ import {
   ROUND_INTRO_FRAMES,
   STAGE_HEIGHT,
   STAGE_WIDTH,
+  TECH_FRAMES,
 } from './constants';
 import { playKnockdownImpact, stepFighterControl } from './fighterControl';
 import { ageAttackTrails, recordAttackTrails } from './attackTrails';
 import { ageGroundEffects, groundContact, recordGroundMotion } from './groundEffects';
 import { stepHitsparks } from './hitsparks';
+import { sampleGuard } from './guard';
+import { chooseRecovery } from './recovery';
+import { confirmThrow, tryBreakGrip } from './throwBreak';
 import { createEmptyInputBuffer } from './inputBuffer';
 import { createEmptyInput } from './inputs';
 import { createScreenShakeState, screenShake, stepScreenShake } from './screenShake';
@@ -123,6 +127,7 @@ function resetForNextRound(state: MatchState): void {
   state.timerSeconds = 99;
   state.timerSubFrame = 0;
   state.hitstopFrames = 0;
+  state.throwWindow = undefined;
   state.shake = createScreenShakeState();
   state.lastRoundOutcome = null;
   state.pendingWinnerSlot = null;
@@ -185,9 +190,9 @@ function finalizeRoundOutcome(state: MatchState, outcome: RoundOutcome): void {
   state.roundHistory.push(outcome);
 
   const [f1, f2] = state.fighters;
+  f1.recovery = f2.recovery = undefined;
 
-  // Keep a finishing throw on screen until impact. The result and KO
-  // hitstop still take effect on the catch, just like other winning blows.
+  // Keep a confirmed finishing throw on screen until impact.
   if (outcome.kind !== 'KO') {
     if (f1.bodyToss?.standing) f2.currentMove = null;
     if (f2.bodyToss?.standing) f1.currentMove = null;
@@ -333,6 +338,12 @@ export function stepMatch(state: MatchState, p1Input: InputState, p2Input: Input
   ageGroundEffects(state);
 
   for (const f of state.fighters) {
+    if (f.counterFeedback && state.frameCount - f.counterFeedback.hitFrame >= COUNTER_FRAMES) {
+      f.counterFeedback = undefined;
+    }
+    if (f.defenseFeedback && state.frameCount - f.defenseFeedback.hitFrame >= COUNTER_FRAMES) {
+      f.defenseFeedback = undefined;
+    }
     if (f.hitFlashFrames > 0) f.hitFlashFrames -= 1;
     if (f.hitShakeFrames > 0) f.hitShakeFrames -= 1;
   }
@@ -345,6 +356,17 @@ export function stepMatch(state: MatchState, p1Input: InputState, p2Input: Input
     if (state.phase === 'FIGHTING') {
       updateChargeAndHistory(f1, p1Input, true);
       updateChargeAndHistory(f2, p2Input, true);
+      sampleGuard(f1, f2, p1Input, state.phaseFrame + 1);
+      sampleGuard(f2, f1, p2Input, state.phaseFrame + 1);
+      const pending = state.throwWindow;
+      const escaped = tryBreakGrip(state, p1Input, p2Input);
+      if (pending) {
+        const spent = state.frameCount - pending.caught;
+        if (escaped || spent >= TECH_FRAMES || !state.hitstopFrames) {
+          if (!escaped) confirmThrow(state);
+          finishFightTick(state, spent);
+        }
+      }
       f1.prevInput = { ...p1Input };
       f2.prevInput = { ...p2Input };
     }
@@ -524,11 +546,13 @@ export function stepMatch(state: MatchState, p1Input: InputState, p2Input: Input
   stepFighterControl(state, f1, f2, p1Input);
   stepFighterControl(state, f2, f1, p2Input);
 
-  f1.prevInput = { ...p1Input };
-  f2.prevInput = { ...p2Input };
-
+  sampleGuard(f1, f2, p1Input, state.phaseFrame);
+  sampleGuard(f2, f1, p2Input, state.phaseFrame);
+  tryBreakGrip(state, p1Input, p2Input);
   resolvePushboxesAndBounds(state);
   resolveCombatCollisions(state, [p1Input, p2Input]);
+  f1.prevInput = { ...p1Input };
+  f2.prevInput = { ...p2Input };
 
   for (const f of [f1, f2]) {
     if ((f.charId === 'lorena' || f.charId === 'damian') &&
@@ -538,6 +562,7 @@ export function stepMatch(state: MatchState, p1Input: InputState, p2Input: Input
     }
     const previousFrame = f.animFrame;
     const advanced = advanceWithFallContact(state, f);
+    if (f.recovery) chooseRecovery(f, state.fighters[1 - f.slot]);
     recordAttackTrails(state, f, previousFrame);
     if (
       advanced &&
@@ -556,19 +581,24 @@ export function stepMatch(state: MatchState, p1Input: InputState, p2Input: Input
   const midX = (f1.x + f2.x) * 0.5 - STAGE_WIDTH * 0.5;
   state.cameraX = state.cameraX * 0.88 + midX * 0.12;
 
+  if (state.throwWindow) {
+    // A projectile on the catch tick can interrupt the grab or cause a double KO.
+    const thrower = state.fighters[state.throwWindow.attacker];
+    if (thrower.state === 'ATTACK' && f1.health > 0 && f2.health > 0 && state.hitstopFrames) return;
+    confirmThrow(state);
+  }
+  finishFightTick(state);
+}
+
+function finishFightTick(state: MatchState, spent = 0) {
+  const [f1, f2] = state.fighters;
   // Check KO / Simultaneous KO
   const p1Dead = f1.health <= 0;
   const p2Dead = f2.health <= 0;
-  if (p1Dead && p2Dead) {
-    finalizeRoundOutcome(state, { kind: 'DOUBLE_KO' });
-    return;
-  }
-  if (p1Dead) {
-    finalizeRoundOutcome(state, { kind: 'KO', winner: 1 });
-    return;
-  }
-  if (p2Dead) {
-    finalizeRoundOutcome(state, { kind: 'KO', winner: 0 });
+  if (p1Dead || p2Dead) {
+    finalizeRoundOutcome(state, p1Dead && p2Dead ? { kind: 'DOUBLE_KO' } : { kind: 'KO', winner: p1Dead ? 1 : 0 });
+    // The tech window already consumed part of the KO freeze.
+    state.hitstopFrames -= spent;
     return;
   }
 

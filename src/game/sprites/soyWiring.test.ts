@@ -19,6 +19,7 @@ test('close-range chain cancel uses ryu_close normals for Big Soy', () => {
   beginMove(state, soy, moveL);
   soy.stateFrame = moveL.startup;
   soy.moveHasHit = true;
+  soy.cancelWindow = { contact: moveL.startup, kind: 'hit' };
 
   const input = { ...createEmptyInput(), a1H: true };
   updateChargeAndHistory(soy, input);

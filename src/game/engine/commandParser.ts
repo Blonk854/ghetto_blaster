@@ -13,6 +13,7 @@ import {
   resolveNormalMove,
 } from './inputBuffer';
 import { getPressedButtons, toRelativeNumpad } from './inputs';
+import { sampleRecovery } from './recovery';
 
 export function updateChargeAndHistory(
   f: FighterRuntime,
@@ -20,7 +21,9 @@ export function updateChargeAndHistory(
   inHitstop = false
 ): void {
   const dir = toRelativeNumpad(input, f.facing);
-  const pressedButtons = getPressedButtons(input, f.prevInput);
+  const presses = getPressedButtons(input, f.prevInput);
+  // A recovery tap must not count as a punch, motion finisher or rapid kick.
+  const pressedButtons = sampleRecovery(f, input, presses) ? [] : presses;
 
   f.inputHistory.push({ dir, pressedButtons });
   if (f.inputHistory.length > 45) {
@@ -77,13 +80,21 @@ export function tryStartSpecial(
   return consumeBufferedSpecial(f, airborne);
 }
 
+function projectileLimitReached(state: MatchState, f: FighterRuntime, move: MoveData) {
+  return move.projectile && (f.charId === 'soy' || f.charId === 'lorena') &&
+    state.projectiles.some(p => p.ownerSlot === f.slot);
+}
+
 export function tryStartCancelMove(
+  state: MatchState,
   f: FighterRuntime,
   currentMove: MoveData,
   input: InputState,
   airborne: boolean
 ): MoveData | null {
-  return consumeBufferedCancelMove(f, currentMove, input, airborne);
+  const move = consumeBufferedCancelMove(f, currentMove, input, airborne);
+  // The neutral fireball fallback would bypass strength and guard restrictions.
+  return move && !projectileLimitReached(state, f, move) ? move : null;
 }
 
 export function tryStartAttack(
@@ -100,7 +111,7 @@ export function tryStartAttack(
 
 export function beginMove(state: MatchState, f: FighterRuntime, move: MoveData): void {
   // World Warrior permits one owned fireball on screen. The button still produces a normal.
-  if ((f.charId === 'soy' || f.charId === 'lorena') && move.projectile && state.projectiles.some(p => p.ownerSlot === f.slot)) {
+  if (projectileLimitReached(state, f, move)) {
     const sp = f.inputBuffer.special;
     const button = sp?.button ?? 'a1M';
     const crouching = sp?.crouching ?? false;
@@ -114,6 +125,9 @@ export function beginMove(state: MatchState, f: FighterRuntime, move: MoveData):
   f.state = 'ATTACK';
   f.stateFrame = 0;
   f.currentMove = move;
+  f.cancelWindow = undefined;
+  f.canceledInto = undefined;
+  f.moveConnected = false;
   f.moveHasHit = false;
   f.moveHitCount = 0;
   f.nextHitFrame = move.startup;

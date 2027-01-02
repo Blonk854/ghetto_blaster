@@ -115,6 +115,7 @@ export type MoveId =
   | SpecialMoveId;
 
 export type HitLevel = 'high' | 'mid' | 'low' | 'overhead';
+export type CounterKind = 'counter' | 'punish';
 
 export interface Box {
   x: number; // relative to fighter x in facing direction (positive = forward)
@@ -138,6 +139,8 @@ export interface MoveData {
   knockbackX: number;
   knockbackY: number;
   knockdown: boolean;
+  /** Launches on a combo or anti-air hit. */
+  launcher?: boolean;
   hitLevel: HitLevel;
   cancelable: boolean;
   isSpecial?: boolean;
@@ -285,13 +288,25 @@ export type FighterStateKind =
   | 'ATTACK'
   | 'BLOCK_STAND'
   | 'BLOCK_CROUCH'
+  | 'THROW_BREAK'
   | 'HITSTUN'
   | 'KNOCKDOWN'
   | 'WAKEUP'
   | 'VICTORY'
   | 'DEFEAT';
 
+export type RiseChoice = 'quickRise' | 'backRise' | 'delayedRise';
+export type ComboTechnique = 'chain' | 'link' | 'specialCancel' | 'launcher' | 'juggle';
+
 export interface FighterRuntime {
+  /** Only a non-lethal strike knockdown accepts recovery inputs. */
+  recovery?: {
+    impact?: number;
+    tap?: { tick: number; delay: boolean; horizontal: number };
+    choice?: RiseChoice;
+    retreat?: number;
+    airHitsLeft?: number;
+  };
   stride?: Stride;
   /** Cleared on floor contact, even when a throw releases before the landing. */
   pendingFall?: 'bodyFall' | 'slam';
@@ -319,6 +334,9 @@ export interface FighterRuntime {
   victoryAnim?: 'victory' | 'victory2';
   currentMove: MoveData | null;
   moveHasHit: boolean;
+  cancelWindow?: { contact: number; kind: 'hit' | 'block' | 'launch' };
+  canceledInto?: 'chain' | 'specialCancel';
+  moveConnected?: boolean;
   moveHitCount: number;
   nextHitFrame: number;
   stunFrames: number;
@@ -329,7 +347,10 @@ export interface FighterRuntime {
   wallJumpUsed: boolean;
   comboCount: number;
   comboTimer: number;
-  comboFeedback?: { damage: number; hitFrame: number };
+  comboFeedback?: { damage: number; hitFrame: number; scale: number; technique?: ComboTechnique };
+  counterFeedback?: { kind: CounterKind; hitFrame: number };
+  guardPress?: { tick: number; back: -1 | 0 | 1 };
+  defenseFeedback?: { kind: 'perfectBlock' | 'throwTech' | 'grabEscape' | RiseChoice | 'reversal'; hitFrame: number };
   criticalPulseFrame?: number;
   chargeBackFrames: number;
   chargeBackWindow: number;
@@ -343,6 +364,7 @@ export interface FighterRuntime {
 }
 
 export interface Projectile {
+  canceled?: boolean;
   /** Start of a horizontal sweep, consumed on the release tick. */
   launchX?: number;
   id: number;
@@ -368,9 +390,10 @@ export interface FootContact {
 }
 
 export interface VisualEffect {
+  perfectBlock?: boolean;
   contact?: FootContact;
   id: number;
-  kind: 'hit' | 'heavyHit' | 'block' | 'dust' | 'wallDust' | 'special' | 'punchWake' | 'kickWake';
+  kind: 'hit' | 'heavyHit' | 'block' | 'throwBreak' | 'dust' | 'wallDust' | 'special' | 'punchWake' | 'kickWake';
   scale?: number;
   x: number;
   y: number;
@@ -475,6 +498,7 @@ export interface MatchState {
   timerSeconds: number;
   timerSubFrame: number;
   hitstopFrames: number;
+  throwWindow?: { attacker: 0 | 1; caught: number; damage: number };
   shake: ScreenShakeState;
   p1Rounds: number;
   p2Rounds: number;
@@ -530,6 +554,8 @@ export type AudioCue =
   | 'hitHeavy'
   | 'bite'
   | 'block'
+  | 'perfectBlock'
+  | 'throwBreak'
   | 'armor'
   | 'projectileClash'
   | 'special'

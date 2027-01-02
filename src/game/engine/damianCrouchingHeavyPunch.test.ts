@@ -40,7 +40,7 @@ test('Damian can only chain a crouching normal into a stronger normal', () => {
   }
 });
 
-test('Damian chains crouching punches and kicks on contact, with knockdown only on the sweep', () => {
+test('Damian chains crouching normals into a heavy punch launch or a grounded sweep', () => {
   for (const facing of [1, -1] as const) for (const buttons of [['a1L', 'a1M', 'a1H'], ['a2L', 'a2M', 'a2H']] as const) {
     const state = createMatchState('damian', 'soy', 'medium');
     state.phase = 'FIGHTING';
@@ -58,7 +58,8 @@ test('Damian chains crouching punches and kicks on contact, with knockdown only 
       }
       assert.equal(a.animFrame, 1);
       assert.ok(b.health < hp);
-      assert.equal(b.state, button === 'a2H' ? 'KNOCKDOWN' : 'HITSTUN');
+      assert.equal(b.state, button.endsWith('H') ? 'KNOCKDOWN' : 'HITSTUN');
+      assert.equal(!!b.recovery?.airHitsLeft, button === 'a1H');
       while (state.hitstopFrames) stepMatch(state, down, empty);
     }
   }

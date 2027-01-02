@@ -1,4 +1,7 @@
 import { CHARACTERS } from '../game/characters';
+import { COUNTERS } from '../game/engine/counters';
+import { PERFECT_BLOCK } from '../game/engine/guard';
+import { COMBO_RULES, GRAB_ESCAPE_ADVANTAGE, RISE, TECH_FRAMES } from '../game/engine/constants';
 import { CharacterId } from '../game/types';
 
 interface ControlsReferenceProps {
@@ -26,6 +29,10 @@ export function ControlsReference({ characterId }: ControlsReferenceProps) {
           <div className="flex items-center justify-between px-3.5 py-2.5">
             <span className="text-slate-300">Guard (Stand / Low)</span>
             <span className="font-mono-nums text-xs font-semibold text-slate-100">Hold Back / Down-Back</span>
+          </div>
+          <div className="flex items-center justify-between px-3.5 py-2.5">
+            <span className="text-slate-300">Throw Tech / Grab Escape</span>
+            <span className="font-mono-nums text-xs font-semibold text-sky-300">A or D + K or L</span>
           </div>
           <div className="flex items-center justify-between px-3.5 py-2.5">
             <span className="text-slate-300">Punches (Light / Med / Heavy)</span>
@@ -95,6 +102,55 @@ export function ControlsReference({ characterId }: ControlsReferenceProps) {
             <span className="text-slate-300">Confirm / Pause</span>
             <span className="font-mono-nums text-xs font-semibold text-slate-100">Enter / Esc</span>
           </div>
+        </div>
+        <div className="space-y-2 rounded-lg border border-slate-800 bg-[#11151E] p-3 text-xs leading-relaxed text-slate-300">
+          <h4 className="font-bold text-amber-300">Combos &amp; cancels</h4>
+          <p>At close range, try <strong className="text-sky-300">J → K → S + L → K → L</strong>. Tap each
+            follow-up as the previous blow lands. Release S after the launcher.</p>
+          <p>Cancel eligible attacks into stronger normals or specials within {COMBO_RULES.hitCancel} frames of a hit.
+            Ordinary blocks allow only specials for {COMBO_RULES.blockCancel} frames. Perfect blocks stop cancels.</p>
+          <p>Down + heavy punch launches during a combo or against a jumper. Land up to {COMBO_RULES.juggleHits} air
+            hits. A heavy or special ends the juggle.</p>
+          <p>The percentage shows damage scaling. Each new move drops {COMBO_RULES.scaleStep} percentage points
+            to a minimum of {COMBO_RULES.minimumScale}%. A multi-hit move keeps one rate.</p>
+        </div>
+        <div className="space-y-2 rounded-lg border border-slate-800 bg-[#11151E] p-3 text-xs leading-relaxed text-slate-300">
+          <h4 className="font-bold text-amber-300">Knockdown recovery</h4>
+          <p>After a strike, tap from {RISE.early} frames before ground impact through {RISE.late} frames after it.
+            Leave the buttons alone for a normal rise. Throws have fixed timing.</p>
+          <div className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+            <strong className="text-teal-300">J</strong><span>Quick rise · Get up {RISE.quickFrames} frames sooner.</span>
+            <strong className="text-sky-300">Back + J</strong><span>Back rise · Retreat as you get up.</span>
+            <strong className="text-purple-300">U</strong><span>Delayed rise · Stay down {RISE.delayFrames} extra frames.</span>
+          </div>
+          <p>Hold guard as you rise or buffer a special to perform a reversal on the first free frame.</p>
+        </div>
+        <div className="space-y-2 rounded-lg border border-slate-800 bg-[#11151E] p-3 text-xs leading-relaxed text-slate-300">
+          <p>
+            <strong className="text-teal-300">Perfect Block</strong> · Press Back or Down-Back on impact or up to{' '}
+            {PERFECT_BLOCK.window - 1} frames earlier. Take no chip damage and recover{' '}
+            {PERFECT_BLOCK.stunReduction} frames sooner. Release and time each hit separately.
+          </p>
+          <p>Hold Back for overheads and Down-Back for lows. Switch height while blocking. Throws beat either guard.
+            An early press locks out another perfect block attempt for {PERFECT_BLOCK.retry} frames.</p>
+          <p>
+            <strong className="text-sky-300">Throw Tech</strong> · Hold Left or Right and tap K or L on the catch or
+            within {TECH_FRAMES} frames afterward to avoid all damage. Two ordinary ground throws also break each other.
+            Air throws and special grabs cannot be teched.
+          </p>
+          <p>
+            <strong className="text-orange-300">Grab Escape</strong> · Use the same input before Damian’s last bite,
+            face shove or chest takedown. You still take damage and recover {GRAB_ESCAPE_ADVANTAGE} frames before Damian.
+          </p>
+          <p>
+            <strong className="text-amber-300">{COUNTERS.counter.label}</strong> · Interrupt an attack before it becomes
+            active for +{COUNTERS.counter.damagePercent}% damage and {COUNTERS.counter.hitstun} extra frames of hitstun.
+          </p>
+          <p>
+            <strong className="text-orange-300">{COUNTERS.punish.label}</strong> · Hit an opponent recovering from an
+            attack for +{COUNTERS.punish.damagePercent}% damage and {COUNTERS.punish.hitstun} extra frames of hitstun.
+          </p>
+          <p>Land a clean strike or projectile to earn a bonus. Throws and absorbed hits don’t count. Knockdowns gain damage only.</p>
         </div>
       </div>
 

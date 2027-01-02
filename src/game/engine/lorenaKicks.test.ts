@@ -224,7 +224,7 @@ for (const facing of [1, -1] as const) {
       if (opp.health < hpBeforeM) break;
     }
     assert.equal(lorena.moveHasHit, true);
-    assert.equal(startHp - opp.health, a2L.damage + a2M.damage);
+    assert.equal(startHp - opp.health, a2L.damage + Math.round(a2M.damage * 0.9));
 
     let canceledToH = false;
     for (let t = 0; t < 10; t++) {

@@ -92,7 +92,7 @@ test('Every catch tick deals 120 once, bites three times on schedule and frees t
       step(t ? empty : grab);
       if (!t && caught > 3) b.invulnFrames = caught;
       const tick = t < caught ? t : Math.max(caught, t - 5);
-      assert.equal(b.health, b.maxHealth - (tick < caught ? 0 : 120));
+      assert.equal(b.health, b.maxHealth - (t < caught + 5 ? 0 : 120));
       assert.equal(!!b.bodyToss, tick >= caught && tick < 64);
       assert.ok(Math.abs(a.x - start) < 1e-9);
       assert.equal(b.y, GROUND_Y);
@@ -171,7 +171,7 @@ test('Guard and armor lose to the grab. Jumps, backsteps out of range, stun and 
       }
       // The opponent guards by holding away, which is Damian's forward.
       const hold = guard === 'armor' ? empty : { ...forward, down: guard === 'crouch' };
-      for (let t = 0; t <= 3; t++) step(t ? empty : grab, hold);
+      for (let t = 0; t <= 8; t++) step(t ? empty : grab, hold);
       assert.equal(b.health, b.maxHealth - 120, guard);
       assert.ok(b.bodyToss?.standing);
     }
@@ -216,10 +216,10 @@ test('Holding or mashing toward + L cannot repeat the grab after the release', (
   }
 });
 
-test('Two Damians reaching together resolve to a single hold', () => {
+test('Simultaneous bites break the grip for both Damians', () => {
   const { a, b, grab, back, step } = match(1, 78, 'damian');
   for (let t = 0; t <= 90; t++) step(t ? empty : grab, t ? empty : { ...back, a1H: true });
-  assert.equal(a.maxHealth - a.health + b.maxHealth - b.health, 120);
+  assert.equal(a.maxHealth - a.health + b.maxHealth - b.health, 0);
   for (const f of [a, b]) {
     assert.equal(f.state, 'IDLE');
     assert.equal(f.bodyToss, undefined);
@@ -316,7 +316,7 @@ test('CPU Damian grabs a guarding opponent up close on either side and in both p
       for (let t = 0; t < 24 && a.animId !== 'biteGrab'; t++) step(cpu.sampleInput(state), { ...forward, down: true });
       if (a.animId !== 'biteGrab') continue;
       grabs++;
-      for (let t = 0; t < 3; t++) step(cpu.sampleInput(state), { ...forward, down: true });
+      for (let t = 0; t < 8; t++) step(cpu.sampleInput(state), { ...forward, down: true });
       assert.equal(b.health, b.maxHealth - 120);
     }
     // An occasional choice, so the CPU keeps mixing in its strikes and motion throws.

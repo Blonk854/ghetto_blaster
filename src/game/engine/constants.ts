@@ -14,6 +14,18 @@ export const MATCH_OVER_WINNER_FRAMES = 78;
 export const CHARGE_REQUIRED_FRAMES = 28;
 export const CHARGE_RELEASE_WINDOW = 15;
 
+// The tech window fits inside even the shortest normal throw's hitstop.
+export const TECH_FRAMES = 5;
+export const GRAB_ESCAPE_ADVANTAGE = 6;
+export const COMBO_RULES = {
+  hitCancel: 6, blockCancel: 3, scaleStep: 10, minimumScale: 60, juggleHits: 2,
+} as const;
+
+export const WAKEUP_FRAMES = 15;
+export const RISE = {
+  early: 5, late: 7, quickFrames: 8, delayFrames: 12, backDistance: 72,
+} as const;
+
 export const NORMAL_BUFFER_FRAMES = 8;
 export const SPECIAL_BUFFER_FRAMES = 10;
 export const JUMP_BUFFER_FRAMES = 6;

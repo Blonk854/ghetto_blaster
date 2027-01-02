@@ -24,6 +24,7 @@ import {
   SPECIAL_BUFFER_FRAMES,
 } from './constants';
 import { hasDirectionalSequence, toRelativeNumpad } from './inputs';
+import { cancelAvailable } from './combos';
 
 export function createEmptyInputBuffer(): FighterInputBuffer {
   return {
@@ -687,9 +688,7 @@ export function consumeBufferedCancelMove(
   input: InputState,
   airborne: boolean
 ): MoveData | null {
-  if (!currentMove.cancelable || !f.moveHasHit || f.stateFrame < currentMove.startup) {
-    return null;
-  }
+  if (!cancelAvailable(f) || airborne) return null;
 
   // The half-circle throws and spins require a return to neutral. Keep Barge and Dockside cancels.
   const buffered = f.inputBuffer.special?.moveId;
@@ -697,8 +696,9 @@ export function consumeBufferedCancelMove(
       buffered === 'doubleRussianSuplex' || isDamianSpin(buffered))) return null;
   const sp = consumeBufferedSpecial(f, airborne);
   if (sp) return sp;
+  if (f.cancelWindow?.kind === 'block') return null;
 
-  if (!airborne && f.inputBuffer.normal && f.inputBuffer.normal.ttl > 0) {
+  if (f.inputBuffer.normal && f.inputBuffer.normal.ttl > 0) {
     const cfg = CHARACTERS[f.charId];
     const crouching = f.inputBuffer.normal.crouching || input.down;
     const closeSoy =
@@ -713,6 +713,8 @@ export function consumeBufferedCancelMove(
         resolveNormalMove(cfg, f.inputBuffer.normal.button, crouching, false, f.inputBuffer.normal.direction);
     // The advancing overhead must start from neutral. The low sweep still chains.
     if (cfg.id === 'damian' && candidate.anim === 'forwardAttack2H') return null;
+    // A confirmed launch opens a fresh standing follow-up for every fighter.
+    if (f.cancelWindow?.kind === 'launch' && !crouching) return candidate;
     if (canChainCancel(currentMove, candidate)) {
       return candidate;
     }

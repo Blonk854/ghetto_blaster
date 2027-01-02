@@ -105,7 +105,7 @@ export function soyNormal(cfg: CharacterConfig, button: MoveButton, context: Ryu
   return { ...base, name: `${context} ${names[tier]}`, anim: `ryu_${context}_${button}`,
     startup: [4, 6, 9][tier], active: air ? 10 : [3, 4, 5][tier], recovery: [7, 12, 19][tier],
     damage: [40, 70, 105][tier], hitLevel: air ? 'overhead' : context === 'crouch' && !punch ? 'low' : 'mid',
-    knockdown: sweep, knockbackY: sweep ? -6 : 0, cancelable: !air && !sweep,
+    knockdown: sweep, launcher: uppercut, knockbackY: sweep ? -6 : 0, cancelable: !air && !sweep,
     // The raised elbow reaches x=282 in the 2x cell. Include the upper arm down to the sleeve.
     hitbox: closeJab ? { x: 20, y: -186, w: 29, h: 60 }
       // Sweep up to the bent arm at x=298, y=20 in the 2x cell.

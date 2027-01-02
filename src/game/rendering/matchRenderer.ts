@@ -108,6 +108,33 @@ function drawEffects(ctx: CanvasRenderingContext2D, state: MatchState) {
       ctx.fill();
     } else if (fx.kind === 'block') {
       drawGuard(ctx, fx);
+    } else if (fx.kind === 'throwBreak') {
+      // Two mirrored wedges peel away from the broken grip.
+      const spread = 10 + 58 * (1 - (1 - p) ** 2);
+      ctx.lineJoin = 'round';
+      for (const side of [-1, 1]) {
+        ctx.save();
+        ctx.scale(side, 1);
+        ctx.translate(spread, 0);
+        ctx.beginPath();
+        ctx.moveTo(-14, -27);
+        ctx.lineTo(12, 0);
+        ctx.lineTo(-14, 27);
+        ctx.lineTo(-4, 0);
+        ctx.closePath();
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = '#10203E';
+        ctx.stroke();
+        ctx.fillStyle = fx.color;
+        ctx.fill();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.fillStyle = '#FFFFFF';
+      drawCrossStar(ctx, 36 * (1 - p), 6 * (1 - p));
+      ctx.fill();
     } else if (fx.kind === 'punchWake' || fx.kind === 'kickWake') {
       drawSwingWake(ctx, fx);
     } else {
@@ -760,7 +787,7 @@ export function renderMatchScene(
 
   // HUD sits stably above screen shake
   const damianTimeout = state.fighters.some(f => f.charId === 'damian' && f.state === 'DEFEAT');
-  drawHud(ctx, state, arena, damianTimeout);
+  drawHud(ctx, state, arena, damianTimeout, reducedMotion);
 
   // Phase banners
   if (state.phase === 'INTRO') {

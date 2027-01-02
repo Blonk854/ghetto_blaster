@@ -57,11 +57,10 @@ export function dylanNormal(cfg: CharacterConfig, button: MoveButton, context: k
   const air = context !== 'crouch';
   const sweep = !air && button === 'a2H';
   // Keep the button's cancel tier, impact pause, stun and horizontal push.
-  // Standing roundhouse has no launch, so only the low sweep supplies one.
   return {
     ...cfg.moves[button], ...move,
     hitLevel: air ? 'overhead' : button.startsWith('a1') ? 'mid' : 'low',
-    knockdown: sweep, knockbackY: sweep ? -6 : 0,
+    knockdown: sweep, launcher: !air && button === 'a1H', knockbackY: sweep ? -6 : 0,
     cancelable: !air && !button.endsWith('H'),
   };
 }

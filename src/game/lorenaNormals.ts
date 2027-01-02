@@ -28,7 +28,7 @@ export function lorenaCrouchPunch(cfg: CharacterConfig, button: MoveButton): Mov
     ...cfg.moves[button], ...(heavy ? crouchHeavy : crouchMedium),
     name: heavy ? 'Crouch Heavy Punch' : 'Crouch Medium Punch',
     anim: poke.anim, hitbox: poke.hitbox, hitLevel: 'mid',
-    damage: heavy ? 92 : 64, cancelable: !heavy,
+    damage: heavy ? 92 : 64, cancelable: !heavy, launcher: heavy,
   };
 }
 

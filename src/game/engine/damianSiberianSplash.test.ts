@@ -120,6 +120,7 @@ test('A cross-up uses the new guard side in both player slots, even on the tick 
       if (t === 26) {
         assert.ok((b.x - a.x) * face < 0);
         assert.equal(b.state, block ? 'BLOCK_STAND' : 'HITSTUN');
+        assert.equal(state.audioEvents.includes('perfectBlock'), block);
         assert.ok(b.vx * face < 0);
         assert.equal(state.hitstopFrames, block ? 4 : 6);
         while (state.hitstopFrames) {

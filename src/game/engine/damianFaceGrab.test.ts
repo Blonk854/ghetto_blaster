@@ -86,7 +86,7 @@ test('Every catch tick deals 95 once, then shoves a standing opponent out of rea
       step(t ? empty : grab);
       if (!t && caught > 3) b.invulnFrames = caught;
       const tick = t < caught ? t : Math.max(caught, t - 5);
-      assert.equal(b.health, b.maxHealth - (tick < caught ? 0 : 95));
+      assert.equal(b.health, b.maxHealth - (t < caught + 5 ? 0 : 95));
       assert.equal(!!b.bodyToss, tick >= caught && tick < FACE_GRAB.release);
       if (t === caught) assert.equal(state.hitstopFrames, 5);
       if (tick < FACE_GRAB.end) assert.equal(a.stateFrame, tick);
@@ -168,7 +168,7 @@ test('Guard loses to the throw. Jumps, backsteps out of range, stun and wakeup d
   for (const face of faces) {
     for (const down of [false, true]) {
       const { b, forward, grab, step } = match(face, 70);
-      for (let t = 0; t <= 3; t++) step(t ? empty : grab, { ...forward, down });
+      for (let t = 0; t <= 8; t++) step(t ? empty : grab, { ...forward, down });
       assert.equal(b.health, b.maxHealth - 95);
     }
     for (const escape of ['jump', 'walk', 'HITSTUN', 'BLOCK_STAND', 'WAKEUP', 'invulnerable']) {
@@ -203,7 +203,7 @@ test('Holding or mashing toward + K cannot grab again from the shove distance', 
   }
   const { a, b, grab, back, step } = match(1, 78, 'damian');
   for (let t = 0; t <= 90; t++) step(t ? empty : grab, t ? empty : { ...back, a1M: true });
-  assert.equal(a.maxHealth - a.health + b.maxHealth - b.health, 95);
+  assert.equal(a.maxHealth - a.health + b.maxHealth - b.health, 0);
   assert.deepEqual([a.state, b.state], ['IDLE', 'IDLE']);
 });
 

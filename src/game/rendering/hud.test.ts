@@ -77,6 +77,68 @@ test('Combo callout needs two hits and yields to result banners', () => {
   assert.ok(!render(state).text.includes('HIT COMBO!'));
 });
 
+test('counter notices show the bonus on contact, coexist with combos and yield to results', () => {
+  const state = fight();
+  const [a, b] = state.fighters;
+  registerComboHit(a, 46, state.frameCount, 'counter');
+  registerComboHit(a, 42, state.frameCount);
+  registerComboHit(b, 137, state.frameCount, 'punish');
+  const { text } = render(state);
+  for (const label of ['COUNTER HIT', '+10%', 'PUNISH COUNTER', '+20%', 'HIT COMBO!', '88 DMG']) {
+    assert.ok(text.includes(label), label);
+  }
+  assert.ok(!render(state, true).text.includes('COUNTER HIT'));
+  state.phase = 'ROUND_END';
+  assert.ok(!render(state).text.includes('PUNISH COUNTER'));
+});
+
+test('a combo technique replaces the opening counter and displays the current damage scale', () => {
+  const state = fight();
+  const a = state.fighters[0];
+  registerComboHit(a, 46, state.frameCount, 'counter');
+  registerComboHit(a, 72, ++state.frameCount, undefined, { linked: true, scale: 90, technique: 'launcher' });
+  const labels = render(state).text;
+  for (const label of ['HIT COMBO!', '118 DMG', 'LAUNCHER', '90%']) assert.ok(labels.includes(label));
+  assert.ok(!labels.includes('COUNTER HIT'));
+  assert.ok(!render(state, true).text.includes('LAUNCHER'));
+});
+
+test('perfect guard yields to banners and a subsequent punish in the same HUD slot', () => {
+  const state = fight();
+  const b = state.fighters[1];
+  b.defenseFeedback = { kind: 'perfectBlock', hitFrame: state.frameCount };
+  const labels = render(state).text;
+  assert.ok(labels.includes('PERFECT BLOCK') && labels.includes('0 CHIP'));
+  assert.ok(!render(state, true).text.includes('PERFECT BLOCK'));
+  registerComboHit(b, 48, ++state.frameCount, 'punish');
+  const reply = render(state).text;
+  assert.ok(reply.includes('PUNISH COUNTER') && !reply.includes('PERFECT BLOCK'));
+});
+
+test('the throw notices distinguish a full tech from a late escape', () => {
+  const state = fight();
+  state.fighters[0].defenseFeedback = { kind: 'throwTech', hitFrame: state.frameCount };
+  state.fighters[1].defenseFeedback = { kind: 'grabEscape', hitFrame: state.frameCount };
+  const { text } = render(state);
+  for (const label of ['THROW TECH', '0 DMG', 'GRAB ESCAPE', '+6F']) assert.ok(text.includes(label));
+  state.phase = 'ROUND_END';
+  assert.ok(!render(state).text.includes('GRAB ESCAPE'));
+});
+
+test('rise notices show timing changes and give way to reversals', () => {
+  const state = fight();
+  const [a, b] = state.fighters;
+  a.defenseFeedback = { kind: 'quickRise', hitFrame: state.frameCount };
+  b.defenseFeedback = { kind: 'delayedRise', hitFrame: state.frameCount };
+  const { text } = render(state);
+  for (const label of ['QUICK RISE', '-8F', 'DELAYED RISE', '+12F']) assert.ok(text.includes(label));
+  a.defenseFeedback.kind = 'reversal';
+  b.defenseFeedback.kind = 'backRise';
+  const next = render(state).text;
+  assert.ok(next.includes('REVERSAL') && next.includes('BACK RISE'));
+  assert.ok(!next.includes('-8F') && !next.includes('+12F'));
+});
+
 test('each combo displays its own total and clears when the timer runs out', () => {
   const state = fight();
   const [a, b] = state.fighters;

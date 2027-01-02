@@ -14,15 +14,30 @@ function crescent(ctx: CanvasRenderingContext2D, length: number, bow: number, wi
 
 export function drawGuard(ctx: CanvasRenderingContext2D, fx: VisualEffect) {
   const p = fx.frame / fx.maxFrames;
+  const perfect = fx.perfectBlock;
   const scale = (fx.scale ?? 1) * (0.67 + 0.42 * (1 - (1 - p) ** 5));
   ctx.scale(fx.facing * scale, scale);
   ctx.translate(16 - 13 * p, 0);
   ctx.globalAlpha = 0.34 * (1 - p);
-  crescent(ctx, 47, -40, -31, '#218AFF');
+  crescent(ctx, 47, -40, -31, perfect ? fx.color : '#218AFF');
   ctx.globalAlpha = 1 - p * p;
-  crescent(ctx, 52, -46, -12, '#12469E');
-  crescent(ctx, 50, -44, -9, '#36CDFF');
+  crescent(ctx, 52, -46, -12, perfect ? '#007769' : '#12469E');
+  crescent(ctx, 50, -44, -9, perfect ? fx.color : '#36CDFF');
   crescent(ctx, 47, -42, -4, '#F3FFFF');
+  if (perfect) {
+    ctx.globalAlpha = 1 - p;
+    const r = 27 + 40 * p;
+    ctx.strokeStyle = fx.color;
+    ctx.lineWidth = 4 - 3 * p;
+    ctx.beginPath();
+    ctx.moveTo(-20, -r);
+    ctx.lineTo(-20 + r * 0.7, 0);
+    ctx.lineTo(-20, r);
+    ctx.lineTo(-20 - r * 0.7, 0);
+    ctx.closePath();
+    ctx.stroke();
+    crescent(ctx, 60, -72, -5, '#DFFFF6');
+  }
   ctx.translate(-8 - p * 11, 0);
   ctx.globalAlpha = 0.9 * (1 - p);
   crescent(ctx, 35, -35, -2.5, '#A0F9FF');

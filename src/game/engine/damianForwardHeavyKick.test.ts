@@ -84,7 +84,8 @@ test('Only the extended high kick hits, breaking low guard and freezing the pain
         // A knocked-down opponent can also produce a landing cue.
         if (miss || block || t === 26) assert.equal(state.audioEvents.includes('land'), t === 26);
         assert.equal(b.health, b.maxHealth - (t >= 15 && !miss && !block ? 129 : 0));
-        if (block) assert.equal(b.state === 'BLOCK_STAND', t >= 15 && t < 32);
+        // Back is tapped on contact, so perfect guard recovers four frames early.
+        if (block) assert.equal(b.state === 'BLOCK_STAND', t >= 15 && t < 28);
         if (miss) {
           if (t <= 4) assert.equal(a.x, 480);
           if (t >= 26) assert.ok(Math.abs(a.x - (480 + face * 112)) < 1e-6);

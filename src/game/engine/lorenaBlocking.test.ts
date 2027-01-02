@@ -35,6 +35,8 @@ function makeFightingState(lorenaOnLeft = true) {
     opp.x = 450;
     opp.facing = 1;
   }
+  // These chip and recoil fixtures start with Back already held.
+  lorena.prevInput = { ...createEmptyInput(), left: lorenaOnLeft, right: !lorenaOnLeft };
   return state;
 }
 

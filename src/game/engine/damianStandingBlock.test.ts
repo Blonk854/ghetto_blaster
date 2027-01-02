@@ -38,10 +38,11 @@ test('Damian blocks Soy’s straight in either facing, holds through hitstop and
     assert.ok(spark);
     assert.equal(spark.x, p.x + facing * 41 * CHARACTERS.damian.spriteScale);
     assert.equal(spark.y, soy.y - 143.5 * CHARACTERS.soy.spriteScale);
-    assert.equal(p.health, hp - move.chipDamage);
-    assert.equal(p.stunFrames, move.blockstun);
+    assert.equal(spark.perfectBlock, true);
+    assert.equal(p.health, hp);
+    assert.equal(p.stunFrames, move.blockstun - 4);
     assert.equal(state.hitstopFrames, 4);
-    const hold = state.hitstopFrames + move.blockstun;
+    const hold = state.hitstopFrames + move.blockstun - 4;
     for (let t = 0; t < hold; t++) {
       assert.equal(p.state, 'BLOCK_STAND');
       assert.equal(p.animId, 'blockStand');

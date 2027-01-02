@@ -7,6 +7,10 @@ export const IMPACT_FRAMES = 32;
 // Gravity landings, painted falls and the first half of a double suplex
 // all have an explicit contact tick. A regular jump landing has none.
 export function groundContact(state: MatchState, f: FighterRuntime, kind: GroundImpact['kind']): void {
+  if (f.recovery && kind === 'bodyFall') {
+    f.recovery.impact = f.stateFrame;
+    f.recovery.airHitsLeft = 0;
+  }
   triggerCombatShake(state, kind === 'slam' ? 'groundSlam' : 'bodyFall', f.facing);
   cueMovement(state, f, kind);
   // A second slam starts a new mark instead of dragging the first one along.

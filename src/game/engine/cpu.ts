@@ -9,7 +9,10 @@ import {
   MatchState,
 } from '../types';
 import { createEmptyInput } from './inputs';
-import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from './simulation';
+import { canEscapeHold } from './throwBreak';
+import { cancelAvailable } from './combos';
+import { normalStrike } from '../normalStrike';
+import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y, RISE, TECH_FRAMES } from './constants';
 
 interface DelayedPerception {
   playerX: number;
@@ -23,6 +26,7 @@ interface DelayedPerception {
 
 interface DifficultyParams {
   reactionDelay: number;
+  techRate: number;
   blockRate: number;
   antiAirRate: number;
   mistakeRate: number;
@@ -33,6 +37,7 @@ interface DifficultyParams {
 const DIFF_CONFIG: Record<Difficulty, DifficultyParams> = {
   easy: {
     reactionDelay: 18,
+    techRate: 0.08,
     blockRate: 0.3,
     antiAirRate: 0.2,
     mistakeRate: 0.24,
@@ -41,6 +46,7 @@ const DIFF_CONFIG: Record<Difficulty, DifficultyParams> = {
   },
   medium: {
     reactionDelay: 11,
+    techRate: 0.24,
     blockRate: 0.58,
     antiAirRate: 0.52,
     mistakeRate: 0.12,
@@ -49,6 +55,7 @@ const DIFF_CONFIG: Record<Difficulty, DifficultyParams> = {
   },
   hard: {
     reactionDelay: 6,
+    techRate: 0.44,
     blockRate: 0.82,
     antiAirRate: 0.8,
     mistakeRate: 0.04,
@@ -118,8 +125,58 @@ export class CpuController {
     const p1 = state.fighters[oppSlot];
     const cpu = state.fighters[this.slot];
 
+    // React once to a visible catch, then once to a sustained grip. Use the
+    // same physical buttons as a player and discard any interrupted script.
+    const caught = state.throwWindow?.attacker === oppSlot ? state.throwWindow : undefined;
+    if (caught || canEscapeHold(p1, cpu)) {
+      this.activeScript = [];
+      this.currentHold = createEmptyInput();
+      this.decisionCooldown = 0;
+      const attempt = caught
+        ? state.frameCount - caught.caught === TECH_FRAMES - 1
+        : !state.hitstopFrames && p1.stateFrame === 12;
+      if (attempt && this.rand() < (caught ? params.techRate : params.blockRate)) {
+        return { ...this.dirToInput(cpu.facing, 1), a1M: true };
+      }
+      return createEmptyInput();
+    }
+
+    // A single decision during the impact freeze, using the same normal
+    // inputs as the player. Leave scripted specials and guarded hits alone.
+    if (state.hitstopFrames === 2 && cancelAvailable(cpu) && cpu.cancelWindow?.kind !== 'block' &&
+        cpu.currentMove && !this.activeScript.length && this.rand() < params.aggression) {
+      const tier = normalStrike[cpu.currentMove.id]?.strength;
+      const mid = cpu.cancelWindow?.kind === 'launch' || tier === 'light';
+      const launch = tier === 'medium' && p1.state === 'HITSTUN' &&
+        Math.abs(cpu.x - p1.x) <= 112 && this.rand() < params.specialRate;
+      if (mid || tier === 'medium') {
+        this.currentHold = createEmptyInput();
+        this.decisionCooldown = 8;
+        return { ...this.currentHold, a1M: mid, a1H: !mid, down: launch };
+      }
+    }
+
     // Record snapshot from opponent WITHOUT inspecting raw current-frame buttons
     const dist = Math.abs(p1.x - cpu.x);
+    if (cpu.state === 'KNOCKDOWN') {
+      this.activeScript = [];
+      this.currentHold = createEmptyInput();
+      this.decisionCooldown = 0;
+      this.perceptionQueue = [];
+      const impact = cpu.recovery?.impact;
+      // One choice per landing. Leave enough room to retreat and keep
+      // ordinary wake-ups in the mix, especially on easy.
+      if (impact !== undefined && !state.hitstopFrames && cpu.stateFrame === impact + 3 &&
+          this.rand() < params.aggression) {
+        const away = cpu.x < p1.x ? -1 : 1;
+        const room = away === -1 ? cpu.x - ARENA_LEFT : ARENA_RIGHT - cpu.x;
+        const roll = this.rand();
+        if (roll < 0.25) return { ...createEmptyInput(), a2L: true };
+        const retreat = dist < 190 && room >= RISE.backDistance && roll < 0.65;
+        return { ...createEmptyInput(), a1L: true, left: retreat && away < 0, right: retreat && away > 0 };
+      }
+      return createEmptyInput();
+    }
     const incomingProj = state.projectiles.some(
       (pr) => pr.ownerSlot === oppSlot && Math.abs(pr.x - cpu.x) < 230
     );

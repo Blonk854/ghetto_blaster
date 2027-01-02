@@ -112,7 +112,7 @@ test('Only the three extended sweeps hit, hold the contact drawing through hitst
 
 test('Front and rear arms use distinct reaches, pushing outward without turning Damian', () => {
   for (const face of [1, -1] as const) for (const side of [1, -1]) {
-    for (const guard of [true, false]) {
+    for (const guard of ['perfect', 'held', null]) {
       const { state, a, b, motion } = setup('soy', face);
       motion();
       const dir = face * side;
@@ -120,16 +120,18 @@ test('Front and rear arms use distinct reaches, pushing outward without turning 
       b.x = a.x + dir * 125;
       const when = side === 1 ? 9 : 15;
       for (let tick = 1; tick <= when; tick++) {
-        const back = guard && tick === when;
+        const back = guard !== null && tick === when;
+        if (back && guard === 'held') b.prevInput = { ...empty, right: dir > 0, left: dir < 0 };
         stepMatch(state, empty, { ...empty, right: back && dir > 0, left: back && dir < 0 });
         if (tick < when) assert.equal(b.health, b.maxHealth);
       }
       assert.equal(a.facing, face);
       assert.equal(b.state, guard ? 'BLOCK_STAND' : 'KNOCKDOWN');
-      assert.equal(b.health, b.maxHealth - (guard ? 12 : 120));
+      const damage = guard === 'perfect' ? 0 : guard ? 12 : 120;
+      assert.equal(b.health, b.maxHealth - damage);
       assert.equal(Math.sign(b.vx), dir);
       for (let n = 0; n < 40; n++) stepMatch(state, empty, empty);
-      assert.equal(b.health, b.maxHealth - (guard ? 12 : 120));
+      assert.equal(b.health, b.maxHealth - damage);
     }
   }
 });

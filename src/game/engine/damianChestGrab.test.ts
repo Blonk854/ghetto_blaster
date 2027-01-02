@@ -84,7 +84,7 @@ test('Every catch tick deals 110 once, presses the chest and drops the opponent 
       step(t ? empty : grab);
       if (!t && caught > 3) b.invulnFrames = caught;
       const tick = t < caught ? t : Math.max(caught, t - 6);
-      assert.equal(b.health, b.maxHealth - (tick < caught ? 0 : 110));
+      assert.equal(b.health, b.maxHealth - (t < caught + 5 ? 0 : 110));
       assert.equal(!!b.bodyToss, tick >= caught && tick < 22);
       if (t === caught) assert.equal(state.hitstopFrames, 6);
       if (tick < 26) {
@@ -170,7 +170,7 @@ test('Guard loses to the throw. Jumps, backsteps out of range, stun and wakeup d
   for (const face of faces) {
     for (const down of [false, true]) {
       const { b, forward, grab, step } = match(face, 70);
-      for (let t = 0; t <= 3; t++) step(t ? empty : grab, { ...forward, down });
+      for (let t = 0; t <= 8; t++) step(t ? empty : grab, { ...forward, down });
       assert.equal(b.health, b.maxHealth - 110);
     }
     for (const escape of ['jump', 'walk', 'HITSTUN', 'BLOCK_STAND', 'WAKEUP', 'invulnerable']) {
@@ -199,13 +199,13 @@ test('Damian can move, guard or crouch as soon as the kneel ends', () => {
   }
 });
 
-test('A held button throws once, and two Damians reaching together resolve to a single throw', () => {
+test('Holding throws once, and simultaneous attempts tech without damage', () => {
   const held = match();
   for (let t = 0; t < 200; t++) held.step(held.grab);
   assert.equal(held.b.health, held.b.maxHealth - 110);
   const { a, b, grab, forward, step } = match(1, 78, 'damian');
   for (let t = 0; t <= 140; t++) step(t ? empty : grab, t ? empty : { ...forward, a1M: true });
-  assert.equal(a.maxHealth - a.health + b.maxHealth - b.health, 110);
+  assert.equal(a.maxHealth - a.health + b.maxHealth - b.health, 0);
   assert.deepEqual([a.state, b.state], ['IDLE', 'IDLE']);
 });
 

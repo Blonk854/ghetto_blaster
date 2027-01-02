@@ -4,6 +4,7 @@ import { CHARACTERS } from '../characters';
 import type { CharacterId, MatchState } from '../types';
 import { beginMove } from './commandParser';
 import { ROUND_INTRO_FRAMES } from './constants';
+import { spawnHitsparkBurst } from './hitsparks';
 import { createEmptyInput } from './inputs';
 import { createMatchState, stepMatch } from './simulation';
 
@@ -78,6 +79,20 @@ test('hits and guards retain the shot identity in either direction without repla
     }
     assert.equal(count, 1);
     assert.equal(s.hitsparks.length, 0);
+  }
+});
+
+test('armour streaks stay on the incoming side at both extremes of the random spread', t => {
+  let sample = 0;
+  t.mock.method(Math, 'random', () => sample);
+  for (const facing of [1, -1] as const) {
+    for (sample of [0, 1 - Number.EPSILON]) {
+      const s = ready('soy', 'damian', 120);
+      spawnHitsparkBurst(s, 'armor', 480, 340, facing, undefined, false, undefined,
+        { kind: 'armor', facing, heavy: true });
+      const streaks = s.hitsparks.filter(p => p.kind === 'streak');
+      assert.ok(streaks.length > 0 && streaks.every(p => p.vx * facing < 0));
+    }
   }
 });
 

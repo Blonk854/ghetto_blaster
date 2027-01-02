@@ -40,7 +40,7 @@ export function spawnHitsparkBurst(
   const light = strike && tier === 'light';
   const medium = tier === 'medium';
   const scale = (isKO ? 1.35 : 1) * (light ? 0.72 : medium ? 0.94 : 1);
-  const pal = guard ? { primary: '#60A5FA', secondary: '#BFDBFE', core: '#EFF6FF' }
+  const pal = guard ? { primary: accentColor, secondary: secondaryColor, core: '#EFF6FF' }
     : tier === 'armor' ? { primary: '#FBBF24', secondary: '#F97316', core: '#FEF3C7' }
     : style ?? { primary: accentColor, secondary: secondaryColor, core: '#FFFFFF' };
 
@@ -122,8 +122,9 @@ export function spawnHitsparkBurst(
       : randRange(-Math.PI, Math.PI) * (i < streakCount * 0.65 ? 0.48 : 1);
     // Cancelled shots split around the seam. Armour sends the fan back
     // towards the incoming blow while a clean hit carries it through.
+    // Even the outer armour streak stays below 90° (1.26 + 0.09π radians).
     const ang = clash ? ((i + 0.5) * Math.PI * 2 / streakCount + offset * 0.075)
-      : armor ? baseAngle + Math.PI + ((i + 0.5) / streakCount - 0.5) * 2.8 + offset * 0.1
+      : armor ? baseAngle + Math.PI + ((i + 0.5) / streakCount - 0.5) * 2.8 + offset * 0.09
       : baseAngle + (guard ? Math.PI : 0) + offset * (strike || guard ? facing : 1);
     const shot = shotAt(ang);
     const velocity =

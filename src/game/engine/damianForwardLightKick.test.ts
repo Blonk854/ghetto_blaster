@@ -90,7 +90,8 @@ test('Knee travels on the three painted poses, freezes on contact and clears a c
         assert.equal(state.audioEvents.includes('land'), t === 20);
         assert.equal(b.health, b.maxHealth - (t >= 8 && hit ? 53 : 0));
         if (hit) assert.equal(b.state === 'HITSTUN', t >= 8 && t < 22);
-        if (block) assert.equal(b.state === 'BLOCK_STAND', t >= 8 && t < 18);
+        // The defender times Back on the knee's first active frame.
+        if (block) assert.equal(b.state === 'BLOCK_STAND', t >= 8 && t < 14);
         if (t !== 8) continue;
         assert.equal(state.hitstopFrames, hit ? 4 : block ? 3 : 0);
         if (!hit && !block) continue;

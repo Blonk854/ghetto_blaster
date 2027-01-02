@@ -1,6 +1,7 @@
-import type { FighterRuntime, MatchState } from './types';
+import type { ComboTechnique, CounterKind, FighterRuntime, MatchState } from './types';
 
 export const COMBO_FRAMES = 42;
+export const COUNTER_FRAMES = 54;
 const milestones = [2, 3, 5, 8] as const;
 export type FeedbackCue = `combo${typeof milestones[number]}` | 'criticalHealth';
 
@@ -12,11 +13,14 @@ export function comboMilestone(count: number) {
   return 0;
 }
 
-export function registerComboHit(f: FighterRuntime, damage: number, frame: number): void {
-  const previous = f.comboTimer > 0 ? f.comboFeedback?.damage ?? 0 : 0;
-  f.comboCount += 1;
+export function registerComboHit(f: FighterRuntime, damage: number, frame: number, counter?: CounterKind,
+  combo?: { linked: boolean; scale: number; technique?: ComboTechnique }): void {
+  const continuing = !counter && (combo?.linked ?? f.comboTimer > 0);
+  const previous = continuing ? f.comboFeedback?.damage ?? 0 : 0;
+  if (counter) f.counterFeedback = { kind: counter, hitFrame: frame };
+  f.comboCount = continuing ? f.comboCount + 1 : 1;
   f.comboTimer = COMBO_FRAMES;
-  f.comboFeedback = { damage: previous + damage, hitFrame: frame };
+  f.comboFeedback = { damage: previous + damage, hitFrame: frame, scale: combo?.scale ?? 100, technique: combo?.technique };
 }
 
 // The second beat of the warning sample begins 0.22 seconds after the first.

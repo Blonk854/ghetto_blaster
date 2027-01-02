@@ -54,7 +54,7 @@ for (const [id, file, button, damage, holds] of variants) {
           if (target.bodyToss) {
             carried = true;
             assert.equal(target.state, 'KNOCKDOWN');
-            assert.equal(start - target.health, damage);
+            assert.equal(start - target.health, !air && t < 7 ? 0 : damage);
           } else if (carried && !landed) {
             landed = true;
             assert.equal(target.y, GROUND_Y);

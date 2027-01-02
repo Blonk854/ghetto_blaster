@@ -583,6 +583,8 @@ test('Dylan standing and crouching block work in both facings with chip damage, 
     dylan.y = GROUND_Y;
     dylan.x = facing === 1 ? 360 : 540;
     dylan.facing = facing;
+    // These chip and recoil fixtures start with Back already held.
+    dylan.prevInput = { ...empty, left: facing === 1, right: facing === -1 };
 
     opp.state = 'ATTACK';
     opp.stateFrame = 0;
@@ -1650,8 +1652,8 @@ test('Dylan standing H. Kick (attack2H) Standing Roundhouse matches the painted 
 test('Dylan chains standing lights through heavies on both sides with full hitstop', () => {
   const empty = createEmptyInput();
   for (const [buttons, contacts, damage] of [
-    [['a1L', 'a1M', 'a1H'], [4, 16, 36], 232],
-    [['a2L', 'a2M', 'a2H'], [5, 20, 39], 240],
+    [['a1L', 'a1M', 'a1H'], [4, 16, 36], 201],
+    [['a2L', 'a2M', 'a2H'], [5, 20, 39], 209],
   ] as const) {
     for (const facing of [1, -1] as const) {
       const state = createMatchState('dylan', 'soy', 'medium');

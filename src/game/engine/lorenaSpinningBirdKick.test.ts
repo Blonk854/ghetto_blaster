@@ -251,7 +251,8 @@ test('Spinning Bird Kick L/M/H delivers true chip blockstrings vs both standing 
         assert.equal(lorena.animId, 'special3');
 
         for (let t = 0; t < 160; t++) {
-          stepMatch(state, empty, t >= 10 ? guard : empty);
+          // Hold guard early enough to take ordinary chip on the first kick.
+          stepMatch(state, empty, t >= 7 ? guard : empty);
           assert.notEqual(String(opp.state), 'HITSTUN', 'must stay blocked');
           assert.notEqual(String(opp.state), 'KNOCKDOWN', 'must not knock down through guard');
           if (String(lorena.state) === 'IDLE') break;

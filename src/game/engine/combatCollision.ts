@@ -32,44 +32,13 @@ import {
 } from './combatHelpers';
 import { groundContact } from './groundEffects';
 import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y, STAGE_WIDTH } from './constants';
+import { counterKind, COUNTERS } from './counters';
+import { canStrike, comboStrike } from './combos';
 import { spawnHitsparkBurst } from './hitsparks';
 import { clearInputBuffer } from './inputBuffer';
-import { toRelativeNumpad } from './inputs';
+import { consumePerfectBlock, isBlockingMove, PERFECT_BLOCK, splashFacing } from './guard';
+import { resolveThrowContact } from './throwBreak';
 import type { DamageShakeCategory } from './screenShake';
-
-function isBlockingMove(
-  defender: FighterRuntime,
-  moveHitLevel: MoveData['hitLevel'],
-  defenderInput: InputState,
-  facing = defender.facing
-): boolean {
-  if (defender.y < GROUND_Y) return false; // No air blocking
-  if (
-    defender.state !== 'IDLE' &&
-    defender.state !== 'WALK_BACK' &&
-    !(defender.state === 'WALK_FWD' && facing !== defender.facing) &&
-    defender.state !== 'CROUCH' &&
-    defender.state !== 'CROUCH_DOWN' &&
-    defender.state !== 'BLOCK_STAND' &&
-    defender.state !== 'BLOCK_CROUCH'
-  ) {
-    return false;
-  }
-
-  const dir = toRelativeNumpad(defenderInput, facing);
-  const holdingBack = dir === 4 || dir === 1 || dir === 7;
-  if (!holdingBack) return false;
-
-  const isLowGuard = dir === 1;
-  if (moveHitLevel === 'low') {
-    return isLowGuard;
-  }
-  if (moveHitLevel === 'overhead') {
-    return !isLowGuard;
-  }
-  // High & mid can be blocked standing or crouching
-  return true;
-}
 
 type StrikeReaction = 'hitstun' | 'closeAbdomenHit' | 'closeHeadHit' | 'crouchingHit';
 
@@ -138,13 +107,18 @@ function applyStrikeHit(
   }
 
   // Both fighters have moved now. A defender who stepped first may still face the old side.
-  const guardFacing = splash && defender.y >= GROUND_Y ? (strikeFacing === 1 ? -1 : 1) : defender.facing;
+  const guardFacing = splash ? splashFacing(defender, attacker) : defender.facing;
   const blocked = !move.isCommandGrab && isBlockingMove(defender, move.hitLevel, defenderInput, guardFacing);
   if (splash) defender.facing = guardFacing;
 
   if (blocked) {
-    defender.health = Math.max(0, defender.health - move.chipDamage);
-    defender.stunFrames = move.blockstun;
+    const perfect = consumePerfectBlock(defender, state.phaseFrame);
+    if (!perfect && normal && move.cancelable) {
+      attacker.cancelWindow = { contact: attacker.stateFrame, kind: 'block' };
+    }
+    if (perfect) defender.defenseFeedback = { kind: 'perfectBlock', hitFrame: state.frameCount };
+    else defender.health = Math.max(0, defender.health - move.chipDamage);
+    defender.stunFrames = perfect ? Math.max(1, move.blockstun - PERFECT_BLOCK.stunReduction) : move.blockstun;
     defender.vx = move.knockbackX * 0.65 * strikeFacing;
     defender.state = defenderInput.down ? 'BLOCK_CROUCH' : 'BLOCK_STAND';
     defender.stateFrame = 0;
@@ -167,11 +141,14 @@ function applyStrikeHit(
       impactY = attacker.y - (move.anim === 'attack1L' ? 139.5 : 143.5) * CHARACTERS.soy.spriteScale;
     }
     const guardScale = normal ? { light: 0.78, medium: 1, heavy: 1.2 }[normal.strength] : heavyContact ? 1.2 : 0.9;
-    spawnEffect(state, 'block', impactX, impactY, '#60A5FA', facing, guardScale);
-    spawnHitsparkBurst(state, 'block', impactX, impactY, facing, '#60A5FA', false, '#BFDBFE',
+    const color = perfect ? '#36FFD2' : '#60A5FA';
+    const shield = spawnEffect(state, 'block', impactX, impactY, color, facing, guardScale);
+    if (perfect) shield.perfectBlock = true;
+    spawnHitsparkBurst(state, 'block', impactX, impactY, facing, color, false, perfect ? '#CCFFF7' : '#BFDBFE',
       shot && { kind: 'projectile', shot, facing });
     state.strikeSources[state.audioEvents.length] = projectile ? 'projectile' : { attacker: attacker.charId, move };
     cueAt(state, 'block', impactX);
+    if (perfect) cueAt(state, 'perfectBlock', impactX);
     if (heavyContact && defender.health > 0) {
       state.fighterVoices.push({ slot: defender.slot, charId: defender.charId, call: 'brace' });
     }
@@ -215,9 +192,18 @@ function applyStrikeHit(
     impactX = attacker.x + attacker.facing * (jab ? 90 : 104) * scale;
     impactY = attacker.y - (jab ? 139.5 : 143.5) * scale;
   }
+  const counter = counterKind(defender, move);
+  const bonus = counter && COUNTERS[counter];
+  const combo = comboStrike(attacker, defender, move, projectile);
+  const damage = Math.round(move.damage * (combo.scale + (bonus?.damagePercent ?? 0)) / 100);
   const healthBeforeHit = defender.health;
-  defender.health = Math.max(0, defender.health - move.damage);
-  const isKO = defender.health <= 0;
+  const pending = move.isCommandGrab && state.throwWindow?.attacker === attacker.slot;
+  if (!pending) defender.health = Math.max(0, defender.health - damage);
+  const isKO = healthBeforeHit <= damage;
+  if (!projectile) attacker.moveConnected = true;
+  if (!isKO && normal && (combo.launcher || (move.cancelable && (!combo.juggle || combo.airHitsLeft)))) {
+    attacker.cancelWindow = { contact: attacker.stateFrame, kind: combo.launcher ? 'launch' : 'hit' };
+  }
   // A projectile already in flight can break the grip after the catch.
   if (attacker.bodyToss?.standing) {
     attacker.bodyToss = undefined;
@@ -229,13 +215,13 @@ function applyStrikeHit(
   }
   defender.currentMove = null;
   clearInputBuffer(defender);
-  registerComboHit(attacker, healthBeforeHit - defender.health, state.frameCount);
+  if (!pending) registerComboHit(attacker, healthBeforeHit - defender.health, state.frameCount, counter, combo);
 
   defender.hitFlashFrames = isHeavy ? 10 : isLightFlurryHit ? 4 : 7;
   defender.hitFlashColor = isHeavy ? (normal ? STRIKE_STYLES[attacker.charId].flash : '#FCA5A5') : '#FFFFFF';
   defender.hitShakeFrames = isHeavy ? 10 : isLightFlurryHit ? 4 : 6;
 
-  const airborneKnockdown = move.knockdown || defender.y < GROUND_Y;
+  const airborneKnockdown = combo.launcher || move.knockdown || defender.y < GROUND_Y;
   defender.vx = move.knockbackX * strikeFacing;
 
   if (airborneKnockdown) {
@@ -250,6 +236,16 @@ function applyStrikeHit(
       defender.y = GROUND_Y - 1;
     }
     defender.state = 'KNOCKDOWN';
+    defender.recovery = !move.isCommandGrab && !isKO ? { airHitsLeft: combo.airHitsLeft } : undefined;
+    if (!isKO && (combo.launcher || combo.juggle)) {
+      // A steep first launch keeps the body in striking range. The second
+      // lift is smaller, then a finisher sends the defender away to land.
+      defender.y = Math.min(defender.y, GROUND_Y - 1);
+      const height = GROUND_Y - defender.y;
+      defender.vx = (combo.airHitsLeft ? 0.55 : 6) * facing;
+      defender.vy = combo.launcher ? -Math.sqrt(2 * CHARACTERS[defender.charId].gravity * Math.max(0, 76 - height))
+        : combo.airHitsLeft ? -3.5 : -2;
+    }
     defender.pendingFall = move.isCommandGrab ? 'slam' : 'bodyFall';
     defender.stateFrame = 0;
     defender.stunFrames = 32;
@@ -288,7 +284,7 @@ function applyStrikeHit(
   } else {
     defender.state = 'HITSTUN';
     defender.stateFrame = 0;
-    defender.stunFrames = move.hitstun;
+    defender.stunFrames = move.hitstun + (bonus?.hitstun ?? 0);
     if (move.anim === 'biteGrab') {
       // One damage award on catch. Keep both clocks aligned even on a late catch.
       defender.bodyToss = {
@@ -331,7 +327,7 @@ function applyStrikeHit(
   } else if (isHeavy) {
     const category: DamageShakeCategory = move.isSpecial ? 'special' : 'heavy';
     triggerCombatDamageShake(state, {
-      damage: move.damage,
+      damage,
       category,
       directionX: facing,
       knockdown: move.knockdown,
@@ -357,7 +353,7 @@ function applyStrikeHit(
     }
     cueAt(state, isHeavy ? 'hitHeavy' : 'hitLight', impactX);
   }
-  if (defender.charId === 'dylan' && move.damage > 0) cueAt(state, 'dylanHit', defender.x);
+  if (!pending && defender.charId === 'dylan' && move.damage > 0) cueAt(state, 'dylanHit', defender.x);
   if (!isKO && move.damage > 0) {
     const speaker = move.isCommandGrab ? attacker : defender;
     state.fighterVoices.push({
@@ -553,6 +549,11 @@ export function resolvePushboxesAndBounds(state: MatchState): void {
   if (!vOverlap) return;
 
   let minSep = (cfg1.pushWidth + cfg2.pushWidth) * 0.5;
+  // Expand the existing pushboxes so a wall transfers the recoil to the free fighter.
+  if (f1.state === 'THROW_BREAK' && f2.state === 'THROW_BREAK') {
+    const t = Math.min(1, f1.stateFrame / 7);
+    minSep += (152 - minSep) * (1 - (1 - t) ** 2);
+  }
   // Allow the horizontal dive to clear a grounded fighter. Restore space as the feet come down.
   const splash = f1.currentMove?.anim === 'siberianSplash' ? f1 : f2.currentMove?.anim === 'siberianSplash' ? f2 : null;
   const target = splash === f1 ? f2 : f1;
@@ -608,6 +609,7 @@ export function resolveCombatCollisions(state: MatchState, inputs: [InputState, 
     // Projectile moves spawn a projectile instead of hitting via melee unless close? Let's keep projectile clean!
     if (m.projectile) continue;
     if (m.isCommandGrab) {
+      if (defender.state === 'THROW_BREAK') continue;
       if ((isStandingThrow(attacker) || isGroundedThrow(attacker)) && !canCloseGrab(attacker, defender)) continue;
       if (isPiledriver(attacker) && (defender.bodyToss || defender.state === 'HITSTUN' ||
           defender.state === 'BLOCK_STAND' || defender.state === 'BLOCK_CROUCH' ||
@@ -621,7 +623,7 @@ export function resolveCombatCollisions(state: MatchState, inputs: [InputState, 
     }
 
     if (attacker.stateFrame >= m.startup && attacker.stateFrame < m.startup + m.active) {
-      if (defender.invulnFrames > 0 || defender.state === 'KNOCKDOWN') continue;
+      if (!canStrike(defender, m)) continue;
       if (m.anim === 'jumpHeadbutt' && defender.y >= GROUND_Y) continue;
 
       let box = m.hitbox;
@@ -646,6 +648,7 @@ export function resolveCombatCollisions(state: MatchState, inputs: [InputState, 
       const hb = getWorldBox(attacker, box);
       const hurt = getFighterHurtbox(defender, m.anim);
       if (boxesOverlap(hb, hurt)) {
+        if (m.isCommandGrab && resolveThrowContact(state, attacker, defender, defInput)) continue;
         const hitIdx = attacker.moveHitCount;
         attacker.moveHitCount += 1;
         attacker.moveHasHit = true;
@@ -858,7 +861,7 @@ export function resolveCombatCollisions(state: MatchState, inputs: [InputState, 
     const attacker = state.fighters[p.ownerSlot];
     const defInput = inputs[defSlot];
 
-    if (defender.invulnFrames > 0 || defender.state === 'KNOCKDOWN') continue;
+    if (!canStrike(defender)) continue;
 
     // A close defender may be between Soy's chest and his extended palms.
     const contactX = Math.max(left, Math.min(defender.x, right));

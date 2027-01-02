@@ -55,8 +55,11 @@ export const damianCrouch = {
     { x: 24, y: -121, w: 86, h: 45 }),
   a1M: strike('a1M', 'crouchAttack1M', 'Kneeling Cross', 'mid', medium, 87, [9, 5, 14],
     { x: 28, y: -135, w: 99, h: 50 }),
-  a1H: strike('a1H', 'crouchAttack1H', 'Crouching Heavy Punch', 'mid', heavy, 128, [12, 6, 21],
-    { x: 31, y: -144, w: 107, h: 57 }),
+  a1H: {
+    ...strike('a1H', 'crouchAttack1H', 'Crouching Heavy Punch', 'mid', heavy, 128, [12, 6, 21],
+      { x: 31, y: -144, w: 107, h: 57 }),
+    launcher: true,
+  },
   a2L: strike('a2L', 'crouchAttack2L', 'Crouching Light Kick', 'low', light, 54, [7, 4, 10],
     { x: 26, y: -40, w: 94, h: 38 }),
   a2M: strike('a2M', 'crouchAttack2M', 'Crouching Medium Kick', 'low', medium, 84, [9, 5, 15],
