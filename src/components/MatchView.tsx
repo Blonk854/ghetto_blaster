@@ -169,12 +169,20 @@ export function MatchView({
     let rafId = 0;
     let lastTime = performance.now();
     let accumulator = 0;
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const canvas = canvasRef.current!;
+    const ctx = canvas.getContext('2d');
+    let paintedMatch: MatchState | undefined;
+    let paintedMotion: boolean;
+    const invalidate = () => { paintedMatch = undefined; };
+    canvas.addEventListener('contextrestored', invalidate);
     let cameraAccumulator = 0;
     let postMatchTicks = 0;
 
     const frame = (now: number) => {
       const elapsed = Math.min(now - lastTime, MAX_ACCUM_STEPS * FIXED_DT);
       lastTime = now;
+      let advanced = false;
 
       if (!pausedRef.current) {
         const timeScale = getMatchTimeScale(matchRef.current);
@@ -186,6 +194,7 @@ export function MatchView({
           while (cameraAccumulator >= FIXED_DT && camSteps < MAX_ACCUM_STEPS) {
             tickMatchSlowMo(matchRef.current);
             stepMatchCamera(cameraRef.current, matchRef.current);
+            advanced = true;
             cameraAccumulator -= FIXED_DT;
             camSteps += 1;
           }
@@ -201,6 +210,7 @@ export function MatchView({
             : mgr.sample();
           const p2In = cpuRef.current.sampleInput(matchRef.current);
           stepMatch(matchRef.current, p1In, p2In);
+          advanced = true;
           if (timeScale >= 1) {
             stepMatchCamera(cameraRef.current, matchRef.current);
           }
@@ -244,20 +254,24 @@ export function MatchView({
         }
       }
 
-      const canvas = canvasRef.current;
-      const ctx = canvas?.getContext('2d');
-      if (canvas && ctx) {
+      if (ctx) {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const targetW = Math.round(STAGE_WIDTH * dpr);
         const targetH = Math.round(STAGE_HEIGHT * dpr);
-        if (canvas.width !== targetW || canvas.height !== targetH) {
+        const resized = canvas.width !== targetW || canvas.height !== targetH;
+        if (resized) {
           canvas.width = targetW;
           canvas.height = targetH;
         }
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.imageSmoothingEnabled = true;
-        ctx.imageSmoothingQuality = 'high';
-        renderMatchScene(ctx, matchRef.current, cameraRef.current, arena);
+        // A display refresh can fall between ticks. Slow motion still has its own camera ticks.
+        if (advanced || resized || paintedMatch !== matchRef.current || paintedMotion !== motion.matches) {
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          renderMatchScene(ctx, matchRef.current, cameraRef.current, arena, motion.matches);
+          paintedMatch = matchRef.current;
+          paintedMotion = motion.matches;
+        }
       }
 
       rafId = window.requestAnimationFrame(frame);
@@ -267,6 +281,7 @@ export function MatchView({
 
     return () => {
       window.cancelAnimationFrame(rafId);
+      canvas.removeEventListener('contextrestored', invalidate);
       detach();
       if (audible) soundEngine.stopStageAmbience();
       if (!completedRef.current || attract) soundEngine.stopAnnouncer();
@@ -367,7 +382,7 @@ export function MatchView({
           {/* Pause Overlay */}
           {paused && (
             <div className="absolute inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-20 rounded-lg">
-              <div className="w-full max-w-2xl max-h-full overflow-y-auto bg-[#141821] border border-slate-700 rounded-xl p-6 space-y-6 shadow-2xl">
+              <div className="pause-panel w-full max-w-2xl max-h-full overflow-y-auto bg-[#141821] border border-slate-700 rounded-xl p-6 space-y-6 shadow-2xl">
                 <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
                   <div>
                     <h2 className="font-display font-extrabold text-3xl text-white leading-none">

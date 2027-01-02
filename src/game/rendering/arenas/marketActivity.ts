@@ -34,7 +34,7 @@ function glow(ctx: CanvasRenderingContext2D, x: number, y: number, radius: numbe
 const lanterns = [0.08, 0.34, 0.62, 0.89];
 
 export function drawHangingLanterns(
-  ctx: CanvasRenderingContext2D, lamp: HTMLImageElement, t: number, remaining: number,
+  ctx: CanvasRenderingContext2D, lamp: HTMLImageElement, t: number, remaining: number, reaction = 0,
 ) {
   const gust = Math.sin(Math.PI * (countdownWindow(remaining, 80, 65) ?? 0));
   ctx.save();
@@ -50,11 +50,12 @@ export function drawHangingLanterns(
     const wind = Math.sin(t / 39 - u * 3) + 0.42 * Math.sin(t / 21 - u * 4);
     ctx.save();
     ctx.translate(x, y);
-    ctx.rotate(wind * (0.07 + 0.15 * gust));
+    ctx.rotate(wind * (0.07 + 0.15 * gust) + reaction * 0.26 * Math.sin(t / 8 - u * 3));
     ctx.drawImage(lamp, -24, -7, 48, 86);
     ctx.globalCompositeOperation = 'screen';
     ctx.globalAlpha = 0.33 + 0.08 * Math.sin(t / 16 + 13 * u);
-    glow(ctx, 0, 30, 46, '#ff9c27');
+    ctx.globalAlpha += reaction * 0.48;
+    glow(ctx, 0, 30, 46 + 42 * reaction, '#ff9c27');
     ctx.restore();
   }
 

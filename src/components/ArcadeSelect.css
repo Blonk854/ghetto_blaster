@@ -80,3 +80,111 @@
 .arcade-arrows kbd { padding: 0; }
 .arcade-arrows kbd:last-child { margin-right: 1cqw; }
 .arcade-arrows svg { width: 1.5cqw; height: 1.5cqw; stroke-width: 3; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The corners close around the tile without moving its hit area or focus outline. */
+  :is(.fighter-roster, .stage-grid) button[aria-pressed="true"]:enabled::before {
+    content: '';
+    position: absolute;
+    inset: -0.38cqw;
+    z-index: 1;
+    pointer-events: none;
+    border: max(2px, 0.32cqw) solid #fffde2;
+    mask: linear-gradient(to right, black 15%, transparent 15% 85%, black 85%),
+          linear-gradient(black 22%, transparent 22% 78%, black 78%);
+    mask-composite: intersect;
+    animation: arcade-target 300ms ease-out both;
+  }
+
+  .arcade-lock {
+    position: absolute;
+    pointer-events: none;
+    top: 36%;
+    left: 50%;
+    translate: -50% -50%;
+    width: 3.8cqw;
+    aspect-ratio: 1;
+    color: var(--highlight, var(--gold));
+    filter: drop-shadow(0 0.25cqw 0.1cqw var(--ink));
+    animation: arcade-stamp 220ms cubic-bezier(.15,.7,.3,1) both;
+  }
+  .arcade-lock svg {
+    width: 100%;
+    height: 100%;
+    padding: 5%;
+    stroke-width: 4;
+    background: var(--ink);
+    border: max(2px, 0.24cqw) solid currentColor;
+    transform: rotate(-8deg) skewX(-6deg);
+    box-shadow: inset 0 0 0.65cqw currentColor;
+  }
+  .arcade-lock::before, .arcade-lock::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0 -115%;
+    background: linear-gradient(90deg, currentColor, white 30% 70%, currentColor);
+    clip-path: polygon(0 27%, 50% 44%, 100% 0, 65% 44%, 98% 35%, 57% 55%,
+      92% 82%, 50% 61%, 2% 99%, 38% 59%, 5% 65%, 37% 50%);
+    animation: arcade-shards 290ms 60ms ease-out both;
+  }
+  .arcade-lock::after { rotate: -32deg; scale: 0.68; }
+  .fighter-roster .arcade-lock { left: 84%; top: 44%; }
+  .stage-window .arcade-lock { width: 8cqw; }
+  @media (orientation: portrait) {
+    .fighter-roster .arcade-lock { width: 6.5cqw; }
+    .stage-window .arcade-lock { width: 13cqw; }
+  }
+  @keyframes arcade-stamp {
+    from { scale: 1.9; opacity: 0; rotate: 14deg; }
+    42% { scale: 0.87; opacity: 1; }
+    72% { scale: 1.06; }
+  }
+  @keyframes arcade-shards {
+    from { transform: scale(0.28); opacity: 0; }
+    32% { opacity: 1; }
+    to { transform: scale(1.25); opacity: 0; }
+  }
+  .arcade-actions button { position: relative; }
+  :is(.arcade-actions, .result-menu) button:enabled:is(:hover, :focus-visible)::after {
+    content: '';
+    pointer-events: none;
+    position: absolute;
+    inset: auto 0 0;
+    height: max(2px, 0.23cqw);
+    background: linear-gradient(90deg, var(--gold), white 50%, var(--cyan));
+    animation: arcade-line 170ms ease-out;
+  }
+  :is(.arcade-actions, .result-menu, .title-controls, .fighter-guide, .pause-panel) button:enabled:active {
+    scale: 0.96;
+  }
+  @keyframes arcade-target {
+    from { scale: 1.19 1.32; opacity: 0; }
+    38% { scale: 1; opacity: 1; }
+    60% { scale: 1.03 1.05; }
+    to { scale: 1; opacity: 0.8; }
+  }
+  @keyframes arcade-line { from { scale: 0 1; } }
+
+  .pause-panel {
+    position: relative;
+    animation: pause-in 190ms ease-out;
+  }
+  .pause-panel::before, .fighter-guide[open]::before {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    inset: 0 0 auto;
+    height: 4px;
+    background: linear-gradient(110deg, #ffbe24 45%, transparent 45% 46%, #fff 46% 54%,
+      transparent 54% 55%, #51dcff 55%);
+    animation: arcade-line 290ms ease-out;
+  }
+  @keyframes pause-in {
+    from { opacity: 0; translate: 0 10px; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arcade-lock { display: none; }
+}

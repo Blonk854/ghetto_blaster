@@ -1,5 +1,5 @@
 import type { MatchState } from '../../types';
-import { createCrowdAnimator } from './spectatorAnimation';
+import { createCrowdAnimator, drawCheer } from './spectatorAnimation';
 
 const glance = [4, 5, 5, 5, 5, 4];
 const shout = [4, 5, 6, 6, 7, 7, 7, 7, 7, 7, 6, 6, 5, 4];
@@ -65,10 +65,11 @@ export function drawDetroitCrowd(
   ctx: CanvasRenderingContext2D, sheet: HTMLImageElement, t: number, match?: MatchState,
 ) {
   ctx.fillStyle = '#0b0d15a8';
-  watchBlock(t, match, ({ x, y }, row, frame) => {
+  watchBlock(t, match, ({ x, y }, row, frame, accent) => {
     ctx.beginPath();
     ctx.ellipse(x, y - 3, 54, 6, 0, 0, Math.PI * 2);
     ctx.fill();
+    drawCheer(ctx, x, y - faceHeights[row] - 42, 1, accent);
     ctx.drawImage(sheet, frame * 240, row * 320, 240, 320, x - 120, y - 314, 240, 320);
     drawBreath(ctx, x, y - faceHeights[row], row, t);
   });

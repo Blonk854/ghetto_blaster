@@ -4,7 +4,8 @@ import { isFaceGrab, playsOut, waitingForThrowImpact } from '../damianThrows';
 import { animationFor, frameTicks } from '../sprites/spriteMetadata';
 import { CharacterId, Difficulty, FighterRuntime, InputState, MatchState, RoundOutcome } from '../types';
 import { resolveCombatCollisions, resolvePushboxesAndBounds } from './combatCollision';
-import { advanceAnimation, cueMovement, getFighterHurtbox, setAnim, triggerCombatShake } from './combatHelpers';
+import { finishFootwork, footContact } from './footwork';
+import { advanceAnimation, getFighterHurtbox, setAnim, triggerCombatShake } from './combatHelpers';
 import { updateChargeAndHistory } from './commandParser';
 import {
   ARENA_LEFT,
@@ -19,6 +20,8 @@ import {
   STAGE_WIDTH,
 } from './constants';
 import { playKnockdownImpact, stepFighterControl } from './fighterControl';
+import { ageAttackTrails, recordAttackTrails } from './attackTrails';
+import { ageGroundEffects, groundContact, recordGroundMotion } from './groundEffects';
 import { stepHitsparks } from './hitsparks';
 import { createEmptyInputBuffer } from './inputBuffer';
 import { createEmptyInput } from './inputs';
@@ -90,6 +93,9 @@ export function createMatchState(
     projectiles: [],
     effects: [],
     hitsparks: [],
+    attackTrails: [],
+    groundImpacts: [],
+    throwPaths: [[], []],
     nextEntityId: 1,
     difficulty,
     cameraX: 0,
@@ -125,6 +131,9 @@ function resetForNextRound(state: MatchState): void {
   state.projectiles = [];
   state.effects = [];
   state.hitsparks = [];
+  state.attackTrails = [];
+  state.groundImpacts = [];
+  state.throwPaths = [[], []];
   state.fighters = [createFighter(0, p1Char), createFighter(1, p2Char)];
   state.cameraX = 0;
 }
@@ -242,9 +251,9 @@ function finalizeRoundOutcome(state: MatchState, outcome: RoundOutcome): void {
       }
     }
     const dir = outcome.kind === 'KO' ? state.fighters[outcome.winner].facing : 1;
-    triggerCombatShake(state, isMatchWinningBlow ? 'winningBlow' : 'ko', dir);
     if (outcome.kind === 'DOUBLE_KO' ||
         !waitingForThrowImpact(state.fighters[outcome.winner], state.fighters[1 - outcome.winner])) {
+      triggerCombatShake(state, isMatchWinningBlow ? 'winningBlow' : 'ko', dir);
       state.audioEvents.push('ko', 'announcerKo');
     }
   } else {
@@ -289,15 +298,15 @@ function advanceWalkByDistance(f: FighterRuntime, previousX: number): boolean {
 
 // A grounded sweep can play the entire fall in the painted cells. In that
 // case there is no gravity landing to consume the pending contact.
-function advanceWithFallAudio(state: MatchState, f: FighterRuntime): boolean {
+function advanceWithFallContact(state: MatchState, f: FighterRuntime): boolean {
   const advanced = advanceAnimation(f);
   if (!advanced) return false;
   if (f.animId === 'wakeup' && f.animFrame === animationFor(f.charId, 'wakeup').frameCount - 1) {
-    cueMovement(state, f, 'footPlant');
+    footContact(state, f, 'footPlant');
   }
   if (f.pendingFall && f.animId === 'knockdown' && f.y >= GROUND_Y && !f.bodyToss &&
       f.animFrame === (f.charId === 'soy' ? 2 : 3)) {
-    cueMovement(state, f, f.pendingFall);
+    groundContact(state, f, f.pendingFall);
     f.pendingFall = undefined;
   }
   return true;
@@ -320,6 +329,8 @@ export function stepMatch(state: MatchState, p1Input: InputState, p2Input: Input
   }
   state.effects = state.effects.filter((fx) => fx.frame < fx.maxFrames);
   stepHitsparks(state);
+  ageAttackTrails(state);
+  ageGroundEffects(state);
 
   for (const f of state.fighters) {
     if (f.hitFlashFrames > 0) f.hitFlashFrames -= 1;
@@ -434,10 +445,13 @@ export function stepMatch(state: MatchState, p1Input: InputState, p2Input: Input
       }
       // A finishing throw just entered the first victory pose on this step.
       if (tossed && !tossed.bodyToss && (f.charId === 'dylan' || f.charId === 'damian') && f.animId === f.victoryAnim) continue;
-      advanceWithFallAudio(state, f);
+      advanceWithFallContact(state, f);
     }
 
+    recordGroundMotion(state);
     if (waiting && !waitingForThrowImpact(state.fighters[ko.winner], state.fighters[1 - ko.winner])) {
+      const slam = state.groundImpacts.some(fx => fx.age === 0);
+      triggerCombatShake(state, slam ? 'slamKO' : 'ko', state.fighters[ko.winner].facing);
       state.audioEvents.push('ko', 'announcerThrowKo');
     }
     const targetRoundEndFrames =
@@ -519,19 +533,24 @@ export function stepMatch(state: MatchState, p1Input: InputState, p2Input: Input
   for (const f of [f1, f2]) {
     if ((f.charId === 'lorena' || f.charId === 'damian') &&
         (f.animId === 'walkForward' || f.animId === 'walkBackward')) {
-      if (advanceWalkByDistance(f, f === f1 ? startX1 : startX2)) cueMovement(state, f, 'step');
+      if (advanceWalkByDistance(f, f === f1 ? startX1 : startX2)) footContact(state, f, 'step');
       continue;
     }
-    const advanced = advanceWithFallAudio(state, f);
+    const previousFrame = f.animFrame;
+    const advanced = advanceWithFallContact(state, f);
+    recordAttackTrails(state, f, previousFrame);
     if (
       advanced &&
       (f.state === 'WALK_FWD' || f.state === 'WALK_BACK') &&
       (f.x - (f === f1 ? startX1 : startX2)) * f.vx > 0 &&
       (f.animFrame === 1 || f.animFrame === 4)
     ) {
-      cueMovement(state, f, 'step');
+      footContact(state, f, 'step');
     }
   }
+
+  finishFootwork(state, startX1, startX2);
+  recordGroundMotion(state);
 
   // Subtle camera parallax offset based on midpoint
   const midX = (f1.x + f2.x) * 0.5 - STAGE_WIDTH * 0.5;

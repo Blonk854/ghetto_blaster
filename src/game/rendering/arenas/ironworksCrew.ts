@@ -1,5 +1,5 @@
 import type { MatchState } from '../../types';
-import { createCrowdAnimator } from './spectatorAnimation';
+import { createCrowdAnimator, drawCheer } from './spectatorAnimation';
 
 // Each row has a different resting pose. Hold the contact poses (visor, rag,
 // spoon and radio) longer than the reach, then let the hand fall away.
@@ -66,12 +66,13 @@ export function drawIronworksCrew(
   ctx: CanvasRenderingContext2D, sheet: HTMLImageElement, t: number, match?: MatchState,
 ) {
   ctx.fillStyle = 'rgba(19, 15, 32, 0.52)';
-  animateCrew(t, match, ({ x, y, scale }, row, frame) => {
+  animateCrew(t, match, ({ x, y, scale }, row, frame, accent) => {
     if (row !== 6) {
       ctx.beginPath();
       ctx.ellipse(x, y - 2, 54 * scale, 5, 0, 0, Math.PI * 2);
       ctx.fill();
     }
+    drawCheer(ctx, x, y - 234 * scale, scale, accent);
     // The boots are registered at (104, 258) in each drawing.
     ctx.drawImage(sheet, frame * 208, row * 264, 208, 264,
       x - 104 * scale, y - 258 * scale, 208 * scale, 264 * scale);

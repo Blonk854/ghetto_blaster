@@ -1,4 +1,5 @@
-import { CrowdTracker, type CrowdCue } from '../../crowd';
+import type { CrowdCue } from '../../crowd';
+import { arenaReaction } from './arenaReaction';
 import type { MatchState } from '../../types';
 
 export interface Spectator {
@@ -14,6 +15,7 @@ export interface Spectator {
 
 interface Reaction {
   cue: number;
+  peak: number;
   start: number;
   frames: number[];
   pace: number;
@@ -27,8 +29,37 @@ const response: Record<CrowdCue, [number, number]> = {
 };
 
 interface Crowd {
-  tracker: CrowdTracker;
+  round: number;
+  tick: number;
   actions: (Reaction | undefined)[];
+}
+
+// Small ink strokes behind the raised hands, in the spectator sheet's
+// coordinate system so the accents share its parallax and camera zoom.
+export function drawCheer(ctx: CanvasRenderingContext2D, x: number, y: number, scale: number, accent: number) {
+  if (accent <= 0) return;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(x < 836 ? -scale : scale, scale);
+  ctx.globalAlpha = accent;
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = '#351B25';
+  ctx.rotate(-1.35);
+  for (let i = 0; i < 3; i++) {
+    ctx.rotate(0.39);
+    const start = 27 + 7 * accent;
+    const end = start + (i === 1 ? 37 : 23) * accent;
+    ctx.fillStyle = i === 1 ? '#FFF5B8' : '#FFB732';
+    ctx.beginPath();
+    ctx.moveTo(start, 0);
+    ctx.lineTo(end, -5);
+    ctx.lineTo(end - 2, 5);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.fill();
+  }
+  ctx.restore();
 }
 
 function ambientGesture(fan: Spectator, t: number) {
@@ -55,14 +86,18 @@ function sustainCheer(frames: number[], repeats: number) {
 // neither advance the audience nor turn one hit into two reactions.
 type CrowdCache = WeakMap<MatchState, Crowd>;
 
-function updateCrowd(crowds: CrowdCache, fans: Spectator[], match: MatchState, t: number) {
+function updateCrowd(
+  crowds: CrowdCache, fans: Spectator[], match: MatchState, t: number,
+  impact: ReturnType<typeof arenaReaction>['reaction'],
+) {
   let crowd = crowds.get(match);
-  if (!crowd || crowd.tracker.round !== match.roundNumber || t < crowd.tracker.tick) {
-    crowd = { tracker: new CrowdTracker(), actions: [] };
+  if (!crowd || crowd.round !== match.roundNumber || t < crowd.tick) {
+    crowd = { round: match.roundNumber, tick: -1, actions: [] };
     crowds.set(match, crowd);
   }
-  const impact = crowd.tracker.observe(match, t);
-  if (!impact) return crowd.actions;
+  if (crowd.tick === t) return crowd;
+  crowd.tick = t;
+  if (!impact || impact.start !== t) return crowd;
 
   const { cue, position } = impact;
   const [participation, cheers] = response[cue];
@@ -70,8 +105,9 @@ function updateCrowd(crowds: CrowdCache, fans: Spectator[], match: MatchState, t
   for (const [row, fan] of fans.entries()) {
     // All seven painted backdrops use a 1672px coordinate system.
     const distance = Math.abs((fan.x ?? 836) / 1672 - position);
+    const nearby = fan.x !== undefined && distance < 0.18;
     const interest = (Math.floor(t / 7) + row * 5) % 13;
-    if (interest >= participation) continue;
+    if (!nearby && interest >= participation) continue;
     const action = crowd.actions[row];
     const end = action ? action.start + action.pace * action.frames.length : 0;
     if (!surge && action && t < end + (cue === 'cheer' ? 0 : 14)) continue;
@@ -79,11 +115,12 @@ function updateCrowd(crowds: CrowdCache, fans: Spectator[], match: MatchState, t
     const gesture = ambientGesture(fan, t);
     if (cue === 'glance' && gesture.remaining > 24) continue;
     const delay = 4 + Math.round(distance * 17) + (row * 3 + t) % 7;
-    let frames = interest < cheers ? fan.cheer : fan.notice;
+    const cheering = interest < cheers || (nearby && cue === 'cheer');
+    let frames = cheering ? fan.cheer : fan.notice;
     if (cue === 'finish' || cue === 'roar') {
       frames = sustainCheer(frames, cue === 'finish' ? 2 + row % 2 : 1);
     }
-    const pace = 3 + (row + t) % 2;
+    const pace = nearby && surge ? 3 : 3 + (row + t) % 2;
     let start = t + Math.max(delay, surge ? 0 : gesture.remaining);
 
     // Keep an ongoing gesture through the delay. At a crescendo, join
@@ -98,15 +135,19 @@ function updateCrowd(crowds: CrowdCache, fans: Spectator[], match: MatchState, t
       const join = frames.indexOf(lead[lead.length - 1]);
       frames = [...lead, ...frames.slice(Math.max(0, join))];
     }
-    crowd.actions[row] = { cue: t, start, frames, pace };
+    // Accent a handful of raised hands, timed to the actual peak drawing.
+    const accent = cheering && (nearby || (row + t) % 3 === 0);
+    const peak = accent ? start + pace * frames.indexOf(Math.max(...frames)) : -Infinity;
+    crowd.actions[row] = { cue: t, start, frames, pace, peak };
   }
-  return crowd.actions;
+  return crowd;
 }
 
 export function createCrowdAnimator<T extends Spectator>(fans: T[]) {
   const crowds: CrowdCache = new WeakMap();
-  return (t: number, match: MatchState | undefined, draw: (fan: T, row: number, frame: number) => void) => {
-    const actions = match && updateCrowd(crowds, fans, match, t);
+  return (t: number, match: MatchState | undefined, draw: (fan: T, row: number, frame: number, accent: number) => void) => {
+    const audience = match && arenaReaction(match, t);
+    const actions = match && updateCrowd(crowds, fans, match, t, audience?.reaction).actions;
     for (const [row, fan] of fans.entries()) {
       const action = actions?.[row];
       const gesture = ambientGesture(fan, t);
@@ -121,7 +162,8 @@ export function createCrowdAnimator<T extends Spectator>(fans: T[]) {
         if (gestureStart >= action.cue && gestureStart < end) frame = neutral;
         frame = action.frames[step] ?? frame;
       }
-      draw(fan, row, frame);
+      const age = action && !audience?.reducedMotion ? t - action.peak : Infinity;
+      draw(fan, row, frame, age >= 0 && age < 18 ? Math.sin(Math.PI * age / 18) : 0);
     }
   };
 }

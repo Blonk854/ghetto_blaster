@@ -2,6 +2,7 @@ import { CHARACTERS } from '../characters';
 import { isDamianSpin } from '../damianSpins';
 import { AIR_TOSS, ATOMIC_DROP, DOUBLE_SUPLEX, GROUNDER, isAirToss, isAtomicDrop, isDoubleSuplex, isGrounder, isPiledriver, isSuplex, PILEDRIVER, SUPLEX } from '../damianThrows';
 import { FighterRuntime, MatchState } from '../types';
+import { stepImpactCamera, type CameraImpact } from './impactCamera';
 import { GROUND_Y, STAGE_HEIGHT, STAGE_WIDTH } from './constants';
 
 export const CAMERA_MIN_ZOOM = 1.0;
@@ -19,6 +20,7 @@ export interface MatchCameraState {
   targetY: number;
   targetZoom: number;
   lastRoundNumber: number;
+  impact?: CameraImpact;
 }
 
 function clamp(v: number, min: number, max: number): number {
@@ -224,6 +226,7 @@ export function resetMatchCamera(camera: MatchCameraState, state?: MatchState): 
   camera.targetY = next.targetY;
   camera.targetZoom = next.targetZoom;
   camera.lastRoundNumber = next.lastRoundNumber;
+  camera.impact = undefined;
 }
 
 export function stepMatchCamera(camera: MatchCameraState, state: MatchState): void {
@@ -232,6 +235,7 @@ export function stepMatchCamera(camera: MatchCameraState, state: MatchState): vo
     return;
   }
 
+  stepImpactCamera(camera, state);
   const { targetX, targetY, targetZoom, isCinematicFinish } = computeCameraTargets(state);
   camera.targetX = targetX;
   camera.targetY = targetY;

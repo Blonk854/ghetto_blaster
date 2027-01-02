@@ -190,6 +190,7 @@
 .fighter-roster [data-id="lorena"] { --tint: #a02660; --size: 136%; --left: -18%; --top: -29%; }
 .fighter-tile {
   position: absolute;
+  isolation: isolate;
   inset: 0;
   overflow: hidden;
   display: grid;
@@ -251,6 +252,7 @@
 }
 .fighter-tag {
   position: absolute;
+  z-index: 2;
   top: -0.64cqw;
   left: -0.18cqw;
   background: var(--gold);
@@ -332,6 +334,26 @@
 @media (prefers-reduced-motion: no-preference) {
   .character-board, .fighter-guide[open] { animation: fighter-enter 220ms ease-out; }
   .fighter-bust { animation: fighter-reveal 200ms ease-out; }
+  /* The bust is keyed to the fighter and already mirrors for the CPU. */
+  [data-rolling="false"] .fighter-profile[aria-pressed="true"] .fighter-bust::before,
+  [data-locked="true"] .fighter-bust::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent, var(--accent) 55%, white);
+    clip-path: polygon(0 22%, 88% 4%, 6% 29%, 98% 14%, 43% 32%, 100% 24%,
+      0 57%, 93% 42%, 9% 68%, 100% 53%, 0 92%);
+    animation: fighter-rush 360ms ease-out both;
+  }
+  [data-locked="true"] .fighter-bust::after {
+    z-index: -1;
+    animation-duration: 520ms;
+  }
+  @keyframes fighter-rush {
+    from { translate: -75% 16%; opacity: 0; }
+    35% { opacity: .94; }
+    to { translate: 18% -5%; opacity: 0; }
+  }
   .fighter-meter span { animation: meter-fill 400ms ease-out; transition: width 220ms; }
   .fighter-roster [aria-pressed="true"]::after { animation: fighter-cursor 550ms ease-in-out infinite alternate; }
   .fighter-roster [aria-pressed="true"] .fighter-tile::before { animation: fighter-sweep 340ms ease-out; }

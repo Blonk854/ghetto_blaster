@@ -1,5 +1,5 @@
 import type { MatchState } from '../../types';
-import { createCrowdAnimator } from './spectatorAnimation';
+import { createCrowdAnimator, drawCheer } from './spectatorAnimation';
 
 const glance = [4, 5, 5, 5, 5, 4];
 const cheer = [4, 5, 6, 6, 7, 7, 7, 7, 6, 6, 7, 7, 7, 6, 5, 4];
@@ -60,12 +60,13 @@ export function drawNeighbors(
   ctx: CanvasRenderingContext2D, sheet: HTMLImageElement, t: number, beat: number, match?: MatchState,
 ) {
   ctx.fillStyle = '#1d13246e';
-  animate(t, match, ({ row, x, y }, _, gesture) => {
+  animate(t, match, ({ row, x, y }, _, gesture, accent) => {
     if (row < 7) {
       ctx.beginPath();
       ctx.ellipse(x, y - 3, 53, 5, 0, 0, Math.PI * 2);
       ctx.fill();
     }
+    if (row < 7) drawCheer(ctx, x, y - 270, 1, accent);
     const frame = row === 8 && !gesture ? [0, 1, 2, 3, 2, 1, 2, 1][Math.floor(beat * 4) % 8] : gesture;
     ctx.drawImage(sheet, frame * 240, row * 320, 240, 320, x - 120, y - 314, 240, 320);
   });

@@ -1,6 +1,6 @@
 import type { MatchState } from '../../types';
 import { sparkle } from './discoLights';
-import { createCrowdAnimator } from './spectatorAnimation';
+import { createCrowdAnimator, drawCheer } from './spectatorAnimation';
 
 // Hold the glide longer than the push. The two lanes have slightly
 // different lap lengths, so the skaters pass one another over the round.
@@ -102,10 +102,11 @@ export function drawRinkCrowd(
   ctx: CanvasRenderingContext2D, sheet: HTMLImageElement, t: number, match?: MatchState,
 ) {
   ctx.fillStyle = '#180e1d80';
-  animateRail(t, match, ({ x, y, scale }, row, frame) => {
+  animateRail(t, match, ({ x, y, scale }, row, frame, accent) => {
     ctx.beginPath();
     ctx.ellipse(x, y - 3, 46, 5, 0, 0, Math.PI * 2);
     ctx.fill();
+    drawCheer(ctx, x, y - 282 * scale, scale, accent);
     ctx.drawImage(sheet, frame * 240, row * 320, 240, 320,
       x - 120 * scale, y - 312 * scale, 240 * scale, 320 * scale);
     if (row === 7 && frame === 3) {

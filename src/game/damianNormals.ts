@@ -1,5 +1,34 @@
 import type { AnimationId, Box, HitLevel, MoveButton, MoveData } from './types';
 
+// Painted contact points relative to the 2× foot pivot. The attack boxes still determine hits.
+export const damianContact: Partial<Record<AnimationId, readonly [number, number]>> = {
+  attack1L: [155, 284],
+  forwardAttack1L: [168, 185],
+  attack1M: [191, 272],
+  attack1H: [232, 273],
+  attack2L: [160, 70],
+  forwardAttack2L: [73, 201],
+  attack2M: [207, 219],
+  attack2H: [205, 70],
+  crouchAttack1: [191, 192],
+  crouchAttack1M: [221, 222],
+  crouchAttack1H: [235, 220],
+  crouchAttack2L: [196, 30],
+  crouchAttack2M: [202, 29],
+  crouchAttack2: [202, 26],
+  airAttack1: [158, 160],
+  airAttack1M: [158, 129],
+  jumpHeadbutt: [108, 308],
+  faceGrab: [96, 321],
+  chestGrab: [98, 281],
+  aerialShoulderToss: [141, 210],
+  airAttack1H: [158, 117],
+  airAttack2: [160, 115],
+  airAttack2M: [160, 103],
+  airAttack2H: [160, 98],
+  kneeDrop: [91, 60],
+};
+
 const light = { hitstun: 14, blockstun: 11, hitstop: 4, knockbackX: 4.5 };
 const medium = { hitstun: 19, blockstun: 14, hitstop: 6, knockbackX: 7.5 };
 const heavy = { hitstun: 25, blockstun: 17, hitstop: 9, knockbackX: 11 };

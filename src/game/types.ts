@@ -1,3 +1,4 @@
+import type { Stride } from './footwork';
 import type { ScreenShakeState } from './engine/screenShake';
 import type { SpecialEffect } from './audio/specialEffects';
 import type { RoundEffect } from './audio/roundEffects';
@@ -291,6 +292,7 @@ export type FighterStateKind =
   | 'DEFEAT';
 
 export interface FighterRuntime {
+  stride?: Stride;
   /** Cleared on floor contact, even when a throw releases before the landing. */
   pendingFall?: 'bodyFall' | 'slam';
   /** Defender's offset at the catch, and the tick of release relative to that catch. */
@@ -327,6 +329,8 @@ export interface FighterRuntime {
   wallJumpUsed: boolean;
   comboCount: number;
   comboTimer: number;
+  comboFeedback?: { damage: number; hitFrame: number };
+  criticalPulseFrame?: number;
   chargeBackFrames: number;
   chargeBackWindow: number;
   chargeDownFrames: number;
@@ -357,9 +361,17 @@ export interface Projectile {
   framesLeft: number;
 }
 
+export interface FootContact {
+  kind: MovementCue | 'footPlant' | 'pivot' | 'stop';
+  slot: 0 | 1;
+  direction: number;
+}
+
 export interface VisualEffect {
+  contact?: FootContact;
   id: number;
-  kind: 'hit' | 'heavyHit' | 'block' | 'dust' | 'wallDust' | 'special';
+  kind: 'hit' | 'heavyHit' | 'block' | 'dust' | 'wallDust' | 'special' | 'punchWake' | 'kickWake';
+  scale?: number;
   x: number;
   y: number;
   frame: number;
@@ -369,12 +381,25 @@ export interface VisualEffect {
   facing: 1 | -1;
 }
 
-export type HitsparkTier = 'light' | 'heavy' | 'special' | 'block' | 'armor';
+export type HitsparkTier = 'light' | 'medium' | 'heavy' | 'special' | 'block' | 'armor';
+
+export type ShotVisual = Pick<Projectile, 'color' | 'coreColor' | 'secondaryColor'> & {
+  kind: 'wave' | 'ki' | 'disc';
+};
+
+export type CollisionVisual =
+  | { kind: 'clash'; left: ShotVisual; right: ShotVisual }
+  | { kind: 'projectile'; facing: 1 | -1; shot: ShotVisual }
+  | { kind: 'armor'; facing: 1 | -1; heavy: boolean; shot?: ShotVisual };
 
 export interface HitsparkParticle {
+  collision?: CollisionVisual;
+  discFragment?: boolean;
   id: number;
   kind: 'streak' | 'shard' | 'ember' | 'ring' | 'flare';
   tier: HitsparkTier;
+  strike?: 'punch' | 'kick';
+  attacker?: CharacterId;
   x: number;
   y: number;
   vx: number;
@@ -419,6 +444,29 @@ export interface SessionStreak {
   draws: number;
 }
 
+export type AttackTrail = {
+  slot: 0 | 1;
+  x: number;
+  y: number;
+  facing: 1 | -1;
+  age: number;
+  lifetime: number;
+} & (
+  | { kind: 'echo'; animId: AnimationId; animFrame: number }
+  | { kind: 'punch' | 'kick'; angle: number; length: number; width: number; low: boolean }
+);
+
+export interface ThrowPoint { x: number; y: number }
+
+export interface GroundImpact {
+  slot: 0 | 1;
+  kind: 'bodyFall' | 'slam';
+  knockout: boolean;
+  age: number;
+  x: number;
+  skidX: number;
+}
+
 export interface MatchState {
   frameCount: number;
   roundNumber: number;
@@ -436,6 +484,9 @@ export interface MatchState {
   projectiles: Projectile[];
   effects: VisualEffect[];
   hitsparks: HitsparkParticle[];
+  attackTrails: AttackTrail[];
+  groundImpacts: GroundImpact[];
+  throwPaths: [ThrowPoint[], ThrowPoint[]];
   nextEntityId: number;
   difficulty: Difficulty;
   cameraX: number;

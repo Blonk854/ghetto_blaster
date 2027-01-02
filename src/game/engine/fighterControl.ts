@@ -1,3 +1,4 @@
+import { footContact } from './footwork';
 import { CHARACTERS } from '../characters';
 import { AIR_TOSS_RELEASE } from '../dylanThrows';
 import {
@@ -6,7 +7,8 @@ import {
 import { shoryukenFlightTicks } from '../soyMoves';
 import { animationFor, frameTicks, LORENA_FLIP_GUARD, SPRITE_BAKE_SCALE } from '../sprites/spriteMetadata';
 import { CharacterConfig, FighterRuntime, InputState, MatchState } from '../types';
-import { cueAt, cueMovement, DAMIAN_KICK_LANDING, setAnim, spawnEffect, triggerCombatShake } from './combatHelpers';
+import { cueAt, cueMovement, DAMIAN_KICK_LANDING, setAnim, spawnEffect } from './combatHelpers';
+import { groundContact } from './groundEffects';
 import { beginMove, tryStartAttack, tryStartCancelMove } from './commandParser';
 import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y, VISUAL_HITBOX_SCALE } from './constants';
 import { clearInputBuffer, consumeBufferedJump } from './inputBuffer';
@@ -147,8 +149,7 @@ function stepAttackState(
       advanceKick(f, opp, 80 / total);
     }
     if (f.stateFrame === (overhead ? DAMIAN_KICK_LANDING : total)) {
-      spawnEffect(state, 'dust', f.x, GROUND_Y, '#CBD5E1', f.facing);
-      cueMovement(state, f, 'land');
+      footContact(state, f, 'land');
     }
   } else if (airborne || (m.velocityY !== undefined && (!m.launchOnActive || f.stateFrame >= m.startup))) {
     const hovering = m.hoverFrames && f.stateFrame >= m.startup + 6 && f.stateFrame < m.startup + m.hoverFrames;
@@ -177,8 +178,7 @@ function stepAttackState(
       // On a low catch finish the grip and release from the planted stance.
       if (m.isAirGrab && f.moveHasHit && f.animFrame < 2) {
         setAnim(f, 'shoulderThrow');
-        spawnEffect(state, 'dust', f.x, GROUND_Y, '#CBD5E1', f.facing);
-        cueMovement(state, f, 'land');
+        footContact(state, f, 'land');
         return true;
       }
       f.currentMove = null;
@@ -191,8 +191,7 @@ function stepAttackState(
       } else {
         setAnim(f, f.charId === 'soy' && m.id === 'special2' ? 'idle' : 'jumpLand', true);
       }
-      spawnEffect(state, 'dust', f.x, GROUND_Y, '#CBD5E1', f.facing);
-      cueMovement(state, f, 'land');
+      footContact(state, f, 'land');
       return true;
     }
   } else if (m.velocityX !== undefined && !m.launchOnActive) {
@@ -216,8 +215,7 @@ function stepAttackState(
       f.state = 'LAND';
       f.stateFrame = 0;
       setAnim(f, 'jumpLand', true);
-      spawnEffect(state, 'dust', f.x, GROUND_Y, '#CBD5E1', f.facing);
-      cueMovement(state, f, 'land');
+      footContact(state, f, 'land');
       return true;
     }
     if (f.y < GROUND_Y) {
@@ -273,12 +271,12 @@ function stepAttackState(
 
 const LORENA_WALL_JUMP_CLING_TICKS = 6;
 
-function spawnWallDust(state: MatchState, f: FighterRuntime, cfg: CharacterConfig): void {
+function spawnWallDust(state: MatchState, f: FighterRuntime, cfg: CharacterConfig, cue: 'wallPush' | 'wallJump'): void {
   // Lower sole at (118, 310) in the 2× sheet, before launch velocity is applied.
   const { footPivotX, footPivotY } = animationFor(f.charId, 'wallJump');
   const x = f.x + f.facing * (118 / SPRITE_BAKE_SCALE - footPivotX) * cfg.spriteScale;
   const y = f.y + (310 / SPRITE_BAKE_SCALE - footPivotY) * cfg.spriteScale;
-  spawnEffect(state, 'wallDust', x, y, cfg.accentColor, f.facing);
+  footContact(state, f, cue, x, y, cfg.accentColor);
 }
 
 function stepAirborneState(
@@ -299,8 +297,7 @@ function stepAirborneState(
     f.vy = cfg.wallJumpVy;
     f.state = 'JUMP';
     f.stateFrame = 0;
-    cueMovement(state, f, 'wallPush');
-    spawnWallDust(state, f, cfg);
+    spawnWallDust(state, f, cfg, 'wallPush');
   }
 
   const airMove = tryStartAttack(f, input, true, opp);
@@ -332,14 +329,13 @@ function stepAirborneState(
       f.x = fromLeftWall ? ARENA_LEFT : ARENA_RIGHT;
       f.vx = 0;
       f.vy = 0;
-      spawnWallDust(state, f, cfg);
+      spawnWallDust(state, f, cfg, 'wallJump');
     } else {
       f.vx = fromLeftWall ? cfg.wallJumpVx : -cfg.wallJumpVx;
       f.vy = cfg.wallJumpVy;
-      spawnEffect(state, 'dust', f.x, f.y - 50, cfg.accentColor, f.facing);
+      footContact(state, f, 'wallJump', f.x, f.y - 50, cfg.accentColor);
     }
     setAnim(f, 'wallJump', true);
-    cueMovement(state, f, 'wallJump');
     return;
   }
 
@@ -380,8 +376,7 @@ function stepJumpFlight(state: MatchState, f: FighterRuntime, cfg: CharacterConf
     f.state = 'LAND';
     f.stateFrame = 0;
     setAnim(f, f.charId === 'lorena' && f.animId === 'backwardJump' ? 'backwardJumpLand' : 'jumpLand', true);
-    spawnEffect(state, 'dust', f.x, GROUND_Y, '#CBD5E1', f.facing);
-    cueMovement(state, f, 'land');
+    footContact(state, f, 'land');
   }
 }
 
@@ -444,8 +439,7 @@ function stepGroundedNeutral(
     } else {
       setAnim(f, f.charId === 'soy' || (f.charId === 'dylan' && horiz === 0) ? 'neutralJump' : 'jumpAscent');
     }
-    spawnEffect(state, 'dust', f.x, GROUND_Y, '#CBD5E1', f.facing);
-    cueMovement(state, f, 'jump');
+    footContact(state, f, 'jump');
     return;
   }
 
@@ -510,14 +504,13 @@ export function playKnockdownImpact(state: MatchState, f: FighterRuntime): void 
     f.animFrame = 2;
     f.animTick = frameTicks(animationFor('dylan', 'knockdown'), 2) - 1;
   }
-  triggerCombatShake(state, 'groundSlam', f.facing);
   spawnEffect(state, 'dust', f.x, GROUND_Y, '#CBD5E1', f.facing);
   if (f.charId === 'lorena' && f.health <= 0) {
     // The heavier landing kicks up a second plume at her shoulders.
     spawnEffect(state, 'dust', f.x - 42 * f.facing, GROUND_Y, '#E2E8F0', f.facing);
   }
   cueAt(state, 'land', f.x);
-  cueMovement(state, f, f.pendingFall ?? 'bodyFall');
+  groundContact(state, f, f.pendingFall ?? 'bodyFall');
   f.pendingFall = undefined;
   const thrower = state.fighters[1 - f.slot];
   if (thrower.state === 'ATTACK' && thrower.currentMove?.isSpecial &&
@@ -541,7 +534,10 @@ export function stepFighterControl(
   if (f.invulnFrames > 0) f.invulnFrames -= 1;
   if (f.comboTimer > 0) {
     f.comboTimer -= 1;
-    if (f.comboTimer === 0) f.comboCount = 0;
+    if (f.comboTimer === 0) {
+      f.comboCount = 0;
+      f.comboFeedback = undefined;
+    }
   }
 
   // Update trailing health smoothly

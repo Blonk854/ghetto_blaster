@@ -209,7 +209,13 @@ export function ResultsScreen({
             ))}
           </ol>
           <div className="result-highlight">
-            {stars > 0 && <div className="result-stars" aria-hidden="true">{'★'.repeat(stars)}</div>}
+            {stars > 0 && (
+              <div className="result-stars" aria-hidden="true">
+                {Array.from({ length: stars }, (_, i) => (
+                  <span key={i} style={{ animationDelay: `calc(var(--reveal) + ${1260 + i * 65}ms)` }}>★</span>
+                ))}
+              </div>
+            )}
             <strong>{result.highlight}</strong>
             <p>{arenaInfo(arena).arenaName}</p>
           </div>

@@ -1,4 +1,4 @@
-import { createCrowdAnimator } from './spectatorAnimation';
+import { createCrowdAnimator, drawCheer } from './spectatorAnimation';
 import type { MatchState } from '../../types';
 
 // The first five drawings of each row are conversational. The next ten go
@@ -52,10 +52,11 @@ const animateFans = createCrowdAnimator(fans);
 
 export function drawSpectators(ctx: CanvasRenderingContext2D, sheet: HTMLImageElement, t: number, match?: MatchState) {
   ctx.fillStyle = 'rgba(19, 13, 30, 0.48)';
-  animateFans(t, match, (fan, row, frame) => {
+  animateFans(t, match, (fan, row, frame, accent) => {
     ctx.beginPath();
     ctx.ellipse(fan.x, fan.y - 1, 26, 3, 0, 0, Math.PI * 2);
     ctx.fill();
+    drawCheer(ctx, fan.x, fan.y - 156, 0.7, accent);
     // HD cells share a shoe pivot at (96, 258) and draw at the original scale.
     ctx.drawImage(sheet, frame * 192, row * 264, 192, 264, fan.x - 64, fan.y - 172, 128, 176);
   });

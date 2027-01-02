@@ -1,3 +1,5 @@
+import { stagePulse } from './arenaReaction';
+import { drawGust } from './stageAccents';
 import { STAGE_HEIGHT, STAGE_WIDTH } from '../../engine/constants';
 import { type ArenaRenderer, loadArenaLayer } from '../arenaHelpers';
 import { arenaBeat } from './arenaBeat';
@@ -55,6 +57,8 @@ const headroom = 205;
 export const plazaArena: ArenaRenderer = {
   drawBackground(ctx, cameraPan, t, _remaining, match, zoom = 1) {
     const beat = arenaBeat(t, match);
+    const reaction = stagePulse(match, t);
+    const surge = reaction?.light ?? 0;
     const scaleX = STAGE_WIDTH / width;
     const pushIn = 1 - 1 / Math.max(1, zoom);
     ctx.save();
@@ -76,7 +80,7 @@ export const plazaArena: ArenaRenderer = {
       plane(0.62, 569);
       ctx.drawImage(layers.kiosco, 783, 128);
       for (const [x, y] of [[848, 359], [925, 343], [1021, 368], [1079, 341], [1160, 354]]) {
-        light(ctx, x, y, 47, 0.25 + 0.18 * Math.cos(beat * Math.PI + x / 70));
+        light(ctx, x, y, 47 + 54 * surge, 0.25 + 0.18 * Math.cos(beat * Math.PI + x / 70) + 0.52 * surge);
       }
       drawDancers(ctx, layers.baile, beat);
       ctx.restore();
@@ -87,6 +91,7 @@ export const plazaArena: ArenaRenderer = {
       light(ctx, 243, 411, 62, 0.19 + 0.07 * Math.sin(t * 0.14) + 0.03 * Math.sin(t * 0.31));
       drawSoundSystem(ctx, beat);
       drawNeighbors(ctx, layers.vecinos, t, beat, match);
+      for (const burst of reaction?.bursts ?? []) drawGust(ctx, burst, 'paper');
       ctx.restore();
     } else {
       // A missing sheet should still leave a visible fighting surface.

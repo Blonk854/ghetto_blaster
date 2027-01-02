@@ -1,3 +1,5 @@
+import { stagePulse } from './arenaReaction';
+import { drawGust } from './stageAccents';
 import { STAGE_HEIGHT, STAGE_WIDTH } from '../../engine/constants';
 import type { MatchState } from '../../types';
 import { clamp01, countdownWindow, loadArenaLayer } from '../arenaHelpers';
@@ -111,6 +113,7 @@ export function drawPaintedSoyArena(
   const scaleX = STAGE_WIDTH / skyline.width;
   const scaleY = STAGE_HEIGHT / PAINTING_HEIGHT;
   const pan = cameraPan / scaleX;
+  const reaction = stagePulse(match, t);
   const dusk = clamp01((30 - remaining) / 25);
   const flicker = countdownWindow(remaining, 55, 40);
 
@@ -124,13 +127,14 @@ export function drawPaintedSoyArena(
   drawTrain(ctx, train, pan, t);
   ctx.drawImage(railway, 108 + pan * RAIL_PAN, 315, 1330, 224);
   drawTraffic(ctx, cars, pan, dusk, t);
-  drawStreetLighting(ctx, pan, dusk, t);
+  drawStreetLighting(ctx, pan, Math.max(dusk, reaction?.light ?? 0), t);
   ctx.drawImage(blacktop, 0, PAINTING_HEIGHT - blacktop.height);
   ctx.save();
   ctx.translate(pan * COURTSIDE_PAN, 0);
   ctx.drawImage(courtside, 0, -HEADROOM);
   drawCourtShot(ctx, remaining);
   drawEastsideSpectators(ctx, spectators, t, match);
+  for (const burst of reaction?.bursts ?? []) drawGust(ctx, burst, 'leaves');
   ctx.restore();
   if (dusk > 0) {
     const shade = ctx.createLinearGradient(0, 0, 0, PAINTING_HEIGHT);
@@ -144,7 +148,7 @@ export function drawPaintedSoyArena(
   // Follow the perspective of the green tube around the painted sign.
   ctx.translate(pan * COURTSIDE_PAN, 0);
   ctx.globalCompositeOperation = 'screen';
-  ctx.globalAlpha = signBrightness(t, flicker) * (0.44 + dusk * 0.5);
+  ctx.globalAlpha = Math.max(reaction?.light ?? 0, signBrightness(t, flicker) * (0.44 + dusk * 0.5));
   ctx.strokeStyle = '#6bffc6';
   ctx.lineWidth = 4;
   ctx.beginPath();

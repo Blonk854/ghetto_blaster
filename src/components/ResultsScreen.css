@@ -255,6 +255,24 @@
   -webkit-text-stroke: 0.065cqw #fff9a9;
 }
 .result-stars + strong { font-size: 3.38cqw; color: #ffe426; }
+@media (prefers-reduced-motion: no-preference) {
+  .result-show[data-skip="false"] .result-stars span {
+    display: inline-block;
+    animation: result-star 330ms ease-out both;
+  }
+  .result-show[data-skip="false"] .result-record [data-best="true"] {
+    display: inline-block;
+    animation: result-best 500ms calc(var(--reveal) + 1490ms) ease-out;
+  }
+  @keyframes result-star {
+    from { opacity: 0; scale: 0.25; rotate: -50deg; }
+    46% { scale: 1.33; rotate: 8deg; color: white; translate: 0 -12%; }
+    75% { scale: 0.92; }
+  }
+  @keyframes result-best {
+    36% { scale: 1.1; color: white; text-shadow: 0 0 .6em var(--gold); }
+  }
+}
 .result-highlight p { font-size: 1.64cqw; margin-top: 0.8cqw; letter-spacing: 0.03cqw; }
 .result-highlight p::before, .result-highlight p::after {
   content: "";

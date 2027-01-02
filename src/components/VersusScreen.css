@@ -154,6 +154,7 @@
   pointer-events: none;
 }
 .vs-emblem { position: relative; width: 100%; }
+.vs-lightning { display: none; }
 .vs-sparks {
   position: absolute;
   top: 50%;
@@ -262,6 +263,30 @@
   .vs-caption { animation: vs-in 230ms 550ms ease-out backwards; }
   .vs-emblem { animation: vs-slam 210ms 660ms ease-in backwards, vs-glow 1800ms 900ms ease-in-out infinite alternate; }
   .vs-sparks i { animation: vs-burst 460ms ease-out; }
+  .vs-lightning {
+    display: block;
+    position: absolute;
+    pointer-events: none;
+    width: 44%;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    fill: none;
+    stroke: white;
+    stroke-width: 5;
+    stroke-dasharray: 1;
+    opacity: 0;
+    animation: vs-discharge 480ms 830ms ease-out;
+  }
+  .vs-lightning g { filter: drop-shadow(0 0 2px #0099ff) drop-shadow(0 0 6px var(--cyan)); }
+  .vs-lightning g + g { filter: drop-shadow(0 0 2px #ff6300) drop-shadow(0 0 6px var(--gold)); }
+  .vs-lightning path + path { stroke-width: 1.8; }
+  @keyframes vs-discharge {
+    from { stroke-dashoffset: 1; opacity: 0; }
+    18% { stroke-dashoffset: 0; opacity: 1; }
+    48% { opacity: .68; }
+    to { stroke-dashoffset: -1; opacity: 0; }
+  }
   .vs-clash::before, .vs-clash::after {
     content: '';
     position: absolute;

@@ -1,3 +1,5 @@
+import { stagePulse } from './arenaReaction';
+import { drawFestivalBurst } from './stageAccents';
 import { STAGE_HEIGHT, STAGE_WIDTH } from '../../engine/constants';
 import type { MatchState } from '../../types';
 import { loadArenaLayer } from '../arenaHelpers';
@@ -58,13 +60,20 @@ export function drawPaintedLorenaArena(
   ctx.save();
   ctx.scale(scaleX, scaleY);
   const pan = cameraPan / scaleX;
+  const reaction = stagePulse(match, t);
+  if (reaction) {
+    ctx.save();
+    ctx.translate(pan * 0.83, 0);
+    for (const burst of reaction.bursts) drawFestivalBurst(ctx, burst);
+    ctx.restore();
+  }
   ctx.drawImage(waterfront, pan * 0.72, 144);
   ctx.drawImage(bridge, 660 + pan * 0.56, 370);
   drawCanal(ctx, boat, pan, t);
   // The cutout overlaps the floor and fades out just above the tile seam.
   ctx.drawImage(floor, 0, PAINTING_HEIGHT - floor.height);
   ctx.translate(pan * 0.24, 0);
-  drawHangingLanterns(ctx, lantern, t, remaining);
+  drawHangingLanterns(ctx, lantern, t, remaining, reaction?.light);
   ctx.drawImage(market, 0, -HEADROOM);
   drawKitchen(ctx, t);
   drawMarketSpectators(ctx, spectators, t, match);

@@ -232,6 +232,26 @@
   .title-embers i:nth-child(even) { animation-duration: 6.1s; }
   .title-menu [data-selected=true]::before { animation: cursor-swipe 150ms ease-out, cursor-glow 1.2s ease-in-out alternate infinite; }
   .title-menu [data-selected=true] span::before { animation: cursor-tap .62s ease-in-out infinite alternate; }
+  .title-menu [data-selected=true]::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    inset: -12% -9%;
+    background: linear-gradient(90deg, #ff8b00, #fff9ac 14%, transparent 24% 76%, #dcffff 86%, var(--cyan));
+    clip-path: polygon(0 6%, 18% 43%, 89% 31%, 98% 0, 93% 30%, 100% 20%,
+      91% 46%, 99% 67%, 83% 52%, 12% 69%, 0 100%, 8% 68%, 1% 75%, 10% 52%);
+    animation: cursor-splatter 320ms ease-out both;
+  }
+  .title-level strong span { display: inline-block; animation: level-punch 260ms ease-out; }
+  @keyframes cursor-splatter {
+    from { scale: .67 .25; opacity: 0; }
+    35% { opacity: 1; }
+    to { scale: 1.14 1.35; opacity: 0; }
+  }
+  @keyframes level-punch {
+    from { translate: 0 16%; scale: .82; }
+    42% { color: white; text-shadow: 0 0 .45em var(--gold); scale: 1.09; }
+  }
   [data-intro=true] .title-fighter { animation: roster-in 330ms var(--delay) cubic-bezier(.12,.8,.2,1.06) backwards; }
   [data-intro=true] .title-word {
     clip-path: polygon(0 0, 75% 0, 70% 30%, 78% 30%, 73% 57%, 70% 72%, 57% 88%, 57% 100%, 0 100%);

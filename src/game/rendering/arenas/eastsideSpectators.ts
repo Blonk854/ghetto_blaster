@@ -1,5 +1,5 @@
 import type { MatchState } from '../../types';
-import { createCrowdAnimator } from './spectatorAnimation';
+import { createCrowdAnimator, drawCheer } from './spectatorAnimation';
 
 // The friends and teammates share a conversation clock, with different
 // offsets so that a question finishes just as the other person answers.
@@ -107,7 +107,7 @@ export function drawEastsideSpectators(
 ) {
   drawBoombox(ctx, t);
   ctx.fillStyle = 'rgba(28, 15, 23, 0.52)';
-  animateNeighbors(t, match, ({ x, y, scale }, row, frame) => {
+  animateNeighbors(t, match, ({ x, y, scale }, row, frame, accent) => {
     if (row < 9) {
       ctx.beginPath();
       ctx.ellipse(x, y - 3, row < 3 ? 35 : 58, 5, 0, 0, Math.PI * 2);
@@ -124,6 +124,7 @@ export function drawEastsideSpectators(
       ctx.fillRect(cx - 24, cy - 24, 48, 48);
       ctx.restore();
     }
+    drawCheer(ctx, x, y - 245 * scale, scale, accent);
     drawPose(ctx, sheet, row, frame, x, y, scale);
   });
   const age = t % 644;

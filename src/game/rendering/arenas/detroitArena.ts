@@ -1,3 +1,5 @@
+import { stagePulse } from './arenaReaction';
+import { drawGust, drawSparks } from './stageAccents';
 import { STAGE_HEIGHT, STAGE_WIDTH } from '../../engine/constants';
 import { type ArenaRenderer, clamp01, loadArenaLayer } from '../arenaHelpers';
 import { drawDetroitCrowd } from './detroitCrowd';
@@ -90,6 +92,7 @@ export const detroitArena: ArenaRenderer = {
     const scale = STAGE_WIDTH / WIDTH;
     const pan = cameraPan / scale;
     const push = 1 - 1 / Math.max(zoom, 1);
+    const reaction = stagePulse(match, t);
     const heat = 0.75 + 0.14 * Math.sin(t * 0.23) + 0.10 * Math.sin(t * 0.57);
     const snow = 0.55 + 0.36 * clamp01((55 - remaining) / 12) + 0.08 * Math.cos(t * 0.012);
     ctx.save();
@@ -116,6 +119,15 @@ export const detroitArena: ArenaRenderer = {
     }
     drawDetroitCrowd(ctx, street.locals, t, match);
     drawFire(ctx, street, t, heat);
+    if (reaction) {
+      for (const burst of reaction.bursts) drawSparks(ctx, burst, 156, 510);
+      ctx.globalCompositeOperation = 'screen';
+      ctx.globalAlpha = reaction.light;
+      for (const lamp of [1094, 1230]) {
+        haze(ctx, lamp, 551, 118, '#ff962d');
+        haze(ctx, lamp, 551, 39, '#ffffea');
+      }
+    }
     ctx.restore();
 
     ctx.save();
@@ -126,6 +138,7 @@ export const detroitArena: ArenaRenderer = {
     haze(ctx, 0, 0, 86, '#ff72063a');
     ctx.restore();
     flurries(ctx, t, true, snow);
+    for (const burst of reaction?.bursts ?? []) drawGust(ctx, burst, 'snow');
     ctx.restore();
   },
   drawForeground() {},

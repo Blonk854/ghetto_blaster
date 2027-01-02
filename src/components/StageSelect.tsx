@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Check } from 'lucide-react';
 import { soundEngine } from '../game/audio/soundEngine';
 import { CHARACTERS } from '../game/characters';
 import { ArenaPreview } from './ArenaPreview';
@@ -150,6 +150,8 @@ export function StageSelect({
               <ArenaPreview arena={choice} />
             )}
           </div>
+          {phase === 'select' && <div key={choice} className="stage-scan" aria-hidden="true" />}
+          {phase === 'locked' && <span className="arcade-lock" aria-hidden="true"><Check /></span>}
           <div className="stage-caption" aria-live={phase === 'spin' ? 'off' : 'polite'}>
             <h1>{info?.arenaName ?? 'Random Stage'}</h1>
             <p>{info?.arenaSubtitle.replace(' · ', '   /   ') ?? 'Confirm to roll'}</p>

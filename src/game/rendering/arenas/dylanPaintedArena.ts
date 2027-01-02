@@ -1,3 +1,4 @@
+import { stagePulse } from './arenaReaction';
 import { STAGE_HEIGHT, STAGE_WIDTH } from '../../engine/constants';
 import type { MatchState } from '../../types';
 import { clamp01, loadArenaLayer } from '../arenaHelpers';
@@ -110,7 +111,7 @@ export function drawPaintedDylanArena(
   ctx.save();
   ctx.translate(rooftopX, 0);
   ctx.scale(scaleX, scaleY);
-  drawArcadeLights(ctx, t, remaining);
+  drawArcadeLights(ctx, t, remaining, stagePulse(match, t));
   drawVentMist(ctx, t);
   drawSpectators(ctx, layers.spectators, t, match);
   ctx.restore();

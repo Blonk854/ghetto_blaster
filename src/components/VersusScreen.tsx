@@ -120,6 +120,16 @@ export function VersusScreen({
           </div>
           <div className="vs-shade" />
           <div className="vs-streaks" aria-hidden="true" />
+          <svg className="vs-lightning" viewBox="0 0 440 640" aria-hidden="true">
+            <g>
+              <path pathLength="1" d="M220 320 265 229 249 232 300 166 272 176 329 90 307 95 364 0" />
+              <path pathLength="1" d="M274 176 264 139 253 144 222 74 222 91 196 44 M327 92 372 71 369 82 420 45" />
+            </g>
+            <g>
+              <path pathLength="1" d="M220 320 156 415 177 408 116 500 146 488 89 572 99 574 44 640" />
+              <path pathLength="1" d="M144 489 160 522 197 531 190 540 248 585 M119 497 64 515 72 505 4 532" />
+            </g>
+          </svg>
         </div>
         <Rival id={playerChar} side="player" label="Player 1" line={challenge} />
         <Rival id={cpuChar} side="cpu" label={`CPU / ${difficulty === 'medium' ? 'Normal' : difficulty}`} line={reply} />

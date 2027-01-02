@@ -1,3 +1,4 @@
+import { createStride, trackShift } from '../footwork';
 import { screenPan, spatialInput, type AudioCamera } from './spatialAudio';
 import type { AudioCue, CharacterId, FighterRuntime, MatchState } from '../types';
 import type { ArenaId } from '../venues';
@@ -13,7 +14,7 @@ const clothRate: Record<CharacterId, number> = { soy: 1, damian: 0.84, dylan: 1.
 type Mover = Pick<FighterRuntime, 'slot' | 'charId' | 'x' | 'state'>;
 
 function footwork(slot: number) {
-  return { step: slot, floor: slot, x: 0, travel: 0, lastFrame: -2, nextShift: 0 };
+  return { step: slot, floor: slot, ...createStride() };
 }
 
 export class MovementEffects {
@@ -43,31 +44,16 @@ export class MovementEffects {
     this.feet = [footwork(0), footwork(1)];
   }
 
-  // Observe only actual walking travel. Holding a direction against the wall,
-  // getting pushed, or coming out of hitstop must not trigger a braking sound.
   update(state: MatchState, camera?: AudioCamera) {
     if (!this.buffer || state.phase !== 'FIGHTING' || state.hitstopFrames) return;
     const frame = state.frameCount;
     for (const f of state.fighters) {
-      const foot = this.feet[f.slot];
-      if (foot.lastFrame === frame) continue;
-      const contiguous = foot.lastFrame === frame - 1;
-      const walking = f.state === 'WALK_FWD' || f.state === 'WALK_BACK';
-      const dx = contiguous && walking && (f.x - foot.x) * f.vx > 0 ? f.x - foot.x : 0;
-      const pivot = dx * foot.travel < 0;
-      const stop = f.state === 'IDLE' && f.stateFrame === 0;
-      if (contiguous && frame >= foot.nextShift) {
-        if ((pivot || stop) && Math.abs(foot.travel) >= 14) {
-          this.contact(f, firstSlice[f.charId] + (pivot ? 8 : 9), 1, screenPan(f.x, camera), 0.35);
-          foot.nextShift = frame + 8;
-        } else if (f.stateFrame === 0 && (f.state === 'CROUCH_DOWN' || f.state === 'CROUCH_UP')) {
-          this.sample(f.state === 'CROUCH_DOWN' ? 42 : 43, clothRate[f.charId], screenPan(f.x, camera));
-          foot.nextShift = frame + 9;
-        }
+      const shift = trackShift(this.feet[f.slot], f, frame);
+      if (shift === 'pivot' || shift === 'stop') {
+        this.contact(f, firstSlice[f.charId] + (shift === 'pivot' ? 8 : 9), 1, screenPan(f.x, camera), 0.35);
+      } else if (shift) {
+        this.sample(shift === 'crouch' ? 42 : 43, clothRate[f.charId], screenPan(f.x, camera));
       }
-      foot.travel = dx === 0 || pivot ? dx : foot.travel + dx;
-      foot.x = f.x;
-      foot.lastFrame = frame;
     }
   }
 

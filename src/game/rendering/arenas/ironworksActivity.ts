@@ -64,10 +64,10 @@ function drawFurnace(ctx: CanvasRenderingContext2D, t: number, surge: number) {
 
 export function drawIronworksMachinery(
   ctx: CanvasRenderingContext2D, dock: HTMLImageElement, hoist: HTMLImageElement,
-  headroom: number, t: number, remaining: number,
+  headroom: number, t: number, remaining: number, reaction = 0,
 ) {
   drawHoist(ctx, hoist, t);
-  const surge = Math.sin(Math.PI * (countdownWindow(remaining, 50, 34) ?? 0));
+  const surge = Math.max(reaction, Math.sin(Math.PI * (countdownWindow(remaining, 50, 34) ?? 0)));
 
   // Rotate the original fan in its foreshortened housing, behind the rim.
   ctx.save();
@@ -89,6 +89,11 @@ export function drawIronworksMachinery(
   ctx.save();
   ctx.globalCompositeOperation = 'screen';
   drawFurnace(ctx, t, surge);
+  if (reaction > 0) {
+    ctx.globalAlpha = reaction * 0.68;
+    glow(ctx, 1420, 437, 86, '#FF9712');
+    glow(ctx, 552, 378, 94, '#C0E9FF');
+  }
   for (let i = 0; i < 7; i++) {
     const age = ((t + 246 - i * 12) % 246) / 116;
     if (age >= 1) continue;

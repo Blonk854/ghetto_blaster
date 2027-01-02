@@ -1,3 +1,4 @@
+import type { StagePulse } from './arenaReaction';
 import { countdownWindow } from '../arenaHelpers';
 
 export { drawSpectators } from './westgateSpectators';
@@ -34,13 +35,25 @@ export function drawVentMist(ctx: CanvasRenderingContext2D, t: number) {
   ctx.restore();
 }
 
-export function drawArcadeLights(ctx: CanvasRenderingContext2D, t: number, remaining: number) {
+export function drawArcadeLights(ctx: CanvasRenderingContext2D, t: number, remaining: number, reaction?: StagePulse) {
   const surge = countdownWindow(remaining, 52, 35);
   const cycle = surge === null ? 198 : 84;
   const sweep = (t % cycle) / cycle;
   ctx.save();
   ctx.globalCompositeOperation = 'screen';
   ctx.lineCap = 'round';
+  for (const burst of reaction?.bursts ?? []) {
+    // A neon chase crosses the marquee, then lights each cabinet in turn.
+    ctx.globalAlpha = burst.light;
+    const x = 128 + 460 * Math.min(1, burst.age / 32);
+    glow(ctx, x, 332 + x * 0.104, 167, '#FF489C');
+    glow(ctx, x, 332 + x * 0.104, 55, '#FFEEBF');
+    for (const [i, screen] of [196, 290, 370].entries()) {
+      ctx.globalAlpha = burst.light * (0.45 + 0.55 * Math.cos(burst.age * 0.18 - i) ** 2);
+      glow(ctx, screen, 563, 87, i === 1 ? '#FF649C' : '#72E9FF');
+    }
+    ctx.globalAlpha = 1;
+  }
   // Follow the six angled gold tubes, chasing from the bottom to the top.
   for (let i = 0; i < 3; i++) {
     const brightness = Math.max(0, Math.cos(sweep * Math.PI * 6 + i * 1.55));

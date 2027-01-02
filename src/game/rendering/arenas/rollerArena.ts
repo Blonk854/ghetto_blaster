@@ -1,3 +1,5 @@
+import { stagePulse } from './arenaReaction';
+import { drawDiscoFan } from './stageAccents';
 import { STAGE_HEIGHT, STAGE_WIDTH } from '../../engine/constants';
 import { type ArenaRenderer, clamp01, loadArenaLayer } from '../arenaHelpers';
 import { arenaBeat } from './arenaBeat';
@@ -42,6 +44,7 @@ export const rollerArena: ArenaRenderer = {
     if (!layers) return;
     const { mural, rafters, mirrorball, skaters, booths, dj, maple, rail, spectators } = layers;
     const beat = arenaBeat(t, match);
+    const reaction = stagePulse(match, t);
     const pulse = (1 - beat % 1) ** 3;
     const disco = clamp01((60 - remaining) / 6);
     const intensity = 0.52 + 0.22 * pulse + 0.23 * disco;
@@ -66,7 +69,10 @@ export const rollerArena: ArenaRenderer = {
       ctx.drawImage(rafters, 0, -324);
       drawReflections(ctx, t, false, intensity);
     });
-    plane(0.6, () => drawMirrorBall(ctx, mirrorball, t, pulse));
+    plane(0.6, () => {
+      if (reaction) drawDiscoFan(ctx, reaction.light, t);
+      drawMirrorBall(ctx, mirrorball, t, pulse);
+    });
     plane(0.7, () => drawSkaters(ctx, skaters, t));
     plane(0.59, () => {
       ctx.translate(0, 43);

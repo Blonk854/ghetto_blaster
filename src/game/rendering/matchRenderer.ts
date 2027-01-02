@@ -1,15 +1,26 @@
+import { drawBannerPlate, drawBannerTitle, type BannerPlate } from './finishBanner';
+import { celebratingFighter, drawKnockout, drawVictoryLight, knockoutBeat } from './finishEffects';
+import { drawProjectileWake, drawSpecialFocus } from './specialEnergy';
+import { drawSpecialMotion } from './specialMotion';
+import { drawFootwork } from './footwork';
+import { drawCollisionFlare, drawCollisionRing, drawDiscFragment } from './collisionEffects';
+import { drawGuard, drawStrike, drawStrikeShard, drawSwingWake } from './strikeEffects';
+import { drawGroundDebris, drawGroundWaves } from './groundEffects';
+import { drawLimbTrails, drawSpinEchoes } from './attackTrails';
 import { CHARACTERS } from '../characters';
 import {
   airTossPose, airTossTurn, bellyUp, chestHold, chestPhase, DOUBLE_SUPLEX, doubleSuplexPose, downedFrames, faceGrabLift, isAirToss, isChestGrab, isDoubleSuplex, isGrounder, isGroundedThrow, isPiledriver, PILEDRIVER, standingBelt, suplexDrop,
   tippedPose, waitingForThrowImpact,
 } from '../damianThrows';
 import { applyCameraToContext, isOverheadVictory, MatchCameraState } from '../engine/camera';
-import { applyScreenShakeToContext, screenShake } from '../engine/screenShake';
+import { impactView } from '../engine/impactCamera';
+import { drawImpactEdges } from './impactCamera';
 import { GROUND_Y, STAGE_HEIGHT, STAGE_WIDTH } from '../engine/simulation';
 import { spriteRegistry } from '../sprites/spriteRegistry';
 import { DOCKSIDE_SLAM } from '../sprites/spriteMetadata';
 import { FighterRuntime, MatchState } from '../types';
 import { arenaInfo, type ArenaId } from '../venues';
+import { arenaReaction } from './arenas/arenaReaction';
 import { drawArenaBackground, drawArenaForeground } from './arenas';
 import { drawFlyingDisc } from './flyingDisc';
 import { drawHud } from './hud';
@@ -81,23 +92,14 @@ function drawFighterShadow(ctx: CanvasRenderingContext2D, f: FighterRuntime) {
 
 function drawEffects(ctx: CanvasRenderingContext2D, state: MatchState) {
   for (const fx of state.effects) {
+    if (fx.contact) continue;
     const p = fx.frame / fx.maxFrames;
     const alpha = 1 - p;
     ctx.save();
     ctx.translate(fx.x, fx.y);
     ctx.globalAlpha = alpha;
 
-    if (fx.kind === 'wallDust') {
-      // Fan up and down from the sole, drifting back into the arena.
-      ctx.scale(fx.facing, 1);
-      ctx.fillStyle = fx.color;
-      for (const dir of [-1, 1]) {
-        ctx.beginPath();
-        ctx.arc(2 + 7 * p, dir * (5 + 21 * p), 4 + p * 2, 0, Math.PI * 2);
-        ctx.arc(1 + 3 * p, dir * (9 + 30 * p), 2 + p, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    } else if (fx.kind === 'dust') {
+    if (fx.kind === 'dust') {
       ctx.fillStyle = fx.color;
       const spread = 18 * p;
       ctx.beginPath();
@@ -105,16 +107,9 @@ function drawEffects(ctx: CanvasRenderingContext2D, state: MatchState) {
       ctx.arc(8 + spread, -4 * p, 6 * (1 - p * 0.5), 0, Math.PI * 2);
       ctx.fill();
     } else if (fx.kind === 'block') {
-      ctx.strokeStyle = '#93C5FD';
-      ctx.lineWidth = 4 * (1 - p * 0.5);
-      ctx.beginPath();
-      ctx.arc(0, 0, 14 + p * 26, -Math.PI * 0.65, Math.PI * 0.65);
-      ctx.stroke();
-      ctx.strokeStyle = '#FFFFFF';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(0, 0, 10 + p * 18, -Math.PI * 0.5, Math.PI * 0.5);
-      ctx.stroke();
+      drawGuard(ctx, fx);
+    } else if (fx.kind === 'punchWake' || fx.kind === 'kickWake') {
+      drawSwingWake(ctx, fx);
     } else {
       const rays = fx.kind === 'heavyHit' ? 10 : 6;
       const maxR = fx.kind === 'heavyHit' ? 46 : 30;
@@ -162,7 +157,11 @@ function drawHitsparks(ctx: CanvasRenderingContext2D, state: MatchState) {
     ctx.save();
     ctx.translate(sp.x, sp.y);
 
-    if (sp.kind === 'ring') {
+    if (sp.kind === 'flare' && sp.collision) {
+      drawCollisionFlare(ctx, sp, sp.collision);
+    } else if (sp.kind === 'ring' && sp.collision) {
+      drawCollisionRing(ctx, sp, sp.collision);
+    } else if (sp.kind === 'ring') {
       const easeOut = 1 - Math.pow(1 - p, 2.2);
       const radius = 6 + sp.length * easeOut;
       ctx.globalAlpha = fade * 0.92;
@@ -179,6 +178,8 @@ function drawHitsparks(ctx: CanvasRenderingContext2D, state: MatchState) {
       ctx.beginPath();
       ctx.arc(0, 0, Math.max(2, radius - 1.5), 0, Math.PI * 2);
       ctx.stroke();
+    } else if (sp.strike && sp.attacker) {
+      drawStrike(ctx, sp, sp.attacker);
     } else if (sp.kind === 'flare') {
       const popScale = p < 0.25 ? 0.65 + (p / 0.25) * 0.45 : 1.1 - ((p - 0.25) / 0.75) * 0.55;
       const armLen = sp.length * popScale;
@@ -225,8 +226,8 @@ function drawHitsparks(ctx: CanvasRenderingContext2D, state: MatchState) {
       ctx.closePath();
       ctx.fill();
 
-      // Luminous tapered lance
-      ctx.globalCompositeOperation = 'lighter';
+      // Keep saturated fighter colours readable over a pale hit flash.
+      if (!sp.attacker && !sp.collision) ctx.globalCompositeOperation = 'lighter';
       ctx.globalAlpha = fade * 0.95;
       ctx.fillStyle = sp.color;
       ctx.beginPath();
@@ -247,6 +248,10 @@ function drawHitsparks(ctx: CanvasRenderingContext2D, state: MatchState) {
       ctx.lineTo(-len * 0.15, -halfW * 0.45);
       ctx.closePath();
       ctx.fill();
+    } else if (sp.kind === 'shard' && sp.discFragment) {
+      drawDiscFragment(ctx, sp);
+    } else if (sp.kind === 'shard' && sp.attacker) {
+      drawStrikeShard(ctx, sp, sp.attacker);
     } else if (sp.kind === 'shard') {
       const len = sp.length * (1 - p * 0.35);
       const w = sp.size * (1 - p * 0.45);
@@ -299,11 +304,12 @@ function drawHitsparks(ctx: CanvasRenderingContext2D, state: MatchState) {
   }
 }
 
-function drawProjectiles(ctx: CanvasRenderingContext2D, state: MatchState) {
+function drawProjectiles(ctx: CanvasRenderingContext2D, state: MatchState, reducedMotion: boolean) {
   for (const pr of state.projectiles) {
     const secondary = pr.secondaryColor ?? pr.color;
     ctx.save();
     ctx.translate(pr.x, pr.y);
+    if (!reducedMotion) drawProjectileWake(ctx, pr, state.fighters[pr.ownerSlot]);
     const dir = Math.sign(pr.vx) || 1;
     if (state.fighters[pr.ownerSlot].charId === 'dylan') {
       // Collision advances the shot once on its release tick.
@@ -357,6 +363,7 @@ function drawProjectiles(ctx: CanvasRenderingContext2D, state: MatchState) {
 }
 
 interface BannerOptions {
+  plate?: BannerPlate;
   belowHud?: boolean;
   alpha?: number;
   scale?: number;
@@ -383,35 +390,44 @@ function drawBanner(
   const side = !belowHud && (options.beside?.charId === 'lorena' || options.beside?.charId === 'damian')
     ? options.beside : undefined;
   const width = fallen || side ? 350 : STAGE_WIDTH;
-  const cy = fallen ? 158 : side ? 202 : STAGE_HEIGHT * 0.43 + yOffset;
+  const cy = fallen ? 158 : side ? (options.plate ? 150 : 202) : STAGE_HEIGHT * 0.43 + yOffset;
   const inset = options.insetY ?? 0;
   const top = belowHud ? 88 : cy - (eyebrow ? 54 : 48) + inset;
   const height = belowHud ? 36 : (subText ? (eyebrow ? 116 : 106) : 86) - inset * 2;
 
   ctx.save();
-  if (fallen ? fallen.x > STAGE_WIDTH / 2 : side && side.x < STAGE_WIDTH / 2) {
+  // During a finishing throw the winner can still be upside down.
+  // Keep the side panel above the downed fighter until the pose starts.
+  const throwing = options.plate && side?.state === 'ATTACK' && options.aboveKO;
+  const right = throwing ? throwing.x > STAGE_WIDTH / 2
+    : fallen ? fallen.x > STAGE_WIDTH / 2 : side && side.x < STAGE_WIDTH / 2;
+  if (right) {
     ctx.translate(STAGE_WIDTH - width, 0);
   }
   ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
 
-  // Tapered arcade banner backdrop
-  const bgGrad = ctx.createLinearGradient(0, 0, width, 0);
-  bgGrad.addColorStop(0, 'rgba(11, 13, 18, 0.25)');
-  bgGrad.addColorStop(0.18, 'rgba(11, 13, 18, 0.86)');
-  bgGrad.addColorStop(0.82, 'rgba(11, 13, 18, 0.86)');
-  bgGrad.addColorStop(1, 'rgba(11, 13, 18, 0.25)');
-  ctx.fillStyle = bgGrad;
-  ctx.fillRect(0, top, width, height);
+  if (options.plate) {
+    drawBannerPlate(ctx, width, top, height, accent, options.plate);
+  } else {
+    // Tapered arcade banner backdrop
+    const bgGrad = ctx.createLinearGradient(0, 0, width, 0);
+    bgGrad.addColorStop(0, 'rgba(11, 13, 18, 0.25)');
+    bgGrad.addColorStop(0.18, 'rgba(11, 13, 18, 0.86)');
+    bgGrad.addColorStop(0.82, 'rgba(11, 13, 18, 0.86)');
+    bgGrad.addColorStop(1, 'rgba(11, 13, 18, 0.25)');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, top, width, height);
 
-  // Glowing top and bottom accent rails
-  const railGrad = ctx.createLinearGradient(0, 0, width, 0);
-  railGrad.addColorStop(0, 'rgba(255, 255, 255, 0)');
-  railGrad.addColorStop(0.2, accent);
-  railGrad.addColorStop(0.8, accent);
-  railGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
-  ctx.fillStyle = railGrad;
-  ctx.fillRect(0, top, width, 3);
-  ctx.fillRect(0, top + height - 3, width, 3);
+    // Glowing top and bottom accent rails
+    const railGrad = ctx.createLinearGradient(0, 0, width, 0);
+    railGrad.addColorStop(0, 'rgba(255, 255, 255, 0)');
+    railGrad.addColorStop(0.2, accent);
+    railGrad.addColorStop(0.8, accent);
+    railGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    ctx.fillStyle = railGrad;
+    ctx.fillRect(0, top, width, 3);
+    ctx.fillRect(0, top + height - 3, width, 3);
+  }
 
   ctx.textAlign = 'center';
 
@@ -443,16 +459,21 @@ function drawBanner(
   ctx.save();
   ctx.translate(width * 0.5, cy + (eyebrow ? 14 : 12));
   ctx.scale(scale, scale);
-  if (glowColor) {
+  if (!options.plate && glowColor) {
     ctx.shadowColor = glowColor;
     ctx.shadowBlur = 18;
-  } else {
+  } else if (!options.plate) {
     ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
     ctx.shadowBlur = 8;
   }
   ctx.font = 'italic 800 56px "Barlow Condensed", sans-serif';
   ctx.fillStyle = '#F8FAFC';
-  ctx.fillText(mainText, 0, 0);
+  if (options.plate) {
+    ctx.shadowBlur = 0;
+    drawBannerTitle(ctx, mainText, (Math.min(width, options.plate.width ?? 560) - 48) / scale, options.plate);
+  } else {
+    ctx.fillText(mainText, 0, 0);
+  }
   ctx.restore();
 
   if (subText) {
@@ -484,12 +505,6 @@ function drawCinematicFinishOverlay(ctx: CanvasRenderingContext2D, state: MatchS
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, STAGE_WIDTH, STAGE_HEIGHT);
 
-  // Brief impact flash as slow-motion kicks in right after KO hitstop
-  if (state.phase === 'ROUND_END' && state.slowMoFrames > 0 && state.phaseFrame <= 7) {
-    const flashAlpha = Math.max(0, 1 - state.phaseFrame / 7) * 0.22;
-    ctx.fillStyle = `rgba(254, 240, 138, ${flashAlpha.toFixed(3)})`;
-    ctx.fillRect(0, 0, STAGE_WIDTH, STAGE_HEIGHT);
-  }
   ctx.restore();
 }
 
@@ -516,17 +531,18 @@ export function renderMatchScene(
   ctx: CanvasRenderingContext2D,
   state: MatchState,
   camera?: MatchCameraState,
-  arena: ArenaId = state.fighters[1].charId
+  arena: ArenaId = state.fighters[1].charId,
+  reducedMotion = false
 ): void {
   ctx.clearRect(0, 0, STAGE_WIDTH, STAGE_HEIGHT);
   ctx.fillStyle = '#05070B';
   ctx.fillRect(0, 0, STAGE_WIDTH, STAGE_HEIGHT);
 
   ctx.save();
-  if (screenShake.getState().framesLeft > 0) {
-    screenShake.applyToContext(ctx);
-  } else if (state.shake.framesLeft > 0) {
-    applyScreenShakeToContext(ctx, state.shake);
+  const impact = camera && impactView(camera, state, reducedMotion);
+  if (impact) {
+    ctx.translate(impact.x, impact.y);
+    ctx.scale(impact.scale, impact.scale);
   }
 
   if (camera) {
@@ -542,6 +558,7 @@ export function renderMatchScene(
     ctx.scale(1 / camera.zoom, 1 / camera.zoom);
     ctx.translate(-STAGE_WIDTH / 2, -GROUND_Y);
   }
+  arenaReaction(state, state.frameCount, reducedMotion);
   drawArenaBackground(
     ctx,
     arena,
@@ -554,10 +571,26 @@ export function renderMatchScene(
   );
   ctx.restore();
 
+  const beat = reducedMotion ? undefined : knockoutBeat(state, camera?.impact);
+  if (beat) drawKnockout(ctx, state, beat);
+  const champion = !reducedMotion && celebratingFighter(state);
+  if (champion) {
+    const power = state.phase === 'MATCH_OVER' ? 1
+      : Math.min(1, state.phaseFrame / 18) * (state.isMatchWinningFinish ? 0.85 : 0.54);
+    drawVictoryLight(ctx, champion.charId, fighterDrawX(champion), champion.y, state.frameCount, power);
+  }
+
   // Shadows on ground plane
   const [f1, f2] = state.fighters;
   drawFighterShadow(ctx, f1);
   drawFighterShadow(ctx, f2);
+  drawGroundWaves(ctx, state);
+  if (!reducedMotion) drawFootwork(ctx, state, arena);
+  if (!reducedMotion) {
+    drawSpecialMotion(ctx, f1, f2);
+    drawSpecialMotion(ctx, f2, f1);
+  }
+  drawSpinEchoes(ctx, state);
 
   // Render defending/idle fighter first, attacking fighter on top
   const drawOrder: [FighterRuntime, FighterRuntime] =
@@ -567,6 +600,7 @@ export function renderMatchScene(
   }
 
   for (const f of drawOrder) {
+    drawLimbTrails(ctx, state, f);
     const cfg = CHARACTERS[f.charId];
     // The painted throw turns back. Mirror the pivot for forward throws without reversing inputs.
     const forwardThrow = f.charId === 'soy' && (f.animId === 'shoulderThrow' || f.animId === 'hipThrow') &&
@@ -703,10 +737,12 @@ export function renderMatchScene(
         flash
       );
     }
+    if (!reducedMotion) drawSpecialFocus(ctx, f);
   }
 
-  drawProjectiles(ctx, state);
+  drawProjectiles(ctx, state, reducedMotion);
   drawEffects(ctx, state);
+  drawGroundDebris(ctx, state, arena);
   drawHitsparks(ctx, state);
   drawArenaForeground(
     ctx,
@@ -719,7 +755,7 @@ export function renderMatchScene(
 
   ctx.restore();
 
-  // Subtle cinema vignette & final-blow flash behind HUD
+  drawImpactEdges(ctx, impact);
   drawCinematicFinishOverlay(ctx, state);
 
   // HUD sits stably above screen shake
@@ -755,6 +791,9 @@ export function renderMatchScene(
           scale,
           yOffset,
           insetY: 7,
+          plate: reducedMotion ? undefined : {
+            age: state.phaseFrame, tone: isFinalRound ? 'red' : 'gold', width: 484,
+          },
           eyebrow: isFinalRound ? 'DECIDING BOUT · MATCH POINT' : 'GET READY',
           glowColor: isFinalRound
             ? 'rgba(251, 113, 133, 0.55)'
@@ -768,6 +807,7 @@ export function renderMatchScene(
       const easePop = 1 - Math.pow(1 - popInT, 3);
       const fadeOutT = Math.min(1, Math.max(0, (96 - state.phaseFrame) / 8));
       drawBanner(ctx, 'FIGHT!', undefined, '#34D399', {
+        plate: reducedMotion ? undefined : { age: fightFrame, tone: 'mint', width: 318 },
         alpha: easePop * fadeOutT,
         scale: 1 + (1 - easePop) * 0.22,
         yOffset: -96,
@@ -776,6 +816,10 @@ export function renderMatchScene(
     }
   } else if (state.phase === 'ROUND_END' && state.lastRoundOutcome) {
     const o = state.lastRoundOutcome;
+    const plate: BannerPlate | undefined = reducedMotion ? undefined : {
+      age: state.phaseFrame,
+      tone: o.kind === 'DOUBLE_KO' || o.kind === 'TIME_DRAW' ? 'ice' : 'gold',
+    };
     // Leave the raised hands and face visible above the banner.
     const overheadVictory = state.fighters.some(isOverheadVictory);
     const standingTimeOver = state.fighters.some(f => f.charId !== 'dylan' && f.state === 'DEFEAT');
@@ -796,33 +840,36 @@ export function renderMatchScene(
         ctx.translate(-STAGE_WIDTH / 2, -(STAGE_HEIGHT * 0.43 + yOffset));
       }
       if (state.isMatchWinningFinish) {
-        const popT = Math.min(1, state.phaseFrame / 10);
+        // A delayed throw can land during the normal banner fade.
+        const age = beat ? Math.min(state.phaseFrame, beat.age) : state.phaseFrame;
+        const popT = Math.min(1, age / 10);
         const easePop = 1 - Math.pow(1 - popT, 3);
-        const fadeOutT = Math.min(1, Math.max(0, (54 - state.phaseFrame) / 8));
+        const fadeOutT = Math.min(1, Math.max(0, (54 - age) / 8));
         drawBanner(ctx, 'K.O.!', `${winName} DELIVERS THE FINAL BLOW`, '#FACC15', {
-          yOffset, beside: winner, aboveKO: loser,
+          plate: plate && { ...plate, age }, yOffset, beside: winner, aboveKO: loser,
           alpha: Math.max(0.15, fadeOutT),
           scale: overheadVictory ? 0.9 + easePop * 0.1 : 1 + (1 - easePop) * 0.28,
           eyebrow: 'DECISIVE FINISH',
           glowColor: 'rgba(250, 204, 21, 0.6)',
         });
       } else {
-        drawBanner(ctx, 'K.O.!', `${winName} TAKES THE ROUND`, '#F59E0B', { yOffset, beside: winner, aboveKO: loser });
+        drawBanner(ctx, 'K.O.!', `${winName} TAKES THE ROUND`, '#F59E0B', { plate, yOffset, beside: winner, aboveKO: loser });
       }
       ctx.restore();
     } else if (o.kind === 'DOUBLE_KO') {
       drawBanner(ctx, 'DOUBLE K.O.!', 'SIMULTANEOUS KNOCKOUT — DRAW ROUND', '#38BDF8', {
-        yOffset: state.fighters.some(f => f.animId === 'knockout') ? -80 : 0,
+        plate, yOffset: (plate || state.fighters.some(f => f.animId === 'knockout')) ? -80 : 0,
       });
     } else if (o.kind === 'TIME_OVER') {
       const winName = CHARACTERS[state.fighters[o.winner].charId].name.toUpperCase();
       drawBanner(ctx, 'TIME OVER', `${winName} WINS BY HEALTH ADVANTAGE`, '#F59E0B', {
-        yOffset, beside: state.fighters[o.winner], belowHud: damianTimeout,
+        plate, yOffset, beside: state.fighters[o.winner], belowHud: damianTimeout,
       });
     } else {
-      drawBanner(ctx, 'TIME OVER · DRAW', 'EQUAL REMAINING HEALTH', '#38BDF8', { yOffset, belowHud: damianTimeout });
+      drawBanner(ctx, 'TIME OVER · DRAW', 'EQUAL REMAINING HEALTH', '#38BDF8', { plate, yOffset, belowHud: damianTimeout });
     }
   } else if (state.phase === 'MATCH_OVER') {
+    const plate: BannerPlate | undefined = reducedMotion ? undefined : { age: state.phaseFrame, tone: state.winnerSlot === 'DRAW' ? 'ice' : 'gold' };
     const popInT = Math.min(1, state.phaseFrame / 12);
     const easePop = 1 - Math.pow(1 - popInT, 3);
     const alpha = Math.min(1, state.phaseFrame / 6);
@@ -837,7 +884,7 @@ export function renderMatchScene(
           ? 'PLAYER 1 WINS THE MATCH'
           : 'CPU WINS THE MATCH';
       drawBanner(ctx, 'WINNER', subText, winnerCfg.accentColor, {
-        alpha, beside: winner, aboveKO: state.fighters[1 - state.winnerSlot], belowHud: damianTimeout,
+        plate, alpha, beside: winner, aboveKO: state.fighters[1 - state.winnerSlot], belowHud: damianTimeout,
         scale: overheadVictory ? 0.9 + easePop * 0.1 : 1 + (1 - easePop) * 0.28,
         yOffset: overheadVictory ? 210 : 138,
         eyebrow: `${winnerCfg.name.toUpperCase()} · ${winnerCfg.title.toUpperCase()}`,
@@ -845,7 +892,7 @@ export function renderMatchScene(
       });
     } else {
       drawBanner(ctx, 'MATCH DRAW', 'NO CONTEST · EVEN SCORE', '#38BDF8', {
-        alpha, belowHud: damianTimeout,
+        plate, alpha, belowHud: damianTimeout,
         scale: 1 + (1 - easePop) * 0.2,
         yOffset: 120,
         glowColor: 'rgba(56, 189, 248, 0.5)',

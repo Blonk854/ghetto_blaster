@@ -1,14 +1,20 @@
 export type ShakePreset =
+  | 'tap'
   | 'light'
+  | 'clash'
+  | 'grab'
   | 'heavyAttack'
   | 'special'
+  | 'bodyFall'
   | 'groundSlam'
+  | 'slamKO'
   | 'ko'
   | 'winningBlow';
 
 export interface ScreenShakeTriggerOptions {
   intensity: number;
   durationFrames: number;
+  kind?: ShakePreset | DamageShakeCategory;
   biasX?: number;
   biasY?: number;
 }
@@ -20,6 +26,7 @@ export interface ScreenShakeState {
   biasX: number;
   biasY: number;
   tick: number;
+  kind?: ShakePreset | DamageShakeCategory;
 }
 
 export interface ScreenShakeOffset {
@@ -28,6 +35,9 @@ export interface ScreenShakeOffset {
 }
 
 const PRESET_CONFIGS: Record<ShakePreset, ScreenShakeTriggerOptions> = {
+  tap: { intensity: 1.6, durationFrames: 5, biasX: 0.8, biasY: 0.12 },
+  clash: { intensity: 6, durationFrames: 13, biasX: 0, biasY: 0.65 },
+  grab: { intensity: 4.5, durationFrames: 8, biasX: 0.6, biasY: 0.3 },
   light: {
     intensity: 3.5,
     durationFrames: 7,
@@ -46,12 +56,14 @@ const PRESET_CONFIGS: Record<ShakePreset, ScreenShakeTriggerOptions> = {
     biasX: 0.9,
     biasY: 0.4,
   },
+  bodyFall: { intensity: 6.5, durationFrames: 11, biasX: 0.2, biasY: 1 },
   groundSlam: {
-    intensity: 6.5,
+    intensity: 10.5,
     durationFrames: 11,
     biasX: 0.2,
     biasY: 1.0,
   },
+  slamKO: { intensity: 14, durationFrames: 20, biasX: 0.2, biasY: 1 },
   ko: {
     intensity: 13,
     durationFrames: 20,
@@ -77,6 +89,14 @@ export function createScreenShakeState(): ScreenShakeState {
   };
 }
 
+export function isFinishShake(kind: ScreenShakeState['kind']) {
+  return kind === 'ko' || kind === 'winningBlow' || kind === 'slamKO';
+}
+
+export function isLandingShake(kind: ScreenShakeState['kind']) {
+  return kind === 'groundSlam' || kind === 'bodyFall' || kind === 'slamKO';
+}
+
 export function triggerScreenShake(
   state: ScreenShakeState,
   options: ScreenShakeTriggerOptions
@@ -87,9 +107,11 @@ export function triggerScreenShake(
     state.totalFrames > 0 ? state.framesLeft / state.totalFrames : 0;
   const currentEffective = state.intensity * currentRatio;
 
-  if (state.framesLeft <= 0 || nextIntensity >= currentEffective) {
+  const finish = isFinishShake(options.kind);
+  if (finish || state.framesLeft <= 0 || nextIntensity >= currentEffective) {
+    state.kind = options.kind;
     state.intensity = Math.max(currentEffective, nextIntensity);
-    state.framesLeft = Math.max(state.framesLeft, nextDuration);
+    state.framesLeft = nextDuration;
     state.totalFrames = state.framesLeft;
     state.biasX = options.biasX ?? 0;
     state.biasY = options.biasY ?? 0;
@@ -104,6 +126,7 @@ export function triggerScreenShakePreset(
   const cfg = PRESET_CONFIGS[preset];
   const sign = directionX === 0 ? 1 : Math.sign(directionX);
   triggerScreenShake(state, {
+    kind: preset,
     intensity: cfg.intensity,
     durationFrames: cfg.durationFrames,
     biasX: (cfg.biasX ?? 0) * sign,
@@ -172,6 +195,7 @@ export function computeDamageShakeOptions({
   }
 
   return {
+    kind: category,
     intensity: Math.round(Math.min(18.5, intensity) * 100) / 100,
     durationFrames,
     biasX: biasMagnitudeX * sign,
@@ -193,6 +217,7 @@ export function stepScreenShake(state: ScreenShakeState): void {
   if (state.framesLeft > 0) {
     state.framesLeft -= 1;
     if (state.framesLeft === 0) {
+      state.kind = undefined;
       state.intensity = 0;
       state.totalFrames = 0;
       state.biasX = 0;
@@ -201,34 +226,28 @@ export function stepScreenShake(state: ScreenShakeState): void {
   }
 }
 
-export function getScreenShakeOffset(state: ScreenShakeState): ScreenShakeOffset {
-  if (state.framesLeft <= 0 || state.intensity <= 0 || state.totalFrames <= 0) {
+export function getScreenShakeOffset(
+  state: ScreenShakeState,
+  age = state.totalFrames - state.framesLeft
+): ScreenShakeOffset {
+  if (state.framesLeft <= 0 || state.intensity <= 0 || age >= state.totalFrames) {
     return { x: 0, y: 0 };
   }
 
-  const ratio = Math.max(0, Math.min(1, state.framesLeft / state.totalFrames));
-  const envelope = 0.25 + 0.75 * ratio * ratio;
-  const amp = state.intensity * envelope;
-
-  const oscX =
-    Math.sin(state.tick * 2.35 + 0.4) * 0.75 +
-    Math.cos(state.tick * 4.1) * 0.25;
-  const oscY =
-    Math.cos(state.tick * 2.85 + 1.1) * 0.75 +
-    Math.sin(state.tick * 4.7) * 0.25;
-
-  const impulse = ratio > 0.62 ? (ratio - 0.62) / 0.38 : 0;
-  const rawX =
-    oscX * amp * (1 + Math.abs(state.biasX) * 0.3) +
-    state.biasX * amp * 0.42 * impulse;
-  const rawY =
-    oscY * amp * (0.75 + Math.abs(state.biasY) * 0.4) +
-    state.biasY * amp * 0.42 * impulse;
-
-  return {
-    x: Math.round(rawX * 10) / 10,
-    y: Math.round(rawY * 10) / 10,
-  };
+  // Start at contact rather than at an arbitrary point on a global oscillator.
+  // A strike recoils along its travel, a landing compresses the floor, and
+  // a guard rings briefly at a higher frequency. Both axes settle to zero.
+  const vertical = isLandingShake(state.kind) || state.kind === 'clash';
+  const brace = state.kind === 'armor' || state.kind === 'block';
+  const speed = vertical ? 1.08 : brace ? 1.82 : 1.32;
+  const phase = speed * age;
+  const envelope = (1 - age / state.totalFrames) ** 2 * Math.exp(-0.09 * age);
+  const power = Math.min(14, state.intensity) * envelope;
+  const forward = Math.cos(phase);
+  const cross = Math.sin(phase * 1.24);
+  const x = vertical ? cross * 0.23 : forward * Math.sign(state.biasX || 1) * (0.45 + 0.48 * Math.abs(state.biasX));
+  const y = vertical ? forward * state.biasY : (0.52 * forward + 0.38 * cross) * state.biasY;
+  return { x: x * power, y: y * power };
 }
 
 export function applyScreenShakeToContext(

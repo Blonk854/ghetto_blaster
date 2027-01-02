@@ -1,5 +1,5 @@
 import type { MatchState } from '../../types';
-import { createCrowdAnimator } from './spectatorAnimation';
+import { createCrowdAnimator, drawCheer } from './spectatorAnimation';
 
 // One row per spectator. The row order also determines how long each
 // spectator takes to notice a hit in the shared crowd animator.
@@ -73,7 +73,7 @@ export function drawMarketSpectators(
   ctx: CanvasRenderingContext2D, sheet: HTMLImageElement, t: number, match?: MatchState,
 ) {
   ctx.fillStyle = 'rgba(23, 18, 34, 0.47)';
-  animateMarket(t, match, ({ x, y, scale }, row, frame) => {
+  animateMarket(t, match, ({ x, y, scale }, row, frame, accent) => {
     // The first five figures stand on the tiles. The other drawings are
     // registered to the chair, stove, bicycle and balcony respectively.
     if (row < 5) {
@@ -81,6 +81,7 @@ export function drawMarketSpectators(
       ctx.ellipse(x, y - 2, 38 * scale, 4, 0, 0, Math.PI * 2);
       ctx.fill();
     }
+    drawCheer(ctx, x, y - 248 * scale, scale, accent);
     ctx.drawImage(sheet, frame * 256, row * 280, 256, 280,
       x - 128 * scale, y - 272 * scale, 256 * scale, 280 * scale);
   });

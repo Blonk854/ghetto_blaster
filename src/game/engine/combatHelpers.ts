@@ -6,7 +6,7 @@ import {
 } from '../damianThrows';
 import { hurricaneFrame, shoryukenFrame } from '../soyMoves';
 import { animationFor, frameTicks, LORENA_FLIP_DIVE, type SpriteAnimationMeta } from '../sprites/spriteMetadata';
-import { AnimationId, AudioCue, Box, FighterRuntime, MatchState, MoveData, MovementCue } from '../types';
+import { AnimationId, AudioCue, Box, FighterRuntime, MatchState, MoveData, MovementCue, VisualEffect } from '../types';
 import type { ThrowCue } from '../audio/throwEffects';
 import { GROUND_Y, VISUAL_HITBOX_SCALE } from './constants';
 import {
@@ -530,18 +530,22 @@ export function spawnEffect(
   x: number,
   y: number,
   color: string,
-  facing: 1 | -1 = 1
-): void {
-  state.effects.push({
+  facing: 1 | -1 = 1,
+  scale = 1
+): VisualEffect {
+  const fx: VisualEffect = {
     id: state.nextEntityId++,
     kind,
     x,
     y,
     frame: 0,
-    maxFrames: kind === 'heavyHit' ? 14 : 10,
+    maxFrames: kind === 'heavyHit' ? 14 : kind === 'punchWake' || kind === 'kickWake' ? 6 : 10,
+    scale,
     color,
     facing,
-  });
+  };
+  state.effects.push(fx);
+  return fx;
 }
 
 export function getWorldBox(

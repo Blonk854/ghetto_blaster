@@ -1,5 +1,9 @@
 import { CHARACTERS } from '../characters';
-import { COMBO_FRAMES } from '../matchFeedback';
+import { damianContact } from '../damianNormals';
+import { strikeTip } from './attackTrails';
+import { normalStrike } from '../normalStrike';
+import { STRIKE_STYLES } from '../strikeStyles';
+import { registerComboHit } from '../matchFeedback';
 import {
   BITE, biteSheetTick, canAirCatch, canCloseGrab, carryAirToss, carryBiteGrab, carryFaceGrab, carryGroundedThrow, carryPiledriver, CHEST_GRAB,
   DOUBLE_SUPLEX, isDoubleSuplex, AIR_TOSS, GROUNDER, SUPLEX, isSuplex, isGrounder,
@@ -11,7 +15,7 @@ import { carryDylanThrow, startDylanThrow } from '../dylanThrows';
 import { animationFor, DAMIAN_CLOTHESLINE_CELLS, DOCKSIDE_SLAM, frameTicks, SPRITE_BAKE_SCALE } from '../sprites/spriteMetadata';
 import { forwardJumpHeavyKickContact } from '../sprites/lorenaForwardJumpHeavyKick';
 import { hurricaneHitbox, shoryukenHitbox, SOY_CLOSE_RANGE } from '../soyMoves';
-import { FighterRuntime, HitsparkTier, InputState, MatchState, MoveData } from '../types';
+import { FighterRuntime, HitsparkTier, InputState, MatchState, MoveData, Projectile, ShotVisual } from '../types';
 import {
   boxesOverlap,
   cueAt,
@@ -26,6 +30,7 @@ import {
   triggerCombatDamageShake,
   triggerCombatShake,
 } from './combatHelpers';
+import { groundContact } from './groundEffects';
 import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y, STAGE_WIDTH } from './constants';
 import { spawnHitsparkBurst } from './hitsparks';
 import { clearInputBuffer } from './inputBuffer';
@@ -72,6 +77,14 @@ function overlapCenterY(a: { top: number; bottom: number }, b: { top: number; bo
   return (Math.max(a.top, b.top) + Math.min(a.bottom, b.bottom)) * 0.5;
 }
 
+function shotVisual(state: MatchState, p: Projectile): ShotVisual {
+  const owner = state.fighters[p.ownerSlot].charId;
+  return {
+    kind: owner === 'dylan' ? 'disc' : owner === 'lorena' ? 'ki' : 'wave',
+    color: p.color, coreColor: p.coreColor, secondaryColor: p.secondaryColor,
+  };
+}
+
 function applyStrikeHit(
   state: MatchState,
   attacker: FighterRuntime,
@@ -82,13 +95,17 @@ function applyStrikeHit(
   impactY: number,
   contactY: number,
   reaction: StrikeReaction = 'hitstun',
-  source: 'melee' | 'projectile' = 'melee'
+  projectile?: Projectile
 ): void {
   // A rear sweep or splash pushes away from the contact side without turning Damian.
   const splash = move.anim === 'siberianSplash';
   const strikeFacing = (isDamianSpin(move.id) || splash) && defender.x !== attacker.x
     ? (defender.x > attacker.x ? 1 : -1) : attacker.facing;
-  const heavyContact = move.hitstop >= 8 || move.knockdown || (move.isSpecial && move.hitstop > 4);
+  const heavyContact = move.hitstop >= 8 || move.knockdown || (!!move.isSpecial && move.hitstop > 4);
+  // A shot keeps its travel direction even if its owner has turned around.
+  const facing = projectile ? (projectile.vx < 0 ? -1 : 1) : strikeFacing;
+  const shot = projectile && shotVisual(state, projectile);
+  const normal = !projectile && !move.isSpecial && !move.isCommandGrab ? normalStrike[move.id] : undefined;
   // Check armor on defender
   if (
     defender.state === 'ATTACK' &&
@@ -105,11 +122,12 @@ function applyStrikeHit(
     triggerCombatDamageShake(state, {
       damage: move.damage,
       category: 'armor',
-      directionX: strikeFacing,
+      directionX: facing,
     });
-    spawnHitsparkBurst(state, 'armor', impactX, impactY, strikeFacing, '#FBBF24');
+    spawnHitsparkBurst(state, 'armor', impactX, impactY, facing, '#FBBF24', false, '#F97316',
+      { kind: 'armor', facing, heavy: heavyContact, shot });
     state.strikeSources[state.audioEvents.length] = {
-      collision: source === 'projectile' ? 'armorProjectile' : heavyContact ? 'armorHeavy' : 'armorLight',
+      collision: projectile ? 'armorProjectile' : heavyContact ? 'armorHeavy' : 'armorLight',
       x: impactX,
     };
     state.audioEvents.push('armor');
@@ -138,7 +156,7 @@ function applyStrikeHit(
       triggerCombatDamageShake(state, {
         damage: move.damage,
         category: 'block',
-        directionX: strikeFacing,
+        directionX: facing,
       });
     }
     if (defender.charId === 'damian' && defender.state === 'BLOCK_STAND' && attacker.charId === 'soy' &&
@@ -148,9 +166,11 @@ function applyStrikeHit(
       impactX = defender.x + defender.facing * 41 * CHARACTERS.damian.spriteScale;
       impactY = attacker.y - (move.anim === 'attack1L' ? 139.5 : 143.5) * CHARACTERS.soy.spriteScale;
     }
-    spawnEffect(state, 'block', impactX, impactY, '#60A5FA', strikeFacing);
-    spawnHitsparkBurst(state, 'block', impactX, impactY, strikeFacing, '#60A5FA');
-    state.strikeSources[state.audioEvents.length] = source === 'projectile' ? source : { attacker: attacker.charId, move };
+    const guardScale = normal ? { light: 0.78, medium: 1, heavy: 1.2 }[normal.strength] : heavyContact ? 1.2 : 0.9;
+    spawnEffect(state, 'block', impactX, impactY, '#60A5FA', facing, guardScale);
+    spawnHitsparkBurst(state, 'block', impactX, impactY, facing, '#60A5FA', false, '#BFDBFE',
+      shot && { kind: 'projectile', shot, facing });
+    state.strikeSources[state.audioEvents.length] = projectile ? 'projectile' : { attacker: attacker.charId, move };
     cueAt(state, 'block', impactX);
     if (heavyContact && defender.health > 0) {
       state.fighterVoices.push({ slot: defender.slot, charId: defender.charId, call: 'brace' });
@@ -195,6 +215,7 @@ function applyStrikeHit(
     impactX = attacker.x + attacker.facing * (jab ? 90 : 104) * scale;
     impactY = attacker.y - (jab ? 139.5 : 143.5) * scale;
   }
+  const healthBeforeHit = defender.health;
   defender.health = Math.max(0, defender.health - move.damage);
   const isKO = defender.health <= 0;
   // A projectile already in flight can break the grip after the catch.
@@ -208,11 +229,10 @@ function applyStrikeHit(
   }
   defender.currentMove = null;
   clearInputBuffer(defender);
-  attacker.comboCount += 1;
-  attacker.comboTimer = COMBO_FRAMES;
+  registerComboHit(attacker, healthBeforeHit - defender.health, state.frameCount);
 
   defender.hitFlashFrames = isHeavy ? 10 : isLightFlurryHit ? 4 : 7;
-  defender.hitFlashColor = isHeavy ? '#FCA5A5' : '#FFFFFF';
+  defender.hitFlashColor = isHeavy ? (normal ? STRIKE_STYLES[attacker.charId].flash : '#FCA5A5') : '#FFFFFF';
   defender.hitShakeFrames = isHeavy ? 10 : isLightFlurryHit ? 4 : 6;
 
   const airborneKnockdown = move.knockdown || defender.y < GROUND_Y;
@@ -299,29 +319,35 @@ function applyStrikeHit(
   }
 
   const tier: HitsparkTier =
-    move.isSpecial || move.isCommandGrab ? 'special' : isHeavy ? 'heavy' : 'light';
+    normal?.strength ?? (move.isSpecial || move.isCommandGrab ? 'special' : isHeavy ? 'heavy' : 'light');
   const attackerCfg = CHARACTERS[attacker.charId];
   const accentColor = attackerCfg.accentColor;
   const fxSecondary = attackerCfg.fxSecondaryColor ?? '#FACC15';
 
   state.hitstopFrames = Math.max(state.hitstopFrames, move.hitstop);
-  if (isHeavy) {
-    const category: DamageShakeCategory =
-      move.isSpecial || move.isCommandGrab ? 'special' : 'heavy';
+  if (move.isCommandGrab) {
+    // Save the large vertical impulse for the actual slam.
+    triggerCombatShake(state, 'grab', facing);
+  } else if (isHeavy) {
+    const category: DamageShakeCategory = move.isSpecial ? 'special' : 'heavy';
     triggerCombatDamageShake(state, {
       damage: move.damage,
       category,
-      directionX: strikeFacing,
+      directionX: facing,
       knockdown: move.knockdown,
       isCommandGrab: move.isCommandGrab,
       isKO,
     });
+  } else {
+    triggerCombatShake(state, normal?.strength === 'medium' ? 'light' : 'tap', facing);
   }
-  spawnHitsparkBurst(state, tier, impactX, impactY, strikeFacing, accentColor, isKO, fxSecondary);
+  const strike = normal && { kind: normal.kind, attacker: attacker.charId };
+  spawnHitsparkBurst(state, tier, impactX, impactY, facing, accentColor, isKO, fxSecondary,
+    shot ? { kind: 'projectile', shot, facing } : strike);
   if (move.isCommandGrab) {
     cueMovement(state, attacker, 'grab');
   } else {
-    if (source === 'projectile') {
+    if (projectile) {
       state.strikeSources[state.audioEvents.length] = {
         collision: attacker.charId === 'dylan' ? 'discHit' : attacker.charId === 'lorena' ? 'kiHit' : 'waveHit',
         x: impactX,
@@ -442,10 +468,9 @@ function carryBodyToss(state: MatchState, thrower: FighterRuntime, target: Fight
     }
     if (isDoubleSuplex(thrower) && thrower.stateFrame === DOUBLE_SUPLEX.slam) {
       // The first back slam. All of the damage was dealt on the catch.
-      triggerCombatShake(state, 'groundSlam', thrower.facing);
       spawnEffect(state, 'dust', target.x, GROUND_Y, '#CBD5E1', thrower.facing);
       cueAt(state, 'land', target.x);
-      cueMovement(state, target, 'slam');
+      groundContact(state, target, 'slam');
       cueAt(state, 'ringCrash', target.x);
     }
     if (isChestGrab(thrower) && thrower.stateFrame === CHEST_GRAB.press) {
@@ -564,35 +589,6 @@ export function resolvePushboxesAndBounds(state: MatchState): void {
     }
   }
 }
-
-// Painted contact points relative to the 2× foot pivot. The attack boxes still determine hits.
-const damianContact: Partial<Record<FighterRuntime['animId'], readonly [number, number]>> = {
-  attack1L: [155, 284],
-  forwardAttack1L: [168, 185],
-  attack1M: [191, 272],
-  attack1H: [232, 273],
-  attack2L: [160, 70],
-  forwardAttack2L: [73, 201],
-  attack2M: [207, 219],
-  attack2H: [205, 70],
-  crouchAttack1: [191, 192],
-  crouchAttack1M: [221, 222],
-  crouchAttack1H: [235, 220],
-  crouchAttack2L: [196, 30],
-  crouchAttack2M: [202, 29],
-  crouchAttack2: [202, 26],
-  airAttack1: [158, 160],
-  airAttack1M: [158, 129],
-  jumpHeadbutt: [108, 308],
-  faceGrab: [96, 321],
-  chestGrab: [98, 281],
-  aerialShoulderToss: [141, 210],
-  airAttack1H: [158, 117],
-  airAttack2: [160, 115],
-  airAttack2M: [160, 103],
-  airAttack2H: [160, 98],
-  kneeDrop: [91, 60],
-};
 
 export function resolveCombatCollisions(state: MatchState, inputs: [InputState, InputState]): void {
   const [f1, f2] = state.fighters;
@@ -800,6 +796,19 @@ export function resolveCombatCollisions(state: MatchState, inputs: [InputState, 
     }
   }
 
+  // Wait for the last active tick. A late contact must never also draw a miss.
+  for (const f of state.fighters) {
+    const m = f.currentMove;
+    if (f.state !== 'ATTACK' || !m || m.isSpecial || m.isCommandGrab || f.moveHasHit ||
+        f.stateFrame !== m.startup + m.active - 1) continue;
+    const normal = normalStrike[m.id];
+    if (!normal) continue;
+    const { x, y } = strikeTip(f, m);
+    const kind = normal.kind === 'punch' ? 'punchWake' : 'kickWake';
+    const scale = { light: 0.65, medium: 0.9, heavy: 1.15 }[normal.strength];
+    spawnEffect(state, kind, x, y, '#E7F8FF', f.facing, scale);
+  }
+
   // 2. Projectiles: update movement, clash, and fighter hits
   for (const p of state.projectiles) {
     p.x += p.vx;
@@ -821,8 +830,13 @@ export function resolveCombatCollisions(state: MatchState, inputs: [InputState, 
         toRemove.add(a.id);
         toRemove.add(b.id);
         const x = (a.x + b.x) * 0.5;
-        spawnHitsparkBurst(state, 'special', x, (a.y + b.y) * 0.5, 1, '#F8FAFC');
-        const disc = state.fighters[a.ownerSlot].charId === 'dylan' || state.fighters[b.ownerSlot].charId === 'dylan';
+        // Use travel direction, not array order or positions after a crossed release.
+        const left = shotVisual(state, a.vx >= b.vx ? a : b);
+        const right = shotVisual(state, a.vx >= b.vx ? b : a);
+        spawnHitsparkBurst(state, 'special', x, (a.y + b.y) * 0.5, 1, left.color, false, right.color,
+          { kind: 'clash', left, right });
+        triggerCombatShake(state, 'clash');
+        const disc = left.kind === 'disc' || right.kind === 'disc';
         state.strikeSources[state.audioEvents.length] = { collision: disc ? 'discClash' : 'energyClash', x };
         state.audioEvents.push('projectileClash');
       }
@@ -878,7 +892,7 @@ export function resolveCombatCollisions(state: MatchState, inputs: [InputState, 
         isSpecial: true,
         hitbox: { x: 0, y: 0, w: 0, h: 0 },
       };
-      applyStrikeHit(state, attacker, defender, defInput, pseudoMove, contactX, p.y, overlapCenterY(pBox, hurt), 'hitstun', 'projectile');
+      applyStrikeHit(state, attacker, defender, defInput, pseudoMove, contactX, p.y, overlapCenterY(pBox, hurt), 'hitstun', p);
     }
   }
 

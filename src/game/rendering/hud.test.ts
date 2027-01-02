@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createMatchState } from '../engine/simulation';
+import { registerComboHit } from '../matchFeedback';
 import type { MatchState } from '../types';
 import { drawHud } from './hud';
 
@@ -74,4 +75,104 @@ test('Combo callout needs two hits and yields to result banners', () => {
   assert.ok(!render(state, true).text.includes('HIT COMBO!'));
   state.phase = 'ROUND_END';
   assert.ok(!render(state).text.includes('HIT COMBO!'));
+});
+
+test('each combo displays its own total and clears when the timer runs out', () => {
+  const state = fight();
+  const [a, b] = state.fighters;
+  registerComboHit(a, 40, 0);
+  registerComboHit(b, 38, 0);
+  assert.ok(!render(state).text.some(label => label.endsWith(' DMG')));
+  registerComboHit(a, 76, 0);
+  registerComboHit(b, 67, 0);
+  const damage = () => render(state).text.filter(label => label.endsWith(' DMG'));
+  assert.deepEqual(damage(), ['116 DMG', '105 DMG']);
+  a.comboTimer = 0;
+  assert.deepEqual(damage(), ['105 DMG']);
+  state.phase = 'ROUND_END';
+  assert.deepEqual(damage(), []);
+});
+
+test('critical labels respect the strict threshold, coexist with HP and clear at round end', () => {
+  const state = fight();
+  const [a, b] = state.fighters;
+  a.health = a.trailingHealth = a.maxHealth / 5;
+  b.health = b.trailingHealth = 1;
+  const warnings = () => render(state).text.filter(label => label === 'CRITICAL').length;
+  assert.equal(warnings(), 1);
+  a.health--;
+  assert.equal(warnings(), 2);
+  const { text, lowest } = render(state);
+  assert.ok(text.includes('199/1000') && text.includes('1/1000'));
+  assert.ok(lowest <= 90);
+  b.health = 0;
+  assert.equal(warnings(), 1);
+  state.phase = 'ROUND_END';
+  assert.equal(warnings(), 0);
+});
+
+test('HUD reuses one strip while gauges and combo timers advance, then refreshes changed readouts', () => {
+  const state = fight();
+  const [a, b] = state.fighters;
+  const labels: string[] = [];
+  const live: string[] = [];
+  let redraws = 0;
+  let allocations = 0;
+  let scale = 1;
+  function context(canvas: object, text: string[]) {
+    return new Proxy({
+      canvas,
+      getTransform: () => ({ a: scale }),
+      clearRect: () => { redraws++; },
+      fillText: (label: string) => text.push(label),
+      measureText: (label: string) => ({ width: label.length * 8 }),
+      createLinearGradient: () => ({ addColorStop() {} }),
+    }, {
+      get: (target, key) => Reflect.get(target, key) ?? (() => {}),
+    }) as unknown as CanvasRenderingContext2D;
+  }
+  const surface = {
+    width: 960,
+    ownerDocument: {
+      fonts: { status: 'loaded' },
+      createElement: () => {
+        allocations++;
+        return { getContext() { return context(this, labels); } };
+      },
+    },
+  };
+  const ctx = context(surface, live);
+  const paint = () => drawHud(ctx, state, 'soy', false);
+  paint();
+  b.health -= 90;
+  paint();
+  assert.ok(labels.includes(`${b.health}/${b.maxHealth}`));
+  b.trailingHealth -= 5;
+  a.comboTimer = 40;
+  a.comboCount = 2;
+  state.frameCount++;
+  paint();
+  assert.ok(live.includes('HIT COMBO!'));
+  assert.equal(redraws, 2);
+  state.timerSeconds = 14;
+  paint();
+  assert.ok(labels.includes('14'));
+  state.p1Rounds++;
+  paint();
+  state.roundNumber++;
+  paint();
+  assert.equal(redraws, 5);
+  assert.equal(allocations, 1);
+  scale = 1.5;
+  surface.width = 1440;
+  paint();
+  assert.equal(allocations, 2);
+  b.health = 1;
+  b.criticalPulseFrame = state.frameCount;
+  paint();
+  assert.ok(live.includes('CRITICAL'));
+  assert.equal(redraws, 6, 'heartbeat bypasses the cached strip');
+  state.frameCount += 26;
+  paint();
+  assert.ok(labels.includes(`1/${b.maxHealth}`));
 });

@@ -195,7 +195,7 @@ export function TitleScreen({
           <div className="title-level" role="group" aria-label="CPU difficulty">
             Difficulty
             <button type="button" aria-label="Previous difficulty" onClick={() => changeLevel(-1)}>◀</button>
-            <strong aria-live="polite">{difficulties[difficulty]}</strong>
+            <strong aria-live="polite"><span key={difficulty}>{difficulties[difficulty]}</span></strong>
             <button type="button" aria-label="Next difficulty" onClick={() => changeLevel(1)}>▶</button>
           </div>
           <footer className="title-footer">

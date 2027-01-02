@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, X } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Check, X } from 'lucide-react';
 import { CHARACTER_ORDER, CHARACTERS } from '../game/characters';
 import { nextFighter, randomFighter } from '../game/characterSelect';
 import { soundEngine } from '../game/audio/soundEngine';
@@ -225,7 +225,7 @@ export function CharacterSelect({
   const cpu = side === 'CPU' && rolling ? rolling : cpuChar;
   return (
     <main className="arcade-select" aria-label="Character select">
-      <div className="arcade-board character-board" data-active={side} data-locked={locked} inert={locked}>
+      <div className="arcade-board character-board" data-active={side} data-rolling={!!rolling} data-locked={locked} inert={locked}>
         <div className="fighter-scene">
           <MatchupPreview player={player} cpu={cpu} locked={locked} paused={showGuide} />
           <span className="fighter-difficulty">
@@ -255,6 +255,9 @@ export function CharacterSelect({
                 <span className="fighter-label">{fighter.name}</span>
                 {player === id && <span className="fighter-tag">P1</span>}
                 {cpu === id && <span className="fighter-tag cpu-tag">CPU</span>}
+                {locked && (player === id || cpu === id) && (
+                  <span className="arcade-lock" aria-hidden="true"><Check /></span>
+                )}
               </button>
             );
           })}

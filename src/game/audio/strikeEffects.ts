@@ -1,4 +1,5 @@
-import type { AudioCue, CharacterId, MoveButton, MoveId, StrikeSource } from '../types';
+import type { AudioCue, CharacterId, MoveButton, StrikeSource } from '../types';
+import { normalStrike } from '../normalStrike';
 import { screenPan, spatialInput } from './spatialAudio';
 
 // Longer, positional recordings for energy bursts and armour resonance.
@@ -15,16 +16,14 @@ export const STRIKE_SLICE = 0.32;
 const firstHit: Record<CharacterId, number> = { soy: 6, damian: 12, dylan: 18, lorena: 24 };
 const firstGuard = 30;
 const buttons: Record<MoveButton, number> = { a1L: 0, a1M: 1, a1H: 2, a2L: 3, a2M: 4, a2H: 5 };
-const normals: Partial<Record<MoveId, number>> = {
-  ...buttons, crouchA1: buttons.a1L, crouchA2: buttons.a2H, airA1: buttons.a1M, airA2: buttons.a2M,
-};
 const swingPeakTicks = [3, 5, 8, 3, 6, 9];
 
 export function strikeSound(cue: AudioCue, strike: StrikeSource) {
   if (strike === 'projectile') return cue === 'block' ? { pair: firstGuard + 3, rate: 1 } : undefined;
   if ('collision' in strike) return { pair: COLLISIONS.indexOf(strike.collision), rate: 1, x: strike.x };
   const { attacker, move } = strike;
-  const button = normals[move.id];
+  const normal = normalStrike[move.id];
+  const button = normal && buttons[normal.button];
   if (cue === 'block') {
     // Quick flurries should leave room for the next contact and the heavier finisher.
     const strength = button !== undefined ? button % 3 : move.hitstop <= 4 ? 0 : 2;

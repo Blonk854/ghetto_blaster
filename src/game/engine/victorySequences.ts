@@ -1,3 +1,4 @@
+import { drawVictoryLight } from '../rendering/finishEffects';
 import { CHARACTERS } from '../characters';
 import { screenShake } from './screenShake';
 import { animationFor, frameTicks } from '../sprites/spriteMetadata';
@@ -402,7 +403,8 @@ export function renderVictorySequence(
   ctx: CanvasRenderingContext2D,
   width: number,
   height: number,
-  seq: VictorySequenceRuntime
+  seq: VictorySequenceRuntime,
+  reducedMotion = false,
 ): void {
   const cfg = CHARACTERS[seq.charId];
   const groundY = height - 36;
@@ -420,6 +422,11 @@ export function renderVictorySequence(
   spotGrad.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = spotGrad;
   ctx.fillRect(0, 0, width, height);
+
+  if (!reducedMotion) {
+    const power = Math.min(1, seq.totalFrame / 18) * (seq.animId === 'victoryHold' ? 1 : 0.68);
+    drawVictoryLight(ctx, seq.charId, centerX, groundY, seq.totalFrame, power, 0.72);
+  }
 
   // Floor contact shadow
   ctx.fillStyle = 'rgba(0, 0, 0, 0.58)';

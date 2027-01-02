@@ -1,3 +1,5 @@
+import { stagePulse } from './arenaReaction';
+import { drawSparks } from './stageAccents';
 import { STAGE_HEIGHT, STAGE_WIDTH } from '../../engine/constants';
 import type { MatchState } from '../../types';
 import { loadArenaLayer } from '../arenaHelpers';
@@ -58,7 +60,9 @@ export function drawPaintedDamianArena(
   ctx.drawImage(floor, 0, PAINTING_HEIGHT - floor.height);
   ctx.translate(pan * 0.26, 0);
   ctx.drawImage(dock, 0, -HEADROOM);
-  drawIronworksMachinery(ctx, dock, hoist, HEADROOM, t, remaining);
+  const reaction = stagePulse(match, t);
+  drawIronworksMachinery(ctx, dock, hoist, HEADROOM, t, remaining, reaction?.light);
+  for (const burst of reaction?.bursts ?? []) drawSparks(ctx, burst, 196, 482);
   drawIronworksCrew(ctx, crew, t, match);
   drawCabFrame(ctx, dock, HEADROOM);
   ctx.restore();

@@ -22,10 +22,12 @@ export function VictoryStageCanvas({ charId }: VictoryStageCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   useEffect(() => {
     const seq = createVictorySequence(charId);
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     let rafId = 0;
     let lastTime = performance.now();
     let accumulator = 0;
+    let paintedMotion: boolean | undefined;
 
     const tick = (now: number) => {
       const elapsed = Math.min(now - lastTime, MAX_ACCUM_STEPS * FIXED_DT);
@@ -44,7 +46,7 @@ export function VictoryStageCanvas({ charId }: VictoryStageCanvasProps) {
 
       const canvas = canvasRef.current;
       const ctx = canvas?.getContext('2d');
-      if (canvas && ctx) {
+      if (canvas && ctx && (steps > 0 || paintedMotion !== motion.matches)) {
         const dpr = 2;
         const targetW = Math.round(STAGE_W * dpr);
         const targetH = Math.round(STAGE_H * dpr);
@@ -55,7 +57,8 @@ export function VictoryStageCanvas({ charId }: VictoryStageCanvasProps) {
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = 'high';
-        renderVictorySequence(ctx, STAGE_W, STAGE_H, seq);
+        renderVictorySequence(ctx, STAGE_W, STAGE_H, seq, motion.matches);
+        paintedMotion = motion.matches;
       }
 
       rafId = window.requestAnimationFrame(tick);

@@ -1,10 +1,33 @@
 import type { FighterRuntime, MatchState } from './types';
 
 export const COMBO_FRAMES = 42;
-export type FeedbackCue = 'combo2' | 'combo3' | 'combo5' | 'combo8' | 'criticalHealth';
-const milestones = new Map<number, FeedbackCue>([
-  [2, 'combo2'], [3, 'combo3'], [5, 'combo5'], [8, 'combo8'],
-]);
+const milestones = [2, 3, 5, 8] as const;
+export type FeedbackCue = `combo${typeof milestones[number]}` | 'criticalHealth';
+
+// The HUD holds the last milestone between sound accents.
+export function comboMilestone(count: number) {
+  for (let i = milestones.length - 1; i >= 0; i--) {
+    if (count >= milestones[i]) return milestones[i];
+  }
+  return 0;
+}
+
+export function registerComboHit(f: FighterRuntime, damage: number, frame: number): void {
+  const previous = f.comboTimer > 0 ? f.comboFeedback?.damage ?? 0 : 0;
+  f.comboCount += 1;
+  f.comboTimer = COMBO_FRAMES;
+  f.comboFeedback = { damage: previous + damage, hitFrame: frame };
+}
+
+// The second beat of the warning sample begins 0.22 seconds after the first.
+// Use presentation frames so both pulses finish even during hitstop.
+export function criticalPulse(f: FighterRuntime, frame: number): number {
+  if (f.criticalPulseFrame === undefined) return 0;
+  const age = frame - f.criticalPulseFrame;
+  if (age < 0 || age >= 26) return 0;
+  return age < 13 ? (1 - age / 13) ** 2 : 0.82 * (1 - (age - 13) / 13) ** 2;
+}
+
 const REMINDER_TICKS = 210;
 const PULSE_GAP = 45;
 
@@ -17,10 +40,10 @@ export function isCritical(f: Pick<FighterRuntime, 'health' | 'maxHealth'>) {
 export function cueMatchFeedback(state: MatchState): void {
   for (const f of state.fighters) {
     if (f.comboTimer !== COMBO_FRAMES) continue;
-    const cue = milestones.get(f.comboCount);
-    if (cue) {
+    const milestone = comboMilestone(f.comboCount);
+    if (milestone && milestone === f.comboCount) {
       state.movementSources[state.audioEvents.length] = f.slot;
-      state.audioEvents.push(cue);
+      state.audioEvents.push(`combo${milestone}`);
     }
   }
 
@@ -40,6 +63,9 @@ export function cueMatchFeedback(state: MatchState): void {
   }
   if (now < state.healthWarning.next || state.hitstopFrames > 0) return;
   if (side !== 'both') state.movementSources[state.audioEvents.length] = side;
+  for (const f of state.fighters) {
+    if (isCritical(f)) f.criticalPulseFrame = state.frameCount;
+  }
   state.audioEvents.push('criticalHealth');
   state.healthWarning.last = now;
   state.healthWarning.next = now + REMINDER_TICKS;
