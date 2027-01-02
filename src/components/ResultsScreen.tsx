@@ -8,6 +8,7 @@ import type { Exchange } from '../game/versus';
 import { ArenaPreview } from './ArenaPreview';
 import { ResultPortrait } from './ResultPortrait';
 import { VictoryStageCanvas } from './VictoryStageCanvas';
+import { useGamepad } from './useGamepad';
 import './ArcadeSelect.css';
 import './ResultsScreen.css';
 
@@ -40,7 +41,7 @@ export function ResultsScreen({
   summary, arena, sessionStreak: record, newBest, exchange,
   onRematch, onChangeStage, onNextDemoMatch, onCharacterSelect, onTitle,
 }: ResultsScreenProps) {
-  const { winner, p1Char, p2Char, p1Rounds, p2Rounds, roundHistory, isDemo } = summary;
+  const { winner, p1Char, p2Char, p1Rounds, p2Rounds, roundHistory, isDemo, isLocal } = summary;
   const victor = winner === 'DRAW' ? null : winner === 0 ? p1Char : p2Char;
   const result = resultDetails(summary, record.consecutiveWins, exchange);
   const [line] = useState(() => result.line ?? pickVictoryTaunt(victor ?? p1Char, winner === 1 ? p1Char : p2Char));
@@ -139,12 +140,30 @@ export function ResultsScreen({
   }
 
   const next = isDemo ? onNextDemoMatch : onRematch;
+  const { pad } = useGamepad(action => {
+    if (leaving || !menu.current) return;
+    const buttons = Array.from(menu.current.querySelectorAll('button'));
+    const focus = buttons.indexOf(document.activeElement as HTMLButtonElement);
+    if (action === 'back') go(isDemo ? onTitle : onCharacterSelect);
+    else if (!ready) {
+      if (action === 'confirm' || action === 'start') skip();
+    } else if (action === 'confirm') (buttons[focus] ?? buttons[buttons.length - 1]).click();
+    else if (action === 'start') go(next);
+    else if (action === 'guide' && !isDemo) go(onChangeStage);
+    else if (action === 'random' && !isDemo && victor) replayPose();
+    else if (action === 'up' || action === 'down' || action === 'left' || action === 'right') {
+      const step = action === 'left' || action === 'up' ? -1 : 1;
+      buttons[(focus + buttons.length + step) % buttons.length].focus();
+      soundEngine.playMenuMove();
+    }
+  });
+  const backKey = pad?.back ?? 'Esc';
   const actions = [
-    { label: isDemo ? 'Exit demo' : 'Title', key: isDemo ? 'Esc' : '', action: onTitle },
-    { label: 'Character select', key: isDemo ? '' : 'Esc', action: onCharacterSelect },
-    ...(!isDemo ? [{ label: 'Change stage', key: 'S', action: onChangeStage }] : []),
-    ...(!isDemo && victor ? [{ label: 'Replay', key: 'R', action: replayPose }] : []),
-    { label: isDemo ? `Next match (${countdown}s)` : result.rematch, key: 'Enter', action: next },
+    { label: isDemo ? 'Exit demo' : 'Title', key: isDemo ? backKey : '', action: onTitle },
+    { label: 'Character select', key: isDemo ? '' : backKey, action: onCharacterSelect },
+    ...(!isDemo ? [{ label: 'Change stage', key: pad?.guide ?? 'S', action: onChangeStage }] : []),
+    ...(!isDemo && victor ? [{ label: 'Replay', key: pad?.random ?? 'R', action: replayPose }] : []),
+    { label: isDemo ? `Next match (${countdown}s)` : result.rematch, key: pad?.pause ?? 'Enter', action: next },
   ];
 
   useEffect(() => {
@@ -198,13 +217,13 @@ export function ResultsScreen({
           <section className="result-score" aria-label="Rounds won">
             <ScoreName id={p1Char} label={isDemo ? 'CPU 1' : 'Player 1'} />
             <b>{p1Rounds}</b><span>–</span><b>{p2Rounds}</b>
-            <ScoreName id={p2Char} label={isDemo ? 'CPU 2' : 'CPU'} />
+            <ScoreName id={p2Char} label={isDemo ? 'CPU 2' : isLocal ? 'Player 2' : 'CPU'} />
           </section>
           <ol className="result-rounds" aria-label="Round history">
             {roundHistory.map((round, i) => (
               <li key={i} data-slot={'winner' in round ? round.winner : 'draw'}
                 style={{ animationDelay: `calc(var(--reveal) + ${790 + 105 * i}ms)` }}>
-                R{i + 1}　{roundStamp(round, isDemo)}
+                R{i + 1}　{roundStamp(round, isDemo, isLocal)}
               </li>
             ))}
           </ol>
@@ -220,7 +239,7 @@ export function ResultsScreen({
             <p>{arenaInfo(arena).arenaName}</p>
           </div>
           <aside className="result-record">
-            {isDemo ? 'Demo mode' : <>
+            {isDemo ? 'Demo mode' : isLocal ? (winner === 'DRAW' ? 'Local draw' : `Player ${winner + 1} wins`) : <>
               Session　{record.wins}W　{record.losses}L　{record.draws}D
               <span data-best={newBest}>{newBest ? 'New best' : 'Best streak'}　{record.bestWinStreak}</span>
               {record.consecutiveLosses > 1 && <span>{record.consecutiveLosses} straight losses</span>}
@@ -228,7 +247,7 @@ export function ResultsScreen({
           </aside>
         </div>
         {!ready && <button type="button" className="result-skip" tabIndex={-1} onClick={skip}>
-          <span>Skip · Space</span>
+          <span>Skip · {pad?.confirm ?? 'Space'}</span>
         </button>}
         <nav className="result-menu" ref={menu} aria-label="Results options">
           {actions.map(({ label, key, action }) => (

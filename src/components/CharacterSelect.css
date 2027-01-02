@@ -273,6 +273,20 @@
   filter: drop-shadow(0 0.17cqw 0.05cqw black);
 }
 .fighter-actions { inset-inline: 5.75%; font-size: 1.62cqw; }
+.local-actions .player-prompt {
+  --accent: var(--gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1cqw;
+  width: 42%;
+  background: #070d1bee;
+  border: .12cqw solid var(--accent);
+}
+.player-prompt[data-player="2"] { --accent: var(--cyan); }
+.player-prompt strong { color: var(--accent); font-weight: inherit; }
+.player-prompt[data-ready="true"] { color: var(--ink); background: var(--accent); }
+.player-prompt[data-ready="true"] strong { color: inherit; }
 .fighter-actions .arcade-arrows { gap: 0.28cqw; }
 .fighter-actions button:not(:first-child, :last-child), .fighter-move { padding: 0; }
 .fighter-guide {

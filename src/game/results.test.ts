@@ -5,12 +5,26 @@ import { CHARACTER_ORDER } from './characters';
 import { resultDetails, roundStamp } from './results';
 import type { MatchResultSummary } from './types';
 import { chooseExchange } from './versus';
+import { applyMatchToSessionStreak, INITIAL_SESSION_STREAK } from './sessionStreak';
 
 const match: MatchResultSummary = {
   p1Char: 'soy', p2Char: 'dylan', p1Rounds: 2, p2Rounds: 1,
   winner: 0, difficulty: 'medium',
   roundHistory: [{ kind: 'KO', winner: 0 }, { kind: 'KO', winner: 1 }, { kind: 'KO', winner: 0 }],
 };
+
+test('local wins credit either player without changing solo records', () => {
+  const streak = { ...INITIAL_SESSION_STREAK, consecutiveWins: 3 };
+  for (const winner of [0, 1] as const) {
+    const local = { ...match, isLocal: true, winner };
+    const result = resultDetails(local, streak.consecutiveWins);
+    assert.equal(result.headline, 'victory');
+    assert.equal(result.call, 'victory');
+    assert.equal(result.streakWin, false);
+    assert.equal(roundStamp({ kind: 'KO', winner }, false, true), `P${winner + 1} KO`);
+    assert.deepEqual(applyMatchToSessionStreak(streak, local), streak);
+  }
+});
 
 test('every Versus exchange has two distinct callbacks, including mirrors', t => {
   let roll = 0;

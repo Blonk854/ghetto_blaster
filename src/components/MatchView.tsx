@@ -23,15 +23,17 @@ import {
 import { renderMatchScene } from '../game/rendering/matchRenderer';
 import { CharacterId, Difficulty, MatchResultSummary, MatchState } from '../game/types';
 import { arenaInfo, isBonusArena, type ArenaId } from '../game/venues';
-import { ControlsReference } from './ControlsReference';
+import { ControlsReference, handleGuideKeys } from './ControlsReference';
 import { VolumeControls } from './VolumeControls';
+import { gamepad, navigatePanel, useGamepad } from './useGamepad';
+import { padLabels } from '../game/gamepad';
 
 interface MatchViewProps {
   playerChar: CharacterId;
   cpuChar: CharacterId;
   arena: ArenaId;
   difficulty: Difficulty;
-  mode?: 'versus' | 'demo' | 'attract';
+  mode?: 'versus' | 'local' | 'demo' | 'attract';
   onMatchComplete: (summary: MatchResultSummary) => void;
   onExitToSelect: () => void;
   onSkipDemoMatch?: () => void;
@@ -52,23 +54,29 @@ export function MatchView({
   onSkipDemoMatch,
   onExitDemoToTitle,
 }: MatchViewProps) {
-  const isDemo = mode !== 'versus';
+  const isLocal = mode === 'local';
+  const isDemo = mode === 'demo' || mode === 'attract';
   const attract = mode === 'attract';
   const musicStage = isBonusArena(arena) ? cpuChar : arena;
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const panel = useRef<HTMLDivElement>(null);
   const inputMgrRef = useRef<KeyboardInputManager | null>(null);
   const cpu1Ref = useRef<CpuController>(new CpuController(0));
   const cpuRef = useRef<CpuController>(new CpuController(1));
-  const matchRef = useRef<MatchState>(createMatchState(playerChar, cpuChar, difficulty, isDemo));
+  const matchRef = useRef<MatchState>(createMatchState(playerChar, cpuChar, difficulty, isDemo, isLocal));
   const cameraRef = useRef<MatchCameraState>(createMatchCamera(matchRef.current));
   const pausedRef = useRef(false);
   const completedRef = useRef(false);
   const winTransitionedRef = useRef(false);
 
   const [paused, setPaused] = useState(false);
+  const [disconnected, setDisconnected] = useState(false);
 
   const setPauseState = useCallback(
     (nextPaused: boolean) => {
+      if (!nextPaused && isLocal && !gamepad.bothConnected) return;
+      gamepad.blockHeld();
+      setDisconnected(false);
       pausedRef.current = nextPaused;
       setPaused(nextPaused);
       inputMgrRef.current?.setGameplayFocus(!nextPaused && !isDemo);
@@ -85,15 +93,18 @@ export function MatchView({
         }
       }
     },
-    [musicStage, isDemo]
+    [musicStage, isDemo, isLocal]
   );
 
   const handleRestartMatch = useCallback(() => {
+    if (isLocal && !gamepad.bothConnected) return;
+    gamepad.blockHeld();
+    setDisconnected(false);
     soundEngine.unlock();
     soundEngine.stopAnnouncer();
     soundEngine.playMenuAction('restart');
     const seed = Date.now() & 0xffff;
-    matchRef.current = createMatchState(playerChar, cpuChar, difficulty, isDemo);
+    matchRef.current = createMatchState(playerChar, cpuChar, difficulty, isDemo, isLocal);
     resetMatchCamera(cameraRef.current, matchRef.current);
     cpu1Ref.current.reset(seed ^ 0x517cc1b7);
     cpuRef.current.reset(seed);
@@ -104,7 +115,36 @@ export function MatchView({
     inputMgrRef.current?.setGameplayFocus(!isDemo);
     soundEngine.startBattleMusic(musicStage, { forceNewTrack: true });
     soundEngine.startStageAmbience(arena);
-  }, [arena, cpuChar, difficulty, isDemo, musicStage, playerChar]);
+  }, [arena, cpuChar, difficulty, isDemo, isLocal, musicStage, playerChar]);
+
+  const playNow = useCallback(() => {
+    soundEngine.unlock();
+    soundEngine.playMenuConfirm();
+    soundEngine.stopAllMusic();
+    soundEngine.stopAnnouncer();
+    onExitToSelect();
+  }, [onExitToSelect]);
+
+  const { pad, p1, p2, status } = useGamepad(action => {
+    if (completedRef.current) return;
+    if (action === 'disconnect') {
+      if (!isDemo && !pausedRef.current) {
+        setPauseState(true);
+        setDisconnected(true);
+      }
+    } else if (attract) {
+      onExitDemoToTitle?.();
+    } else if (action === 'start' || (pausedRef.current && action === 'back')) {
+      setPauseState(!pausedRef.current);
+    } else if (pausedRef.current) {
+      if (panel.current) navigatePanel(panel.current, action);
+    } else if (isDemo && action === 'confirm') {
+      playNow();
+    } else if (isDemo && action === 'back') {
+      setPauseState(true);
+    }
+  });
+  const missingPad = isLocal && (!p1 || !p2);
 
   useEffect(() => {
     if (attract && onExitDemoToTitle) {
@@ -128,20 +168,16 @@ export function MatchView({
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.code === 'Enter' && !pausedRef.current && !completedRef.current) {
         e.preventDefault();
-        soundEngine.unlock();
-        soundEngine.playMenuConfirm();
-        soundEngine.stopAllMusic();
-        soundEngine.stopAnnouncer();
-        onExitToSelect();
+        playNow();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [attract, isDemo, onExitDemoToTitle, onExitToSelect]);
+  }, [attract, isDemo, onExitDemoToTitle, playNow]);
 
   useEffect(() => {
     const seed = Date.now() & 0xffff;
-    matchRef.current = createMatchState(playerChar, cpuChar, difficulty, isDemo);
+    matchRef.current = createMatchState(playerChar, cpuChar, difficulty, isDemo, isLocal);
     resetMatchCamera(cameraRef.current, matchRef.current);
     cpu1Ref.current.reset(seed ^ 0x517cc1b7);
     cpuRef.current.reset(seed);
@@ -149,6 +185,7 @@ export function MatchView({
     winTransitionedRef.current = false;
 
     const mgr = new KeyboardInputManager();
+    gamepad.blockHeld();
     inputMgrRef.current = mgr;
     const detach = mgr.attach(() => {
       if (!attract && !completedRef.current) {
@@ -184,6 +221,7 @@ export function MatchView({
       lastTime = now;
       let advanced = false;
 
+      if (isLocal && !gamepad.bothConnected && !pausedRef.current) setPauseState(true);
       if (!pausedRef.current) {
         const timeScale = getMatchTimeScale(matchRef.current);
 
@@ -205,10 +243,10 @@ export function MatchView({
         accumulator += elapsed * timeScale;
         let steps = 0;
         while (accumulator >= FIXED_DT && steps < MAX_ACCUM_STEPS) {
-          const p1In = isDemo
+          const p1In = isLocal ? gamepad.playerInput(0) : isDemo
             ? cpu1Ref.current.sampleInput(matchRef.current)
-            : mgr.sample();
-          const p2In = cpuRef.current.sampleInput(matchRef.current);
+            : mgr.sample(gamepad.input);
+          const p2In = isLocal ? gamepad.playerInput(1) : cpuRef.current.sampleInput(matchRef.current);
           stepMatch(matchRef.current, p1In, p2In);
           advanced = true;
           if (timeScale >= 1) {
@@ -242,6 +280,7 @@ export function MatchView({
                 difficulty,
                 roundHistory: [...st.roundHistory],
                 isDemo,
+                isLocal,
               });
               return;
             }
@@ -290,7 +329,7 @@ export function MatchView({
       }
       screenShake.reset();
     };
-  }, [arena, attract, cpuChar, difficulty, isDemo, musicStage, onMatchComplete, playerChar, setPauseState]);
+  }, [arena, attract, cpuChar, difficulty, isDemo, isLocal, musicStage, onMatchComplete, playerChar, setPauseState]);
 
   const p1Info = CHARACTERS[playerChar];
   const cpuInfo = CHARACTERS[cpuChar];
@@ -300,7 +339,7 @@ export function MatchView({
       <main className="arcade-select" aria-label="Attract mode">
         <div className="arcade-board title-attract">
           <canvas ref={canvasRef} width={STAGE_WIDTH} height={STAGE_HEIGHT} className="w-full h-full" />
-          <p>Demo <span>·</span> Press any key or tap to return</p>
+          <p>Demo <span>·</span> Press a key, button or tap to return</p>
         </div>
       </main>
     );
@@ -346,25 +385,20 @@ export function MatchView({
           {isDemo && (
             <button
               type="button"
-              onClick={() => {
-                soundEngine.unlock();
-                soundEngine.playMenuConfirm();
-                soundEngine.stopAllMusic();
-                soundEngine.stopAnnouncer();
-                onExitToSelect();
-              }}
+              onClick={playNow}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-400 hover:bg-amber-300 rounded-md text-slate-950 font-bold cursor-pointer whitespace-nowrap shrink-0"
             >
-              Play Now (Enter)
+              Play Now ({pad?.confirm ?? 'Enter'})
             </button>
           )}
           <button
             type="button"
             onClick={() => setPauseState(!paused)}
+            disabled={missingPad}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#141821] hover:bg-[#1C2230] border border-slate-800 rounded-md text-slate-200 font-medium cursor-pointer whitespace-nowrap shrink-0"
           >
             {paused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
-            {paused ? 'Resume (Esc)' : 'Pause (Esc)'}
+            {paused ? 'Resume' : 'Pause'} ({pad?.pause ?? 'Esc'})
           </button>
         </div>
       </div>
@@ -382,22 +416,24 @@ export function MatchView({
           {/* Pause Overlay */}
           {paused && (
             <div className="absolute inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-20 rounded-lg">
-              <div className="pause-panel w-full max-w-2xl max-h-full overflow-y-auto bg-[#141821] border border-slate-700 rounded-xl p-6 space-y-6 shadow-2xl">
+              <div ref={panel} onKeyDown={handleGuideKeys} className="pause-panel w-full max-w-2xl max-h-full overflow-y-auto bg-[#141821] border border-slate-700 rounded-xl p-6 space-y-6 shadow-2xl">
                 <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
                   <div>
                     <h2 className="font-display font-extrabold text-3xl text-white leading-none">
                       {isDemo ? 'DEMO PAUSED' : 'MATCH PAUSED'}
                     </h2>
                     <p className="text-xs text-slate-400 mt-1">
-                      {isDemo
-                        ? `${p1Info.name} vs ${cpuInfo.name} · Press Esc or click Resume to continue`
-                        : 'Inputs cleared · Press Esc or click Resume to continue'}
+                      {missingPad ? `${!p1 && !p2 ? 'P1 and P2' : !p1 ? 'P1' : 'P2'} disconnected. Press × / A on the missing controller to rejoin.`
+                        : disconnected && !pad ? 'Controller disconnected. Reconnect or press Esc to use the keyboard.'
+                        : pad ? `${pad.pause} to resume · Shoulders to scroll`
+                        : 'Press Esc or click Resume to continue'}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
                       onClick={() => setPauseState(false)}
+                      disabled={missingPad}
                       className="inline-flex items-center gap-2 px-5 py-2 bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm rounded-lg cursor-pointer whitespace-nowrap shrink-0"
                     >
                       <Play className="w-4 h-4" />
@@ -421,6 +457,7 @@ export function MatchView({
                       <button
                         type="button"
                         onClick={handleRestartMatch}
+                        disabled={missingPad}
                         className="inline-flex items-center gap-2 px-4 py-2 bg-[#1C2230] hover:bg-slate-700 text-slate-100 border border-slate-700 font-semibold text-sm rounded-lg cursor-pointer whitespace-nowrap shrink-0"
                       >
                         <RotateCcw className="w-4 h-4" />
@@ -430,11 +467,7 @@ export function MatchView({
                   </div>
                 </div>
 
-                {!isDemo && <ControlsReference characterId={playerChar} />}
-
-                <div className={isDemo ? '' : 'border-t border-slate-800 pt-4'}>
-                  <VolumeControls compact />
-                </div>
+                {isDemo ? <VolumeControls compact /> : <ControlsReference characterId={playerChar} status={status} />}
 
                 <div className="border-t border-slate-800 pt-4 flex flex-wrap items-center justify-end gap-3">
                   {isDemo && onExitDemoToTitle && (
@@ -475,7 +508,21 @@ export function MatchView({
         {isDemo ? (
           <>
             <span>Demo Mode (CPU vs CPU) · Random Matchups & Stages</span>
-            <span>Press Enter to Play · Esc to Pause</span>
+            <span>Press {pad?.confirm ?? 'Enter'} to Play · {pad?.pause ?? 'Esc'} to Pause</span>
+          </>
+        ) : isLocal ? (
+          <>
+            {[p1, p2].map((status, i) => {
+              const keys = padLabels(status);
+              return <span key={i} className={i ? 'text-sky-300' : 'text-amber-300'}>
+                P{i + 1} · {keys ? `Punch ${keys.punch} · Kick ${keys.kick} · Pause ${keys.pause}` : 'Reconnect controller'}
+              </span>;
+            })}
+          </>
+        ) : pad ? (
+          <>
+            <span>D-pad / Left stick · Up to jump · Down to crouch · Hold back to guard</span>
+            <span>Punches {pad.punch} · Kicks {pad.kick} · Pause {pad.pause}</span>
           </>
         ) : (
           <>

@@ -109,16 +109,16 @@
 .title-controls button { pointer-events: auto; text-shadow: inherit; }
 .title-menu { display: grid; justify-items: center; }
 .title-menu button {
-  height: 4.05cqw;
+  height: 3.62cqw;
   width: 38cqw;
-  font-size: 3cqw;
+  font-size: 2.75cqw;
   letter-spacing: .035cqw;
   position: relative;
   isolation: isolate;
 }
 .title-menu span { display: inline-block; transform: skewX(-11deg); }
 .title-menu button:focus-visible { outline: none; }
-.title-menu [data-selected="true"] { color: #060812; text-shadow: none; font-size: 3.45cqw; }
+.title-menu [data-selected="true"] { color: #060812; text-shadow: none; font-size: 3.1cqw; }
 .title-menu [data-selected="true"]::before {
   content: '';
   position: absolute;
@@ -141,6 +141,7 @@
   justify-content: center;
 }
 .title-level {
+  min-height: 3.7cqw;
   font-size: 2.12cqw;
   transform: skewX(-10deg);
   letter-spacing: .05cqw;
@@ -160,7 +161,7 @@
 }
 .title-level::after { color: var(--cyan); margin: 0 0 0 .5cqw; }
 .title-footer {
-  margin-top: 1.75cqw;
+  margin-top: 1cqw;
   font-size: 1.86cqw;
   gap: 3.3cqw;
 }
@@ -178,6 +179,9 @@
 .title-footer kbd + kbd { margin-left: -.32cqw; }
 .title-footer svg { width: 1.21cqw; height: 1.21cqw; }
 .title-footer button[aria-pressed=true] { color: var(--gold); }
+.title-footer .pad-status { font-size: 1.5cqw; }
+.title-footer .pad-status svg { width: 1.9cqw; height: 1.9cqw; }
+.title-footer .pad-status[data-ready=true] { color: var(--cyan); }
 
 .title-attract p {
   position: absolute;
@@ -206,11 +210,12 @@
   .title-stereo { width: 28%; bottom: 21%; left: 36%; }
   .title-wall, .title-city i, .title-footer span, .title-footer kbd { display: none; }
   .title-controls { top: 56%; }
-  .title-menu button { width: 84cqw; height: 11cqw; font-size: 7cqw; }
+  .title-menu button { width: 84cqw; height: 9cqw; font-size: 7cqw; }
   .title-menu [data-selected=true] { font-size: 8cqw; }
   .title-menu [data-selected=true] span::before { width: 4cqw; height: 5cqw; margin-right: 3cqw; }
   .title-level, .title-level strong, .title-footer { font-size: 5.8cqw; }
   .title-level button, .title-footer button { min-width: 12cqw; height: 12cqw; font-size: 5cqw; }
+  .title-level { min-height: 12cqw; }
   .title-level strong { min-width: 19cqw; }
   .title-footer svg { width: 5cqw; height: 5cqw; }
   .title-attract p { font-size: 3.2cqw; }

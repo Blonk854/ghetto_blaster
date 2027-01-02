@@ -77,7 +77,8 @@ export function createMatchState(
   p1Char: CharacterId,
   p2Char: CharacterId,
   difficulty: Difficulty,
-  isDemo = false
+  isDemo = false,
+  isLocal = false
 ): MatchState {
   screenShake.reset();
   return {
@@ -113,6 +114,7 @@ export function createMatchState(
     strikeSources: [],
     fighterVoices: [],
     isDemo,
+    isLocal,
   };
 }
 

@@ -27,3 +27,8 @@
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
+
+:is(.pause-panel, .fighter-guide) :is(button, input):focus {
+  outline: 2px solid #fbbf24;
+  outline-offset: 3px;
+}

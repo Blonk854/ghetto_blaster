@@ -909,7 +909,7 @@ export function renderMatchScene(
         ? 'CPU SHOWCASE VICTORY'
         : state.winnerSlot === 0
           ? 'PLAYER 1 WINS THE MATCH'
-          : 'CPU WINS THE MATCH';
+          : state.isLocal ? 'PLAYER 2 WINS THE MATCH' : 'CPU WINS THE MATCH';
       drawBanner(ctx, 'WINNER', subText, winnerCfg.accentColor, {
         plate, alpha, beside: winner, aboveKO: state.fighters[1 - state.winnerSlot], belowHud: damianTimeout,
         scale: overheadVictory ? 0.9 + easePop * 0.1 : 1 + (1 - easePop) * 0.28,

@@ -270,18 +270,6 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
     pushHeight: 154,
     spriteScale: 1.27,
     specialInputType: 'motion',
-    specialGuides: [
-      {
-        name: 'Soy Wave',
-        input: 'S → S+D → D + Punch (J/K/L)',
-        summary: 'Fires a fast neighborhood shockwave across the court.',
-      },
-      {
-        name: 'Street Press',
-        input: 'S → S+A → A + Kick (U/I/O)',
-        summary: 'Advancing flying shoulder tackle that knocks foes down.',
-      },
-    ],
     moves: makeMoves(
       {},
       {
@@ -394,43 +382,6 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
     pushHeight: 168,
     spriteScale: 1.31,
     specialInputType: 'motion',
-    specialGuides: [
-      {
-        name: 'Bouncer Barge',
-        input: 'S → S+D → D + Punch (J/K/L)',
-        summary: 'Armored bull-rush shoulder barge that bowls through light pokes.',
-      },
-      {
-        name: 'Dockside Slam',
-        input: 'S → S+A → A + Kick (U/I/O)',
-        summary: 'Unblockable close-range clinch slam that flips corner control.',
-      },
-      {
-        name: spinningPiledriver.name,
-        input: 'D → S+D → S → S+A → A + Punch (J/K/L)',
-        summary: 'Half-circle back at point-blank range. Two spins and an unblockable slam. A miss leaves Damian open.',
-      },
-      {
-        name: atomicDrop.name,
-        input: 'A → S+A → S → S+D → D + Light or Medium Kick (U/I)',
-        summary: 'Half-circle forward up close. Lift, leap and dive on top to carry them toward the corner. A miss leaves Damian open.',
-      },
-      {
-        name: doubleRussianSuplex.name,
-        input: 'A → S+A → S → S+D → D + Heavy Kick (O)',
-        summary: 'Half-circle forward at point-blank range. Two suplexes from one catch, his strongest throw. A miss leaves Damian wide open.',
-      },
-      {
-        name: spinningLariat.name,
-        input: 'S → S+D → D + Light or Medium Kick (U/I)',
-        summary: 'Spin to knock down jumpers on either side. Crouching opponents can sweep under the arms.',
-      },
-      {
-        name: spinningClothesline.name,
-        input: 'S → S+D → D + Heavy Kick (O)',
-        summary: 'Spin twice to catch a late approach. The extra turn knocks down. A block or miss leaves you open.',
-      },
-    ],
     moves: makeMoves(
       {
         crouchA1: damianCrouch.a1L,
@@ -546,33 +497,6 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
     pushHeight: 158,
     spriteScale: 1.24,
     specialInputType: 'charge',
-    specialGuides: [
-      {
-        name: 'Disc Golf',
-        input: 'Hold Back (0.5s) → Forward + Punch (J/K/L)',
-        summary: 'Throws a spinning, gold-rimmed disc to control mid-range space.',
-      },
-      {
-        name: 'Flash Upswing',
-        input: 'Hold Down (0.5s) → Up + Kick (U/I/O)',
-        summary: 'Invulnerable rising crescent kick that shuts down jump-ins.',
-      },
-      {
-        name: 'Body Toss',
-        input: 'Close · Forward or Back + Medium Punch (K)',
-        summary: 'Pivot and slam a grounded opponent behind you. Beats guard.',
-      },
-      {
-        name: 'Suplex',
-        input: 'Close · Forward or Back + Heavy Punch (L)',
-        summary: 'Bridge backward for a heavier slam with a longer recovery.',
-      },
-      {
-        name: 'Air Toss',
-        input: 'Both airborne · Close · Forward or Back + Punch (K/L)',
-        summary: 'Catch a nearby jumping opponent and fling them forward and down.',
-      },
-    ],
     moves: makeMoves(
       {
         a1L: dylanStanding.a1L.move,
@@ -693,28 +617,6 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
     pushHeight: 150,
     spriteScale: 1.22,
     specialInputType: 'motion',
-    specialGuides: [
-      {
-        name: 'Kikouken',
-        input: 'S → S+D → D + Punch (J/K/L)',
-        summary: 'Two-palm ki projectile. Punch strength controls travel speed and range; one active orb at a time.',
-      },
-      {
-        name: 'Hyaku Retsu Kyaku',
-        input: 'Rapid Kick (U/I/O ×4) or S → S+A → A + Kick',
-        summary: 'Blazing multi-hit lightning kick barrage whose speed and hits scale with Kick strength.',
-      },
-      {
-        name: 'Spinning Bird Kick',
-        input: 'Hold S (0.5s) → W + Kick or S → S+D → D + Kick',
-        summary: 'Inverted helicopter kick glide that lands 3–5 hits and knocks down on the final strike. Press W at arena walls in mid-air to Wall Jump!',
-      },
-      {
-        name: 'Body Toss',
-        input: 'Close ← or → + K (or ← + L) · Air: Close ← or → + K/L',
-        summary: 'Unblockable judo throw on the ground or in mid-air. Hold Back to toss the opponent behind you.',
-      },
-    ],
     moves: {
       ...makeMoves(
       {

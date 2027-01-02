@@ -11,9 +11,9 @@ export const INITIAL_SESSION_STREAK: SessionStreak = {
 
 export function applyMatchToSessionStreak(
   prev: SessionStreak,
-  summary: Pick<MatchResultSummary, 'winner' | 'isDemo'>
+  summary: Pick<MatchResultSummary, 'winner' | 'isDemo' | 'isLocal'>
 ): SessionStreak {
-  if (summary.isDemo) {
+  if (summary.isDemo || summary.isLocal) {
     return prev;
   }
 

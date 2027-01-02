@@ -3,6 +3,7 @@ import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Check } from 'lucide-react';
 import { soundEngine } from '../game/audio/soundEngine';
 import { CHARACTERS } from '../game/characters';
 import { ArenaPreview } from './ArenaPreview';
+import { useGamepad } from './useGamepad';
 import { versusPortrait } from '../game/versus';
 import type { CharacterId } from '../game/types';
 import {
@@ -13,6 +14,7 @@ import './ArcadeSelect.css';
 import './StageSelect.css';
 
 interface StageSelectProps {
+  local: boolean;
   playerChar: CharacterId;
   cpuChar: CharacterId;
   initialArena: ArenaId;
@@ -29,9 +31,9 @@ const directions = {
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-function Portrait({ id, side }: { id: CharacterId; side: 'P1' | 'CPU' }) {
+function Portrait({ id, side }: { id: CharacterId; side: 'P1' | 'CPU' | 'P2' }) {
   return (
-    <div className="stage-fighter" data-side={side} data-fighter={id}>
+    <div className="stage-fighter" data-side={side === 'P2' ? 'CPU' : side} data-fighter={id}>
       <div className="stage-portrait"><img alt="" src={CHARACTERS[id].portraitUrl} /></div>
       <div className="stage-nameplate">
         <span>{side}</span>
@@ -42,7 +44,7 @@ function Portrait({ id, side }: { id: CharacterId; side: 'P1' | 'CPU' }) {
 }
 
 export function StageSelect({
-  playerChar, cpuChar, initialArena, assetsReady, availability, onBack, onConfirm,
+  playerChar, cpuChar, initialArena, assetsReady, availability, onBack, onConfirm, local,
 }: StageSelectProps) {
   const [choice, setChoice] = useState<StageChoice>(initialArena);
   const [phase, setPhase] = useState<'select' | 'spin' | 'locked'>('select');
@@ -106,17 +108,28 @@ export function StageSelect({
     else lock(choice);
   }
 
+  function move(direction: typeof directions[keyof typeof directions]) {
+    if (busy) return;
+    const columns = getComputedStyle(grid.current!).gridTemplateColumns.split(' ').length;
+    const next = moveStageCursor(choice, direction, columns, availability);
+    select(next);
+    grid.current!.querySelector<HTMLButtonElement>(`[data-id="${next}"]`)?.focus();
+  }
+
+  const { pad } = useGamepad(action => {
+    if (action === 'up' || action === 'down' || action === 'left' || action === 'right') move(action);
+    if (action === 'confirm' || action === 'start') confirm();
+    if (action === 'back') back();
+    if (action === 'random') shuffle(false);
+  });
+
   useEffect(() => {
     function keyDown(event: KeyboardEvent) {
       if (event.altKey || event.ctrlKey || event.metaKey || event.defaultPrevented) return;
       const direction = directions[event.code as keyof typeof directions];
       if (direction) {
         event.preventDefault();
-        if (busy) return;
-        const columns = getComputedStyle(grid.current!).gridTemplateColumns.split(' ').length;
-        const next = moveStageCursor(choice, direction, columns, availability);
-        select(next);
-        grid.current!.querySelector<HTMLButtonElement>(`[data-id="${next}"]`)?.focus();
+        move(direction);
       } else if (event.code === 'Enter' || event.code === 'NumpadEnter') {
         if (event.target instanceof HTMLButtonElement && !grid.current?.contains(event.target)) return;
         event.preventDefault();
@@ -158,7 +171,7 @@ export function StageSelect({
           </div>
         </div>
         <Portrait side="P1" id={playerChar} />
-        <Portrait side="CPU" id={cpuChar} />
+        <Portrait side={local ? 'P2' : 'CPU'} id={cpuChar} />
 
         <div className="stage-grid" ref={grid} role="group" aria-label="Stages">
           {STAGE_GRID.map(id => {
@@ -186,7 +199,7 @@ export function StageSelect({
 
         <footer className="arcade-actions stage-actions">
           <button type="button" onClick={back} disabled={phase === 'locked'}>
-            <kbd>Esc</kbd> Back
+            <kbd>{pad?.back ?? 'Esc'}</kbd> Back
           </button>
           <span className="arcade-arrows stage-move">
             {[ArrowLeft, ArrowUp, ArrowDown, ArrowRight].map((Icon, i) =>
@@ -194,10 +207,10 @@ export function StageSelect({
             Move
           </span>
           <button type="button" disabled={busy} onClick={() => shuffle(false)}>
-            <kbd>R</kbd> Random Stage
+            <kbd>{pad?.random ?? 'R'}</kbd> Random Stage
           </button>
           <button type="button" disabled={busy} onClick={confirm}>
-            <kbd>Enter</kbd> Confirm Stage
+            <kbd>{pad?.confirm ?? 'Enter'}</kbd> Confirm Stage
           </button>
         </footer>
       </div>

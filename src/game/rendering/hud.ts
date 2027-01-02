@@ -255,8 +255,8 @@ function drawLifeBar(ctx: CanvasRenderingContext2D, f: FighterRuntime, isLeft: b
   }
 }
 
-function drawNameplate(ctx: CanvasRenderingContext2D, f: FighterRuntime, isLeft: boolean, isDemo?: boolean) {
-  const tag = isDemo ? (isLeft ? 'CPU 1' : 'CPU 2') : isLeft ? 'P1' : 'CPU';
+function drawNameplate(ctx: CanvasRenderingContext2D, f: FighterRuntime, isLeft: boolean, state: MatchState) {
+  const tag = state.isDemo ? (isLeft ? 'CPU 1' : 'CPU 2') : isLeft ? 'P1' : state.isLocal ? 'P2' : 'CPU';
   ctx.font = `italic 13px ${DISPLAY}`;
   const tagW = Math.ceil(ctx.measureText(tag).width) + 14;
   const x = BAR.x + 2;
@@ -538,7 +538,7 @@ function drawCombo(ctx: CanvasRenderingContext2D, f: FighterRuntime, frame: numb
 function drawInstruments(ctx: CanvasRenderingContext2D, state: MatchState, leftPulse = 0, rightPulse = 0) {
   for (const f of state.fighters) {
     const isLeft = f.slot === 0;
-    drawNameplate(ctx, f, isLeft, state.isDemo);
+    drawNameplate(ctx, f, isLeft, state);
     drawRoundStars(ctx, isLeft ? state.p1Rounds : state.p2Rounds, isLeft);
     drawFace(ctx, f.charId, isLeft, isLeft ? leftPulse : rightPulse);
   }
@@ -576,7 +576,7 @@ function drawCachedInstruments(ctx: CanvasRenderingContext2D, state: MatchState)
   // Include the readiness of each asynchronously loaded portrait.
   const key = [scale, a.charId, !!faceFor(a.charId), a.health, a.maxHealth,
     b.charId, !!faceFor(b.charId), b.health, b.maxHealth,
-    state.p1Rounds, state.p2Rounds, state.roundNumber, state.timerSeconds, state.isDemo].join('|');
+    state.p1Rounds, state.p2Rounds, state.roundNumber, state.timerSeconds, state.isDemo, state.isLocal].join('|');
   if (strip.key !== key) {
     const { layer } = strip;
     layer.resetTransform();

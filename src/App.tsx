@@ -6,6 +6,7 @@ import { ResultsScreen } from './components/ResultsScreen';
 import { StageSelect } from './components/StageSelect';
 import { TitleScreen } from './components/TitleScreen';
 import { VersusScreen } from './components/VersusScreen';
+import { gamepad } from './components/useGamepad';
 import { getNextRival, pickRandomDemoMatchup } from './game/characters';
 import { applyMatchToSessionStreak, INITIAL_SESSION_STREAK } from './game/sessionStreak';
 import type { Exchange } from './game/versus';
@@ -34,10 +35,14 @@ function autostartRequested(): boolean {
 export default function App() {
   const [assetsReady, setAssetsReady] = useState(false);
   const [screen, setScreen] = useState<ScreenFlow>(() => (autostartRequested() ? 'MATCH' : 'TITLE'));
-  const [matchMode, setMatchMode] = useState<'versus' | 'demo' | 'attract'>('versus');
+  const [matchMode, setMatchMode] = useState<'versus' | 'local' | 'demo' | 'attract'>('versus');
+  const local = matchMode === 'local';
+  const demo = matchMode === 'demo' || matchMode === 'attract';
   const [difficulty, setDifficulty] = useState<Difficulty>('medium');
   const [playerChar, setPlayerChar] = useState<CharacterId>('soy');
-  const [cpuChar, setCpuChar] = useState<CharacterId>('damian');
+  const [soloRival, setCpuChar] = useState<CharacterId>('damian');
+  const [secondPlayer, setSecondPlayer] = useState<CharacterId>('damian');
+  const cpuChar = local ? secondPlayer : soloRival;
   const [arena, setArena] = useState<ArenaId>('damian');
   const [availability, setAvailability] = useState<VenueAvailability>({ roller: null, detroit: null });
   const lastDemoArena = useRef<ArenaId>(undefined);
@@ -112,7 +117,6 @@ export default function App() {
 
   const handleRematch = useCallback(() => {
     setExchange(undefined);
-    setMatchMode('versus');
     setMatchKey((k) => k + 1);
     setScreen('MATCH');
   }, []);
@@ -134,11 +138,18 @@ export default function App() {
   const handleChangeStage = useCallback(() => setScreen('STAGE_SELECT'), []);
 
   const handleExitToSelect = useCallback(() => {
-    setMatchMode('versus');
+    setMatchMode(current => current === 'local' ? 'local' : 'versus');
+    setScreen('SELECT');
+  }, []);
+
+  const startLocal = useCallback((firstIndex?: number) => {
+    gamepad.beginLocal(firstIndex);
+    setMatchMode('local');
     setScreen('SELECT');
   }, []);
 
   const handleExitToTitle = useCallback(() => {
+    gamepad.endLocal();
     setMatchMode('versus');
     setScreen('TITLE');
   }, []);
@@ -189,6 +200,7 @@ export default function App() {
           difficulty={difficulty}
           onChangeDifficulty={setDifficulty}
           onStart={handleExitToSelect}
+          onStartLocal={startLocal}
           onStartDemo={handleLaunchNextDemoMatch}
           onAttract={assetsReady ? handleAttract : undefined}
           onOpenRigInspector={handleOpenDevLikeness}
@@ -198,13 +210,13 @@ export default function App() {
     case 'SELECT':
       return (
         <CharacterSelect
+          local={local}
           playerChar={playerChar}
           cpuChar={cpuChar}
           difficulty={difficulty}
           onSelectPlayer={handleSelectPlayer}
-          onSelectCpu={handleSelectCpu}
+          onSelectCpu={local ? setSecondPlayer : handleSelectCpu}
           onConfirm={() => {
-            setMatchMode('versus');
             setArena(cpuChar);
             handleChangeStage();
           }}
@@ -215,6 +227,7 @@ export default function App() {
     case 'STAGE_SELECT':
       return (
         <StageSelect
+          local={local}
           playerChar={playerChar}
           cpuChar={cpuChar}
           initialArena={arena}
@@ -231,6 +244,7 @@ export default function App() {
     case 'VERSUS':
       return (
         <VersusScreen
+          local={local}
           assetsReady={assetsReady}
           playerChar={playerChar}
           cpuChar={cpuChar}
@@ -238,7 +252,6 @@ export default function App() {
           difficulty={difficulty}
           onStartMatch={lines => {
             setExchange(lines);
-            setMatchMode('versus');
             setMatchKey((k) => k + 1);
             setScreen('MATCH');
           }}
@@ -250,8 +263,8 @@ export default function App() {
       return (
         <MatchView
           key={matchKey}
-          playerChar={matchMode === 'versus' ? playerChar : demoChars[0]}
-          cpuChar={matchMode === 'versus' ? cpuChar : demoChars[1]}
+          playerChar={demo ? demoChars[0] : playerChar}
+          cpuChar={demo ? demoChars[1] : cpuChar}
           arena={arena}
           difficulty={difficulty}
           mode={matchMode}
@@ -281,6 +294,7 @@ export default function App() {
           difficulty={difficulty}
           onChangeDifficulty={setDifficulty}
           onStart={handleExitToSelect}
+          onStartLocal={startLocal}
           onStartDemo={handleLaunchNextDemoMatch}
           onAttract={assetsReady ? handleAttract : undefined}
           onOpenRigInspector={handleOpenDevLikeness}

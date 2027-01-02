@@ -111,8 +111,8 @@ export class KeyboardInputManager {
     this.heldKeys.clear();
   }
 
-  public sample(): InputState {
-    return {
+  public sample(pad?: InputState): InputState {
+    const input = {
       left: this.heldKeys.has('KeyA'),
       right: this.heldKeys.has('KeyD'),
       up: this.heldKeys.has('KeyW'),
@@ -124,6 +124,10 @@ export class KeyboardInputManager {
       a2M: this.heldKeys.has('KeyI'),
       a2H: this.heldKeys.has('KeyO'),
     };
+    if (pad) {
+      for (const key of Object.keys(input) as (keyof InputState)[]) input[key] ||= pad[key];
+    }
+    return input;
   }
 }
 

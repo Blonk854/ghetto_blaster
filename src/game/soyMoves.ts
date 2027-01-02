@@ -51,12 +51,6 @@ export function configureSoy(cfg: CharacterConfig): void {
   cfg.walkForwardSpeed = 3.2;
   cfg.walkBackwardSpeed = 2.5;
   cfg.jumpVelocityX = 3.7;
-  cfg.specialGuides = [
-    { name: 'Hadouken', input: '↓ ↘ → + Punch (J/K/L)', summary: 'Two-palm fireball. Strength controls projectile speed.' },
-    { name: 'Tatsumaki Senpukyaku', input: '↓ ↙ ← + Kick (U/I/O)', summary: 'Traveling hurricane kick. Ground start; strength controls travel duration.' },
-    { name: 'Shoryuken', input: '→ ↓ ↘ + Punch (J/K/L)', summary: 'Invulnerable rising uppercut with vulnerable descent.' },
-    { name: 'Throws', input: 'Near opponent: ← or → + K/L', summary: 'Medium punch shoulder throw or heavy punch hip throw. Back reverses the throw.' },
-  ];
   cfg.moves.special1 = { ...cfg.moves.special1, name: 'Hadouken', startup: 12, active: 1, recovery: 28 };
   cfg.moves.special2 = { ...cfg.moves.special2, name: 'Tatsumaki Senpukyaku', startup: hurricaneStartup.length, active: 24, recovery: 12,
     velocityX: 3.7, velocityY: -8.4, launchOnActive: true, hoverFrames: 24, landRecovery: 12,

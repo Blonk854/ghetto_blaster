@@ -190,12 +190,6 @@ export interface MoveData {
   };
 }
 
-export interface SpecialMoveGuide {
-  name: string;
-  input: string;
-  summary: string;
-}
-
 export interface CharacterConfig {
   id: CharacterId;
   name: string;
@@ -230,7 +224,6 @@ export interface CharacterConfig {
   pushHeight: number;
   spriteScale: number;
   specialInputType: 'motion' | 'charge';
-  specialGuides: SpecialMoveGuide[];
   moves: Record<Exclude<MoveId, ExtraSpecialId>, MoveData> & Partial<Record<ExtraSpecialId, MoveData>>;
 }
 
@@ -456,6 +449,7 @@ export interface MatchResultSummary {
   difficulty: Difficulty;
   roundHistory: RoundOutcome[];
   isDemo?: boolean;
+  isLocal?: boolean;
 }
 
 export interface SessionStreak {
@@ -528,6 +522,7 @@ export interface MatchState {
   strikeSources: (StrikeSource | undefined)[];
   fighterVoices: FighterVoice[];
   isDemo?: boolean;
+  isLocal?: boolean;
 }
 
 export type StrikeSource =

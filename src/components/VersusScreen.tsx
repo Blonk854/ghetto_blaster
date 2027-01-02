@@ -5,10 +5,12 @@ import type { CharacterId, Difficulty } from '../game/types';
 import { arenaInfo, arenaPreview, type ArenaId } from '../game/venues';
 import { chooseExchange, versusPortrait, type Exchange } from '../game/versus';
 import { ArenaPreview } from './ArenaPreview';
+import { useGamepad } from './useGamepad';
 import './ArcadeSelect.css';
 import './VersusScreen.css';
 
 interface VersusScreenProps {
+  local: boolean;
   playerChar: CharacterId;
   cpuChar: CharacterId;
   arena: ArenaId;
@@ -48,7 +50,7 @@ function Rival({ id, label, line, side }: {
 }
 
 export function VersusScreen({
-  playerChar, cpuChar, arena, assetsReady, difficulty, onStartMatch, onBack,
+  playerChar, cpuChar, arena, assetsReady, difficulty, onStartMatch, onBack, local,
 }: VersusScreenProps) {
   const venue = arenaInfo(arena);
   const [exchange] = useState(() => chooseExchange(playerChar, cpuChar));
@@ -95,6 +97,11 @@ export function VersusScreen({
     exitTimer.current = window.setTimeout(() => onStartMatch(exchange), 440);
   }
 
+  const { pad } = useGamepad(action => {
+    if (action === 'confirm' || action === 'start') start();
+    if (action === 'back') back();
+  });
+
   useEffect(() => {
     function keyDown(event: KeyboardEvent) {
       if (event.altKey || event.ctrlKey || event.metaKey || event.defaultPrevented) return;
@@ -132,7 +139,7 @@ export function VersusScreen({
           </svg>
         </div>
         <Rival id={playerChar} side="player" label="Player 1" line={challenge} />
-        <Rival id={cpuChar} side="cpu" label={`CPU / ${difficulty === 'medium' ? 'Normal' : difficulty}`} line={reply} />
+        <Rival id={cpuChar} side="cpu" label={local ? 'Player 2' : `CPU / ${difficulty === 'medium' ? 'Normal' : difficulty}`} line={reply} />
         <div className="vs-clash">
           <img className="vs-emblem" src="/assets/versus/vs.webp" alt="VS" />
           <div className="vs-sparks" aria-hidden="true">
@@ -146,9 +153,9 @@ export function VersusScreen({
           <p>{venue.arenaSubtitle.replace(' · ', '   /   ')}</p>
         </div>
         <footer className="arcade-actions vs-actions">
-          <button type="button" onClick={back}><kbd>Esc</kbd> Change Stage</button>
+          <button type="button" onClick={back}><kbd>{pad?.back ?? 'Esc'}</kbd> Change Stage</button>
           <span>Best of 3 <b /> 99 Sec / Round</span>
-          <button type="button" onClick={start}><kbd>Enter</kbd> Start Fight</button>
+          <button type="button" onClick={start}><kbd>{pad?.confirm ?? 'Enter'}</kbd> Start Fight</button>
         </footer>
       </div>
     </main>
